@@ -666,6 +666,32 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 20'%3E%3Cpath d='M3 1 V19 M3 3 L11 7 M3 9 L11 13' stroke='%23d39a5c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/9px 13px no-repeat}
 .plus-l{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:2px 8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line2);padding:12px 14px;color:var(--fg);cursor:pointer;font:inherit;min-height:56px}
 .plus-l:last-child{border-bottom:0}.plus-l b{font-size:1rem;grid-column:2}.plus-l .small{grid-column:2}.plus-l span[aria-hidden]{grid-row:1/3;grid-column:3;font-size:1.4rem;color:var(--muted)}
+/* ---------- Corrections de l'ergonome (Carnet 5.9) ---------- */
+.check:not(.on){border:2px solid var(--run);color:color-mix(in srgb,var(--run) 55%,transparent);font-weight:900}
+.strrow .check:not(.on){border-color:var(--str);color:color-mix(in srgb,var(--str) 55%,transparent)}
+.check.on{color:var(--ink)}
+.aj-tag .aj-quand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aj-note{margin:0;font-size:.86rem;line-height:1.4;color:var(--muted)}
+.effort-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.effort-l .btn{min-height:48px;padding:4px 2px;font-weight:800}
+.effort-l .btn[aria-pressed="true"]{background:var(--c,var(--str));border-color:var(--c,var(--str));color:#1a0f06}
+body.focus .wrap{padding-top:8px}
+.player{gap:8px;padding:12px 14px}
+.player h2{margin:0;font-size:1.25rem;line-height:1.2}
+.player .bigfig{height:160px;max-width:none}
+.player .bigfig>svg{height:100%;width:auto;max-width:100%;margin:0 auto}
+.player .pl-ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.player .pl-ctrl .btn{min-height:46px;padding:4px}
+.player ul{margin:0;padding-left:20px}
+.player .pl-pos{white-space:nowrap}
+.player.fin{gap:8px}
+.player.fin .fin-q{margin:2px 0 0;font-weight:800}
+.player.fin #ssave{width:100%;min-height:50px;font-size:1.05rem}
+.player.fin .fx-scene{margin:0}
+.player.fin .fx-coup-heros .rfig{max-height:110px}
+.tbl td.nw{white-space:nowrap}
+.rfig.horsvue .fj{animation-play-state:paused!important}
+.eb-degat{left:auto;right:-14px;top:-6%}
 </style>
 <style>html,body{margin:0}body{-webkit-text-size-adjust:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -1310,7 +1336,7 @@ document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("t
 document.addEventListener("focusout",()=>{clearTimeout(clavierT);clavierT=setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches||!a.matches("input,textarea"))toParent({t:"carnet-clavier",ouvert:false})},300)});
 /* Mode concentration : pendant une mission, une révision ou une conversation, l'en-tête et les onglets disparaissent.
    « Suivant » ramène en haut de l'EXERCICE, plus en haut de la page. */
-function majFocus(){document.body.classList.toggle("focus",!!ses&&tab==="en")}
+function majFocus(){document.body.classList.toggle("focus",(!!ses&&tab==="en")||(typeof pl!=="undefined"&&!!pl&&tab==="str"))}
 function hautExercice(){requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"auto"}))}
 
 /* ======================================================================
@@ -2332,13 +2358,14 @@ let histoMontre=null;
 function histoHTML(){
   if(!montre?.ok) return "";
   const L=histoMontre;
-  const lignes=!L?'<p class="small muted">Ouvre pour charger tes sorties…</p>':L.err?`<p class="small err">${esc(L.err)}</p>`:!L.length?'<p class="small muted">Aucune sortie sur les 90 derniers jours.</p>'
+  const lignes=!L||L.charge?'<p class="small muted">Chargement de tes sorties…</p>':L.err?`<p class="small err">${esc(L.err)}</p>`:!L.length?'<p class="small muted">Aucune sortie sur les 90 derniers jours.</p>'
     :`<table class="histo"><tr><th>Date</th><th>Sortie</th><th>km</th><th>Durée</th><th>Allure</th><th>FC</th></tr>${L.map(a=>`<tr${a.course?' class="race"':""}><td>${esc(frDate(a.date))}</td><td>${a.course?"🏅 ":""}${esc(a.nom||"Course")}</td><td>${a.km!=null?a.km.toFixed(1).replace(".",","):"–"}</td><td>${a.min!=null?(a.min>=60?Math.floor(a.min/60)+"h"+String(a.min%60).padStart(2,"0"):a.min+"'"):"–"}</td><td class="mono">${a.allure?mmss(a.allure):"–"}</td><td>${a.fc||"–"}</td></tr>`).join("")}</table>
       <p class="small muted">${L.length} sortie${L.length>1?"s":""} · ${L.reduce((t,a)=>t+(a.km||0),0).toFixed(0)} km sur 90 jours</p>`;
-  return `<div class="card"><details id="histo"${L?" open":""}><summary><h2 style="display:inline">⌚ Historique de la montre</h2></summary>${lignes}</details></div>`}
-function bindHisto(){const d=$("#histo");if(!d)return;d.addEventListener("toggle",async()=>{if(!d.open||histoMontre&&!histoMontre.err)return;
-  const t=todayISO();try{histoMontre=await srv("intervals","historique",{oldest:addDays(t,-90),newest:t})}catch(e){histoMontre={err:"Montre : "+errTxt(e)}}
-  if(tab==="run") renderRun()})}
+  return `<div class="card" id="histo"><h3 style="margin-top:0">Toutes tes sorties (90 jours)</h3>${lignes}</div>`}
+function bindHisto(){if(!$("#histo")||runVue!=="montre"||histoMontre&&!histoMontre.err||histoMontre&&histoMontre.charge)return;
+  histoMontre={charge:true};
+  const t=todayISO();srv("intervals","historique",{oldest:addDays(t,-90),newest:t}).then(r=>{histoMontre=Array.isArray(r)?r:[]},e=>{histoMontre={err:"Montre : "+errTxt(e)}})
+    .then(()=>{if(tab==="run"&&runVue==="montre")renderRun()})}
 function weeksPlan(){
   const n=Math.max(6,Math.min(12,state.run.weeks|0||12)); const off=PLAN.length-n; const D=state.run.days;
   const L=lundisPlan(n);
@@ -2428,9 +2455,23 @@ function enteteCourse(){
   const t=todayISO(), W=weeksPlan(); let it=null;
   W.forEach(w=>w.s.forEach(s=>{if(!it&&s.date>=t&&!state.run.logs[s.key])it={s,w}}));
   if(!it)return `<div class="card aj aj-grande" style="--c:var(--run)"><span class="kicker aj-tag"><span>Course</span></span><h2>Plan terminé : bravo !</h2></div>`;
-  const x=texteRun(it.s), quand=it.s.date===t?"aujourd'hui":jourLong(it.s.date)+" "+jourMois(it.s.date);
-  return `<div class="card aj aj-grande" style="--c:var(--run)"><span class="kicker aj-tag"><span>Course · prochaine sortie : ${esc(quand)}</span><span class="aj-min">≈ ${x.min} min</span></span>
-    <h2>${esc(x.t)}</h2><p>${esc(x.p)}</p><p class="small muted" style="margin:4px 0 0">Coche ta séance dans ta semaine ci-dessous${montre?.ok?", ou laisse ta montre le faire":""}.</p></div>`;
+  /* Ergonome (01/12) : « Aujourd'hui · ≈ 50 min » sur une ligne, et la case « C'est fait » ici même (comme sur « Aujourd'hui ») */
+  const x=texteRun(it.s), auj=it.s.date===t, cle="run|"+it.s.key;
+  const quand=auj?"Aujourd'hui":(jourLong(it.s.date)+" "+jourMois(it.s.date)).replace(/^./,c=>c.toUpperCase());
+  const act=!auj?(montre?.ok?'<p class="aj-note">Ta montre la cochera toute seule après la sortie.</p>':"")
+    :ouvertCourse===cle?`<div class="aj-rpe"><span class="small">Comment c'était ?</span><div class="row">${EFFORTS.map(([l,v])=>`<button class="btn sm" data-rpe-run="${v}">${l}</button>`).join("")}</div><button class="btn sm" data-annuler-run>Annuler</button></div>`
+    :`<button class="btn primary big run" data-faite-run>C'est fait</button>${montre?.ok?'<p class="aj-note">Ou laisse ta montre la cocher après la sortie.</p>':""}`;
+  return `<div class="card aj aj-grande" style="--c:var(--run)" data-entete-run="${esc(it.s.key)}"><span class="kicker aj-tag"><span class="aj-quand">${esc(quand)} · ≈ ${x.min} min</span></span>
+    ${noteSansFractions()}<h2>${esc(x.t)}</h2><p>${esc(x.p)}</p><div class="aj-act">${act}</div></div>`;
+}
+/* Sortie de la montre sans fractions qui n'a rien coché (ergonome 01/12) : on le dit, tant que la séance dure de la semaine n'est pas cochée */
+function noteSansFractions(){
+  const G=state.run.garmin||{}, t=todayISO(), mon=mondayOf(t), W=weeksPlan();
+  const d=Object.values(G).filter(v=>typeof v==="string"&&v.startsWith("?")).map(v=>v.slice(1)).filter(d=>d>=mon&&d<=t).sort().pop();
+  if(!d)return "";
+  const q=W.flatMap(w=>w.s).find(s=>s.tag==="Qualité"&&s.date>=mon&&s.date<=addDays(mon,6));
+  if(!q||state.run.logs[q.key])return "";
+  return `<p class="note" style="margin:2px 0">⌚ Sortie du ${DAYS[dowOf(d)].toLowerCase()} reçue, mais sans fractions : coche la séance dure toi-même si tu l'as faite.</p>`;
 }
 function renderRun(){
   const p=$("#p-run"); const P=paces(); const W=weeksPlan(); const wi=curWeekIdx(); const S=strWeeks();
@@ -2453,9 +2494,9 @@ function renderRun(){
     ${epicHTML(EPICS.run,epicDone("run"))}
   </div>
   ${histoHTML()}
-  <div class="card"><details id="allures"${valid?"":" open"}><summary><h2 style="display:inline">⏱ Tes allures</h2>${valid?` <span class="small muted">· EF ${mmss(P.EF)} · 10 km ${mmss(P.AS10)}</span>`:""}</summary>
+  <div class="card"><div id="allures">
     ${valid?`<div class="paces">${Object.keys(zoneTxt).map(k=>`<div class="pace"><span class="small muted">${zoneTxt[k]}</span><b>${mmss(P[k])}/km</b></div>`).join("")}</div>`:'<p class="err">Objectif invalide : écris-le sous la forme 42:00 dans les réglages.</p>'}
-    <p class="small muted">Calculées à partir de ton objectif (${esc(state.run.goal)}). Ton dernier 10 km : ${esc(state.run.ref)}. Si l'endurance te semble dure, ralentis : c'est l'erreur la plus courante.</p></details>
+    <p class="small muted">Calculées à partir de ton objectif (${esc(state.run.goal)}). Ton dernier 10 km : ${esc(state.run.ref)}. Si l'endurance te semble dure, ralentis : c'est l'erreur la plus courante.</p></div>
   </div>
   ${W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
@@ -2463,12 +2504,15 @@ function renderRun(){
     <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wd}/3 ${wd===3?"✦":""}</span></summary>
     ${rows.map(s=>{
       const manque=i===wi&&s.date<todayISO()&&!(s.kind==="str"?s.sl:state.run.logs[s.key]), rat=manque?' <span class="rattr">· à rattraper</span>':"";
-      if(s.kind==="str") return `<div class="sess strrow ${s.date===todayISO()?"today":""}${manque?" manque":""}"><button class="check ${s.sl?"on":""}" data-gostr aria-label="Voir le renfo">${s.sl?"✓":""}</button><div class="detail"><span class="tag">${DAYS[STR_DAY]} · Renfo${rat}</span><div><b>Séance ${esc(s.st.seance)} · ${esc(s.st.phase)}</b> · ${s.st.blocs.length} blocs (${s.st.blocs.map(x=>x.tours).join(" + ")} tours) · ${s.st.list.length} exercices · ~${tlMinutes(s.st)} min</div><div class="small muted">Séance guidée dans l'onglet Renfo</div></div></div>`;
-      const l=state.run.logs[s.key];return `<div class="sess ${s.date===todayISO()?"today":""}${manque?" manque":""}">
-      <button class="check ${l?"on":""}" data-log="${s.key}" aria-label="Marquer comme faite">${l?"✓":""}</button>
-      <div class="detail"><span class="tag">${DAYS[s.dow]} · ${esc(sessLabel(s,w))}${rat}</span><div><b>${esc(s.title)}</b></div>${foeLine(s,w)}<div class="small muted">${esc(s.detail)} <span class="mono">${valid?"· "+mmss(P[s.zone])+"/km":""}</span></div>
-        ${l?`<div class="small">Fait le ${frDate(l.date)}${l.auto?` · ⌚ ${l.km?l.km.toFixed(1).replace(".",",")+" km":""}${l.allure?" à "+mmss(l.allure)+"/km":""}${l.fc?" · "+l.fc+" bpm":""}`:""}${l.rpe?` · effort ${l.rpe}/10`:""}${l.note?` · ${esc(l.note)}`:""}</div>${l.auto&&!l.rpe?`<div class="row"><span class="small muted">Effort ressenti :</span>${[4,6,8,9].map(v=>`<button class="btn sm" data-rpe="${s.key}" data-v="${v}">${v}</button>`).join("")}</div>`:""}${l.story?`<p class="small story">${esc(l.story)}</p>`:`<div><button class="btn sm" data-story="${s.key}">Raconter la séance en légende</button></div>`}`:""}
-        ${openLog===s.key?`<div class="grid2" style="margin-top:8px"><label>Date<input type="date" id="ld" value="${todayISO()}"></label><label>Effort ressenti (1–10)<input type="number" id="lr" min="1" max="10" value="6"></label><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
+      if(s.kind==="str") return `<div class="sess strrow ${s.date===todayISO()?"today":""}${manque?" manque":""}"><button class="check ${s.sl?"on":""}" data-gostr aria-label="Voir le renfo">✓</button><div class="detail"><span class="tag">${DAYS[STR_DAY]} · Renfo${rat}</span><div><b>Séance ${esc(s.st.seance)} · ${esc(s.st.phase)}</b> · ${s.st.list.length} exercices · ~${tlMinutes(s.st)} min</div><div class="small muted">Séance guidée dans l'onglet Renfo</div></div></div>`;
+      const l=state.run.logs[s.key], x=texteRun(s), dure=s.tag==="Qualité";
+      /* Ergonome (01/12) : les mêmes mots que la carte du jour (« Mercredi · Séance dure », « Lundi · Sortie facile : 45 min ») */
+      const court=dure?"Séance dure":x.t.replace(/ \+ \d+ accélérations$/,""), corps=dure?x.t.replace(/^Séance dure : /,""):"";
+      return `<div class="sess ${s.date===todayISO()?"today":""}${manque?" manque":""}">
+      <button class="check ${l?"on":""}" data-log="${s.key}" aria-label="${l?"Faite":"Marquer comme faite"}">✓</button>
+      <div class="detail"><span class="tag">${DAYS[s.dow]} · ${esc(court)}${rat}</span>${corps?`<div><b>${esc(corps)}</b></div>`:""}${foeLine(s,w)}<div class="small muted">${esc(x.p)}</div>
+        ${l?`<div class="small">Fait le ${frDate(l.date)}${l.auto?` · ⌚ ${l.km?l.km.toFixed(1).replace(".",",")+" km":""}${l.allure?" à "+mmss(l.allure)+"/km":""}${l.fc?" · "+l.fc+" bpm":""}`:""}${l.rpe?` · effort ${effortMot(l.rpe)}`:""}${l.note?` · ${esc(l.note)}`:""}</div>${l.auto&&!l.rpe?`<span class="small muted">Comment c'était ?</span><div style="--c:var(--run)">${effortBtns("data-rpe",null).replace(/data-rpe="/g,`data-rpe="${s.key}" data-v="`)}</div>`:""}${l.story?`<p class="small story">${esc(l.story)}</p>`:`<div><button class="btn sm" data-story="${s.key}">Raconter la séance en légende</button></div>`}`:""}
+        ${openLog===s.key?`<div class="grid2" style="margin-top:8px;--c:var(--run)"><label>Date<input type="date" id="ld" value="${todayISO()}"></label><span class="small" style="grid-column:1/-1">Comment c'était ?</span><div style="grid-column:1/-1">${effortBtns("data-lr",null)}</div><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
       </div></div>`}).join("")}
   </details>`}).join("")}`;
   p.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{const k=b.dataset.log;if(state.run.logs[k]){if(!confirm(DECOCHER))return;decocher(state.run,k);save();renderAll()}else{openLog=k;renderRun()}});
@@ -2489,9 +2533,15 @@ Intègre les vrais détails de sa note (temps, météo, sensations) dans le réc
       (state.run.logs[k]||l).story=text.trim(); save(); renderRun();
     }catch(e){b.disabled=false;b.textContent="Raconter la séance en légende";toast(sampleErr(e.code))}
   });
-  if(openLog&&$("#lok")){$("#lok").onclick=()=>{state.run.logs[openLog]={date:$("#ld").value||todayISO(),rpe:+$("#lr").value||null,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
-  rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.querySelector("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
-    [["plan","🗺","Plan et voyage","12 semaines, boss, décaler"],["allures","⏱","Mes allures","Tes vitesses par séance"],["montre","⌚","Montre et bilans","Sorties reçues, bilans"]], enteteCourse(), "Course");
+  let lr=null;p.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{lr=+b.dataset.lr;p.querySelectorAll("[data-lr]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  if(openLog&&$("#lok")){$("#lok").onclick=()=>{state.run.logs[openLog]={date:$("#ld").value||todayISO(),rpe:lr,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
+  rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.matches("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
+    [["plan","🗺","Plan et voyage",`${W.length} semaines, boss, décaler`],["allures","⏱","Mes allures","Tes vitesses par séance"],["montre","⌚","Montre et bilans","Sorties reçues, bilans"]], enteteCourse(), "Course");
+  const ent=p.querySelector("[data-entete-run]");
+  if(ent){let sx=null;W.forEach(w=>w.s.forEach(s=>{if(s.key===ent.dataset.enteteRun)sx=s}));const it={k:"run",key:"run|"+sx.key,s:sx};
+    ent.querySelector("[data-faite-run]")&&(ent.querySelector("[data-faite-run]").onclick=()=>{ouvertCourse=it.key;renderRun()});
+    ent.querySelector("[data-annuler-run]")&&(ent.querySelector("[data-annuler-run]").onclick=()=>{ouvertCourse=null;renderRun()});
+    ent.querySelectorAll("[data-rpe-run]").forEach(b=>b.onclick=()=>marquer(it,+b.dataset.rpeRun))}
 }
 
 /* ======================================================================
@@ -2542,7 +2592,7 @@ const EX={
 };
  /* Exercices des séances de renfo du coureur (format Campus) */
 Object.assign(EX,{
- stepup:{name:"Reverse step-up",cues:["Pied d'appui sur une marche ou un banc","Descends l'autre pied en arrière, lentement","Remonte en poussant dans le talon du pied d'appui","Fais toutes les reps d'une jambe, puis l'autre"],period:3.2,sides:true,
+ stepup:{name:"Montée de marche arrière",cues:["Pied d'appui sur une marche ou un banc","Descends l'autre pied en arrière, lentement","Remonte en poussant dans le talon du pied d'appui","Fais toutes les reps d'une jambe, puis l'autre"],period:3.2,sides:true,
   A:{...STAND,p:[100,80],k:[112,104],f:[118,128],t:[127,130],k2:[96,112],f2:[96,140],t2:[105,143]},
   B:{h:[100,40],n:[100,54],p:[100,98],k:[112,118],f:[118,128],t:[127,130],k2:[86,124],f2:[74,146],t2:[82,150],e:[104,78],w:[108,100]}},
  legcurl:{name:"Flexion de genou",ventre:true,cues:["Allongé sur le ventre, élastique aux chevilles","Ramène les talons vers les fesses","Redescends lentement, sans cambrer"],period:2.6,
@@ -2560,7 +2610,7 @@ Object.assign(EX,{
  mollet_stat:{name:"Mollet statique",cues:["Sur la pointe des pieds, le plus haut possible","Tiens la position sans redescendre","Garde le corps droit"],period:3,iso:true,
   A:{h:[100,19],n:[100,33],p:[100,78],k:[100,109],f:[103,139],t:[112,149],e:[103,56],w:[106,80]},
   B:{h:[100,19],n:[100,33],p:[100,78],k:[100,109],f:[103,139],t:[112,149],e:[103,56],w:[106,80]}},
- sissy:{name:"Sissy squat",cues:["Tiens-toi à un support","Monte sur la pointe et avance les genoux en penchant le buste en arrière","Descends lentement, remonte en contrôle"],period:3.4,
+ sissy:{name:"Squat sur la pointe",cues:["Tiens-toi à un support","Monte sur la pointe et avance les genoux en penchant le buste en arrière","Descends lentement, remonte en contrôle"],period:3.4,
   A:{...STAND},
   B:{h:[88,58],n:[91,71],p:[108,112],k:[132,124],f:[112,144],t:[121,149],e:[98,90],w:[106,104]}},
  mollet_exc:{name:"Extension mollet excentrique",cues:["Monte sur deux pieds","Redescends sur UNE jambe, très lentement (4 s)","Remonte à deux pieds, puis recommence"],period:4.2,
@@ -2699,7 +2749,7 @@ function buildTimeline(P){
   const tl=[{kind:"warm",ex:"warm",dur:120}];
   P.blocs.forEach((b,bi)=>{
     for(let r=1;r<=b.tours;r++) b.exos.forEach((x,j)=>{
-      tl.push({kind:"work",ex:x.id,dur:x.s||null,reps:x.r||null,effort:x.e,round:r,tours:b.tours,bloc:bi+1,nbBlocs:P.blocs.length});
+      tl.push({kind:"work",ex:x.id,dur:x.s||null,reps:x.r||null,effort:x.e,round:r,tours:b.tours,bloc:bi+1,nbBlocs:P.blocs.length,idx:j+1,nbEx:b.exos.length});
       const lastEx=j===b.exos.length-1, lastTour=r===b.tours, lastBloc=bi===P.blocs.length-1;
       if(lastEx&&lastTour&&lastBloc) return;
       const next=lastEx?(lastTour?P.blocs[bi+1].exos[0]:b.exos[0]):b.exos[j+1];
@@ -2753,64 +2803,87 @@ function plStep(){
   if(left<=0){ if(pl.i+1<pl.tl.length) enterInterval(pl.i+1); else {pl.done=true;beep(988,0.6);speakFr("Séance terminée. Le marteau retombe, bravo");releasePlayer();renderStr()} }
 }
 function releasePlayer(){clearInterval(plTick);try{wake?.release()}catch(e){}wake=null}
+/* Effort ressenti en mots (comme sur « Aujourd'hui ») : Facile 3, Moyen 5, Dur 7, Très dur 9 */
+const EFFORTS=[["Facile",3],["Moyen",5],["Dur",7],["Très dur",9]];
+const effortMot=v=>v?(v<=4?"facile":v<=6?"moyen":v<=8?"dur":"très dur"):""; // anciens chiffres 4/6/8/9 et nouveaux 3/5/7/9
+function effortBtns(attr,choisi){return `<div class="effort-l">${EFFORTS.map(([l,v])=>`<button class="btn" ${attr}="${v}" aria-pressed="${choisi===v}">${l}</button>`).join("")}</div>`}
 function renderPlayer(p){
+  majFocus();
   if(pl.done){
     const min=Math.max(1,Math.round((Date.now()-pl.startedAt)/60000));
-    p.innerHTML=`<div class="player"><h2>Le marteau retombe</h2><p>${min} min · séance ${esc(pl.W.seance)} · ${esc(pl.W.phase)}. La Gargouille vacille.</p><p class="small muted">Enregistre la séance : le coup porte, ta pièce d'armure est forgée et ta quête de renfo est validée dans la Compagnie.</p>
-      <label>Effort ressenti (1–10)<input type="number" id="srpe" min="1" max="10" value="6"></label>
-      <div class="row"><button class="btn primary str" id="ssave">Enregistrer</button><button class="btn" id="sdrop">Ne pas enregistrer</button></div></div>`;
-    $("#ssave").onclick=()=>{state.str.logs[pl.W.key]={date:todayISO(),rpe:+$("#srpe").value||null,min,at:Date.now()};pl=null;save();renderAll()};
-    $("#sdrop").onclick=()=>{pl=null;renderAll()};
+    /* Ergonome (01/12) : à 360 × 640, « Enregistrer » était sous l'écran. Effort en 4 mots, puis Enregistrer pleine largeur, en haut. */
+    p.innerHTML=`<div class="player fin"><h2>Le marteau retombe</h2><p class="small muted" style="margin:0">${min} min · séance ${esc(pl.W.seance)} · ${esc(pl.W.phase)}</p>
+      <p class="fin-q">Comment c'était ?</p>${effortBtns("data-effort-str",pl.rpe||null)}
+      <button class="btn primary str" id="ssave">Enregistrer</button>
+      <p class="small muted" style="margin:0">Enregistre : le coup porte sur la Gargouille, ta pièce d'armure est forgée et ta quête de renfo est validée dans la Compagnie.</p>
+      <div class="fin-scene"></div>
+      <button class="lien" id="sdrop">Ne pas enregistrer</button></div>`;
+    p.querySelectorAll("[data-effort-str]").forEach(b=>b.onclick=()=>{pl.rpe=+b.dataset.effortStr;p.querySelectorAll("[data-effort-str]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    $("#ssave").onclick=()=>{state.str.logs[pl.W.key]={date:todayISO(),rpe:pl.rpe||null,min,at:Date.now()};pl=null;majFocus();save();renderAll()};
+    $("#sdrop").onclick=()=>{pl=null;majFocus();renderAll()};
     return;
   }
-  const it=pl.tl[pl.i], X=EX[it.ex], works=pl.tl.filter(x=>x.kind==="work").length, doneW=pl.tl.slice(0,pl.i).filter(x=>x.kind==="work").length;
-  const phase=it.kind==="warm"?"Échauffement":it.kind==="work"?`Bloc ${it.bloc}/${it.nbBlocs} · tour ${it.round}/${it.tours} · effort ${it.effort||"intense"}`:it.blocBreak?"Récupération avant le bloc suivant":it.roundBreak?"Récupération entre deux tours":"Prends place à l'enclume";
+  const it=pl.tl[pl.i], X=EX[it.ex];
+  /* Ergonome (01/12) : « Tour 1/4 · exercice 1/4 » plutôt que « 0/28 exercices » ; en récupération, la position de l'exercice qui vient */
+  const suiv=it.kind==="rest"?pl.tl.slice(pl.i+1).find(x=>x.kind==="work"):null, ref=it.kind==="work"?it:suiv;
+  const pos=ref?`Tour ${ref.round}/${ref.tours} · exercice ${ref.idx}/${ref.nbEx}`:"";
+  const phase=it.kind==="warm"?"Échauffement":it.kind==="work"?`Bloc ${it.bloc}/${it.nbBlocs} · effort ${it.effort||"intense"}`:it.blocBreak?"Récup · bloc suivant":it.roundBreak?"Récup · tour suivant":"Place-toi";
+  const ctrl=`<div class="pl-ctrl"><button class="btn${it.dur?" primary str":""}" id="plPause">${pl.paused?"Reprendre":"Pause"}</button><button class="btn" id="plSkip">Passer</button><button class="btn" id="plStop">Arrêter</button></div>`;
   p.innerHTML=`<div class="player">
-    <div class="row" style="justify-content:space-between"><span class="phase ${it.kind==="rest"?"rest":"work"}">${phase}</span><span class="small muted mono">${doneW}/${works} exercices</span></div>
-    ${it.kind==="rest"?`<span class="small muted">Ensuite :</span>`:""}
-    <h2>${esc(X.name)}${X.sides&&it.kind==="work"&&it.dur?' <span class="pill neutral">change de côté à mi-temps</span>':""}</h2>
+    <div class="row" style="justify-content:space-between;gap:4px 8px"><span class="phase ${it.kind==="rest"?"rest":"work"}">${phase}</span><span class="small muted mono pl-pos">${pos}</span></div>
+    <h2>${it.kind==="rest"?'<span class="small muted" style="font-family:var(--body)">Ensuite : </span>':""}${esc(X.name)}${X.sides&&it.kind==="work"&&it.dur?' <span class="pill neutral">change de côté à mi-temps</span>':""}</h2>
     <div class="figbox bigfig">${figSVG(it.ex,pl.paused?"paused":"")}</div>
-    ${it.dur?`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="count" id="plCount">${mmss(Math.ceil(plLeft()/1000))}</span><div class="bar str" style="max-width:60%"><i id="plBar"></i></div></div>`
-      :`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="count">${it.reps} rép.</span><span class="small muted">${X.sides?"par jambe · ":""}à ton rythme</span></div><button class="btn primary str" id="plDone" style="width:100%;padding:16px">✓ Fait</button>`}
-    <ul class="small">${X.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
-    <div class="row"><button class="btn primary str" id="plPause">${pl.paused?"Reprendre":"Pause"}</button><button class="btn" id="plSkip">Passer</button><button class="btn" id="plStop">Arrêter</button></div>
+    ${it.dur?`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="count" id="plCount">${mmss(Math.ceil(plLeft()/1000))}</span><div class="bar str" style="max-width:60%"><i id="plBar"></i></div></div>${ctrl}`
+      :`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="count">${it.reps} rép.</span><span class="small muted">${X.sides?"par jambe · ":""}à ton rythme</span></div><button class="btn primary str" id="plDone" style="width:100%;min-height:50px">✓ Fait</button>${ctrl}`}
     ${pl.confirmStop?`<div class="note row" style="justify-content:space-between">Arrêter la séance ? Elle ne sera pas enregistrée.<span class="row"><button class="btn sm" id="plStopYes">Arrêter</button><button class="btn sm" id="plStopNo">Continuer</button></span></div>`:""}
+    <ul class="small">${X.cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>
   </div>`;
   $("#plDone")?.addEventListener("click",()=>{beep(880,0.15);if(pl.i+1<pl.tl.length)enterInterval(pl.i+1);else{pl.done=true;releasePlayer();renderStr()}});
   $("#plPause").onclick=()=>{if(pl.paused){pl.paused=false;pl.endAt=Date.now()+pl.remaining}else{pl.remaining=plLeft();pl.paused=true;stopTTS()}renderStr()};
   $("#plSkip").onclick=()=>{if(pl.i+1<pl.tl.length){pl.paused=false;enterInterval(pl.i+1)}else{pl.done=true;releasePlayer();renderStr()}};
   $("#plStop").onclick=()=>{pl.confirmStop=true;renderStr()};
-  if(pl.confirmStop){$("#plStopYes").onclick=()=>{releasePlayer();stopTTS();pl=null;renderAll()};$("#plStopNo").onclick=()=>{pl.confirmStop=false;renderStr()}}
+  if(pl.confirmStop){$("#plStopYes").onclick=()=>{releasePlayer();stopTTS();pl=null;majFocus();renderAll()};$("#plStopNo").onclick=()=>{pl.confirmStop=false;renderStr()}}
+}
+/* Dessins du manuel et de la séance hors de l'écran : animation figée (batterie ; ergonome 01/12) */
+let figObs=null;
+function observerFigs(p){
+  if(!("IntersectionObserver" in window))return;
+  figObs=figObs||new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle("horsvue",!e.isIntersecting)),{rootMargin:"40px"});
+  p.querySelectorAll("svg.rfig").forEach(svg=>{svg.classList.add("horsvue");figObs.observe(svg)});
+}
+/* Carte d'accueil du Renfo : la même que celle de la Course (quand · durée, la séance, un bouton) */
+function enteteRenfo(cur,wi,S,log){
+  const t=todayISO(), D=detailIt({k:"str",x:cur}), rat=!log&&wi>=0&&wi<S.length&&cur.date<t;
+  const quand=cur.date===t?"Aujourd'hui":(jourLong(cur.date)+" "+jourMois(cur.date)).replace(/^./,c=>c.toUpperCase());
+  const btns=log?`<span class="pill ok" style="justify-self:start">✓ Faite le ${frDate(log.date)}</span><button class="lien" id="smark">Annuler la validation</button>`
+    :`<button class="btn primary big str" id="sgo">Commencer (guidé)</button><button class="lien" id="smark">Déjà faite</button>`;
+  return `<div class="card aj aj-grande${log?" aj-fait":""}" style="--c:var(--str)"><span class="kicker aj-tag"><span class="aj-quand">${esc(quand)}${rat?" · à rattraper":""}${wi<0?" · à venir":""} · ≈ ${D.min} min</span></span>
+    <h2>${esc(D.t)}</h2><p>${cur.blocs.length} blocs en circuit, annoncés à voix haute : monte le son et pose le téléphone face à toi. Matériel : haltères, élastique, une marche.</p>
+    <div class="aj-act">${btns}</div></div>`;
 }
 function renderStr(){
   const p=$("#p-str");
   if(pl) return renderPlayer(p);
+  majFocus();
   const {S,wi,cur}=strCurrent(); const log=state.str.logs[cur.key];
+  const jour=DAYS[STR_DAY].toLowerCase();
   p.innerHTML=`
   ${forgeCard(S)}
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <div class="gap" style="gap:4px"><span class="small muted">${DAYS[STR_DAY]} ${jourMois(cur.date)} · semaine ${cur.n}${wi<0?" (à venir)":""}</span><h2>Séance ${cur.seance} · ${esc(cur.phase)}${cur.light?" · allégée":""}</h2>
-      <span class="muted">${cur.blocs.length} blocs en circuit · récup 1 min 30 entre les tours · ~${tlMinutes(cur)} min avec l'échauffement</span>
-      <span class="small muted">Matériel : haltères, élastique, une marche</span></div>
-      ${log?`<span class="pill ok">Faite le ${frDate(log.date)}</span>`:wi>=0&&wi<S.length&&cur.date<todayISO()?'<span class="pill bad">À rattraper</span>':""}
-    </div>
-    <div class="row"><button class="btn primary str" id="sgo">Commencer (guidé)</button><button class="btn" id="smark">${log?"Annuler la validation":"Marquer comme faite"}</button></div>
-    <p class="small muted">Le minuteur enchaîne les exercices et les annonce à voix haute : monte le son et pose le téléphone face à toi.</p>
-  </div>
-  ${cur.blocs.map((b,bi)=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>Bloc ${bi+1}</h3><span class="pill neutral">${b.tours} tours</span></div>
+  ${enteteRenfo(cur,wi,S,log)}
+  ${cur.blocs.map((b,bi)=>`<div class="card seance-bloc"><div class="row" style="justify-content:space-between"><h3>Bloc ${bi+1}</h3><span class="pill neutral">${b.tours} tours</span></div>
     <div class="exgrid">${b.exos.map(x=>`<div class="ex"><div class="figbox">${figSVG(x.id)}</div><b>${esc(EX[x.id].name)}</b><span class="small"><b>${doseTxt(x)}</b> · effort ${esc(x.e)}</span><ul class="small muted">${EX[x.id].cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div></div>`).join("")}
-  <div class="card"><h3>Calendrier de la forge</h3>
+  <div class="card calendrier">
     <div class="tbl"><table><thead><tr><th>Sem.</th><th>Date</th><th>Phase</th><th>Séance</th><th></th></tr></thead><tbody>
-    ${S.map((w,i)=>`<tr class="${i===wi?"cur":""}"><td class="mono">${w.n}</td><td>${jourMois(w.date)}</td><td>${esc(w.phase)}${w.light?" (allégée)":""}</td><td class="mono">${w.seance} · ${w.blocs.map(b=>b.tours).join("+")} tours</td><td>${state.str.logs[w.key]?'<span class="pill ok">fait</span>':""}</td></tr>`).join("")}
+    ${S.map((w,i)=>`<tr class="${i===wi?"cur":""}"><td class="mono">${w.n}</td><td class="nw">${jourMois(w.date)}</td><td>${esc(w.phase)}${w.light?" (allégée)":""}</td><td class="mono nw">${w.seance} · ${w.blocs.map(b=>b.tours).join("+")}</td><td>${state.str.logs[w.key]?'<span class="pill ok">fait</span>':""}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="small muted">Le renfo se fait le jeudi, au lendemain de la séance dure : les jours d'effort restent groupés, et la sortie longue du samedi arrive après 48 h de récupération.</p>
+    <p class="small muted">« A · 3+2 » : séance A, 3 tours du bloc 1 puis 2 tours du bloc 2. Le renfo se fait le ${jour}, au lendemain de la séance dure : les jours d'effort restent groupés, et la sortie longue du samedi arrive après 48 h de récupération.</p>
   </div>
-  <details class="card"><summary>Le manuel du forgeron : tous les exercices</summary><div class="exgrid" style="margin-top:10px">${Object.keys(EX).map(id=>`<div class="ex"><div class="figbox">${figSVG(id)}</div><b>${esc(EX[id].name)}</b><ul class="small muted">${EX[id].cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div></details>`;
-  $("#sgo").onclick=()=>startPlayer(cur);
-  rangerVues(p, strVue, "str", b=>b.querySelector("#sgo")?"accueil":/^\s*Bloc \d/.test(b.textContent)?"seance":b.classList.contains("forge")||/Progression du renfo|forge du Veilleur/i.test(b.textContent.slice(0,40))?"forge":/Calendrier de la forge/.test(b.textContent.slice(0,40))?"calendrier":/manuel/i.test(b.textContent.slice(0,40))?"manuel":"seance",
-    [["seance","🧩","Les exercices","La séance pas à pas"],["calendrier","📅","Calendrier","Les 12 semaines"],["manuel","📖","Manuel","Tous les exercices"],["forge","🛡","La forge","Armurerie et boss"]], "", "Renfo");
+  <div class="card manuel"><div class="exgrid">${Object.keys(EX).map(id=>`<div class="ex"><div class="figbox">${figSVG(id)}</div><b>${esc(EX[id].name)}</b><ul class="small muted">${EX[id].cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
+  $("#sgo")&&($("#sgo").onclick=()=>startPlayer(cur));
+  rangerVues(p, strVue, "str", b=>b.querySelector("#sgo,#smark")?"accueil":b.classList.contains("seance-bloc")?"seance":b.classList.contains("forge")||/Progression du renfo|forge du Veilleur/i.test(b.textContent.slice(0,40))?"forge":b.classList.contains("calendrier")?"calendrier":b.classList.contains("manuel")?"manuel":"seance",
+    [["seance","🧩","Voir la séance",`Les ${cur.list.length} exercices de ${jour}`],["calendrier","🗓","Calendrier",`Les ${S.length} semaines`],["manuel","📖","Manuel","Tous les exercices"],["forge","🛡","La forge","Armurerie et boss"]], "", "Renfo");
   $("#smark").onclick=()=>{if(log){if(!confirm(DECOCHER))return;decocher(state.str,cur.key)}else state.str.logs[cur.key]={date:todayISO(),rpe:null,min:tlMinutes(cur),at:Date.now()};save();renderAll()};
+  observerFigs(p);
 }
 
 /* ======================================================================
@@ -2862,16 +2935,19 @@ async function synchroMontre(){
   if(!W.length) return;
   const debut=W[0].monday>addDays(t,-21)?W[0].monday:addDays(t,-21);
   let acts=[]; try{acts=await srv("intervals","activites",{oldest:debut,newest:t,connus:Object.keys(state.run.garmin||{})})}catch(e){setSync("Montre : "+errTxt(e));return}
-  state.run.garmin=state.run.garmin||{}; let n=0;
+  state.run.garmin=state.run.garmin||{}; let n=0, sansFr=null;
   acts.filter(a=>/run/i.test(a.type||"")&&!state.run.garmin[a.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
     const w=W.find(w=>a.date>=w.monday&&a.date<=addDays(w.monday,6)); if(!w) return;
-    const libres=w.s.filter(s=>!state.run.logs[s.key]&&(a.travail||s.tag!=="Qualité")); // sans fractions, une sortie ne coche jamais la séance dure (25/11)
-    const s=libres.find(s=>s.date===a.date)||libres.sort((x,y)=>Math.abs(daysBetween(x.date,a.date))-Math.abs(daysBetween(y.date,a.date)))[0];
-    if(!s) return;
+    /* Sans fractions (25/11, ergonome 01/12) : jamais la séance dure, jamais une séance à venir ; seulement une sortie facile
+       du même jour ou d'un jour passé (le 10 km : le jour même). Sinon on le dit, et c'est à toi de cocher. */
+    const libres=w.s.filter(s=>!state.run.logs[s.key]&&(a.travail||(s.tag==="Course"?s.date===a.date:s.tag!=="Qualité"&&s.date<=a.date)));
+    const s=libres.find(s=>s.date===a.date)||libres.sort((x,y)=>a.travail?Math.abs(daysBetween(x.date,a.date))-Math.abs(daysBetween(y.date,a.date)):(x.date<y.date?1:-1))[0];
+    if(!s){if(!a.travail&&w.s.some(s=>s.tag==="Qualité"&&!state.run.logs[s.key])){state.run.garmin[a.id]="?"+a.date;sansFr=a.date}return}
     state.run.logs[s.key]={date:a.date,rpe:a.rpe||null,note:"",auto:true,km:a.km,min:a.min,allure:a.allure,fc:a.fc,id:a.id,travail:a.travail||null,at:Date.now()};
     state.run.garmin[a.id]=s.key; n++;
   });
   if(n){save();renderAll();toast(`${n} sortie${n>1?"s":""} récupérée${n>1?"s":""} de ta montre`)}
+  if(sansFr){if(!n){save();renderAll()}toast(`⌚ Sortie du ${DAYS[dowOf(sansFr)].toLowerCase()} reçue, mais sans fractions : coche la séance dure toi-même si tu l'as faite.`)}
   await adapterPlan();
 }
 /* Adaptation : une fois par semaine terminée. Règles prudentes, ±1 % d'allure au plus par semaine, ±5 % au total. */
@@ -3142,7 +3218,7 @@ function renderAuj(){
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
   let prochain="";
   if(!A.length&&!R.length){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
-  p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>
+  p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
   ${principal?carteIt(principal,true):`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
@@ -3232,7 +3308,9 @@ function renderPlus(){
 let tab="auj", lastTab="auj";
 /* Bouton maison : revient à l'app de la Compagnie (onglet Quêtes) ; ouvert seul, le Carnet mène à l'app */
 document.getElementById("maison").onclick=()=>{try{if(window.parent!==window){window.parent.postMessage({t:"compagnie-retour"},"*");return}}catch(e){}location.href="./"};
-function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();$("#gear").setAttribute("aria-pressed",t==="set");tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
+  /* Ergonome (01/12) : Course et Renfo s'ouvrent toujours sur leur accueil (les portes, elles, ne passent pas par setTab) */
+  if(t==="run"&&runVue){runVue="";renderRun()} if(t==="str"&&strVue){strVue="";if(!pl)renderStr()}$("#gear").setAttribute("aria-pressed",t==="set");tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   const grp=t==="auj"||t==="prog"?t:"plus";document.querySelectorAll(".nav3 button").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===grp?"page":"false"));
   ["auj","prog","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);try{localStorage.setItem("quetes-tab",t)}catch(e){}}
 document.querySelectorAll(".nav3 button").forEach(b=>b.onclick=()=>setTab(b.dataset.nav));
@@ -3616,8 +3694,7 @@ function sceneCoup(){const g=(typeof window.bossSvg==="function"?window.bossSvg:
   return `<div class="fx-scene"><div class="fx-coup-heros" aria-hidden="true">${figSVG2("coup")}</div>
     <div class="fx-coup-garg" aria-hidden="true"><div class="fx-coup-bouge">${garg}</div><svg class="fx-coup-fis" viewBox="0 0 120 130"><path d="M62 30 L56 46 L64 56 L55 72 L61 84"/><path class="l" d="M62 30 L56 46 L64 56 L55 72 L61 84"/></svg>
       <svg class="fx-coup-eclat" viewBox="0 0 120 130"><path d="M30 64 L54 58 L32 52 L50 44" /><path d="M24 80 L50 68"/></svg>
-      ${[0,1,2,3,4].map(i=>`<i class="fx-pierre p${i}"></i>`).join("")}<b class="fx-coup-pv">−1 PV</b></div></div>
-    <p class="fx-invite small">Enregistre pour porter le coup</p>`}
+      ${[0,1,2,3,4].map(i=>`<i class="fx-pierre p${i}"></i>`).join("")}<b class="fx-coup-pv">−1 PV</b></div></div>`}
 /* Le coup ne compte qu'enregistré : le héros attend marteau levé ; « Enregistrer » joue la frappe (≈1 s), puis enregistre.
    Mode calme : enregistrement immédiat (la carte de la Gargouille montre ensuite le coup reçu). */
 function armerCoup(pv){const b=pv.querySelector("#ssave"),sc=pv.querySelector(".fx-scene");if(!b||!sc||b._fx)return;b._fx=1;
@@ -3630,7 +3707,7 @@ function armerCoup(pv){const b=pv.querySelector("#ssave"),sc=pv.querySelector(".
 if(typeof renderPlayer==="function"){const _rp=renderPlayer;
   renderPlayer=function(p){const neuf=pl&&!pl.done&&pl._vu!==pl.i, fin=pl&&pl.done&&!pl._finVu;_rp.apply(this,arguments);
     const pv=p.querySelector(".player");if(!pv)return;
-    if(pl&&pl.done){const h=pv.querySelector("h2");if(h&&!pv.querySelector(".fx-scene"))h.insertAdjacentHTML("afterend",sceneCoup());armerCoup(pv);if(fin){pl._finVu=1;pv.classList.add("fx-fin")}return}
+    if(pl&&pl.done){const h=pv.querySelector(".fin-scene")||pv.querySelector("h2");if(h&&!pv.querySelector(".fx-scene"))h.insertAdjacentHTML(h.classList.contains("fin-scene")?"beforeend":"afterend",sceneCoup());armerCoup(pv);if(fin){pl._finVu=1;pv.classList.add("fx-fin")}return}
     const it=pl.tl[pl.i];pv.classList.toggle("fx-repos",it.kind==="rest");
     if(neuf){pl._vu=pl.i;pv.classList.add("fx-entre");pouls(pv.querySelector(".count"),false)}}}
 if(typeof plStep==="function"){const _ps=plStep;
