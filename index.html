@@ -2546,6 +2546,68 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .bf-coup::after { content: ''; position: absolute; inset: -5px 0; }
 .ph-c { padding: 8px 6px 7px; } @media (max-width: 380px) { .pt-nom small { display: none; } }
 .capa .lv, .evo .lv, .lv { white-space: nowrap; }
+
+/* Grimoire (sous-onglet de Quêtes, Théo 01/12/2026) : Journal de l'XP, Mes quêtes, règles en 4 lignes ; aucune animation */
+.grim-doux { margin-top: 8px; }
+.jx { padding: 12px 14px; } .jx-att { margin: 4px 0; font-size: 13px; }
+.jx-t { font-size: 14px; } .jx-t b { color: var(--gold); white-space: nowrap; }
+.jx-bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, transparent); margin: 7px 0 4px; overflow: hidden; }
+.jx-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--xp2)); }
+.jx-plus { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 2px; font-size: 12px; }
+.jx-pl { color: var(--muted); } .jx-x { padding: 3px 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; } .jx-x b { color: var(--gold); } .jx-x.moins b { color: var(--muted); }
+.jx-fil { list-style: none; margin: 10px 0 0; padding: 0; } .jx-fil li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.jx-fil .jx-q strong { color: var(--gold); white-space: nowrap; } .jx-fil small { display: block; color: var(--muted); font-size: 12px; }
+.jx-voir { min-height: 40px; padding: 8px 0; font-size: 13px; }
+.jx-sem { margin-top: 10px; } .jx-cols { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 92px; padding-bottom: 16px; }
+.jx-c { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; } .jx-c small { font-size: 10px; color: var(--muted); margin-top: 2px; height: 14px; }
+.jx-col { flex: 1; width: 100%; max-width: 26px; display: flex; flex-direction: column; justify-content: flex-end; }
+.jx-col i { display: block; width: 100%; } .jx-col i.q { background: var(--gold); border-radius: 0 0 3px 3px; } .jx-col i.e { background: color-mix(in srgb, var(--gold) 35%, var(--card)); border-radius: 3px 3px 0 0; }
+.jx-ligne { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--text) 55%, transparent); margin-bottom: 16px; pointer-events: none; }
+.jx-ligne em { position: absolute; right: 0; top: -15px; font: 600 10px var(--f-texte); font-style: normal; color: var(--muted); }
+.jx-leg { display: flex; gap: 14px; font-size: 11px; color: var(--muted); } .jx-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.jx-leg i.q { background: var(--gold); } .jx-leg i.e { background: color-mix(in srgb, var(--gold) 35%, var(--card)); }
+.grim-prop { background: color-mix(in srgb, var(--gold) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.grim-prop.bas { background: color-mix(in srgb, #5fae6e 9%, var(--panel)); border-color: color-mix(in srgb, #5fae6e 45%, var(--line)); }
+.grim-prop p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; } .grim-bt { display: flex; flex-wrap: wrap; gap: 8px; } .grim-bt .btn { flex: 1 1 140px; }
+.grim-prevu { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px dashed var(--line); margin-bottom: 8px; }
+.grim-mod { min-height: 48px; font-size: 15px; }
+.grim-regles { margin: 0; padding: 10px 14px 10px 32px; } .grim-regles li { font-size: 13px; line-height: 1.45; padding: 4px 0; }
+.grim-livret, .grim-lien { min-height: 40px; padding: 8px 0; font-size: 13px; display: inline-block; }
+.grim-ed .ge-titre { margin: 2px 0 4px; font: 800 22px var(--f-titre); font-style: italic; text-transform: uppercase; }
+.ge-chap { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.ge-res { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; } .ge-res b { color: var(--gold); }
+.ge-liste { display: grid; gap: 8px; margin-bottom: 10px; }
+.ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause { opacity: .8; }
+.ge-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ge-ic { font-size: 22px; flex: none; } .ge-t { flex: 1; min-width: 0; } .ge-t b { display: block; font-size: 14.5px; overflow-wrap: anywhere; } .ge-t small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ge-t small.ge-av { color: var(--gold); } .ge-b > i { font-style: normal; color: var(--muted); font-size: 20px; flex: none; }
+.ge-prevu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 8px 44px; font-size: 12.5px; border-top: 1px dashed var(--line); }
+.ge-prevu span { min-width: 0; overflow-wrap: anywhere; } .ge-prevu .btn { flex: none; }
+.ge-note { font-size: 12px; margin: 6px 0 0; }
+.ge-hist { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; }
+.ge-hist summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 13.5px var(--f-texte); list-style: none; } .ge-hist summary::-webkit-details-marker { display: none; }
+.ge-hist ul { list-style: none; margin: 0; padding: 0 0 8px; } .ge-hist li { font-size: 12.5px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .ge-hist li small { display: block; color: var(--muted); }
+.sous-onglets i.pastille { width: auto; height: auto; min-width: 18px; box-sizing: border-box; text-align: center; border-radius: 99px; vertical-align: 0; } /* le chiffre ou « NEW » tient dans sa pastille (il débordait d'un rond de 9 px) */
+.ph-grim { display: block; width: calc(100% - 24px); margin: 6px 12px 0; min-height: 40px; padding: 8px 12px; background: none; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font: inherit; cursor: pointer; }
+.ph-grim .ph-jt em { color: var(--gold); }
+.gains .g.xpq { font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
+.gains .g.xpq.part { color: var(--muted); }
+#sheetPal.mq h3 { margin: 0 0 6px; } #sheetPal.mq .mq-aide { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 0 0 10px; }
+#sheetPal.mq .mq-l { display: grid; gap: 5px; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+#sheetPal.mq input[type=text], #sheetPal.mq input[type=number], #sheetPal.mq input[type=date], #sheetPal.mq select { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 15px var(--f-texte); min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; }
+#sheetPal.mq .mq-obj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#sheetPal.mq .mq-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#sheetPal.mq .mq-r, #sheetPal.mq .mq-radio label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: var(--text); }
+#sheetPal.mq .mq-r input[type=radio], #sheetPal.mq .mq-radio input { width: 20px; height: 20px; flex: none; accent-color: var(--gold); }
+#sheetPal.mq .mq-r input[type=number] { width: 70px; flex: none; text-align: center; }
+#sheetPal.mq .mq-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 2px 0 4px; }
+#sheetPal.mq button.mq-j { width: auto; min-width: 0; min-height: 42px; margin: 0; padding: 0; border-radius: 10px; text-align: center; font: 700 14px var(--f-texte); }
+#sheetPal.mq button.mq-j.on { background: color-mix(in srgb, var(--gold) 30%, var(--card)); border-color: var(--gold); color: var(--text); }
+#sheetPal.mq .mq-calc { font-size: 13.5px; margin: 0 0 4px; min-height: 18px; } #sheetPal.mq .mq-calc b { color: var(--gold); }
+#sheetPal.mq button.mq-ok { text-align: center; font-weight: 700; border-color: var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--card)); }
+.annonce-regles .ar-ic { font-size: 44px; text-align: center; } .annonce-regles h3 { color: var(--gold) !important; }
+.annonce-regles .ar-pied { text-align: center; font-size: 13px; margin: 10px 0 0 !important; color: var(--text) !important; }
+.ar-bt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; } .ar-bt .btn { flex: 1 1 130px; }
 </style>
 </head>
 <body>
@@ -2563,7 +2625,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
   <button data-act="Repos" id="btnRepos">💤 Repos (utilise le joker de la semaine)</button>
   <button data-act="undo">↩️ Annuler la dernière saisie du jour</button>
   <button data-act="jour" id="btnJour" style="display:none">📅 Changer de jour (cette semaine)</button>
-  <button data-act="renommer">✏️ Renommer la quête</button>
+  <button data-act="renommer" id="btnModifier">📒 Modifier cette quête</button>
   <button class="cancel" data-act="close">Fermer</button>
 </div>
 <div class="sheet" id="sheetPal"></div>
@@ -4920,7 +4982,8 @@ function parcoursHTML(s) {
     <div class="ph-pano">${pano}${routeAllumee() ? '<button class="ph-3d" data-route="1" aria-label="Voir le chemin en 3D"><span aria-hidden="true">⛰️</span> 3D</button>' : ''}</div>
     ${recompHTML(s, P, S, E, fini, () => `<button class="ph-ligne ph-proch${fini ? ' fini' : ''}" data-parcours="1" aria-expanded="${parcoursOuvert}">${fini ? '<span class="ph-lt"><b>Chemin terminé, bravo !</b></span>' : `<span class="ph-v ph-mini">${vignetteEtape(P, 30)}</span><span class="ph-lt"><small>Prochaine récompense · palier ${P.n}</small><b>${esc(P.nom)}</b>
       <span class="ph-jauge" role="progressbar" aria-label="XP vers ce palier" aria-valuemin="0" aria-valuemax="${S.cout}" aria-valuenow="${S.dansPalier}"><i style="width:${Math.max(2, Math.min(100, S.dansPalier / S.cout * 100)).toFixed(1)}%"></i></span>
-      <span class="ph-jt"><span>${xpFr(S.dansPalier)} / ${xpFr(S.cout)} XP</span><em>encore ${xpFr(S.cout - S.dansPalier)} XP</em></span></span>`}${'<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'}</button>`)}
+</span>`}${'<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'}</button>`)}
+    ${fini ? '' : `<button class="ph-grim" data-grimoire="1" aria-label="${xpFr(S.dansPalier)} sur ${xpFr(S.cout)} XP vers ce palier : voir d'où vient ton XP dans le Grimoire"><span class="ph-jt"><span>${xpFr(S.dansPalier)} / ${xpFr(S.cout)} XP</span><em>📒 d'où vient ton XP ›</em></span></button>`}
     ${coffres ? `<button class="btn ph-geste" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
     <div class="ph-actions"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe${nouveauxCosm(s).length ? `<i class="gr-neufs">${nouveauxCosm(s).length} nouveau${nouveauxCosm(s).length > 1 ? 'x' : ''}</i>` : ''}</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
     ${corps}
@@ -5231,7 +5294,9 @@ function talentsAFaire() {
 const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles » ; plan du maître du jeu) : 8 pages, 3 à 5 lignes. La garde-robe reste l'index 5 (bouton « Comment ça marche ? »).
   { t: 'Ta journée', get s() { return rgSchema('aventure'); },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
-      return ['Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne.',
+      const MQ = s.mesQuetes; // Théo, 01/12 : niveau unique des quêtes du jour (le texte reste vrai avant le 14/12 et avec l'ancien moteur)
+      return [(MQ && MQ.enveloppe ? 'Chaque quête du jour réussie vaut <b>la même part de tes 1 500 XP</b> de la semaine. ' : MQ ? 'À partir du lundi 14 décembre, chaque quête du jour réussie vaudra <b>la même part de tes 1 500 XP</b> de la semaine. ' : '')
+        + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée complète, sans raté : <b>+10</b> le lendemain.`,
         `🎲 <b>Jet de sauvegarde</b> : à chaque raté, un d20 + ta caractéristique. <b>10 ou plus</b> : tu perds ${Math.floor(pen * 3 / 4)} PV au lieu de ${pen} ; <b>20</b> : rien.`,
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
@@ -5255,7 +5320,8 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
         '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>4 chacun par semaine</b>. Chaque annexe compte, contre le boss du mois aussi.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
-        'Une quête oubliée, saisie dans les 7 jours, compte encore. Certains boss ont une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.']; } },
+        'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
+          ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
   { t: 'À deux', get s() { return rgSchema('deux'); },
     p: ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
@@ -5650,7 +5716,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent']);
+const LECTURES = new Set(['getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -5815,7 +5881,8 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, changerDifficulte: 1, reglerConfort: 1, reglerDevise: 1,
-  getProfil: 0, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2 };
+  getProfil: 0, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -5947,14 +6014,15 @@ function sceauSvg(s) {
 function classeJour(j) { return j.fait ? 'done' : j.rate ? 'missed' : j.repos ? 'rest' : ''; }
 function caracs(q) { return (COURT[q.carac] || q.carac) + (q.carac2 ? ' · ' + (COURT[q.carac2] || q.carac2) : ''); }
 /** Ce que rapporte la quête à tes caractéristiques (100 % à la principale, 50 % en plus à la secondaire) et face au boss */
-function gains(q, xp) {
+function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour pas encore faite, moteur 6.41)
   const part = (state && state.regles && state.regles.partSec) || 0.5, x = Number(xp != null ? xp : q.xp) || 0;
   const b = state && state.boss && state.boss.semaine, enCombat = b && b.statut === 'En cours';
   const R = (state && state.boss && state.boss.regles) || {}, mage = state && estMage(state);
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
     return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ×${String(mage ? (R.faibleMage || 2) : (R.faible || 1.5)).replace('.', ',')}` : r ? ' · 🧱 ×0,5' : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
-  return `<div class="gains">${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
+  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
+  return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
 }
 
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
@@ -6883,8 +6951,8 @@ let sousOnglet = 'quetes';
 let sousHeros = 'perso';
 try { sousHeros = localStorage.getItem('sousHeros') || 'perso'; } catch (e) {}
 if (!['perso', 'aventure', 'exploits'].includes(sousHeros)) sousHeros = 'perso';
-sousOnglet = 'quetes'; // et sur la liste des quêtes, pas sur les Nouvelles
-if (sousOnglet !== 'nouvelles') sousOnglet = 'quetes';
+sousOnglet = 'quetes'; // l'app rouvre toujours sur la liste des quêtes (pas sur le Grimoire ni les Nouvelles)
+if (!['nouvelles', 'grimoire'].includes(sousOnglet)) sousOnglet = 'quetes';
 const cleVues = () => 'vues|' + (herosActif || '');
 let vuesCache = null;
 function vues() { if (!vuesCache) { try { vuesCache = JSON.parse(localStorage.getItem(cleVues()) || '[]'); } catch (e) { vuesCache = []; } } return vuesCache; }
@@ -6979,9 +7047,355 @@ document.addEventListener('click', e => {
   if (!b) return;
   sousOnglet = b.dataset.sous;
   try { localStorage.setItem('sousOnglet', sousOnglet); } catch (err) {}
+  if (sousOnglet === 'grimoire') { grimEdit = null; chargerJournalXp(); }
   render(); window.scrollTo(0, 0);
   if (sousOnglet === 'nouvelles') { nfEntree = true; render(); setTimeout(() => { nfEntree = false; }, 900); }
 });
+
+/* ---------- Grimoire (sous-onglet de Quêtes, décisions de Théo du 01/12/2026 : « il faut bien l'expliquer et que ce soit clair ») ----------
+ * 1) Journal de l'XP (api journalXp, lecture pure, dernière copie gardée sur le téléphone par héros) ;
+ * 2) propositions d'objectif, changements prévus, bouton « ✎ Modifier mes quêtes » → éditeur plein écran (grimEdit) + formulaire en feuille du bas (#sheetPal.mq) ;
+ * 3) les règles en 4 lignes + le livret.
+ * Tolérant : sans state.mesQuetes (moteur d'avant 6.41), seulement le Journal s'il répond, sinon un message doux. */
+let grimEdit = null; // éditeur « Mes quêtes » ouvert (plein écran)
+let jxp = { heros: null, data: null, le: '', etat: 'rien' }, jxpEnCours = false, jxpPlus = false;
+const cleJxp = () => 'journalXp|' + (herosActif || (state && state.heros) || '');
+function chargerJournalXp() {
+  const h = cleJxp();
+  if (jxp.heros !== h) { jxp = { heros: h, data: null, le: '', etat: 'rien' }; try { const c = JSON.parse(localStorage.getItem(h) || 'null'); if (c && c.data && c.data.semaine) Object.assign(jxp, { data: c.data, le: c.le || '', etat: 'copie' }); } catch (e) {} }
+  if (jxpEnCours) return;
+  jxpEnCours = true; if (!jxp.data) jxp.etat = 'charge';
+  const fin = () => { jxpEnCours = false; if (onglet === 'quetes' && sousOnglet === 'grimoire' && !grimEdit) render(); };
+  api('journalXp').then(d => {
+    if (!d || !d.semaine) throw new Error('journal vide');
+    if (jxp.heros !== h) return;
+    Object.assign(jxp, { data: d, le: (state && state.today) || '', etat: 'ok' });
+    try { localStorage.setItem(h, JSON.stringify({ data: d, le: jxp.le })); } catch (e) {}
+  }).catch(() => { if (jxp.heros === h) jxp.etat = jxp.data ? 'copie' : 'ko'; }).then(fin, fin);
+}
+const decFr = v => String(Math.round(Number(v) * 100) / 100).replace('.', ',');
+const jourMois = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const lundiTxt = iso => 'lundi ' + jourMois(iso);
+const UNITES_Q = ['min', 'pages', 'km', 'fois', 'pas'];
+const CARACS_Q = Object.keys(ICONES);
+/** Réussites prévues par semaine (Routine : jours ; Rythme : 7 / tous les N jours), comme foisSemaine_ du moteur */
+const foisQ = q => q.type === 'Routine' ? String(q.jours || '').split(',').map(x => x.trim()).filter(Boolean).length : q.type === 'Rythme' && Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
+const rythmeQ = q => q.type === 'Routine' ? String(q.jours || '').toLowerCase() || '—' : Number(q.tousLes) === 1 ? 'tous les jours' : 'tous les ' + q.tousLes + ' jours';
+const objectifQ = q => Number(q.cible) > 0 ? decFr(q.cible) + ' ' + (q.unite || '') : '';
+const favQ = (s, c) => { const cl = s.classe || {}; return !!c && (c === cl.fav1 || c === cl.fav2); };
+const mqDe = (s, nom) => ((s.mesQuetes || {}).quetes || []).find(q => q.nom === nom);
+/** XP de la prochaine réussite d'une quête du jour (« +N XP » sur sa carte) : xpProchaine du moteur (plein, 25 % ou 0, avec sa raison),
+ *  sinon xpParReussite, sinon l'XP de la quête ; × le malus si Épuisé. */
+function xpReussite(h) {
+  const s = state, q = mqDe(s, h.nom) || {};
+  let xp = q.xpProchaine != null ? Number(q.xpProchaine) : q.xpParReussite != null ? Number(q.xpParReussite) : Number(h.xp) || 0, raison = q.xpProchaine != null ? q.raison || '' : '';
+  if (q.horsEnveloppe && q.xpProchaine == null) { xp = 0; raison = 'hors de ta part cette semaine'; }
+  if (s.pv < s.seuilEpuise && Number(s.malus) > 0) xp = xp * Number(s.malus);
+  return { xp: Math.round(xp), raison };
+}
+/** Ce que dit un changement prévu (« lun, mer », « 35 min », « en pause »…) */
+function texteChangement(p, q) {
+  const v = p.apres;
+  if (p.champ === 'jours') return String(v).toLowerCase() || '—';
+  if (p.champ === 'tousLes') return Number(v) === 1 ? 'tous les jours' : 'tous les ' + v + ' jours';
+  if (p.champ === 'type') return v === 'Rythme' ? 'au rythme « tous les N jours »' : 'à jours fixes';
+  if (p.champ === 'cible') return 'objectif ' + (Number(v) > 0 ? decFr(v) + ' ' + ((q && q.unite) || '') : 'sans chiffre');
+  if (p.champ === 'unite') return 'unité : ' + (v || '—');
+  if (p.champ === 'carac') return (ICONES[v] || '') + ' ' + v;
+  if (p.champ === 'carac2') return 'seconde : ' + (v || 'aucune');
+  if (p.champ === 'categorie') return 'catégorie ' + v;
+  if (p.champ === 'sous') return 'nom « ' + v + ' »';
+  if (p.champ === 'pause') return 'en pause' + (v ? ' (reprise le ' + jourMois(v) + ')' : '');
+  if (p.champ === 'reprise') return 'reprise';
+  if (p.champ === 'ajout') return 'elle rejoint ton aventure';
+  return p.champ;
+}
+/** La quête telle qu'elle sera après ses changements prévus (le formulaire part de là) */
+const futurQ = q => { const x = Object.assign({}, q); (q.prevus || []).forEach(p => { if (['jours', 'type', 'tousLes', 'cible', 'unite', 'carac', 'carac2', 'categorie'].includes(p.champ)) x[p.champ] = p.apres; }); return x; };
+const nomQ = (s, nom) => { const q = mqDe(s, nom); return (q && (q.sous || q.nom)) || nom; };
+
+/* ----- Journal de l'XP ----- */
+const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['boss', '🐉 Boss'], ['series', '🔥 Séries'], ['pacte', '🤝 Pacte'], ['defis', '🎄 Défis'], ['encouragements', '👏 Encouragements'],
+  ['d20', '🎲 d20'], ['heroique', '⚡ Héroïque'], ['classe', '★ Favorites'], ['effets', '✨ Effets'], ['autres', '· Autres']];
+function filXp(s, f) {
+  const mage = estMage(s), R = (s.boss && s.boss.regles) || {}, j = indexJour(f.date), lun = isoPlus(s.today, -indexJour(s.today));
+  const quand = JOURS[j] + '.' + (f.date < lun ? ' ' + versDate(f.date).getDate() : '');
+  const coups = (f.coups || []).map(c => {
+    const t = [];
+    if (c.faible) t.push('faiblesse ×' + virT(mage ? (R.faibleMage || 2) : (R.faible || 1.5)));
+    if (c.resiste) t.push('🧱 résistance ×0,5');
+    if (c.armure) t.push('🛡 armure ×' + virT(c.armure));
+    if (c.lien) t.push('⚭ Lien ×1,05');
+    if (c.talent) t.push(esc(c.talent));
+    return `⚔ ${xpFr(c.degats)} au boss${c.type === 'mois' ? ' du mois' : ''}${t.length ? ' (' + t.join(', ') + ')' : ''}`;
+  });
+  return `<li><span class="jx-q"><b>${quand}</b> · ${esc(nomQ(s, f.quete))} · <strong>+${xpFr(f.xp)} XP</strong></span>${coups.length ? `<small>${coups.join(' · ')}</small>` : ''}</li>`;
+}
+function blocJournal(s) {
+  const D = jxp.heros === cleJxp() ? jxp.data : null;
+  if (!D) return jxp.etat === 'ko' ? '' : `<div class="section"><h2>Journal de l'XP</h2><span>cette semaine</span></div><div class="panel jx"><p class="muted jx-att">Le Grimoire ouvre ton journal…</p></div>`;
+  const S = D.semaine, prevu = Number(S.prevu) || 1500, pct = Math.max(0, Math.min(100, S.quotidien / prevu * 100));
+  const ex = EXTRAS_XP.filter(([k]) => Math.round(Number((S.extras || {})[k]) || 0) !== 0)
+    .map(([k, n]) => { const v = Math.round(S.extras[k]); return `<span class="jx-x ${v < 0 ? 'moins' : ''}">${n} <b>${v > 0 ? '+' : '−'}${xpFr(Math.abs(v))}</b></span>`; }).join('');
+  const fil = D.fil || [], vus = jxpPlus ? fil : fil.slice(0, 5);
+  const W = (D.semaines || []).slice(0, 8).reverse(), max = Math.max(prevu * 1.2, ...W.map(w => Number(w.total) || 0));
+  const barres = W.map(w => { const hq = Math.max(0, w.quotidien) / max * 100, he = Math.max(0, w.extras) / max * 100;
+    return `<div class="jx-c" title="Semaine du ${jourMois(w.lundi)} : ${xpFr(w.total)} XP"><div class="jx-col"><i class="e" style="height:${he.toFixed(1)}%"></i><i class="q" style="height:${hq.toFixed(1)}%"></i></div><small>${versDate(w.lundi).getDate()}/${versDate(w.lundi).getMonth() + 1}</small></div>`; }).join('');
+  return `<div class="section"><h2>Journal de l'XP</h2><span>${jxp.etat === 'copie' ? 'copie du ' + dateCourte(jxp.le || s.today) : 'cette semaine'}</span></div>
+    <div class="panel jx">
+      <div class="jx-t">Quêtes du jour : <b>${xpFr(S.quotidien)} / ${xpFr(prevu)} XP</b></div>
+      <div class="jx-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prevu}" aria-valuenow="${Math.round(S.quotidien)}"><i style="width:${pct.toFixed(1)}%"></i></div>
+      ${ex ? `<div class="jx-plus"><span class="jx-pl">En plus :</span>${ex}</div>` : ''}
+      ${fil.length ? `<ul class="jx-fil">${vus.map(f => filXp(s, f)).join('')}</ul>
+        ${fil.length > 5 ? `<button class="lien jx-voir" data-jx-plus="1">${jxpPlus ? '▴ voir moins' : '▾ voir plus'}</button>` : ''}` : '<p class="muted jx-att">Rien encore cette semaine : ta première quête ouvre le journal.</p>'}
+      ${W.length ? `<div class="jx-sem" aria-label="XP des ${W.length} dernières semaines"><div class="jx-cols">${barres}<span class="jx-ligne" style="bottom:${(prevu / max * 100).toFixed(1)}%"><em>1 500</em></span></div>
+        <div class="jx-leg"><span><i class="q"></i>quêtes du jour</span><span><i class="e"></i>le reste</span></div></div>` : ''}
+    </div>`;
+}
+
+/* ----- Le Grimoire ----- */
+function vueGrimoire(s) {
+  const M = s.mesQuetes, J = blocJournal(s);
+  if (!M) return J || '<div class="empty grim-doux">📒 Le Grimoire s\'ouvrira avec la prochaine mise à jour du moteur.</div>';
+  const props = (M.propositions || []).map(p => {
+    const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today);
+    return p.sens === 'monter'
+      ? `<div class="grim-prop"><p>🎯 Trois semaines sans faute sur « ${nom} » ! On passe de ${decFr(p.de)} à <b>${decFr(p.vers)} ${u}</b> ? Ton XP ne change pas : c'est pour rester sur « difficile mais faisable ».</p>
+        <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Pas encore</button></div></div>`
+      : `<div class="grim-prop bas"><p>🌱 « ${nom} » coince ces temps-ci. On redescend à <b>${decFr(p.vers)} ${u}</b> pour repartir du bon pied ? Une quête faite vaut mieux qu'une quête parfaite.</p>
+        <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je m'accroche</button></div></div>`;
+  }).join('');
+  const parDate = {}; (M.quetes || []).forEach(q => (q.prevus || []).forEach(p => { if (p.effet) parDate[p.effet] = (parDate[p.effet] || 0) + 1; }));
+  const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
+  const regles = ['Une semaine parfaite de quêtes du jour = <b>1&nbsp;500&nbsp;XP</b>, pour chacun de vous deux.',
+    'Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine (+10&nbsp;% sur tes caractéristiques favorites). Au-delà, 25&nbsp;%.',
+    'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
+    'Toute ton XP frappe le boss. Le lundi et le mardi, il porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre.'];
+  return `${J}
+    ${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
+    <div class="section"><h2>Mes quêtes</h2><span>${(n => n + ' quête' + (n > 1 ? 's' : '') + ' du jour')((M.quetes || []).filter(q => !q.aVenir).length)}</span></div>
+    ${prevus}
+    <button class="btn or plein grim-mod" data-grim-edit="1">✎ Modifier mes quêtes</button>
+    <div class="section"><h2>Les règles en 4 lignes</h2><span>dès le 14 décembre</span></div>
+    <ol class="panel grim-regles">${regles.map(r => `<li>${r}</li>`).join('')}</ol>
+    <button class="lien grim-livret" data-regles="0">📖 Tout le livret ›</button>`;
+}
+
+/* ----- Éditeur « Mes quêtes » (plein écran) ----- */
+function resumeEnveloppe(s) {
+  const M = s.mesQuetes, E = M.enveloppe;
+  if (E && E.n > 0) return `Cette semaine · <b>${decFr(E.n)} réussites prévues</b>. Chaque réussite vaut <b>${xpFr(E.xp)} XP</b> (1 500 ÷ ${decFr(E.n)}).`;
+  return 'À partir du lundi 14 décembre, chaque réussite vaudra <b>la même part de tes 1 500 XP</b>.';
+}
+function ligneQuete(s, q) {
+  const fav = favQ(s, q.carac), xp = q.xpParReussite != null && !q.aVenir && !q.enPause && !q.horsEnveloppe ? `+${xpFr(q.xpParReussite)} XP` : q.horsEnveloppe && !q.enPause && !q.aVenir ? 'hors de ta part cette semaine' : '';
+  const infos = [objectifQ(q), rythmeQ(q), xp, fav ? '★ favorite' : ''].filter(Boolean).map(esc).join(' · ');
+  const prev = (q.prevus || []).map(p => `<div class="ge-prevu"><span>⏳ ${p.effet ? 'Lundi ' + esc(jourMois(p.effet)) : 'Bientôt'} : ${esc(texteChangement(p, q))}</span><button class="btn mini" data-grim-annul="${esc(p.id)}">Annuler</button></div>`).join('');
+  return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
+    <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}${q.partagee ? '<small class="ge-av">Quête commune</small>' : ''}</span><i aria-hidden="true">›</i></button>${prev}</div>`;
+}
+function vueEditeurQuetes(s) {
+  const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
+  const plein = M.limite && M.limite.utilisees >= M.limite.max;
+  const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
+  return `<div class="grim-ed">
+    <button class="lien retour" data-grim-retour="1">‹ Grimoire</button>
+    <h2 class="ge-titre">📒 Mes quêtes</h2>
+    <p class="ge-chap">Tes quêtes du jour, réglées par toi. Un changement compte à partir du lundi que tu choisis, jamais au milieu d'une semaine.</p>
+    <div class="ge-res">${resumeEnveloppe(s)}</div>
+    <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
+    ${pause.length ? `<div class="section"><h2>⏸ En pause</h2><span>pas de raté, série gelée</span></div><div class="ge-liste">${pause.map(q => ligneQuete(s, q)).join('')}</div>` : ''}
+    <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
+    ${plein ? `<p class="muted ge-note">La Compagnie a déjà ${M.limite.max} quêtes du jour : mets-en une en pause ou demande à Théo d'en retirer une dans le Sheet.</p>` : ''}
+    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small></li>`).join('')}</ul></details>` : ''}
+  </div>`;
+}
+
+/* ----- Formulaire en feuille du bas ----- */
+let grimForm = null; // { nom | null (ajout), vue: 'champs' | 'pause' }
+function ouvrirFormQuete(nom, vue) {
+  const s = state, M = s.mesQuetes; if (!M) return;
+  const q = nom ? mqDe(s, nom) : null; if (nom && !q) return;
+  grimForm = { nom: nom || null, vue: vue || 'champs' };
+  const L = M.prochainsLundis || [isoPlus(s.today, 7 - indexJour(s.today)), isoPlus(s.today, 14 - indexJour(s.today))];
+  const el = document.getElementById('sheetPal');
+  const lundis = (nm, avecMaint) => `<div class="mq-radio">${avecMaint ? `<label><input type="radio" name="${nm}" value="maintenant" checked> Dès maintenant</label>` : ''}
+    ${L.map((d, k) => `<label><input type="radio" name="${nm}" value="${k}" ${!avecMaint && !k ? 'checked' : ''}> ${lundiTxt(d)}</label>`).join('')}</div>`;
+  let corps;
+  if (grimForm.vue === 'pause' && q) {
+    corps = `<h3>⏸ ${esc(q.sous || q.nom)}</h3>
+      <p class="mq-aide">Mettre en pause dès maintenant (blessure, imprévu) ou à partir d'un lundi. Pas de raté, ta série est gelée, et cette quête sort de ta part d'XP au lundi suivant.</p>
+      ${lundis('mqPause', true)}
+      <label class="mq-l">Reprise le (facultatif)<input type="date" id="mqReprise" min="${isoPlus(s.today, 1)}"></label>
+      <button class="mq-ok" data-mq-pause-ok="1">Mettre en pause</button>
+      <button class="cancel" data-mq-retour="1">Retour</button>`;
+  } else if (q && q.partagee) {
+    corps = `<h3>${ICONES[q.carac] || '⭐'} ${esc(q.sous || q.nom)}</h3>
+      <p class="mq-aide">Quête commune avec ton compagnon d'armes : tu peux la mettre en pause pour toi. Le reste se règle à deux.</p>
+      ${q.enPause || q.pause ? '<button class="mq-ok" data-mq-reprendre="1">▶ Reprendre</button>' : '<button class="mq-ok" data-mq-vers-pause="1">Mettre en pause…</button>'}
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  } else {
+    const x = q ? futurQ(q) : { nom: '', sous: '', type: 'Routine', jours: '', tousLes: 2, cible: '', unite: 'min', carac: '', carac2: '' };
+    const jours = String(x.jours || '').split(',').map(j => j.trim());
+    const opt = (v, cur, lib) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lib)}</option>`;
+    corps = `<h3>${q ? (ICONES[q.carac] || '⭐') + ' ' + esc(q.sous || q.nom) : '+ Nouvelle quête'}</h3>
+      ${q ? '' : `<p class="mq-aide">Une nouvelle quête, difficile mais faisable. Elle rejoint ton aventure <span id="mqQuand">${lundiTxt(L[0])}</span>.</p>`}
+      ${q && q.carnet ? '<p class="mq-aide">📖 Reliée à ton Carnet.</p>' : ''}
+      <label class="mq-l">Nom affiché<input type="text" id="mqNom" maxlength="60" value="${esc(q ? q.sous || q.nom : '')}" placeholder="Ex. Lire 20 pages"></label>
+      <div class="mq-l">Objectif<div class="mq-obj"><input type="number" id="mqCible" min="0" step="any" inputmode="decimal" value="${Number(x.cible) > 0 ? x.cible : ''}" placeholder="30">
+        <select id="mqUnite">${opt('', x.unite || '', '—')}${UNITES_Q.map(u => opt(u, x.unite || '', u)).join('')}</select></div></div>
+      <div class="mq-l">Quand ?
+        <label class="mq-r"><input type="radio" name="mqType" value="Routine" ${x.type !== 'Rythme' ? 'checked' : ''}> Jours fixes</label>
+        <div class="mq-jours">${JOURS.map((j, k) => `<button type="button" class="mq-j ${jours.includes(j) ? 'on' : ''}" data-mq-jour="${j}" aria-pressed="${jours.includes(j)}" aria-label="${JOURS_LONGS[k]}">${'LMMJVSD'[k]}</button>`).join('')}</div>
+        <label class="mq-r"><input type="radio" name="mqType" value="Rythme" ${x.type === 'Rythme' ? 'checked' : ''}> Tous les <input type="number" id="mqTous" min="1" max="14" value="${Number(x.tousLes) || 2}"> jours</label></div>
+      <div class="mq-2"><label class="mq-l">Caractéristique<select id="mqCarac">${q ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
+        <label class="mq-l">Seconde<select id="mqCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
+      <div class="mq-l">À partir du${lundis('mqEffet', false)}</div>
+      <p class="mq-calc" id="mqCalc"></p>
+      <button class="mq-ok" data-mq-ok="1">${q ? 'Valider le changement' : 'Ajouter la quête'}</button>
+      ${q ? (q.enPause || q.pause ? '<button data-mq-reprendre="1">▶ Reprendre</button>' : '<button data-mq-vers-pause="1">Mettre en pause…</button>') : ''}
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  }
+  el.innerHTML = corps; el.classList.add('mq'); el.dataset.q = nom || '';
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+  majCalcQuete();
+}
+/** Ce que le formulaire planifie (lu dans les champs) */
+function lireFormQuete() {
+  const v = id => (document.getElementById(id) || {}).value, r = nm => (document.querySelector('#sheetPal input[name="' + nm + '"]:checked') || {}).value;
+  return { sous: String(v('mqNom') || '').replace(/\s+/g, ' ').trim(), cible: String(v('mqCible') || '').replace(',', '.').trim(), unite: v('mqUnite') || '',
+    type: r('mqType') || 'Routine', jours: [...document.querySelectorAll('#sheetPal .mq-j.on')].map(b => b.dataset.mqJour).join(', '), tousLes: Number(v('mqTous')) || 0,
+    carac: v('mqCarac') || '', carac2: v('mqCarac2') || '', effet: r('mqEffet') };
+}
+/** Ligne calculée « → Ensuite : n' réussites prévues, xp' XP chacune » (même calcul que l'enveloppe du moteur, sans le bonus des favorites) */
+function majCalcQuete() {
+  const c = document.getElementById('mqCalc'), s = state, M = s && s.mesQuetes; if (!c || !M || !grimForm) return;
+  const f = lireFormQuete(), L = M.prochainsLundis || [], lundi = L[Number(f.effet) || 0] || s.today;
+  const quand = document.getElementById('mqQuand'); if (quand) quand.textContent = lundiTxt(lundi);
+  let n = 0;
+  (M.quetes || []).forEach(q => {
+    if (q.nom === grimForm.nom) return;
+    if (q.aVenir && q.aVenir > lundi) return;
+    const p = q.pause; if (p && p.debut <= lundi && (!p.reprise || p.reprise > lundi)) return;
+    const x = Object.assign({}, q); (q.prevus || []).forEach(z => { if (z.effet && z.effet <= lundi && ['jours', 'type', 'tousLes'].includes(z.champ)) x[z.champ] = z.apres; });
+    n += foisQ(x);
+  });
+  const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null, enPause = moi && moi.pause && moi.pause.debut <= lundi && (!moi.pause.reprise || moi.pause.reprise > lundi);
+  if (!enPause) n += foisQ(f.type === 'Routine' ? { type: 'Routine', jours: f.jours } : { type: 'Rythme', tousLes: f.tousLes });
+  if (!(n > 0)) { c.textContent = ''; return; }
+  const avant = lundi < (M.uniqueDepuis || '2026-12-14');
+  c.innerHTML = `→ ${avant ? 'À partir du 14 décembre' : 'Ensuite'} : <b>${decFr(Math.round(n * 10) / 10)} réussites prévues</b>, <b>${xpFr(1500 / n)} XP</b> chacune.`;
+}
+async function validerFormQuete() {
+  const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
+  const effet = Number(f.effet) || 0, lundi = (M.prochainsLundis || [])[effet];
+  if (f.type === 'Routine' && !f.jours) { toast('Choisis au moins un jour', 'info'); return; }
+  if (f.carac2 && f.carac2 === f.carac) { toast('Les deux caractéristiques doivent être différentes.', 'info'); return; }
+  if (f.cible && !f.unite) { toast('Choisis une unité pour l\'objectif (min, pages, km, fois ou pas).', 'info'); return; }
+  let chg;
+  if (!q) {
+    if (!f.sous) { toast('Donne un nom à ta quête', 'info'); return; }
+    if (!f.carac) { toast('Choisis une caractéristique', 'info'); return; }
+    chg = { action: 'ajouter', effet, champs: { nom: f.sous, type: f.type, jours: f.type === 'Routine' ? f.jours : '', tousLes: f.type === 'Rythme' ? f.tousLes : '', cible: f.cible, unite: f.cible ? f.unite : '', sous: '', carac: f.carac, carac2: f.carac2, categorie: 'Perso' } };
+  } else {
+    const champs = {}, egal = (a, b) => String(a == null ? '' : a).trim() === String(b == null ? '' : b).trim();
+    if (f.sous && !egal(f.sous, q.sous || q.nom)) champs.sous = f.sous;
+    if (f.type !== q.type) { champs.type = f.type; if (f.type === 'Routine') champs.jours = f.jours; else champs.tousLes = f.tousLes; }
+    else if (f.type === 'Routine' && f.jours !== JOURS.filter(j => String(q.jours || '').split(',').map(x => x.trim()).includes(j)).join(', ')) champs.jours = f.jours;
+    else if (f.type === 'Rythme' && Number(f.tousLes) !== Number(q.tousLes)) champs.tousLes = f.tousLes;
+    if (Number(f.cible || 0) !== Number(q.cible || 0) || (f.cible && f.unite !== (q.unite || ''))) { champs.cible = f.cible; champs.unite = f.cible ? f.unite : ''; }
+    if (f.carac && f.carac !== q.carac) champs.carac = f.carac;
+    if (!egal(f.carac2, q.carac2)) champs.carac2 = f.carac2;
+    if (!Object.keys(champs).length) { toast('Rien à changer', 'info'); return; }
+    chg = { action: 'modifier', quete: nom, effet, champs };
+  }
+  const seulNom = chg.action === 'modifier' && Object.keys(chg.champs).every(k => k === 'sous');
+  fermerMenu();
+  if (await regler('planifierQuete', chg)) toast(seulNom ? 'C\'est noté ! Le nouveau nom s\'affiche déjà.' : 'C\'est noté ! Ça commence ' + lundiTxt(lundi) + '.');
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) majCalcQuete(); });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) majCalcQuete(); });
+/** Ouvre le Grimoire (depuis l'Aventure, le Profil, l'annonce) ; avec un nom : l'éditeur, puis le formulaire de cette quête */
+function ouvrirGrimoire(nom) {
+  fermerMenu(); const ov = document.getElementById('bossVue'); if (ov && ov.classList.contains('on')) { vuReglesSiAnnonce(); ov.classList.remove('on'); document.body.classList.remove('bloque'); }
+  if (typeof fermerVitrine === 'function' && document.querySelector('#vitrine.on')) fermerVitrine();
+  onglet = 'quetes'; sousOnglet = 'grimoire'; compVue = null; grimEdit = nom && state && state.mesQuetes ? { quete: nom } : null;
+  try { localStorage.setItem('onglet', onglet); } catch (e) {}
+  chargerJournalXp(); render(); window.scrollTo(0, 0);
+  if (grimEdit) setTimeout(() => ouvrirFormQuete(nom), 60);
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-tab]')) grimEdit = null;
+  const g = e.target.closest('[data-grimoire]'); if (g) { e.preventDefault(); ouvrirGrimoire(); return; }
+  if (e.target.closest('[data-grim-edit]')) { grimEdit = {}; render(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-grim-retour]')) { grimEdit = null; render(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-jx-plus]')) { jxpPlus = !jxpPlus; render(); return; }
+  const gq = e.target.closest('[data-grim-q]'); if (gq) { ouvrirFormQuete(gq.dataset.grimQ); return; }
+  if (e.target.closest('[data-grim-ajout]')) { ouvrirFormQuete(null); return; }
+  const an = e.target.closest('[data-grim-annul]'); if (an) { regler('annulerChangement', an.dataset.grimAnnul).then(ok => ok && toast('Changement annulé', 'info')); return; }
+  const pr = e.target.closest('[data-grim-prop]');
+  if (pr) { const oui = pr.dataset.oui === '1', l1 = ((state.mesQuetes || {}).prochainsLundis || [])[0];
+    regler('repondreProposition', pr.dataset.grimProp, oui).then(ok => ok && toast(oui ? 'C\'est noté ! Ça commence ' + lundiTxt(l1) + '.' : 'D\'accord, on garde ton objectif.', 'info')); return; }
+  if (!e.target.closest('#sheetPal.mq')) return;
+  const j = e.target.closest('[data-mq-jour]');
+  if (j) { j.classList.toggle('on'); j.setAttribute('aria-pressed', j.classList.contains('on')); const r = document.querySelector('#sheetPal input[name="mqType"][value="Routine"]'); if (r) r.checked = true; majCalcQuete(); return; }
+  if (e.target.closest('[data-mq-ok]')) { validerFormQuete(); return; }
+  if (e.target.closest('[data-mq-vers-pause]')) { ouvrirFormQuete(grimForm.nom, 'pause'); return; }
+  if (e.target.closest('[data-mq-retour]')) { ouvrirFormQuete(grimForm.nom); return; }
+  if (e.target.closest('[data-mq-reprendre]')) { const nom = grimForm.nom; fermerMenu(); regler('planifierQuete', { action: 'reprendre', quete: nom, effet: 'maintenant', champs: {} }).then(ok => ok && toast('▶ La quête reprend dès aujourd\'hui')); return; }
+  if (e.target.closest('[data-mq-pause-ok]')) {
+    const v = (document.querySelector('#sheetPal input[name="mqPause"]:checked') || {}).value || 'maintenant', rep = (document.getElementById('mqReprise') || {}).value || '', nom = grimForm.nom;
+    const L = (state.mesQuetes || {}).prochainsLundis || [];
+    fermerMenu();
+    regler('planifierQuete', { action: 'pause', quete: nom, effet: v === 'maintenant' ? 'maintenant' : Number(v), champs: rep ? { reprise: rep } : {} })
+      .then(ok => ok && toast(v === 'maintenant' ? '⏸ En pause dès aujourd\'hui : pas de raté, série gelée' : '⏸ C\'est noté ! La pause commence ' + lundiTxt(L[Number(v)]) + '.'));
+  }
+});
+
+/* ----- Annonce unique « Nouvelles règles de la Compagnie » (après l'annonce des boss ; marquerVu à la fermeture) ----- */
+const CLE_REGLES_VU = 'regles-2026-12';
+let annonceReglesPrevue = false;
+function annonceReglesAFaire() {
+  const M = state && state.mesQuetes; if (!M || annonceReglesPrevue) return;
+  let vu = !!(M.vu && M.vu[CLE_REGLES_VU]); try { vu = vu || !!localStorage.getItem('annonceRegles2026|' + (herosActif || state.heros || '')); } catch (e) {}
+  if (vu) return;
+  annonceReglesPrevue = true;
+  const essayer = () => {
+    if (!state || !state.mesQuetes) return;
+    const occupe = document.body.classList.contains('bloque') || !!document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov') || [...document.querySelectorAll('#d20ov, #bossVue, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv')].some(el => el.classList.contains('on'));
+    let boss = true; try { boss = !!localStorage.getItem('annonceBoss2026') || state.today > '2026-12-31'; } catch (e) {}
+    if (occupe || !boss) { setTimeout(essayer, 2500); return; } // l'annonce des boss passe d'abord
+    try { localStorage.setItem('annonceRegles2026|' + (herosActif || state.heros || ''), state.today); } catch (e) {}
+    ouvrirAnnonceRegles();
+  };
+  setTimeout(essayer, 2000);
+}
+function ouvrirAnnonceRegles() {
+  let ov = document.getElementById('bossVue');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
+  const depuis = state && state.today >= '2026-12-14';
+  ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📣</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">${depuis ? 'Depuis le lundi 14 décembre :' : 'À partir du lundi 14 décembre :'}</p>
+    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
+      ['⚖️', 'Une seule difficulté : difficile mais faisable', 'chaque réussite vaut la même part de tes 1 500 XP de la semaine. Tu la vois sur chaque quête (par exemple « +100 XP »).'],
+      ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines sans faute, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
+      ['🛡', 'Les boss changent', 'armure le lundi et le mardi (tes coups comptent moitié), ils apprennent de vos victoires, et il faut environ 4 annexes chacun par semaine.']]
+      .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
+    <p class="ar-pied">Ton Grimoire montre d'où vient chaque point d'XP.</p>
+    <div class="ar-bt"><button class="btn" data-boss-fermer="1">C'est compris</button><button class="btn or" data-grimoire="1">Ouvrir le Grimoire</button></div></div>`;
+  ov.dataset.annonce = 'regles';
+  ov.classList.add('on'); document.body.classList.add('bloque');
+}
+/** À la fermeture de l'annonce : le moteur le note (marquerVu), une fois ; la clé du téléphone est déjà posée */
+function vuReglesSiAnnonce() {
+  const ov = document.getElementById('bossVue'); if (!ov || ov.dataset.annonce !== 'regles') return;
+  delete ov.dataset.annonce;
+  if (state && state.mesQuetes) state.mesQuetes.vu = Object.assign({}, state.mesQuetes.vu, { [CLE_REGLES_VU]: state.today });
+  api('marquerVu', CLE_REGLES_VU).catch(() => {});
+}
+document.addEventListener('click', e => {
+  const ov = document.getElementById('bossVue'); if (!ov || ov.dataset.annonce !== 'regles') return;
+  if (e.target.closest('[data-boss-fermer]') || e.target.id === 'bossVue') vuReglesSiAnnonce();
+}, true);
 
 const VIDE_NOUVELLES = '<div class="empty">Rien de neuf pour l\'instant. Le Maître du Jeu écrit chaque lundi, les événements arrivent au fil des saisons.</div>';
 /* ---------- Nouvelles, option A : « le fil du jour » (à faire, nouveau, en vigueur, déjà lu replié) ---------- */
@@ -7520,7 +7934,7 @@ function carteHabitude(h, petite) {
     <div class="body">
       <div class="name">${esc(h.sous || h.nom)}</div>
       <div class="meta">${h.serieNb > 0 && h.serie > 0 ? `<span class="streak" title="${h.serie} validations d'affilée">🔥 ${h.serie}</span> · ` : ''}<span class="week ${okSem ? 'ok' : ''}"><b>${h.semaine}/${h.objectif}</b> sem.</span> · ${rythme}${h.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(h.nom)}</div>
-      ${gains(h)}
+      ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; return gains(h, r ? r.xp : null, r); })()}
       ${(h.decalages || []).map(x => `<span class="chip d">↔ séance du ${JOURS_LONGS[indexJour(x.de)]} déplacée au ${JOURS_LONGS[indexJour(x.a)]}</span>`).join(' ')}
     </div>
     ${droite ? `<div class="right">${droite}</div>` : ''}
@@ -7660,6 +8074,7 @@ function render() {
   annonceBossAFaire();
   fuiteAFaire(state); memoBossEnCours(state);
   annonceAventureAFaire();
+  annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
   bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); lienAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
@@ -7737,13 +8152,14 @@ function render() {
     </header>
     ${aPro ? `<div class="filters">${['Tout', 'Perso', 'Pro'].map(f => `<button data-f="${f}" class="${f === filtre ? 'on' : ''}">${f}</button>`).join('')}</div>` : ''}`;
 
-  // Deux sous-onglets : les quêtes d'abord ; l'ambiance (saga, événements, bilan) à côté, avec « NEW » quand il y a du neuf
+  // Trois sous-onglets : les quêtes d'abord ; le Grimoire (tes quêtes, d'où vient ton XP : Théo, 01/12) ; l'ambiance (saga, événements, bilan), avec « NEW » quand il y a du neuf
   const nouv = nouvellesDe(s, dimanche), nonVues = nouv.filter(n => !nouvelleVue(n.id)).length;
-  const vueNouvelles = vueFil(s, nouv);
+  const vueNouvelles = vueFil(s, nouv), nbProp = ((s.mesQuetes || {}).propositions || []).length;
   const vueQuetes = `
-    <div class="sous-onglets"><button class="${sousOnglet === 'quetes' ? 'on' : ''}" data-sous="quetes"><span class="ic">⚔ </span>Quêtes</button>
+    <div class="sous-onglets trois"><button class="${sousOnglet === 'quetes' ? 'on' : ''}" data-sous="quetes"><span class="ic">⚔ </span>Quêtes</button>
+      <button class="${sousOnglet === 'grimoire' ? 'on' : ''}" data-sous="grimoire"><span class="ic">📒 </span>Grimoire${nbProp ? ` <i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder">${nbProp}</i>` : ''}</button>
       <button class="${sousOnglet === 'nouvelles' ? 'on' : ''}" data-sous="nouvelles"><span class="ic">📜 </span>Nouvelles${nonVues ? ` <i class="pastille">NEW${nonVues > 1 ? ' · ' + nonVues : ''}</i>` : ''}</button></div>
-    ${sousOnglet === 'nouvelles' ? vueNouvelles + '<div style="height:20px"></div>' : `
+    ${sousOnglet === 'nouvelles' ? vueNouvelles + '<div style="height:20px"></div>' : sousOnglet === 'grimoire' ? vueGrimoire(s) + '<div style="height:20px"></div>' : `
     ${bandeauHorsLigne(s)}
     ${bandeauMontre(s)}
     ${bandeauCoffresRodage(s)}
@@ -7831,8 +8247,9 @@ function render() {
     return;
   }
   if (onglet === 'carnet' && !(distant && s.carnet)) onglet = 'quetes';
-  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnie(s, faits, duJour.length) : onglet === 'combat' ? vueCombat(s) : vueQuetes;
-  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' ? entete.split('<header')[0] : entete) + vue + `
+  if (grimEdit && !(onglet === 'quetes' && sousOnglet === 'grimoire' && s.mesQuetes)) grimEdit = null;
+  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnie(s, faits, duJour.length) : onglet === 'combat' ? vueCombat(s) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
+  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
     <nav class="tabs">
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
@@ -8234,6 +8651,7 @@ function vueProfil(s) {
   const nbPause = s.habitudes.filter(h => h.enPause).length;
   const regPause = regPlie('pause', '⏸️', 'Quêtes en pause', nbPause ? `<b>${nbPause} en pause</b> · toucher pour gérer` : 'Aucune · blessure, période chargée…', `<div class="reg"><h3>⏸️ Quêtes en pause</h3>
       <div class="aide">Blessure, période chargée, saison : la quête disparaît de l'app, aucun raté, série gelée. Elle reprend d'un tap.</div>
+      <button class="lien grim-lien" data-grimoire="1">Pour changer tes quêtes : Quêtes → Grimoire ›</button>
       ${s.habitudes.map(h => `<div class="ligne"><span>${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}${h.enPause ? ` <span class="muted">· en pause depuis le ${dateCourte(((R.pauses || []).find(x => x.nom === h.nom) || {}).depuis || s.today)}</span>` : ''}</span>
         <button class="btn mini ${h.enPause ? 'or' : ''}" data-pr="pause" data-q="${esc(h.nom)}">${h.enPause ? 'Reprendre' : 'Pause'}</button></div>`).join('')}
     </div>`);
@@ -8417,6 +8835,12 @@ const EFFETS_REGLAGE = {
   equiperOrnement: (n, slot, id) => { n.reglages.ornements = Object.assign({}, n.reglages.ornements, { [slot]: id || '' }); },
   sauvegarderMaintenant: n => { if (n.reglages.sauvegarde) n.reglages.sauvegarde.derniere = n.today; },
   proposerPacte: (n, id) => { if (n.camp) { const m = n.camp.modeles.find(x => x.id === id); if (m) n.camp.pacte = { id, texte: m.texte, par: n.heros, accepte: false }; } },
+  // Mes quêtes (moteur 6.41) : effet immédiat à l'écran, le moteur confirme
+  annulerChangement: (n, id) => { const M = n.mesQuetes; if (!M) return; M.quetes.forEach(q => { q.prevus = (q.prevus || []).filter(p => p.id !== id); }); M.quetes = M.quetes.filter(q => !q.aVenir || q.prevus.length); },
+  repondreProposition: (n, q) => { if (n.mesQuetes) n.mesQuetes.propositions = (n.mesQuetes.propositions || []).filter(p => p.quete !== q); },
+  planifierQuete: (n, c) => { if (!c) return;
+    if (c.action === 'modifier' && c.champs && c.champs.sous) [n.habitudes, (n.mesQuetes || {}).quetes || []].forEach(L => L.forEach(x => { if (x.nom === c.quete) x.sous = c.champs.sous; }));
+    if (c.action === 'pause' && c.effet === 'maintenant') n.habitudes.forEach(x => { if (x.nom === c.quete) x.enPause = true; }); },
   accepterPacte: n => { if (n.camp && n.camp.pacte) Object.assign(n.camp.pacte, { accepte: true, ok: true, detail: 'pacte scellé' }); }
 };
 async function regler(fn, ...args) {
@@ -8436,7 +8860,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Ce titre|Prochain changement|Ces dates|La fin)/.test(m);
+    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer)/.test(m);
     toast(estHorsLigne(e) ? '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté' : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
@@ -8847,6 +9271,7 @@ function ouvrirMenu(nom) {
   menuQuete = nom;
   const h = state && state.habitudes.find(x => x.nom === nom);
   document.getElementById('btnJour').style.display = h && h.type === 'Routine' && SEANCES_MOBILES.test(nom) ? '' : 'none';
+  document.getElementById('btnModifier').textContent = h && state.mesQuetes ? '📒 Modifier cette quête' : '✏️ Renommer la quête';
   document.getElementById('sheetTitle').textContent = nomVu(h || ((state && state.annexes) || []).find(x => x.nom === nom)) || nom;
   document.getElementById('sheet').classList.add('on');
   document.getElementById('sheetBg').classList.add('on');
@@ -8899,12 +9324,13 @@ window.addEventListener('popstate', () => {
   if (ouvert('reglesOv')) { fermerRegles(); return ok(); }
   if (ouvert('recapOv')) { fermerRecap(); return ok(); }
   if (ouvert('coffreOv')) { ouvert('coffreOv').classList.remove('on'); document.body.classList.remove('bloque'); render(); return ok(); }
-  if (ouvert('bossVue')) { ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
+  if (ouvert('bossVue')) { vuReglesSiAnnonce(); ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
   if (ouvert('fuiteOv')) { ouvert('fuiteOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); } // retour du téléphone : ferme la scène de fuite (ergonome)
   if (ouvert('vitrine')) { fermerVitrine(); return ok(); }
   if (ouvert('d20ov')) { fermerD20(); return ok(); }
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
   if (compVue) { compVue = null; render(); return ok(); }
+  if (grimEdit) { grimEdit = null; render(); window.scrollTo(0, 0); return ok(); } // éditeur « Mes quêtes » → le Grimoire
   if (onglet === 'heros' && sousHeros !== 'perso') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
     onglet = 'quetes'; sousOnglet = 'quetes';
@@ -8916,7 +9342,7 @@ window.addEventListener('popstate', () => {
 });
 gardeRetour();
 function fermerMenu() {
-  { const sp = document.getElementById('sheetPal'); if (sp) sp.classList.remove('ttr'); } // gardien : la feuille « Ton titre » ne garde pas sa classe
+  { const sp = document.getElementById('sheetPal'); if (sp) sp.classList.remove('ttr', 'mq'); } // gardien : la feuille « Ton titre » ne garde pas sa classe
   document.getElementById('sheet').classList.remove('on');
   document.getElementById('sheetPal').classList.remove('on');
   document.getElementById('sheetBg').classList.remove('on');
@@ -8958,7 +9384,8 @@ document.addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const a = act.dataset.act; fermerMenu();
-    if (a === 'renommer' && menuQuete) { renommer(menuQuete); return; }
+    if (a === 'renommer' && menuQuete) { // quête du jour + moteur 6.41 : le Grimoire, sur cette quête ; sinon (annexe, ancien moteur) : renommer comme avant
+      if (state && state.mesQuetes && (state.mesQuetes.quetes || []).some(q => q.nom === menuQuete)) ouvrirGrimoire(menuQuete); else renommer(menuQuete); return; }
     if (a === 'jour' && menuQuete) { ouvrirChangerJour(menuQuete); return; }
     if (a !== 'close' && menuQuete) agir(menuQuete, a);
   }
@@ -9165,6 +9592,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
 (function () {
   let g = null;
   const ouvert = () => document.body.classList.contains('bloque')
+    || (typeof grimEdit !== 'undefined' && !!grimEdit)
     || !!document.querySelector('#vitrine.on, #reglesOv.on, #bilanOv.on, #souvOv.on, #coffreOv.on, #d20ov.on, #bossVue.on, .lvl-ov, .am-ov, .cine, .boss-win, .sheet.on, .sheet-bg.on');
   const saisie = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
   const defileCote = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 2) return true; } return false; };

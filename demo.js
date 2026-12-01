@@ -250,4 +250,71 @@ window.demo = (() => {
     if (!arm.possede.includes(item)) arm.possede.push(item); const e = demo.getState(); e.coffreOuvert = { source: src, type: c ? c.type : 'rare', origine: c ? c.origine : '', item, eclats: 0 }; return e; };
   demo.acheterCosmetique = id => { arm.possede.push(id); arm.eclats -= 100; return demo.getState(); };
 })();
+/* Grimoire de l'aperçu (Théo, 01/12/2026) : « Mes quêtes » et le Journal de l'XP, même forme que le moteur 6.41 (etat.mesQuetes, journalXp).
+ * Quatre quêtes inventées (celles de l'aperçu), une en pause, un changement prévu, une proposition d'objectif ; huit semaines de faux chiffres. */
+(function () {
+  const jIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const n0 = new Date(), auj = jIso(n0), plus = k => jIso(new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + k));
+  const lun = plus(-((n0.getDay() + 6) % 7)), l1 = plus(7 - (n0.getDay() + 6) % 7), l2 = plus(14 - (n0.getDay() + 6) % 7);
+  const lunPlus = k => { const d = new Date(lun.slice(0, 4), Number(lun.slice(5, 7)) - 1, Number(lun.slice(8)) + k); return jIso(d); };
+  let nId = 1; const id = () => 'pdemo' + nId++;
+  const MQ = { pauses: { 'Forger l\'armure': { debut: plus(-3), fin: '', reprise: '' } }, prevus: [{ id: id(), quete: 'La Course des Éclaireurs', champ: 'jours', avant: 'Lun, Mer, Sam', apres: 'Lun, Mer, Ven', effet: l1 }],
+    ajouts: [], cibles: { 'La Course des Éclaireurs': [30, 'min'], 'Forger l\'armure': [20, 'min'], 'Maîtrise de la Langue Ancienne': [20, 'min'], 'Le Couvre-feu du Mage': [] },
+    props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min' }], vu: null, noms: {},
+    histo: [{ id: 'pdemo0', le: plus(-3), quete: 'Forger l\'armure', champ: 'pause', avant: '', apres: '', effet: plus(-3), statut: 'appliqué', origine: 'app', applique: plus(-3) }] };
+  const fois = q => q.type === 'Routine' ? String(q.jours || '').split(',').filter(x => x.trim()).length : Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
+  const mesQuetes = r => {
+    const fav = c => c === r.classe.fav1 || c === r.classe.fav2;
+    const actives = r.habitudes.filter(h => !MQ.pauses[h.nom]), n = actives.reduce((t, h) => t + fois(h), 0), base = 1500 / (n || 7);
+    const quetes = r.habitudes.map(h => { const P = MQ.pauses[h.nom], c = MQ.cibles[h.nom] || [];
+      return { nom: h.nom, sous: h.sous, carac: h.carac, carac2: h.carac2, categorie: h.categorie, type: h.type, jours: h.jours, tousLes: h.tousLes, cible: c[0] || '', unite: c[1] || '',
+        enPause: !!P && P.debut <= auj, pause: P ? { debut: P.debut, fin: P.fin, reprise: P.reprise } : null, partagee: h.nom === 'Le Couvre-feu du Mage', carnet: /course/i.test(h.nom) ? 'run' : null,
+        xpParReussite: Math.round(base * (fav(h.carac) ? 1.1 : 1)), horsEnveloppe: !!P, prevus: MQ.prevus.filter(p => p.quete === h.nom).map(p => ({ id: p.id, champ: p.champ, avant: p.avant, apres: p.apres, effet: p.effet })) }; });
+    MQ.ajouts.forEach(a => quetes.push(Object.assign({ enPause: false, pause: null, partagee: false, carnet: null, xpParReussite: null, aVenir: a.effet, prevus: [{ id: a.id, champ: 'ajout', avant: '', apres: {}, effet: a.effet }] }, a.q)));
+    return { quetes, prochainsLundis: [l1, l2], historique: MQ.histo.slice(-8).reverse(), limite: { max: 40, utilisees: 9 + MQ.ajouts.length },
+      enveloppe: { lundi: lun, n: Math.round(n * 1000) / 1000, xp: Math.round(base), total: 1500 }, // l'aperçu montre la règle du 14/12 (le moteur envoie null avant)
+      uniqueDepuis: '2026-12-14', propositions: MQ.props.slice(), vu: { 'regles-2026-12': MQ.vu } };
+  };
+  const ligne = (quete, champ, avant, apres, effet, statut) => { const x = { id: id(), le: auj, quete, champ, avant, apres, effet, statut, origine: 'app', applique: statut === 'appliqué' ? auj : '' }; MQ.histo.push(x); return x; };
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () { const r = f.apply(this, arguments);
+      if (r && r.habitudes && r.heros && r.classe && !r.mesQuetes) {
+        r.habitudes.forEach(h => { const P = MQ.pauses[h.nom]; if (P && P.debut <= auj) { h.enPause = true; h.aFaire = false; } if (MQ.noms[h.nom]) h.sous = MQ.noms[h.nom]; });
+        r.mesQuetes = mesQuetes(r); }
+      return r; }; });
+  demo.planifierQuete = chg => {
+    chg = chg || {}; const c = chg.champs || {}, L = [l1, l2], e = L[Number(chg.effet) || 0];
+    if (chg.action === 'ajouter') {
+      if (!c.nom) throw new Error('Le nom de la quête est vide.');
+      const q = { nom: c.nom, sous: c.sous || '', carac: c.carac, carac2: c.carac2 || '', categorie: c.categorie || 'Perso', type: c.type, jours: c.jours || '', tousLes: Number(c.tousLes) || 0, cible: c.cible || '', unite: c.unite || '' };
+      const x = ligne(c.nom, 'ajout', '', '', e, 'prévu'); MQ.ajouts.push({ id: x.id, effet: e, q });
+    } else if (chg.action === 'modifier') {
+      if (chg.quete === 'Le Couvre-feu du Mage') throw new Error('Quête commune : tu peux seulement la mettre en pause pour toi (le reste se décide à deux).');
+      Object.keys(c).forEach(ch => { if (ch === 'sous') { const h = demo.getState().habitudes.find(x => x.nom === chg.quete); ligne(chg.quete, 'sous', h ? h.sous : '', c.sous, auj, 'appliqué'); MQ.noms[chg.quete] = c.sous; return; }
+        MQ.prevus = MQ.prevus.filter(p => !(p.quete === chg.quete && p.champ === ch));
+        const x = ligne(chg.quete, ch, '', c[ch], e, 'prévu'); MQ.prevus.push({ id: x.id, quete: chg.quete, champ: ch, avant: '', apres: c[ch], effet: e }); });
+    } else if (chg.action === 'pause') {
+      const d = chg.effet === 'maintenant' ? auj : e; MQ.pauses[chg.quete] = { debut: d, fin: '', reprise: c.reprise || '' }; ligne(chg.quete, 'pause', '', c.reprise || '', d, d <= auj ? 'appliqué' : 'prévu');
+    } else if (chg.action === 'reprendre') { delete MQ.pauses[chg.quete]; ligne(chg.quete, 'reprise', '', auj, auj, 'appliqué'); }
+    else throw new Error('Choisis ajouter, modifier, pause ou reprendre.');
+    return demo.getState();
+  };
+  demo.annulerChangement = i => { const n = MQ.prevus.length + MQ.ajouts.length; MQ.prevus = MQ.prevus.filter(p => p.id !== i); MQ.ajouts = MQ.ajouts.filter(a => a.id !== i);
+    if (n === MQ.prevus.length + MQ.ajouts.length) throw new Error('Changement introuvable.'); MQ.histo.forEach(h => { if (h.id === i) h.statut = 'annulé'; }); return demo.getState(); };
+  demo.repondreProposition = (q, oui) => { const p = MQ.props.find(x => x.quete === q); if (!p) throw new Error('Aucune proposition pour cette quête.');
+    MQ.props = MQ.props.filter(x => x !== p); if (oui) { const x = ligne(q, 'cible', p.de, p.vers, l1, 'prévu'); MQ.prevus.push({ id: x.id, quete: q, champ: 'cible', avant: p.de, apres: p.vers, effet: l1 }); } return demo.getState(); };
+  demo.marquerVu = cle => { MQ.vu = auj; return { cle, le: auj }; };
+  demo.journalXp = () => {
+    const fil = [[0, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 215, true, false, 0.5, true]]], [0, 'Déchiffrer un grimoire', 'annexes', 180, [['semaine', 270, false, false, 0.5, true], ['mois', 270, false, false, null, true]]],
+      [-1, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 98, false, true, 0.5, false]]], [-1, 'Série 7 jours', 'series', 75, []], [-2, 'Le Couvre-feu du Mage', 'quotidien', 130, [['mois', 130, false, false, null, true]]],
+      [-3, 'Taverne de la Compagnie', 'annexes', 135, [['semaine', 142, false, false, null, true]]], [-3, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 215, true, false, null, false]]],
+      [-4, 'Pacte : zéro raté', 'pacte', 150, []], [-5, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 130, false, false, null, true]]], [-6, 'Le Couvre-feu du Mage', 'quotidien', 130, []],
+      [-7, 'L\'Alchimie des fourneaux', 'annexes', 113, []], [-8, 'La Course des Éclaireurs', 'quotidien', 120, []], [-9, 'Maîtrise de la Langue Ancienne', 'quotidien', 110, []], [-10, 'Encouragement de ton compagnon d\'armes', 'encouragements', 10, []], [-11, 'Le Couvre-feu du Mage', 'quotidien', 60, []]]
+      .map(([k, q, s, xp, cs]) => ({ date: plus(k), quete: q, source: s, xp, note: '', coups: cs.map(([type, degats, faible, resiste, armure, lien]) => ({ boss: type === 'mois' ? 'La Procrastination' : 'La Liche du Scroll', type, degats, faible, resiste, armure, lien, talent: '' })) }))
+      .filter(f => f.date <= auj);
+    const W = [[980, 640], [1420, 910], [1290, 520], [1500, 1180], [1130, 300], [870, 760], [1460, 1040], [1210, 450]];
+    return { semaine: { lundi: lun, quotidien: 980, prevu: 1500, extras: { annexes: 428, boss: 0, series: 75, pacte: 150, defis: 0, encouragements: 10, d20: 48, heroique: 0, classe: 62, effets: -35, autres: 0 } },
+      fil, semaines: W.map((w, k) => ({ lundi: lunPlus(-7 * k), quotidien: w[0], prevu: 1500, extras: w[1], total: w[0] + w[1] })) };
+  };
+})();
 window.dispatchEvent(new Event('demo-pret'));
