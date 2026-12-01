@@ -5385,7 +5385,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>4 chacun par semaine</b>' + sfxExpress(s) + '. Chaque annexe compte, contre le boss du mois aussi.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. Repère : environ <b>4 annexes chacun par semaine</b>' + sfxExpress(s) + '. Moins, et le boss tient souvent jusqu\'au bout ; plus, et il tombe plus tôt (mais le suivant arrive plus fort). Chaque annexe compte, contre le boss du mois aussi.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
@@ -6125,9 +6125,9 @@ function carteExpress(s) {
     <button class="more" data-more="${esc(q.nom)}" aria-label="Plus d'options pour l'express du jour">⋯</button>
   </div></div>`;
 }
-/** Livret et annonce des boss : « … ou 2 annexes et ton express presque chaque jour » (seulement avec un moteur qui connaît l'express) */
-const sfxExpress = s => s && s.express ? ', ou 2 annexes et ton express presque chaque jour'
-  : s && 'express' in s && String(s.today || '') < '2026-12-07' ? ', ou, dès le 7 décembre, 2 annexes et ton express presque chaque jour' : '';
+/** Livret et annonce des boss : « … ou 3 annexes et ton express presque chaque jour » (seulement avec un moteur qui connaît l'express) */
+const sfxExpress = s => s && s.express ? ', ou 3 annexes et ton express presque chaque jour'
+  : s && 'express' in s && String(s.today || '') < '2026-12-07' ? ', ou, dès le 7 décembre, 3 annexes et ton express presque chaque jour' : '';
 
 /* ---------- d20 du jour ---------- */
 function d20Svg(n, cls) {
@@ -6769,7 +6769,7 @@ const ANNONCE_BOSS = [
 function annonceBossLignes() {
   const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
   if (!neuf) return ANNONCE_BOSS;
-  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 4 chacun par semaine' + sfxExpress(state) + '.'],
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : les quêtes annexes font la différence. Repère : environ 4 annexes chacun par semaine' + sfxExpress(state) + '.'],
     ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
     ANNONCE_BOSS[1],
     ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant arrive moins fort. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
@@ -7387,7 +7387,7 @@ function vueGrimoire(s) {
       + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre' + (s.express ? ', ou 2 et ton express presque chaque jour' : '') + '.'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. Repère pour l\'abattre : environ <b>4 annexes chacun par semaine</b>' + sfxExpress(s) + '.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
