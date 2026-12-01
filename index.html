@@ -7722,7 +7722,7 @@ function majCalcQuete() {
   if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lNiv) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
   const C = cumul(lundi);
   if (!(C.n > 0)) { c.textContent = ''; return; }
-  c.innerHTML = `${lundi < dep && ddChange ? '<b>Le niveau comptera à partir du lundi 14 décembre ; les autres changements, dès le lundi choisi.</b> ' : ''}${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
+  c.innerHTML = `${lundi < dep && ddChange ? '<b>Le niveau comptera à partir du lundi 14&nbsp;décembre&nbsp;; les autres changements, dès le lundi choisi.</b><br>' : ''}${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
 }
 async function validerFormQuete() {
   const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
