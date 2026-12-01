@@ -61,7 +61,7 @@ window.demo = (() => {
     recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: moiDemo(), xp: 1240, faits: 12 }, { nom: autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
   // Bilan de la Compagnie du lundi (moteur 6.44, même forme que bilanDeuxEtat_) : en haut de l'onglet jusqu'au mercredi (dans l'aperçu : toute la semaine)
   function bilanDemo() { const l = ilYa((now.getDay() + 6) % 7 + 7);
-    return { lundi: l, dimanche: ilYa((now.getDay() + 6) % 7 + 1), jusqua: ilYa(-7), note: 79, cas: 8, mot: 'Une semaine bien menée. Choisissez chacun une quête à ne pas lâcher.',
+    return { lundi: l, dimanche: ilYa((now.getDay() + 6) % 7 + 1), jusqua: ilYa(-7), note: 78, cas: 3, mot: 'Le boss est tombé. Chacun a porté sa part : on recommence cette semaine.', // boss vaincu, note < 85 % : cas « vaincu » (comme le moteur)
       lignes: ['Pacte tenu : +150 XP chacun'],
       heros: [{ nom: moiDemo(), moi: true, prevues: 15, faites: 12, pct: 80, annexes: 4, express: 3, coups: 2140, series: { n: 1, xp: 50 }, repos: false },
         { nom: autreDemo(), moi: false, prevues: 25, faites: 19, pct: 76, annexes: 3, express: 0, coups: 1860, series: { n: 0, xp: 0 }, repos: false }],
@@ -270,9 +270,10 @@ window.demo = (() => {
     props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false } }], vu: null, noms: {},
     histo: [{ id: 'pdemo0', le: plus(-3), quete: 'Forger l\'armure', champ: 'pause', avant: '', apres: '', effet: plus(-3), statut: 'appliqué', origine: 'app', applique: plus(-3) }] };
   // Rangs des quêtes (Théo, 01/12/2026 ; moteur 6.44) : une quête Aguerri, une Chevronné, une Novice, la quête commune sans rang
-  const GAL = { 'La Course des Éclaireurs': [1, 35, 'min', false], 'Maîtrise de la Langue Ancienne': [2, 20, 'min', false], 'Forger l\'armure': [0, 20, 'min', false] };
+  const GAL = { 'La Course des Éclaireurs': [1, 35, 'min', false], 'Maîtrise de la Langue Ancienne': [2, 20, 'min', false], 'Forger l\'armure': [3, 25, 'min', false] }; // Forger l'armure : Émérite (en pause dans l'aperçu)
   const galon = nom => { const g = GAL[nom]; if (!g) return null; const N = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
-    return { niveau: g[0], nom: N[g[0]], record: g[1], unite: g[2], depuis: g[0] ? plus(-21) : '', max: g[0] >= 3, constance: g[3], prevu: null }; };
+    return { niveau: g[0], nom: N[g[0]], record: g[1], unite: g[2], depuis: g[0] ? plus(-21) : '', max: g[0] >= 3, constance: g[3], prevu: null,
+      prog: g[0] >= 3 ? null : { reussites: g[0] === 1 ? 4 : 7, sur: 9, semaines: 3, surSem: 6 } }; };
   const fois = q => q.type === 'Routine' ? String(q.jours || '').split(',').filter(x => x.trim()).length : Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
   const mesQuetes = r => {
     const fav = c => c === r.classe.fav1 || c === r.classe.fav2;

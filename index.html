@@ -180,25 +180,54 @@
   @keyframes medRebond { 0% { transform: scale(1); } 35% { transform: scale(1.1); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #fff, 0 0 26px var(--xp2); } 100% { transform: scale(1); } }
   body.calme .sceau.tombe { animation: none; } @media (prefers-reduced-motion: reduce) { .sceau.tombe { animation: none; } }
   /* Rangs des quêtes (Théo, 01/12/2026) : chevrons cousus sous le nom (1 à 3, le 3e doré : Émérite) ; le lundi du rang, le chevron « tombe » une fois (< 1 s) */
-  .galon { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; font: 700 11px/1 var(--f-texte); color: var(--xp2); letter-spacing: .02em; }
-  .galon svg { width: 12px; height: 14px; flex: none; overflow: visible; } .galon svg path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .galon svg path.or { stroke: var(--gold); stroke-width: 2.6; }
+  /* Rangs des quêtes (Théo, 01/12 ; directeur artistique) : petit écusson à 1–3 gemmes en losange, la 3e (Émérite) dorée ; argent, pas la couleur des « +XP » */
+  .galon { --galon: #b9cfdc; --gemme-or: #f2c94c; display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: -2px; white-space: nowrap; font: 700 11px/1 var(--f-texte); color: var(--galon); letter-spacing: .02em; position: relative; }
+  html.th-olympe .galon { --galon: #c9d4e8; --gemme-or: #d8a83a; }
+  .galon svg { width: 14px; height: 16px; flex: none; overflow: visible; }
+  .galon .ec { fill: var(--panel, #1a2238); stroke: currentColor; stroke-width: 1.2; }
+  .galon .gm { fill: currentColor; stroke: #3a2610; stroke-width: .6; } .galon .gm.or { fill: var(--gemme-or); }
+  html.th-olympe .galon .gm.or { stroke: #fff3c0; stroke-width: .7; filter: drop-shadow(0 0 1.2px #fff3c0); } /* ergonome : en Olympe tout est doré, la gemme d'Émérite a un halo */
+  .galon .lu { fill: #fff; opacity: 0; animation: galonLueur 5s ease-in-out infinite; }
+  @keyframes galonLueur { 0%, 85%, 100% { opacity: 0; } 92% { opacity: .9; } }
   .galon em { font-style: normal; }
+  .galon .atterrit { position: absolute; left: -3px; top: -2px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #ffe08a; opacity: 0; pointer-events: none; }
   .galon.tombe svg { animation: galonTombe .8s cubic-bezier(.3,1.5,.5,1) both; transform-origin: 50% 0; }
+  .galon.tombe .atterrit { animation: galonAnneau .3s ease-out .44s both; }
   @keyframes galonTombe { 0% { transform: translateY(-16px) scale(1.5); opacity: 0; } 55% { transform: translateY(2px) scale(1); opacity: 1; } 75% { transform: translateY(-1px); } 100% { transform: none; opacity: 1; } }
-  body.calme .galon.tombe svg { animation: none; } @media (prefers-reduced-motion: reduce) { .galon.tombe svg { animation: none; } }
+  @keyframes galonAnneau { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  body.calme .galon.tombe svg, body.calme .galon.tombe .atterrit, body.calme .galon .lu { animation: none; } body.calme .galon .lu, body.calme .galon .atterrit { display: none; }
+  @media (prefers-reduced-motion: reduce) { .galon.tombe svg, .galon.tombe .atterrit, .galon .lu { animation: none; } .galon .lu, .galon .atterrit { display: none; } }
   /* Bilan de la Compagnie du lundi (Théo, 01/12/2026) : les deux héros côte à côte, sans couronne ni classement */
   .bd { display: grid; gap: 10px; }
   .bd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .bd-h { border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
+  .bd-h { border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; display: grid; justify-items: center; gap: 2px; text-align: center; min-width: 0; }
   .bd-h b { font-size: 14px; max-width: 100%; overflow-wrap: anywhere; } .bd-h small { color: var(--muted); font-size: 12px; }
-  .bd-anneau { width: 62px; height: 62px; } .bd-anneau circle { fill: none; stroke-width: 6; } .bd-anneau .f { stroke: var(--line); } .bd-anneau .v { stroke: var(--ok); stroke-linecap: round; }
-  .bd-anneau text { fill: var(--text); font: 800 15px var(--f-texte); text-anchor: middle; dominant-baseline: central; }
-  .bd-l { list-style: none; margin: 2px 0 0; padding: 0; font-size: 12.5px; line-height: 1.5; display: grid; justify-items: center; }
-  .bd-c { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.55; } .bd-c li b { color: var(--xp2); }
-  .bd-mot { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); font: italic 14.5px/1.5 var(--f-recit); }
+  .bd-anneau { width: 56px; height: 56px; } .bd-anneau circle { fill: none; stroke-width: 6; } .bd-anneau .f { stroke: var(--line); } .bd-anneau .v { stroke: var(--ok); stroke-linecap: round; animation: bdRemplit .9s ease-out both; }
+  @keyframes bdRemplit { from { stroke-dashoffset: var(--c); } }
+  body.calme .bd-anneau .v { animation: none; } @media (prefers-reduced-motion: reduce) { .bd-anneau .v { animation: none; } }
+  .bd-anneau text { fill: var(--text); font: 800 14px var(--f-texte); text-anchor: middle; dominant-baseline: central; }
+  .bd-det summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 40px; display: flex; align-items: center; font-family: var(--f-lecture, var(--f-texte)); text-transform: none; letter-spacing: 0; }
+  .bd-det .bd-duo { margin: 2px 0 8px; }
+  .panel.bd { gap: 8px; } .panel.bd > details { margin: 0; padding: 0 12px; } .panel.bd > details summary { min-height: 40px; padding: 0; }
+  .bd-l { list-style: none; margin: 0; padding: 0; font-size: 12.5px; line-height: 1.5; } .bd-l li { overflow-wrap: anywhere; }
+  html.th-olympe .bd-l, html.th-olympe .bd-h small { font-size: 11.5px; }
+  .bd-c { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.5; } .bd-c li b { color: var(--xp2); }
+  .bd-mot { margin: 0; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--line); font: italic 14.5px/1.45 var(--f-recit); }
   .bd-plus { margin: 0; font-size: 13px; color: var(--ok); }
-  .bd-chron summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; min-height: 40px; display: flex; align-items: center; }
+  .bd-chron summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; min-height: 40px; display: flex; align-items: center; font-family: var(--f-lecture, var(--f-texte)); text-transform: none; letter-spacing: 0; }
+  /* sous le bilan (lun–mer), l'arène ne couronne personne (Théo : sans couronne ni classement) */
+  .sans-couronne .dl-couronne, .sans-couronne .dl-vs { display: none !important; }
+  /* Récap animé : « XP gagnés ensemble » (directeur artistique) : deux anneaux entrelacés qui tournent lentement, étincelles montantes ; coupé en mode calme */
+  #recapOv.ens { background: linear-gradient(180deg, #1a2350, #2a1e3a); } #recapOv.ens .rc-ecran { place-items: start center; padding-top: calc(30vh - 110px); }
+  .rc-ens { display: grid; gap: 10px; justify-items: center; text-align: center; }
+  .rc-ens svg { width: 120px; height: 120px; margin-top: 18px; overflow: visible; } .rc-ens .tour { transform-origin: 60px 60px; animation: rcTour 8s linear infinite; }
+  .rc-ens circle.a { fill: none; stroke: #f2c94c; stroke-width: 7; } .rc-ens circle.b { fill: none; stroke: #ffe08a; stroke-width: 7; } .rc-ens circle.k { fill: none; stroke: #5a3a1e; stroke-width: 1.2; }
+  .rc-ens .et { fill: #ffe08a; opacity: 0; animation: rcEtin 2.4s ease-out infinite; } @keyframes rcEtin { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-46px); opacity: 0; } }
+  @keyframes rcTour { to { transform: rotate(360deg); } }
+  body.calme .rc-ens .tour, body.calme .rc-ens .et { animation: none; } body.calme .rc-ens .et { display: none; }
+  @media (prefers-reduced-motion: reduce) { .rc-ens .tour, .rc-ens .et { animation: none; } .rc-ens .et { display: none; } }
   .card.missed { border-color: #6a2e2e; }
+  .comp-detail .cl .chip { white-space: nowrap; }
   .card.rest { border-color: #2e466a; }
   .card.busy { opacity: .5; pointer-events: none; }
   .icon { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center;
@@ -2604,7 +2633,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause { opacity: .8; }
 .ge-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ge-ic { font-size: 22px; flex: none; } .ge-t { flex: 1; min-width: 0; } .ge-t b { display: block; font-size: 14.5px; overflow-wrap: anywhere; } .ge-t small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.ge-t small.ge-av { color: var(--gold); } .ge-t small.ge-rang { color: var(--xp2); } .ge-b > i { font-style: normal; color: var(--muted); font-size: 20px; flex: none; }
+.ge-t small.ge-av { color: var(--gold); } .ge-t small.ge-rang { color: #b9cfdc; } html.th-olympe .ge-t small.ge-rang { color: #c9d4e8; } .ge-t small.ge-commune { color: var(--muted); } .ge-b > i { font-style: normal; color: var(--muted); font-size: 20px; flex: none; }
 .ge-prevu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 8px 50px; font-size: 12.5px; border-top: 1px dashed var(--line); }
 .ge-prevu span { min-width: 0; overflow-wrap: anywhere; } .ge-prevu .btn { flex: none; }
 .ge-note { font-size: 12px; margin: 6px 0 0; }
@@ -5337,6 +5366,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
         `🎲 <b>Jet de sauvegarde</b> : à chaque raté, un d20 + ta caractéristique. <b>10 ou plus</b> : tu perds ${Math.floor(pen * 3 / 4)} PV au lieu de ${pen} ; <b>20</b> : rien.`,
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
+        '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir le Grimoire).',
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
   { t: 'Le chemin', get s() { return rgSchema('chemin'); },
     p: ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
@@ -6487,14 +6517,15 @@ const cleBilanVu = (s, B) => 'bilanVu|' + (s.heros || '') + '|' + B.lundi;
 function bilanAVoir(s) { const B = bilanDe(s); if (!B || !bilanEnHaut(s)) return false; try { return !localStorage.getItem(cleBilanVu(s, B)); } catch (e) { return false; } }
 function bilanVu(s) { const B = bilanDe(s); if (B && bilanEnHaut(s)) try { localStorage.setItem(cleBilanVu(s, B), '1'); } catch (e) {} }
 function anneauBilan(h) {
-  const r = 25, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, h.prevues ? h.faites / h.prevues : 0));
-  return `<svg class="bd-anneau" viewBox="0 0 62 62" role="img" aria-label="${h.faites} sur ${h.prevues} quêtes du jour"><circle class="f" cx="31" cy="31" r="${r}"/>
-    <circle class="v" cx="31" cy="31" r="${r}" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 31 31)"/><text x="31" y="31">${h.pct}%</text></svg>`;
+  const r = 22, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, h.prevues ? h.faites / h.prevues : 0));
+  return `<svg class="bd-anneau" viewBox="0 0 56 56" role="img" aria-label="${h.faites} sur ${h.prevues} quêtes du jour"><circle class="f" cx="28" cy="28" r="${r}"/>
+    <circle class="v" cx="28" cy="28" r="${r}" style="--c:${c.toFixed(1)}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="28">${h.pct}%</text></svg>`;
 }
 function vueBilanDeux(s, B, chron) {
   const C = B.commun, ex = B.heros.some(h => h.express > 0), se = B.heros.some(h => h.series && h.series.n > 0);
-  const tete = h => `<div class="bd-h"><b>${h.moi ? 'Toi' : esc(nomCompagnon(h))}</b>${h.repos ? '<small>au repos</small>' : ''}${anneauBilan(h)}<small>${h.faites} sur ${h.prevues} quêtes du jour</small>
-    <ul class="bd-l"><li>⚔ ${h.annexes} annexe${h.annexes > 1 ? 's' : ''}</li>${ex ? `<li>⏱️ ${h.express} express</li>` : ''}<li>🐉 ${nbFr(h.coups)} coups au boss</li>${se ? `<li>🔥 ${h.series.n} bonus de série</li>` : ''}</ul></div>`;
+  const qui = h => h.moi ? 'Toi' : esc(nomCompagnon(h));
+  const tete = h => `<div class="bd-h"><b>${qui(h)}</b>${anneauBilan(h)}<small>${h.faites} sur ${h.prevues}${h.repos ? ' · au repos' : ''}</small></div>`;
+  const detail = h => `<div class="bd-h"><b>${qui(h)}</b><ul class="bd-l"><li>⚔ ${h.annexes} annexe${h.annexes > 1 ? 's' : ''}</li>${ex ? `<li>⏱️ ${h.express} express</li>` : ''}<li>🐉 ${nbFr(h.coups)} dégâts</li>${se ? `<li>🔥 ${h.series.n} bonus de série</li>` : ''}</ul></div>`;
   const bo = C.boss, boss = !bo ? '' : bo.vaincu ? `⚔ ${esc(bo.nom)} : vaincu` : `🐉 ${esc(bo.nom)} a tenu${bo.pv ? ` (${nbFr(bo.pv)} PV restants${bo.justesse ? ', de justesse' : ''})` : ''}`;
   const pacte = !C.pacte ? '' : C.pacte.tenu ? `🤝 Pacte « ${esc(C.pacte.texte)} » : tenu` : `🤝 Pacte « ${esc(C.pacte.texte)} » : manqué`;
   const fin = B.dimanche || isoPlus(B.lundi, 6);
@@ -6505,7 +6536,8 @@ function vueBilanDeux(s, B, chron) {
         ${boss ? `<li>${boss}</li>` : ''}${pacte ? `<li>${pacte}</li>` : ''}<li>XP gagnés ensemble : <b>${nbFr(C.xpEnsemble)}</b></li></ul>
       ${B.mot ? `<p class="bd-mot">🧙 ${esc(B.mot)}</p>` : ''}
       ${(B.lignes || []).map(l => `<p class="bd-plus">✦ ${esc(l)}</p>`).join('')}
-      ${chron ? `<details class="bd-chron"><summary>📜 La chronique de la semaine · toucher</summary>${chron}</details>` : ''}
+      <details class="bd-det"><summary>⚔ Le détail de chacun</summary><div class="bd-duo">${B.heros.map(detail).join('')}</div></details>
+      ${chron ? `<details class="bd-chron"><summary>📜 La chronique de la semaine</summary>${chron}</details>` : ''}
     </div>`;
 }
 
@@ -6595,7 +6627,13 @@ function ecransRecap(s, d) {
     <p>${B.statut === 'Vaincu' ? `⚔ Vaincu le ${dateCourte(B.vaincuLe)} ! Trophée : ${esc(B.trophee || '')}` : B.statut === 'En cours' ? `Il lui reste ${Math.round(B.pv).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} PV… ${joursRestants(B.fin) === 0 ? 'dernière chance ce soir !' : 'encore ' + joursRestants(B.fin) + ' jour' + (joursRestants(B.fin) > 1 ? 's' : '') + ' pour l\'achever.'}` : esc(B.statut || '')}</p>`);
   if (d.comp && !d.precedente && d.comp.xpSemaine != null) { // total commun (Théo, 01/12/2026) : plus de duel « Toi contre ton compagnon », jamais d'XP comparée
     const ens = Math.round((Number(b.xp) || 0) + (Number(d.comp.xpSemaine) || 0));
-    E.push(`<p class="rc-sur">La Compagnie</p><div class="rc-gros" data-compte="${ens}">0</div><p>XP gagnés ensemble</p><p class="rc-petit">Toi et ${esc(nomCompagnon(d.comp, true))}, une seule Compagnie.</p>`);
+    const et = [14, 30, 46, 62, 78, 94].map((x, i) => `<circle class="et" cx="${x + 4}" cy="${96 - (i % 3) * 8}" r="1.8" style="animation-delay:${(i * 0.4).toFixed(1)}s"/>`).join('');
+    // même semaine que le Bilan de la Compagnie du lundi (du lundi au dimanche) ; le bilan recompte au lundi les quêtes saisies tard dimanche
+    E.push(`<div class="rc-ens"><p class="rc-sur">La Compagnie</p><div class="rc-gros" data-compte="${ens}">0</div><p>XP gagnés ensemble</p>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><g class="tour"><circle class="a" cx="46" cy="60" r="28"/><circle class="k" cx="46" cy="60" r="31.5"/><circle class="k" cx="46" cy="60" r="24.5"/>
+        <circle class="b" cx="74" cy="60" r="28"/><circle class="k" cx="74" cy="60" r="31.5"/><circle class="k" cx="74" cy="60" r="24.5"/>
+        <path d="M60 36.5 A28 28 0 0 1 60 83.5" fill="none" stroke="#f2c94c" stroke-width="7"/></g>${et}</svg>
+      <p class="rc-petit">Toi et ${esc(nomCompagnon(d.comp, true))}, du ${dateCourte(b.lundi)} au ${dateCourte(b.dimanche)}</p></div>`);
   }
   const mot = b.aJour === b.total && b.total ? 'Semaine parfaite. Légendaire.' : b.rates === 0 ? 'Aucun raté. Continue comme ça !' : d.delta !== null && d.delta > 0 ? 'Plus fort que la semaine dernière !' : 'Une semaine plus dure. Choisis UNE habitude à sécuriser.';
   E.push(`<div class="rc-flamme">☀️</div><h2>${mot}</h2><p>À la semaine prochaine, héros.</p><button class="btn or" data-recap-fin="1">Fermer</button>`);
@@ -6615,7 +6653,7 @@ function recapAller(i) {
   const ov = document.getElementById('recapOv'), R = recapEtat; if (!ov || !R) return;
   if (i >= R.E.length) { fermerRecap(); return; }
   R.i = Math.max(0, i); clearTimeout(R.t);
-  const ec = ov.querySelector('.rc-ecran'); ec.innerHTML = `<div class="rc-in">${R.E[R.i]}</div>`;
+  const ec = ov.querySelector('.rc-ecran'); ec.innerHTML = `<div class="rc-in">${R.E[R.i]}</div>`; ov.classList.toggle('ens', !!ec.querySelector('.rc-ens'));
   ov.querySelectorAll('.rc-barres i').forEach((b, k) => { b.className = k < R.i ? 'ok' : k === R.i ? 'en' : ''; });
   ec.querySelectorAll('[data-compte]').forEach(el => { const fin = Number(el.dataset.compte) || 0, t0 = performance.now();
     const f = t => { const p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3))).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0'); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -7215,32 +7253,56 @@ function xpReussite(h) {
  * Le moteur envoie h.galon = { niveau, nom, record, unite, depuis, max, constance, prevu } (null : quête commune). Rien n'est montré pour Novice. ----- */
 const GALONS = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
 /** Chevrons cousus (1 à 3, le 3e doré) : du bas vers le haut */
-const chevronsSvg = n => `<svg viewBox="0 0 11 13" aria-hidden="true">${[0, 1, 2].slice(0, n).map(i => `<path class="${i === 2 ? 'or' : ''}" d="M1 ${11.5 - i * 4.2} L5.5 ${8 - i * 4.2} L10 ${11.5 - i * 4.2}"/>`).join('')}</svg>`;
-const galonsTombes = {}; // quête → instant où son chevron tombe (le lundi du rang, une fois)
-function badgeGalon(h) {
+/** Petit écusson à 1–3 gemmes en losange (la 3e, Émérite, dorée), un reflet passe sur la gemme la plus haute (coupé en mode calme) */
+const losange = x => `M${x} 5.7L${(x + 1.3).toFixed(1)} 7L${x} 8.3L${(x - 1.3).toFixed(1)} 7Z`;
+function ecussonSvg(n) {
+  const xs = n === 1 ? [7] : n === 2 ? [4.2, 9.8] : [4.2, 9.8, 7], haut = xs[xs.length - 1];
+  return `<svg viewBox="0 0 14 16" aria-hidden="true"><path class="ec" d="M1.5 1.5h11v6.5c0 3.5-2.8 5.8-5.5 6.8C4.3 13.8 1.5 11.5 1.5 8z"/>${xs.map((x, i) => `<path class="gm${i === 2 ? ' or' : ''}" d="${losange(x)}"/>`).join('')}<path class="lu" d="${losange(haut)}" transform="translate(${haut} 7) scale(.55) translate(${-haut} -7)"/></svg>`;
+}
+const galonsTombes = {}; // quête → instant où son écusson tombe (le lundi du rang, une fois)
+function badgeGalon(h, sansMot) {
   const g = h && h.galon, n = g ? Math.min(3, Number(g.niveau) || 0) : 0; if (!n) return '';
   const nom = g.nom || GALONS[n], t = galonsTombes[h.nom] && Date.now() - galonsTombes[h.nom] < 1500;
-  return `<span class="galon${t ? ' tombe' : ''}" role="img" aria-label="Rang : ${esc(nom)}">${chevronsSvg(n)}<em aria-hidden="true">${esc(nom)}</em></span>`;
+  return `<span class="galon${t ? ' tombe' : ''}" role="img" aria-label="Rang : ${esc(nom)}" data-galon="${esc(h.nom)}">${ecussonSvg(n)}<i class="atterrit" aria-hidden="true"></i>${sansMot ? '' : `<em aria-hidden="true">${esc(nom)}</em>`}</span>`;
 }
-/** Le lundi où une quête monte d'un rang : le chevron tombe sur la carte (mode calme : le message seul), une fois par téléphone (galonVu|héros|quête|niveau) */
+/** Le lundi où une quête monte d'un rang : l'écusson tombe sur la carte (mode calme : le message seul), une fois par téléphone (galonVu|héros|quête|niveau).
+ *  Relectures (ergonome, 01/12) : « vu » seulement quand la carte est VISIBLE à l'écran, et jamais par-dessus le récap du dimanche ou une autre scène. */
+const galonsAttente = {};
 function galonAFaire(s, h) {
   const g = h && h.galon, n = g ? Number(g.niveau) || 0 : 0;
   if (!n || !g.depuis || !s || !s.today || g.depuis > s.today || g.depuis < isoPlus(s.today, -6)) return;
   const cle = 'galonVu|' + (s.heros || '') + '|' + h.nom + '|' + n;
-  try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) { return; }
-  galonsTombes[h.nom] = Date.now();
+  try { if (localStorage.getItem(cle)) return; } catch (e) { return; }
   const chiffre = !g.constance && Number(h.cible) > 0;
-  setTimeout(() => toast(`🎖 Trois semaines solides : « ${h.sous || h.nom} » monte au rang ${g.nom || GALONS[n]}.${chiffre ? ` Nouvel objectif : ${decFr(h.cible)} ${h.unite || ''}.` : ''}`, 'ok'), 400);
+  galonsAttente[h.nom] = { cle, msg: `🎖 Trois semaines solides : « ${h.sous || h.nom} » monte au rang ${g.nom || GALONS[n]}.${chiffre ? ` Nouvel objectif : ${decFr(h.cible)} ${h.unite || ''}.` : ''}` };
 }
-/** Ligne du Grimoire : « Aguerri · prochain rang au-delà de 35 min » (ou « … après 3 semaines solides » sans objectif chiffré) */
+let galonsObs = null;
+const sceneOuverte = () => document.body.classList.contains('bloque') || !!document.querySelector('#recapOv.on, .lvl-ov, .cine');
+function observerGalons() {
+  if (!Object.keys(galonsAttente).length || typeof IntersectionObserver === 'undefined') return;
+  if (galonsObs) galonsObs.disconnect();
+  galonsObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+    const el = e.target, nom = el.dataset.galon, a = galonsAttente[nom]; if (!a) return;
+    if (sceneOuverte()) { setTimeout(() => { if (galonsAttente[nom]) observerGalons(); }, 1500); return; } // le récap du dimanche d'abord
+    try { if (localStorage.getItem(a.cle)) { delete galonsAttente[nom]; return; } localStorage.setItem(a.cle, '1'); } catch (x) { return; }
+    delete galonsAttente[nom]; galonsObs.unobserve(el);
+    galonsTombes[nom] = Date.now(); el.classList.remove('tombe'); void el.offsetWidth; el.classList.add('tombe');
+    setTimeout(() => toast(a.msg, 'ok'), 450);
+  }), { threshold: [0.6] });
+  document.querySelectorAll('.card [data-galon]').forEach(el => { if (galonsAttente[el.dataset.galon]) galonsObs.observe(el); });
+}
+/** Ligne du Grimoire : « Aguerri · prochain rang au-delà de 35 min · 4/9 réussites ou 3/6 semaines » (ou « … après 3 semaines solides » sans objectif chiffré) */
 function texteGalon(q) {
   if (!q || q.aVenir) return '';
   if (q.partagee) return 'Quête commune : pas de rang.';
   const g = q.galon; if (!g) return '';
   if (g.max) return 'Rang maximal : Émérite.';
   const nom = g.nom || GALONS[Number(g.niveau) || 0];
-  const suite = g.prevu ? `${g.prevu.nom} ${lundiTxt(g.prevu.effet)}` : g.constance || !(Number(g.record) > 0) ? 'prochain rang après 3 semaines solides' : `prochain rang au-delà de ${decFr(g.record)} ${g.unite || q.unite || ''}`.trim();
-  return `${nom} · ${suite}`;
+  if (g.prevu) return `${nom} · rang ${g.prevu.nom} dès le ${lundiTxt(g.prevu.effet)}`;
+  const suite = g.constance || !(Number(g.record) > 0) ? 'prochain rang après 3 semaines solides' : `prochain rang au-delà de ${decFr(g.record)} ${g.unite || q.unite || ''}`.trim();
+  const P = g.prog, prog = P ? ` · ${Math.min(P.reussites, P.sur)}/${P.sur} réussites ou ${Math.min(P.semaines, P.surSem)}/${P.surSem} semaines` : '';
+  return `${nom} · ${suite}${prog}`;
 }
 /** Ce que dit un changement prévu (« lun, mer », « 35 min », « en pause »…) */
 function texteChangement(p, q) {
@@ -7324,7 +7386,7 @@ function vueGrimoire(s) {
     `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine, compté au moins 7 (+${pct}&nbsp;% sur tes favorites).`
       + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
-    'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (objectif plus haut que tout ce qu\'elle a tenu, ou constance si elle n\'a pas de chiffre). Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
+    'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre' + (s.express ? ', ou 2 et ton express presque chaque jour' : '') + '.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
@@ -7355,7 +7417,7 @@ function ligneQuete(s, q) {
   const infos = [objectifQ(q), rythmeQ(q), xp, fav ? '★ favorite' : ''].filter(Boolean).map(esc).join(' · ');
   const prev = (q.prevus || []).map(p => `<div class="ge-prevu"><span>⏳ ${p.effet ? 'Lundi ' + esc(jourMois(p.effet)) : 'Bientôt'} : ${esc(texteChangement(p, q))}</span><button class="btn mini" data-grim-annul="${esc(p.id)}">Annuler</button></div>`).join('');
   return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
-    <span class="ge-t"><b>${esc(q.sous || q.nom)}${badgeGalon(q)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-av' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${prev}</div>`;
+    <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-commune' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${prev}</div>`;
 }
 function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
@@ -7554,6 +7616,7 @@ function ouvrirAnnonceRegles() {
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
     ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
       ['⚖️', (depuis ? 'Depuis' : 'Dès') + ' le 14 décembre, un seul niveau pour toutes les quêtes du jour', '«&nbsp;difficile mais faisable&nbsp;». Chaque réussite vaut la même part de tes 1&nbsp;500&nbsp;XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
+      ['🎖', 'Tes quêtes prennent du rang', 'une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang. Pour l\'honneur : pas d\'XP.'],
       ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines solides, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
       ['🛡️', 'Les boss ont changé dès le 7 décembre', 'voir le livret, page Les boss.']]
       .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
@@ -8452,6 +8515,7 @@ function render() {
     ? `💤 Repos (utilise le joker, ${s.jokersRestants} restant)` : '💤 Repos (plus de joker cette semaine)';
   try { glisserXp(); } catch (e) {}
   try { journeeAccomplieAFaire(); } catch (e) {}
+  try { observerGalons(); } catch (e) {}
 }
 /* v9.9 : les cases éclats 6, 11 et 13 du Rodage passent de 20 à 60, rétroactivement (le moteur recalcule).
  * Un héros qui les avait déjà passées le voit une fois : « +N éclats ». Rien tant que le moteur n'envoie pas le nouveau chemin. */
@@ -8569,7 +8633,7 @@ document.addEventListener('toggle', e => { if (e.target.matches && e.target.matc
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓ Fait</span>' : h.jour.rate ? '<span class="chip r">Raté</span>' : h.jour.repos ? '<span class="chip p">Repos</span>' : '<span class="chip n">à faire</span>';
-  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · 🔥 ${h.serie}` : ''}</span></div>${droite}</div>`;
+  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h, true)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · 🔥 ${h.serie}` : ''}</span></div>${droite}</div>`;
   const auj = c.habitudes.filter(h => !h.enPause && (h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos));
   const sem = c.habitudes.filter(h => !h.enPause);
   const ann = c.annexes.filter(a => a.jour.fait || a.fois);
@@ -8770,7 +8834,7 @@ function vueCompagnie(s, faits, total) {
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
   return `
     ${haut}
-    ${autres[0] ? compagnieFusion(s, moi, autres[0], total, xpComp, mot) : ''}
+    ${autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${autres.length > 1 ? `<div class="list">${autres.slice(1).map(carte).join('')}</div>` : ''}
     ${vueCamp(s)}
 `;
