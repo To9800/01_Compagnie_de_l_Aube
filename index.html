@@ -2767,6 +2767,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 #sheetPal.mq input[type=text], #sheetPal.mq input[type=number], #sheetPal.mq input[type=date], #sheetPal.mq select { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 15px var(--f-texte); min-height: 44px; min-width: 0; width: 100%; box-sizing: border-box; }
 #sheetPal.mq .mq-obj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 #sheetPal.mq .mq-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+@media (max-width: 400px) { #sheetPal.mq .mq-2 { grid-template-columns: minmax(0, 1fr); } } /* ergonome (16.2) : « Intelligence ★ » jamais coupée à 360 px (Olympe, Égypte) */
 #sheetPal.mq .mq-r, #sheetPal.mq .mq-radio label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: var(--text); }
 #sheetPal.mq .mq-r input[type=radio], #sheetPal.mq .mq-radio input { width: 20px; height: 20px; flex: none; accent-color: var(--gold); }
 #sheetPal.mq .mq-r input[type=number] { width: 70px; flex: none; text-align: center; }
@@ -7558,7 +7559,7 @@ function vueGrimoire(s) {
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
     const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
     // quête devenue facile (Kevin : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
-    const N = p.niveau, nivTxt = N ? `${esc(ddTxt(Number(N.de) || 10))} à ${esc(ddTxt(Number(N.vers) || 10))}` : ''; // « Normal · 12/25 à Normal · 10/25 »
+    const nb = d => esc(ddTxt(Number(d) || 10)).replace(/ · /g, '&nbsp;·&nbsp;'), N = p.niveau, nivTxt = N ? `${nb(N.de)} à ${nb(N.vers)}` : ''; // « Normal · 12/25 à Normal · 10/25 »
     if (p.sens === 'niveau' && N) return `<div class="grim-prop"><p>🪶 « ${nom} » est devenue facile pour toi : on la passe de ${nivTxt} ? Elle pèsera un peu moins dans tes 1&nbsp;500&nbsp;XP de la semaine, tes autres quêtes un peu plus.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je la garde</button></div></div>`;
     return p.sens === 'monter'
@@ -7596,7 +7597,7 @@ const diviseurQ = (poids, n, pl) => pl > 0 ? Math.max(poids, pl, n > 0 ? poids *
 const phrasePlancher = total => total > 0 && total < 1499.5 ? ` Tes quêtes sont légères (moins de 7 réussites prévues, ou moins de 7 réussites Normales) : ta semaine parfaite vaudra <b>${xpFr(total)} XP</b>.` : '';
 function resumeEnveloppe(s) {
   const M = s.mesQuetes, E = M.enveloppe;
-  if (E && Number(E.poids) > 0) return `Ta semaine parfaite : <b>${xpFr(E.total)} XP</b>, partagés entre tes quêtes selon leur niveau. Une réussite Normale (10/25) vaut <b>${xpFr(E.xp)} XP</b>, une Dure (18/25) presque le double.${phrasePlancher(Number(E.total))}`;
+  if (E && Number(E.poids) > 0) return `Ta semaine parfaite : <b>${xpFr(E.total)} XP</b>, partagés entre tes quêtes selon leur niveau. Une réussite ${ddTxt(10)} vaut <b>${xpFr(E.xp)} XP</b>, une ${ddTxt(18)} presque le double.${phrasePlancher(Number(E.total))}`;
   return 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun de vous deux.';
 }
 function ligneQuete(s, q) {
@@ -7718,10 +7719,10 @@ function majCalcQuete() {
   // le niveau ne compte jamais avant le lundi 14/12 (moteur) : « ≈ N XP » se calcule au lundi où il comptera, avec les deux planchers
   const lNiv = lundi < dep ? dep : lundi, A = cumul(lNiv), pl = plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
   const ddChange = !moi || f.dd !== ddQ(futurQ(moi));
-  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lNiv) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (★ favorite comprise)' : ''}${lundi < dep && ddChange ? '. Le niveau compte dès le lundi 14 décembre' : ''}.` : '';
+  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lNiv) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
   const C = cumul(lundi);
   if (!(C.n > 0)) { c.textContent = ''; return; }
-  c.innerHTML = `${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
+  c.innerHTML = `${lundi < dep && ddChange ? '<b>Le niveau comptera à partir du lundi 14 décembre ; les autres changements, dès le lundi choisi.</b> ' : ''}${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
 }
 async function validerFormQuete() {
   const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
