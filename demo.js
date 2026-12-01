@@ -58,7 +58,14 @@ window.demo = (() => {
   const campDemo = () => !duo() ? null : { aujourdhui: [{ nom: moiDemo(), faits: 1, moi: true }, { nom: autreDemo(), faits: 0, moi: false }], ensemble: 1,
     fil: [{ date: lundi, texte: '🔥 ' + autreDemo().split(' ')[0] + ' : série 7 jours sur « Lecture »' }], pacte: pacteDemo, pactePrecedent: null, modeles: MODELES_PACTE, lundi, encourage: false,
     messages: ['Courage, on lâche rien ! ⚔️', 'Bien joué aujourd\'hui ! 👏', 'Le boss tremble, continue ! 🐉', 'Fier de toi, compagnon. 🌅'],
-    recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: moiDemo(), xp: 1240, faits: 12 }, { nom: autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null } };
+    recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: moiDemo(), xp: 1240, faits: 12 }, { nom: autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
+  // Bilan de la Compagnie du lundi (moteur 6.44, même forme que bilanDeuxEtat_) : en haut de l'onglet jusqu'au mercredi (dans l'aperçu : toute la semaine)
+  function bilanDemo() { const l = ilYa((now.getDay() + 6) % 7 + 7);
+    return { lundi: l, dimanche: ilYa((now.getDay() + 6) % 7 + 1), jusqua: ilYa(-7), note: 79, cas: 8, mot: 'Une semaine bien menée. Choisissez chacun une quête à ne pas lâcher.',
+      lignes: ['Pacte tenu : +150 XP chacun'],
+      heros: [{ nom: moiDemo(), moi: true, prevues: 15, faites: 12, pct: 80, annexes: 4, express: 3, coups: 2140, series: { n: 1, xp: 50 }, repos: false },
+        { nom: autreDemo(), moi: false, prevues: 25, faites: 19, pct: 76, annexes: 3, express: 0, coups: 1860, series: { n: 0, xp: 0 }, repos: false }],
+      commun: { faites: 31, prevues: 40, pct: 78, lien: 6, lienSur: 7, boss: { nom: 'La Liche du Scroll', vaincu: true, pv: 0, pvMax: 3200, justesse: false }, pacte: { texte: 'Au moins 3 quêtes annexes chacun', tenu: true, xp: 150 }, xpEnsemble: 5230 } }; }
   const mjDemo = () => !duo() ? { lundi, pret: false } : { lundi, pret: true, numero: 4, titre: 'Le gué des brumes',
     texte: 'La Compagnie atteint un gué noyé de brume. Une voix propose un passage sûr, contre une promesse. Il faut choisir avant la nuit.',
     choix: [{ texte: 'Accepter la promesse et traverser', effet: 'tout', effetTexte: 'XP ×1,1 sur toutes les quêtes' }, { texte: 'Chercher un autre passage', effet: 'joker', effetTexte: '+1 joker cette semaine' }],
@@ -259,9 +266,13 @@ window.demo = (() => {
   const lunPlus = k => { const d = new Date(lun.slice(0, 4), Number(lun.slice(5, 7)) - 1, Number(lun.slice(8)) + k); return jIso(d); };
   let nId = 1; const id = () => 'pdemo' + nId++;
   const MQ = { pauses: { 'Forger l\'armure': { debut: plus(-3), fin: '', reprise: '' } }, prevus: [{ id: id(), quete: 'La Course des Éclaireurs', champ: 'jours', avant: 'Lun, Mer, Sam', apres: 'Lun, Mer, Ven', effet: l1 }],
-    ajouts: [], cibles: { 'La Course des Éclaireurs': [30, 'min'], 'Forger l\'armure': [20, 'min'], 'Maîtrise de la Langue Ancienne': [20, 'min'], 'Le Couvre-feu du Mage': [] },
-    props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min' }], vu: null, noms: {},
+    ajouts: [], cibles: { 'La Course des Éclaireurs': [35, 'min'], 'Forger l\'armure': [20, 'min'], 'Maîtrise de la Langue Ancienne': [20, 'min'], 'Le Couvre-feu du Mage': [] },
+    props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false } }], vu: null, noms: {},
     histo: [{ id: 'pdemo0', le: plus(-3), quete: 'Forger l\'armure', champ: 'pause', avant: '', apres: '', effet: plus(-3), statut: 'appliqué', origine: 'app', applique: plus(-3) }] };
+  // Rangs des quêtes (Théo, 01/12/2026 ; moteur 6.44) : une quête Aguerri, une Chevronné, une Novice, la quête commune sans rang
+  const GAL = { 'La Course des Éclaireurs': [1, 35, 'min', false], 'Maîtrise de la Langue Ancienne': [2, 20, 'min', false], 'Forger l\'armure': [0, 20, 'min', false] };
+  const galon = nom => { const g = GAL[nom]; if (!g) return null; const N = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
+    return { niveau: g[0], nom: N[g[0]], record: g[1], unite: g[2], depuis: g[0] ? plus(-21) : '', max: g[0] >= 3, constance: g[3], prevu: null }; };
   const fois = q => q.type === 'Routine' ? String(q.jours || '').split(',').filter(x => x.trim()).length : Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
   const mesQuetes = r => {
     const fav = c => c === r.classe.fav1 || c === r.classe.fav2;
@@ -269,7 +280,7 @@ window.demo = (() => {
     const quetes = r.habitudes.map(h => { const P = MQ.pauses[h.nom], c = MQ.cibles[h.nom] || [];
       return { nom: h.nom, sous: h.sous, carac: h.carac, carac2: h.carac2, categorie: h.categorie, type: h.type, jours: h.jours, tousLes: h.tousLes, cible: c[0] || '', unite: c[1] || '',
         enPause: !!P && P.debut <= auj, pause: P ? { debut: P.debut, fin: P.fin, reprise: P.reprise } : null, partagee: h.nom === 'Le Couvre-feu du Mage', carnet: /course/i.test(h.nom) ? 'run' : null,
-        xpParReussite: Math.round(base * (fav(h.carac) ? 1.1 : 1)), horsEnveloppe: !!P, prevus: MQ.prevus.filter(p => p.quete === h.nom).map(p => ({ id: p.id, champ: p.champ, avant: p.avant, apres: p.apres, effet: p.effet })) }; });
+        xpParReussite: Math.round(base * (fav(h.carac) ? 1.1 : 1)), horsEnveloppe: !!P, galon: galon(h.nom), prevus: MQ.prevus.filter(p => p.quete === h.nom).map(p => ({ id: p.id, champ: p.champ, avant: p.avant, apres: p.apres, effet: p.effet })) }; });
     MQ.ajouts.forEach(a => quetes.push(Object.assign({ enPause: false, pause: null, partagee: false, carnet: null, xpParReussite: null, aVenir: a.effet, prevus: [{ id: a.id, champ: 'ajout', avant: '', apres: {}, effet: a.effet }] }, a.q)));
     return { quetes, prochainsLundis: [l1, l2], historique: MQ.histo.slice(-8).reverse(), limite: { max: 40, utilisees: 9 + MQ.ajouts.length },
       enveloppe: { lundi: lun, n: Math.round(n * 1000) / 1000, xp: Math.round(base), total: 1500 }, // l'aperçu montre la règle du 14/12 (le moteur envoie null avant)
@@ -279,7 +290,8 @@ window.demo = (() => {
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () { const r = f.apply(this, arguments);
       if (r && r.habitudes && r.heros && r.classe && !r.mesQuetes) {
-        r.habitudes.forEach(h => { const P = MQ.pauses[h.nom]; if (P && P.debut <= auj) { h.enPause = true; h.aFaire = false; } if (MQ.noms[h.nom]) h.sous = MQ.noms[h.nom]; });
+        r.habitudes.forEach(h => { const P = MQ.pauses[h.nom]; if (P && P.debut <= auj) { h.enPause = true; h.aFaire = false; } if (MQ.noms[h.nom]) h.sous = MQ.noms[h.nom]; h.galon = galon(h.nom);
+          const c = MQ.cibles[h.nom]; if (c && c[0]) { h.cible = c[0]; h.unite = c[1]; } });
         r.mesQuetes = mesQuetes(r); }
       return r; }; });
   demo.planifierQuete = chg => {

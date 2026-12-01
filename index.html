@@ -179,6 +179,25 @@
   .hx-med.salut { animation: medRebond .7s cubic-bezier(.3,1.6,.5,1); }
   @keyframes medRebond { 0% { transform: scale(1); } 35% { transform: scale(1.1); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #fff, 0 0 26px var(--xp2); } 100% { transform: scale(1); } }
   body.calme .sceau.tombe { animation: none; } @media (prefers-reduced-motion: reduce) { .sceau.tombe { animation: none; } }
+  /* Rangs des quêtes (Théo, 01/12/2026) : chevrons cousus sous le nom (1 à 3, le 3e doré : Émérite) ; le lundi du rang, le chevron « tombe » une fois (< 1 s) */
+  .galon { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; font: 700 11px/1 var(--f-texte); color: var(--xp2); letter-spacing: .02em; }
+  .galon svg { width: 12px; height: 14px; flex: none; overflow: visible; } .galon svg path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .galon svg path.or { stroke: var(--gold); stroke-width: 2.6; }
+  .galon em { font-style: normal; }
+  .galon.tombe svg { animation: galonTombe .8s cubic-bezier(.3,1.5,.5,1) both; transform-origin: 50% 0; }
+  @keyframes galonTombe { 0% { transform: translateY(-16px) scale(1.5); opacity: 0; } 55% { transform: translateY(2px) scale(1); opacity: 1; } 75% { transform: translateY(-1px); } 100% { transform: none; opacity: 1; } }
+  body.calme .galon.tombe svg { animation: none; } @media (prefers-reduced-motion: reduce) { .galon.tombe svg { animation: none; } }
+  /* Bilan de la Compagnie du lundi (Théo, 01/12/2026) : les deux héros côte à côte, sans couronne ni classement */
+  .bd { display: grid; gap: 10px; }
+  .bd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bd-h { border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px; display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
+  .bd-h b { font-size: 14px; max-width: 100%; overflow-wrap: anywhere; } .bd-h small { color: var(--muted); font-size: 12px; }
+  .bd-anneau { width: 62px; height: 62px; } .bd-anneau circle { fill: none; stroke-width: 6; } .bd-anneau .f { stroke: var(--line); } .bd-anneau .v { stroke: var(--ok); stroke-linecap: round; }
+  .bd-anneau text { fill: var(--text); font: 800 15px var(--f-texte); text-anchor: middle; dominant-baseline: central; }
+  .bd-l { list-style: none; margin: 2px 0 0; padding: 0; font-size: 12.5px; line-height: 1.5; display: grid; justify-items: center; }
+  .bd-c { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.55; } .bd-c li b { color: var(--xp2); }
+  .bd-mot { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); font: italic 14.5px/1.5 var(--f-recit); }
+  .bd-plus { margin: 0; font-size: 13px; color: var(--ok); }
+  .bd-chron summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; min-height: 40px; display: flex; align-items: center; }
   .card.missed { border-color: #6a2e2e; }
   .card.rest { border-color: #2e466a; }
   .card.busy { opacity: .5; pointer-events: none; }
@@ -806,10 +825,8 @@
   .rc-kpis b { display: block; font: 800 34px var(--f-titre); color: var(--gold); } .rc-kpis span { font-size: 12.5px; color: var(--muted); }
   .rc-perso, .rc-boss { width: 170px; } .rc-perso svg, .rc-boss svg { width: 100%; height: auto; } .rc-boss.vaincu svg { filter: grayscale(.6); }
   .rc-flamme { font-size: 64px; animation: rcPulse 1.4s ease-in-out infinite; }
-  .rc-duel { display: grid; gap: 14px; width: 100%; text-align: left; } .rc-duel div { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; align-items: center; }
-  .rc-duel i { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #b8862b, #f2c94c); width: var(--w); animation: rcBarreW 1s ease-out both; } .rc-duel i.lui { background: linear-gradient(90deg, #2a4a9a, #5a8ae8); }
   @keyframes rcIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-  @keyframes rcBarre { from { width: 0; } to { width: 100%; } } @keyframes rcBarreW { from { width: 0; } }
+  @keyframes rcBarre { from { width: 0; } to { width: 100%; } }
   @keyframes rcPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
   .regles-mini { margin-left: 6px; padding: 2px 8px; border-radius: 99px; border: 1px solid #f2a541; background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--gold); font: 700 11px var(--f-texte); cursor: pointer; vertical-align: 2px; }
 
@@ -2587,7 +2604,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause { opacity: .8; }
 .ge-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ge-ic { font-size: 22px; flex: none; } .ge-t { flex: 1; min-width: 0; } .ge-t b { display: block; font-size: 14.5px; overflow-wrap: anywhere; } .ge-t small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-.ge-t small.ge-av { color: var(--gold); } .ge-b > i { font-style: normal; color: var(--muted); font-size: 20px; flex: none; }
+.ge-t small.ge-av { color: var(--gold); } .ge-t small.ge-rang { color: var(--xp2); } .ge-b > i { font-style: normal; color: var(--muted); font-size: 20px; flex: none; }
 .ge-prevu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 8px 50px; font-size: 12.5px; border-top: 1px dashed var(--line); }
 .ge-prevu span { min-width: 0; overflow-wrap: anywhere; } .ge-prevu .btn { flex: none; }
 .ge-note { font-size: 12px; margin: 6px 0 0; }
@@ -6461,6 +6478,37 @@ document.addEventListener('click', e => {
   regler('choisirTitre', b.dataset.titre).then(ok => ok && toast(b.dataset.titre ? 'Titre affiché sous ton nom' : 'Titre retiré'));
 });
 
+/* ---------- Bilan de la Compagnie (Théo, 01/12/2026) : le lundi, à la place du « Récap de la semaine » ; en haut de l'onglet du lundi au mercredi ----------
+ * s.camp.recap.bilan (moteur 6.44, dès le lundi 21/12) : les deux héros côte à côte sans couronne ni classement, le commun, le mot du maître du jeu.
+ * Pastille sur l'onglet Compagnie tant qu'il n'est pas vu (bilanVu|héros|lundi, mémoire du téléphone). */
+const bilanDe = s => { const B = s && s.camp && s.camp.recap && s.camp.recap.bilan; return B && B.heros && B.heros.length === 2 && B.commun ? B : null; };
+const bilanEnHaut = s => { const B = bilanDe(s); return !!B && !!s.today && s.today <= (B.jusqua || isoPlus(B.lundi, 9)); };
+const cleBilanVu = (s, B) => 'bilanVu|' + (s.heros || '') + '|' + B.lundi;
+function bilanAVoir(s) { const B = bilanDe(s); if (!B || !bilanEnHaut(s)) return false; try { return !localStorage.getItem(cleBilanVu(s, B)); } catch (e) { return false; } }
+function bilanVu(s) { const B = bilanDe(s); if (B && bilanEnHaut(s)) try { localStorage.setItem(cleBilanVu(s, B), '1'); } catch (e) {} }
+function anneauBilan(h) {
+  const r = 25, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, h.prevues ? h.faites / h.prevues : 0));
+  return `<svg class="bd-anneau" viewBox="0 0 62 62" role="img" aria-label="${h.faites} sur ${h.prevues} quêtes du jour"><circle class="f" cx="31" cy="31" r="${r}"/>
+    <circle class="v" cx="31" cy="31" r="${r}" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 31 31)"/><text x="31" y="31">${h.pct}%</text></svg>`;
+}
+function vueBilanDeux(s, B, chron) {
+  const C = B.commun, ex = B.heros.some(h => h.express > 0), se = B.heros.some(h => h.series && h.series.n > 0);
+  const tete = h => `<div class="bd-h"><b>${h.moi ? 'Toi' : esc(nomCompagnon(h))}</b>${h.repos ? '<small>au repos</small>' : ''}${anneauBilan(h)}<small>${h.faites} sur ${h.prevues} quêtes du jour</small>
+    <ul class="bd-l"><li>⚔ ${h.annexes} annexe${h.annexes > 1 ? 's' : ''}</li>${ex ? `<li>⏱️ ${h.express} express</li>` : ''}<li>🐉 ${nbFr(h.coups)} coups au boss</li>${se ? `<li>🔥 ${h.series.n} bonus de série</li>` : ''}</ul></div>`;
+  const bo = C.boss, boss = !bo ? '' : bo.vaincu ? `⚔ ${esc(bo.nom)} : vaincu` : `🐉 ${esc(bo.nom)} a tenu${bo.pv ? ` (${nbFr(bo.pv)} PV restants${bo.justesse ? ', de justesse' : ''})` : ''}`;
+  const pacte = !C.pacte ? '' : C.pacte.tenu ? `🤝 Pacte « ${esc(C.pacte.texte)} » : tenu` : `🤝 Pacte « ${esc(C.pacte.texte)} » : manqué`;
+  const fin = B.dimanche || isoPlus(B.lundi, 6);
+  return `<div class="section" id="ancre-bilan"><h2>Bilan de la Compagnie</h2><span>du ${dateCourte(B.lundi)} au ${dateCourte(fin)}</span></div>
+    <div class="panel bd">
+      <div class="bd-duo">${B.heros.map(tete).join('')}</div>
+      <ul class="bd-c"><li><b>${C.faites}</b> quêtes du jour faites sur ${C.prevues}</li><li>Jours de Lien d'armes : <b>${C.lien}</b> sur ${C.lienSur || 7}</li>
+        ${boss ? `<li>${boss}</li>` : ''}${pacte ? `<li>${pacte}</li>` : ''}<li>XP gagnés ensemble : <b>${nbFr(C.xpEnsemble)}</b></li></ul>
+      ${B.mot ? `<p class="bd-mot">🧙 ${esc(B.mot)}</p>` : ''}
+      ${(B.lignes || []).map(l => `<p class="bd-plus">✦ ${esc(l)}</p>`).join('')}
+      ${chron ? `<details class="bd-chron"><summary>📜 La chronique de la semaine · toucher</summary>${chron}</details>` : ''}
+    </div>`;
+}
+
 /* ---------- Le camp de la Compagnie ---------- */
 let chroniqueDemandee = false, paroleDemandee = '', coachDemande = '';
 const textesClaude = {};
@@ -6482,6 +6530,10 @@ function vueCamp(s) {
   const pp = C.pactePrecedent && C.pactePrecedent.statut ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Semaine dernière : « ${esc(C.pactePrecedent.texte)} » · ${C.pactePrecedent.statut === 'Tenu' ? 'tenu ✓ (+150 XP)' : 'manqué'}</p>` : '';
   const R = C.recap, chron = R.chronique || textesClaude['chronique|' + R.lundi] || '';
   const fait = R.heros.some(h => h.faits > 0);
+  // Bilan de la Compagnie (dès le lundi 21/12) : à la place du récap ; en haut du lundi au mercredi, puis à la place du récap
+  const B = bilanDe(s), chronB = s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '';
+  const bilan = B ? vueBilanDeux(s, B, chronB) : '', enHaut = B && bilanEnHaut(s);
+  if (B && onglet === 'compagnie') bilanVu(s);
   return `
     ${vueRetro(s)}
     ${vueSaga(s)}
@@ -6491,7 +6543,7 @@ function vueCamp(s) {
     <div class="panel">${pacte}${pp}</div>
     ${C.fil.length ? `<div class="section"><h2>Le fil de la Compagnie</h2><span>14 derniers jours</span></div>
     <div class="panel fil">${C.fil.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('')}</div>` : ''}
-    ${fait ? `<details class="recap"><summary><div class="section"><h2>Récap de la semaine</h2><span>du ${dateCourte(R.lundi)} · toucher</span></div></summary>
+    ${B ? (enHaut ? '' : bilan) : fait ? `<details class="recap"><summary><div class="section"><h2>Récap de la semaine</h2><span>du ${dateCourte(R.lundi)} · toucher</span></div></summary>
     <div class="panel">${R.heros.map(h => `<div class="camp-l"><b>${esc(h.nom.split(' ')[0])}</b><span>${h.faits} quêtes · ${h.xp.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</span></div>`).join('')}
       ${s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '<p class="muted" style="font-size:13px">La chronique de la semaine s\'écrit…</p>'}</div></details>` : ''}`;
 }
@@ -6541,11 +6593,9 @@ function ecransRecap(s, d) {
   const B = d.boss;
   if (B && !d.precedente) E.push(`<div class="rc-boss ${B.statut === 'Vaincu' ? 'vaincu' : ''}">${bossSvg(B.visuel, 'rcb', B)}</div><h2>${esc(B.nomStade || B.nom)}</h2>
     <p>${B.statut === 'Vaincu' ? `⚔ Vaincu le ${dateCourte(B.vaincuLe)} ! Trophée : ${esc(B.trophee || '')}` : B.statut === 'En cours' ? `Il lui reste ${Math.round(B.pv).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} PV… ${joursRestants(B.fin) === 0 ? 'dernière chance ce soir !' : 'encore ' + joursRestants(B.fin) + ' jour' + (joursRestants(B.fin) > 1 ? 's' : '') + ' pour l\'achever.'}` : esc(B.statut || '')}</p>`);
-  if (d.comp && !d.precedente && d.comp.xpSemaine != null) {
-    const moi = b.xp, lui = Number(d.comp.xpSemaine) || 0, max = Math.max(1, moi, lui);
-    E.push(`<p class="rc-sur">La Compagnie</p><div class="rc-duel"><div><span>Toi</span><i style="--w:${Math.round(moi / max * 100)}%"></i><b>${moi.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</b></div>
-      <div><span>${esc(String(d.comp.nom).split(' ')[0])}</span><i class="lui" style="--w:${Math.round(lui / max * 100)}%"></i><b>${lui.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</b></div></div>
-      <p>${moi + lui > 0 ? `Ensemble : <b>${(moi + lui).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</b> cette semaine.` : ''}</p>`);
+  if (d.comp && !d.precedente && d.comp.xpSemaine != null) { // total commun (Théo, 01/12/2026) : plus de duel « Toi contre ton compagnon », jamais d'XP comparée
+    const ens = Math.round((Number(b.xp) || 0) + (Number(d.comp.xpSemaine) || 0));
+    E.push(`<p class="rc-sur">La Compagnie</p><div class="rc-gros" data-compte="${ens}">0</div><p>XP gagnés ensemble</p><p class="rc-petit">Toi et ${esc(nomCompagnon(d.comp, true))}, une seule Compagnie.</p>`);
   }
   const mot = b.aJour === b.total && b.total ? 'Semaine parfaite. Légendaire.' : b.rates === 0 ? 'Aucun raté. Continue comme ça !' : d.delta !== null && d.delta > 0 ? 'Plus fort que la semaine dernière !' : 'Une semaine plus dure. Choisis UNE habitude à sécuriser.';
   E.push(`<div class="rc-flamme">☀️</div><h2>${mot}</h2><p>À la semaine prochaine, héros.</p><button class="btn or" data-recap-fin="1">Fermer</button>`);
@@ -7161,6 +7211,37 @@ function xpReussite(h) {
   const m = multsXp(s, h);
   return { xp: Math.round(xp * m.autres * m.epuise), raison };
 }
+/* ----- Rangs des quêtes (Théo, 01/12/2026, « oui aux trois ») : Novice · Aguerri · Chevronné · Émérite, pour l'honneur (pas d'XP).
+ * Le moteur envoie h.galon = { niveau, nom, record, unite, depuis, max, constance, prevu } (null : quête commune). Rien n'est montré pour Novice. ----- */
+const GALONS = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
+/** Chevrons cousus (1 à 3, le 3e doré) : du bas vers le haut */
+const chevronsSvg = n => `<svg viewBox="0 0 11 13" aria-hidden="true">${[0, 1, 2].slice(0, n).map(i => `<path class="${i === 2 ? 'or' : ''}" d="M1 ${11.5 - i * 4.2} L5.5 ${8 - i * 4.2} L10 ${11.5 - i * 4.2}"/>`).join('')}</svg>`;
+const galonsTombes = {}; // quête → instant où son chevron tombe (le lundi du rang, une fois)
+function badgeGalon(h) {
+  const g = h && h.galon, n = g ? Math.min(3, Number(g.niveau) || 0) : 0; if (!n) return '';
+  const nom = g.nom || GALONS[n], t = galonsTombes[h.nom] && Date.now() - galonsTombes[h.nom] < 1500;
+  return `<span class="galon${t ? ' tombe' : ''}" role="img" aria-label="Rang : ${esc(nom)}">${chevronsSvg(n)}<em aria-hidden="true">${esc(nom)}</em></span>`;
+}
+/** Le lundi où une quête monte d'un rang : le chevron tombe sur la carte (mode calme : le message seul), une fois par téléphone (galonVu|héros|quête|niveau) */
+function galonAFaire(s, h) {
+  const g = h && h.galon, n = g ? Number(g.niveau) || 0 : 0;
+  if (!n || !g.depuis || !s || !s.today || g.depuis > s.today || g.depuis < isoPlus(s.today, -6)) return;
+  const cle = 'galonVu|' + (s.heros || '') + '|' + h.nom + '|' + n;
+  try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) { return; }
+  galonsTombes[h.nom] = Date.now();
+  const chiffre = !g.constance && Number(h.cible) > 0;
+  setTimeout(() => toast(`🎖 Trois semaines solides : « ${h.sous || h.nom} » monte au rang ${g.nom || GALONS[n]}.${chiffre ? ` Nouvel objectif : ${decFr(h.cible)} ${h.unite || ''}.` : ''}`, 'ok'), 400);
+}
+/** Ligne du Grimoire : « Aguerri · prochain rang au-delà de 35 min » (ou « … après 3 semaines solides » sans objectif chiffré) */
+function texteGalon(q) {
+  if (!q || q.aVenir) return '';
+  if (q.partagee) return 'Quête commune : pas de rang.';
+  const g = q.galon; if (!g) return '';
+  if (g.max) return 'Rang maximal : Émérite.';
+  const nom = g.nom || GALONS[Number(g.niveau) || 0];
+  const suite = g.prevu ? `${g.prevu.nom} ${lundiTxt(g.prevu.effet)}` : g.constance || !(Number(g.record) > 0) ? 'prochain rang après 3 semaines solides' : `prochain rang au-delà de ${decFr(g.record)} ${g.unite || q.unite || ''}`.trim();
+  return `${nom} · ${suite}`;
+}
 /** Ce que dit un changement prévu (« lun, mer », « 35 min », « en pause »…) */
 function texteChangement(p, q) {
   const v = p.apres;
@@ -7176,6 +7257,7 @@ function texteChangement(p, q) {
   if (p.champ === 'pause') return 'en pause' + (v ? ' (reprise le ' + jourMois(v) + ')' : '');
   if (p.champ === 'reprise') return 'reprise';
   if (p.champ === 'ajout') return 'elle rejoint ton aventure';
+  if (p.champ === 'rang') return 'monte au rang ' + (v || '');
   return p.champ;
 }
 /** La quête telle qu'elle sera après ses changements prévus (le formulaire part de là) */
@@ -7226,9 +7308,11 @@ function vueGrimoire(s) {
   const M = s.mesQuetes, J = blocJournal(s);
   if (!M) return J || '<div class="empty grim-doux">📒 Le Grimoire s\'ouvre très bientôt.</div>';
   const props = (M.propositions || []).map(p => {
-    const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today);
+    const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today), g = p.galon;
+    // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
+    const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
     return p.sens === 'monter'
-      ? `<div class="grim-prop"><p>🎯 Trois semaines sans faute sur « ${nom} » ! On passe de ${decFr(p.de)} à <b>${decFr(p.vers)} ${u}</b> ? Ton XP ne change pas : c'est pour rester sur « difficile mais faisable ».</p>
+      ? `<div class="grim-prop"><p>🎯 Trois semaines solides sur « ${nom} » ! On passe de ${decFr(p.de)} à <b>${decFr(p.vers)} ${u}</b> ?${rang} Ton XP ne change pas.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Pas encore</button></div></div>`
       : `<div class="grim-prop bas"><p>🌱 « ${nom} » coince ces temps-ci. On redescend à <b>${decFr(p.vers)} ${u}</b> pour repartir du bon pied ? Une quête faite vaut mieux qu'une quête parfaite.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je m'accroche</button></div></div>`;
@@ -7240,6 +7324,7 @@ function vueGrimoire(s) {
     `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine, compté au moins 7 (+${pct}&nbsp;% sur tes favorites).`
       + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
+    'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (objectif plus haut que tout ce qu\'elle a tenu, ou constance si elle n\'a pas de chiffre). Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre' + (s.express ? ', ou 2 et ton express presque chaque jour' : '') + '.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
@@ -7248,7 +7333,7 @@ function vueGrimoire(s) {
     ${prevus}
     <button class="btn ${props ? 'contour' : 'or'} plein grim-mod" data-grim-edit="1">✎ Modifier mes quêtes</button>
     ${J}
-    <div class="section"><h2>Les règles en 4 lignes</h2><span>niveau unique dès le 14 décembre</span></div>
+    <div class="section"><h2>Les règles en 5 lignes</h2><span>niveau unique dès le 14 décembre</span></div>
     <ol class="panel grim-regles">${regles.map(r => `<li>${r}</li>`).join('')}</ol>
     <button class="lien grim-livret" data-regles="0">📖 Tout le livret ›</button>`;
 }
@@ -7270,7 +7355,7 @@ function ligneQuete(s, q) {
   const infos = [objectifQ(q), rythmeQ(q), xp, fav ? '★ favorite' : ''].filter(Boolean).map(esc).join(' · ');
   const prev = (q.prevus || []).map(p => `<div class="ge-prevu"><span>⏳ ${p.effet ? 'Lundi ' + esc(jourMois(p.effet)) : 'Bientôt'} : ${esc(texteChangement(p, q))}</span><button class="btn mini" data-grim-annul="${esc(p.id)}">Annuler</button></div>`).join('');
   return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
-    <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}${q.partagee ? '<small class="ge-av">Quête commune</small>' : ''}</span><i aria-hidden="true">›</i></button>${prev}</div>`;
+    <span class="ge-t"><b>${esc(q.sous || q.nom)}${badgeGalon(q)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-av' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${prev}</div>`;
 }
 function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
@@ -7469,7 +7554,7 @@ function ouvrirAnnonceRegles() {
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
     ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
       ['⚖️', (depuis ? 'Depuis' : 'Dès') + ' le 14 décembre, un seul niveau pour toutes les quêtes du jour', '«&nbsp;difficile mais faisable&nbsp;». Chaque réussite vaut la même part de tes 1&nbsp;500&nbsp;XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
-      ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines sans faute, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
+      ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines solides, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
       ['🛡️', 'Les boss ont changé dès le 7 décembre', 'voir le livret, page Les boss.']]
       .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <p class="ar-pied">Ton Grimoire montre d'où vient chaque point d'XP.</p>
@@ -8027,7 +8112,7 @@ function carteHabitude(h, petite) {
   return `<div class="card ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(h.sous || h.nom)}</div>
+      <div class="name">${esc(h.sous || h.nom)}${(galonAFaire(state, h), badgeGalon(h))}</div>
       <div class="meta">${h.serieNb > 0 && h.serie > 0 ? `<span class="streak" title="${h.serie} validations d'affilée">🔥 ${h.serie}</span> · ` : ''}<span class="week ${okSem ? 'ok' : ''}"><b>${h.semaine}/${h.objectif}</b> sem.</span> · ${rythme}${h.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(h.nom)}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; return gains(h, r ? r.xp : null, r); })()}
       ${(h.decalages || []).map(x => `<span class="chip d">↔ séance du ${JOURS_LONGS[indexJour(x.de)]} déplacée au ${JOURS_LONGS[indexJour(x.a)]}</span>`).join(' ')}
@@ -8350,7 +8435,7 @@ function render() {
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
       ${aBoss ? `<button data-tab="combat" class="${onglet === 'combat' ? 'on' : ''}"><span>🐉</span>Combat${bossEnCours ? `<i class="jr ${joursRestants(bs.fin) ? '' : 'urg'}" title="${joursRestants(bs.fin) ? 'Jours restants pour abattre le boss de la semaine' : 'Dernier jour pour abattre le boss'}">${joursRestants(bs.fin) ? 'J-' + joursRestants(bs.fin) : 'Auj.'}</i>` : ''}</button>` : ''}
-      ${coop ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie</button>` : ''}
+      ${coop ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
       <button data-tab="heros" class="${onglet === 'heros' ? 'on' : ''}"><span>🛡️</span>Héros${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Coffres à ouvrir">${s.armurerie.coffres.length}</i>` : nouveauxCosm(s).length ? '<i class="pastille" aria-label="Nouveaux objets"></i>' : ''}</button>
     </nav>`);
   if (onglet === 'profil' && change) dessinerGrille();
@@ -8484,7 +8569,7 @@ document.addEventListener('toggle', e => { if (e.target.matches && e.target.matc
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓ Fait</span>' : h.jour.rate ? '<span class="chip r">Raté</span>' : h.jour.repos ? '<span class="chip p">Repos</span>' : '<span class="chip n">à faire</span>';
-  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · 🔥 ${h.serie}` : ''}</span></div>${droite}</div>`;
+  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · 🔥 ${h.serie}` : ''}</span></div>${droite}</div>`;
   const auj = c.habitudes.filter(h => !h.enPause && (h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos));
   const sem = c.habitudes.filter(h => !h.enPause);
   const ann = c.annexes.filter(a => a.jour.fait || a.fois);
@@ -8680,7 +8765,11 @@ function vueCompagnie(s, faits, total) {
   const mot = actifs === tous.length ? 'Toute la Compagnie a déjà agi aujourd\'hui. L\'Aube se lève sur vous.'
     : actifs === 0 ? 'Personne n\'a encore agi aujourd\'hui : montre l\'exemple.'
     : (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part. Un mot d\'encouragement à ton compagnon ?' : 'Ton compagnon est déjà en route. À toi de jouer !');
+  // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
+  const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
+  const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
   return `
+    ${haut}
     ${autres[0] ? compagnieFusion(s, moi, autres[0], total, xpComp, mot) : ''}
     ${autres.length > 1 ? `<div class="list">${autres.slice(1).map(carte).join('')}</div>` : ''}
     ${vueCamp(s)}
