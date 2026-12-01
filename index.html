@@ -121,6 +121,7 @@
   .card.small .icon { width: 34px; height: 34px; font-size: 17px; }
   .card.small .name { font-size: 14px; }
   .card.annexe { border-left: 3px solid var(--gold); }
+  .liste-express { margin-top: 10px; } .card.express .exp-t { color: var(--gold); font-weight: 600; white-space: nowrap; }
   .card.done { background: linear-gradient(90deg, rgba(156,199,138,.07), transparent 60%), var(--card); border-color: rgba(156,199,138,.35); border-style: dashed; }
   .card.done .name { color: var(--muted); }
   .sceau { position: absolute; right: 44px; top: 50%; width: 38px; height: 38px; margin-top: -19px; transform: rotate(-14deg); filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); pointer-events: none; }
@@ -5313,6 +5314,8 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       return [(MQ && MQ.enveloppe ? 'Chaque réussite prévue d\'une quête du jour vaut <b>la même part de tes 1 500 XP</b> de la semaine ; au-delà de ton rythme, 25 %. ' : MQ ? 'À partir du lundi 14 décembre, chaque réussite prévue d\'une quête du jour vaudra <b>la même part de tes 1 500 XP</b> de la semaine ; au-delà de ton rythme, 25 %. ' : '')
         + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée complète, sans raté : <b>+10</b> le lendemain.`,
+        ...(s.express || ('express' in s && String(s.today || '') < '2026-12-07') ? [(s.express ? '⚡ Chaque matin, une' : '⚡ Dès le lundi 7 décembre, chaque matin, une') // annexe express (moteur 6.42)
+          + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
         `🎲 <b>Jet de sauvegarde</b> : à chaque raté, un d20 + ta caractéristique. <b>10 ou plus</b> : tu perds ${Math.floor(pen * 3 / 4)} PV au lieu de ${pen} ; <b>20</b> : rien.`,
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
@@ -5333,7 +5336,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>4 chacun par semaine</b>. Chaque annexe compte, contre le boss du mois aussi.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>4 chacun par semaine</b>' + sfxExpress(s) + '. Chaque annexe compte, contre le boss du mois aussi.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
@@ -5897,7 +5900,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, changerDifficulte: 1, reglerConfort: 1, reglerDevise: 1,
   getProfil: 0, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12)
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -6043,6 +6046,39 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
 const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ' · <span class="sort">✨ sort préparé : XP ×1,5 à la validation</span>' : '';
+/* ---------- Annexe express du jour (Théo, 01/12/2026 ; moteur 6.42, dès le lundi 07/12) ----------
+ * s.express = { date, carac, nom (« Express de Force »), texte (l'idée du jour), xp, fait, idees, dd } ; absent ou null : rien ne s'affiche.
+ * Une petite annexe de 5 minutes : un toucher la valide ; ignorée, elle ne coûte rien (jamais de raté ni de joker) ; soigne +4 PV ;
+ * ni Sort préparé, ni Attaque sournoise ; hors de la jauge « Journée accomplie » et du compteur de l'onglet. */
+const RE_EXPRESS = /^Express d(?:e |')(?:Force|Endurance|Agilité|Intelligence|Sagesse|Volonté|Charisme)$/;
+const estNomExpress = nom => RE_EXPRESS.test(String(nom || ''));
+/** L'express du jour sous la forme d'une annexe (carte, prédiction), ou null */
+function expressQ(s) {
+  const e = s && s.express; if (!e || !e.nom || !e.carac || (e.date && s.today && e.date !== s.today)) return null;
+  return { nom: e.nom, sous: e.texte || e.nom, carac: e.carac, carac2: '', categorie: 'Perso', xp: Number(e.xp) || 0, dd: Number(e.dd) || 3, express: true, jour: { fait: e.fait ? 1 : 0, rate: 0, repos: 0 } };
+}
+/** XP affichée : la valeur du moteur × les mêmes facteurs que la saisie (Héroïque, d20, événement, malédiction, Épuisé) ; jamais de sort préparé */
+function xpExpress(s, q) {
+  const R = s.regles || {}, epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1;
+  return Math.round(q.xp * (R.xpMult || 1) * ((s.d20 && s.d20.mult) || 1) * multEvt(s, q, true) * (maudite(s, q) ? 0.85 : 1) * epuise);
+}
+function carteExpress(s) {
+  const q = expressQ(s); if (!q) return '';
+  const fait = q.jour.fait > 0, frais = fait && sceauxFrais[q.nom] && Date.now() - sceauxFrais[q.nom] < 2500;
+  return `<div class="list liste-express"><div class="card annexe express ${fait ? 'done' : ''} ${busy.has(q.nom) ? 'busy' : ''}" data-q="${esc(q.nom)}">
+    <div class="icon">${ICONES[q.carac] || '⭐'}</div>
+    <div class="body">
+      <div class="name">${esc(q.sous)}</div>
+      <div class="meta"><b class="exp-t">⚡ Express du jour</b> · 5&nbsp;min · ignorée, elle ne coûte rien</div>
+      ${gains(q, xpExpress(s, q))}
+    </div>
+    ${fait ? `<span class="sceau ${frais ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
+    <button class="more" data-more="${esc(q.nom)}" aria-label="Plus d'options pour l'express du jour">⋯</button>
+  </div></div>`;
+}
+/** Livret et annonce des boss : « … ou 2 annexes et ton express presque chaque jour » (seulement avec un moteur qui connaît l'express) */
+const sfxExpress = s => s && s.express ? ', ou 2 annexes et ton express presque chaque jour'
+  : s && 'express' in s && String(s.today || '') < '2026-12-07' ? ', ou, dès le 7 décembre, 2 annexes et ton express presque chaque jour' : '';
 
 /* ---------- d20 du jour ---------- */
 function d20Svg(n, cls) {
@@ -6643,7 +6679,7 @@ const ANNONCE_BOSS = [
 function annonceBossLignes() {
   const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
   if (!neuf) return ANNONCE_BOSS;
-  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 4 chacun par semaine.'],
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 4 chacun par semaine' + sfxExpress(state) + '.'],
     ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
     ANNONCE_BOSS[1],
     ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant arrive moins fort. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
@@ -6996,6 +7032,9 @@ function nouvellesDe(s, dimanche) {
   if (s.defi && Array.isArray(s.defi.cases) && s.today <= '2026-12-07') L.push({ id: 'annonceAvent1', g: 'info', ic: '🎄', t: 'Le Défi de l\'Avent commence', d: 'Une case par jour où vous jouez tous les deux : 18 sur 24 = un coffre chacun', act: 'data-tab="quetes"' });
   if (s.armurerie && s.today <= AVENTURE_NOUVELLE_JUSQUA) L.push({ id: 'annonceAventure1', g: 'info', ic: '🗺', t: 'Nouveau : l\'Aventure', d: 'Chemin, coffres, garde-robe et trophées, dans Héros → Aventure', act: 'data-annonce-aventure="1"' });
   if (s.today <= '2026-12-07') L.push({ id: 'annonceBoss2026', g: 'info', ic: '⚔', t: s.today >= '2026-11-23' ? 'Les boss ont changé' : 'Les boss changent le <span class="nf-nw">23 novembre</span>', d: 'PV à votre mesure, coups spéciaux à contrer, 3 stades d\'évolution', act: 'data-annonce-boss="1"' });
+  const X = expressQ(s); // express du jour accomplie (moteur 6.42) : « le boss l'a sentie passer » seulement s'il y a un boss à frapper
+  if (X && X.jour.fait) L.push({ id: 'express|' + s.today, g: 'info', ic: '⚡', t: ['semaine', 'mois'].some(k => s.boss && s.boss[k] && s.boss[k].statut === 'En cours') ? 'L\'express du jour est accomplie : le boss l\'a sentie passer.' : 'L\'express du jour est accomplie.',
+    d: '« ' + esc(X.sous) + ' » · ' + (ICONES[X.carac] || '') + ' ' + esc(X.carac) });
   if (dimanche && s.bilan) L.push({ id: 'bilan|' + s.bilan.semaine.lundi, g: 'bilan', html: carteBilan(s, true) });
   return L;
 }
@@ -7142,7 +7181,7 @@ const futurQ = q => { const x = Object.assign({}, q); (q.prevus || []).forEach(p
 const nomQ = (s, nom) => { const q = mqDe(s, nom); return (q && (q.sous || q.nom)) || nom; };
 
 /* ----- Journal de l'XP ----- */
-const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['boss', '🐉 Boss'], ['series', '🔥 Séries'], ['pacte', '🤝 Pacte'], ['defis', '🎄 Défis'], ['encouragements', '👏 Encouragements'],
+const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['express', '⚡ Express'],['boss', '🐉 Boss'], ['series', '🔥 Séries'], ['pacte', '🤝 Pacte'], ['defis', '🎄 Défis'], ['encouragements', '👏 Encouragements'],
   ['d20', '🎲 d20'], ['heroique', '⚡ Héroïque'], ['classe', '★ Favorites'], ['effets', '✨ Effets (Épuisé, bénédictions…)'], ['autres', '· Autres']];
 function filXp(s, f) {
   const mage = estMage(s), R = (s.boss && s.boss.regles) || {}, j = indexJour(f.date), lun = isoPlus(s.today, -indexJour(s.today));
@@ -7175,7 +7214,7 @@ function blocJournal(s) {
       ${ex ? `<div class="jx-plus"><span class="jx-pl">En plus :</span>${ex}</div>` : ''}
       ${fil.length ? `<h3 class="jx-h">Tes derniers gains</h3><ul class="jx-fil">${vus.map(f => filXp(s, f)).join('')}</ul>
         ${fil.length > 5 ? `<button class="lien jx-voir" data-jx-plus="1">${jxpPlus ? '▴ voir moins' : '▾ voir plus'}</button>` : ''}` : '<p class="muted jx-att">Rien encore cette semaine : ta première quête ouvre le journal.</p>'}
-      ${W.length ? `<div class="jx-sem" aria-label="XP des ${W.length} dernières semaines"><div class="jx-cols">${barres}<span class="jx-ligne" style="bottom:${(prevu / max * 100).toFixed(1)}%"><em>1 500</em></span></div>
+      ${W.length ? `<div class="jx-sem" aria-label="XP des ${W.length} dernières semaines"><div class="jx-cols">${barres}<span class="jx-ligne" style="bottom:${(prevu / max * 100).toFixed(1)}%"><em>${xpFr(prevu)}</em></span></div>
         <div class="jx-leg"><span><i class="q"></i>quêtes du jour</span><span><i class="e"></i>le reste</span></div></div>` : ''}
     </div>`;
 }
@@ -7195,11 +7234,11 @@ function vueGrimoire(s) {
   const parDate = {}; (M.quetes || []).forEach(q => (q.prevus || []).forEach(p => { if (p.effet) parDate[p.effet] = (parDate[p.effet] || 0) + 1; }));
   const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
-  const regles = ['Une semaine parfaite de quêtes du jour = <b>1&nbsp;500&nbsp;XP</b>, pour chacun de vous deux.',
-    `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine (+${pct}&nbsp;% sur tes favorites).`
+  const regles = ['Une semaine parfaite de quêtes du jour = <b>1&nbsp;500&nbsp;XP</b>, pour chacun de vous deux (avec au moins 7 réussites prévues).',
+    `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine, compté au moins 7 (+${pct}&nbsp;% sur tes favorites).`
       + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre.'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre' + (s.express ? ', ou 2 et ton express presque chaque jour' : '') + '.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
@@ -7213,11 +7252,14 @@ function vueGrimoire(s) {
 }
 
 /* ----- Éditeur « Mes quêtes » (plein écran) ----- */
+/** Plancher de n (Théo, 01/12 ; moteur 6.42) : une réussite vaut 1 500 / max(n, 7) ; moins de 7 réussites prévues → la semaine parfaite vaut moins */
+const plancherN = s => Number((((s && s.mesQuetes) || {}).enveloppe || {}).plancherN) || 7;
+const phrasePlancher = (n, nMin) => n > 0 && n < nMin ? ` Moins de ${nMin} réussites prévues : chacune vaut au plus <b>${xpFr(1500 / nMin)} XP</b> (semaine parfaite = ${xpFr(1500 * n / nMin)} XP).` : '';
 function resumeEnveloppe(s) {
   const M = s.mesQuetes, E = M.enveloppe, b = ((s.classe || {}).bonus) || 1.1;
   if (E && E.n > 0) { const frac = Math.abs(E.n - Math.round(E.n)) > 1e-6;
     const r = frac && (M.quetes || []).find(q => q.type === 'Rythme' && !q.enPause && !q.aVenir && Math.abs(7 / q.tousLes - Math.round(7 / q.tousLes)) > 1e-6);
-    return `Ta semaine parfaite : <b>${nbReussites(E.n)} réussites</b>, toutes quêtes confondues${r ? ` («&nbsp;${esc(rythmeQ(r))}&nbsp;» tombe ${foisTxt(7 / r.tousLes).replace(/^environ | par semaine$/g, '')})` : ''}. Chaque réussite vaut <b>${xpFr(E.xp)} XP</b>, ${xpFr(E.xp * b)} sur tes favorites ★.`; }
+    return `Ta semaine parfaite : <b>${nbReussites(E.n)} réussites</b>, toutes quêtes confondues${r ? ` («&nbsp;${esc(rythmeQ(r))}&nbsp;» tombe ${foisTxt(7 / r.tousLes).replace(/^environ | par semaine$/g, '')})` : ''}. Chaque réussite vaut <b>${xpFr(E.xp)} XP</b>, ${xpFr(E.xp * b)} sur tes favorites ★.${phrasePlancher(E.n, plancherN(s))}`; }
   return 'À partir du lundi 14 décembre, chaque réussite vaudra <b>la même part de tes 1 500 XP</b>.';
 }
 function ligneQuete(s, q) {
@@ -7326,7 +7368,8 @@ function majCalcQuete() {
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
   if (!(n > 0)) { c.textContent = ''; return; }
   const b = ((s.classe || {}).bonus) || 1.1, debut = lundi < (M.uniqueDepuis || '2026-12-14') ? '14 décembre' : jourMois(lundi);
-  c.innerHTML = `→ Dès le ${debut}, ta semaine parfaite compte <b>${nbReussites(n)} réussites</b> (toutes tes quêtes du jour) : chacune vaut <b>${xpFr(1500 / n)} XP</b> (${xpFr(1500 / n * b)} sur tes favorites ★).${fq > 0 ? ' Celle-ci : ' + foisTxt(fq) + '.' : ''}`;
+  const nm = Math.max(n, plancherN(s)); // plancher de n (moteur 6.42) : 1 500 / max(n, 7)
+  c.innerHTML = `→ Dès le ${debut}, ta semaine parfaite compte <b>${nbReussites(n)} réussites</b> (toutes tes quêtes du jour) : chacune vaut <b>${xpFr(1500 / nm)} XP</b> (${xpFr(1500 / nm * b)} sur tes favorites ★).${fq > 0 ? ' Celle-ci : ' + foisTxt(fq) + '.' : ''}${phrasePlancher(n, plancherN(s))}`;
 }
 async function validerFormQuete() {
   const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
@@ -7479,7 +7522,7 @@ function chargerJournal(force) {
     .finally(() => { journalEnCours = false; if (onglet === 'profil' && modeProfil === 'journal') render(); });
 }
 /** Nom affiché d'une quête du Journal : son sous-titre (nomVu) si elle est encore au carnet */
-const nomJournal = q => { const h = state && [...(state.habitudes || []), ...(state.annexes || [])].find(x => x.nom === q); return h ? nomVu(h) : q; };
+const nomJournal = q => { const h = state && [...(state.habitudes || []), ...(state.annexes || [])].find(x => x.nom === q); return h ? nomVu(h) : estNomExpress(q) ? '⚡ ' + q : q; };
 /* ---------- Journal en stèles : chaque jour est une dalle gravée ; chaque quête a sa rune (toujours la même), frappée en sceau quand elle est faite ---------- */
 const RUNES_ST = [ // 13 runes nettement distinctes (une seule par famille de formes proches) : ᚠ ᚢ ᛉ ᛟ ᚷ ᛞ ᛊ ᛏ ᛒ ᛗ ᚲ ᛁ ᚺ
   'M15 10V26M15 14L22 10M15 19L22 15', 'M13 26V10L22 14V26', 'M18 10V26M18 18L12 11M18 18L24 11', 'M18 10L23 16L13 26M18 10L13 16L23 26', 'M12 10L24 26M24 10L12 26', 'M12 10V26L24 10V26Z',
@@ -7494,7 +7537,7 @@ function runesDuJournal(J) {
   J.quotidiennes.filter((q, i, a) => a.indexOf(q) === i).map(q => [hacheNom(q) % N, q]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1))
     .forEach(([h, q]) => { let i = h; while (pris.has(i) && pris.size < N) i = (i + 1) % N; pris.add(i); m[q] = pool[i]; });
   const annexes = new Set(J.annexes);
-  return q => m[q] || (annexes.has(q) ? RUNE_ANNEXE : pool[hacheNom(q) % N]); // quête sortie des listes : rune dérivée de son nom
+  return q => m[q] || (annexes.has(q) || estNomExpress(q) ? RUNE_ANNEXE : pool[hacheNom(q) % N]); // quête sortie des listes : rune dérivée de son nom
 }
 /** Un sceau (Fait), une gemme d'aurore (Bonus), une rune éteinte (Repos) ou une alvéole fendue (Raté) */
 function sceauJour(runeDe, x, frais, deco) {
@@ -7546,12 +7589,13 @@ function vueJournal(s) {
         const q = esc(x.quete), d = j.date;
         const action = !modifiable || x.statut === 'Bonus' ? ''
           : ici ? '<span class="muted">…</span>'
+          : estNomExpress(x.quete) ? (x.statut === 'Fait' ? `<button class="btn mini" data-jstat="Raté" data-jq="${q}" data-jdate="${d}" data-jretirer="1" ${occ}>Retirer</button>` : '') // express : « Retirer » (le moteur fait un retrait), jamais Ratée ni Joker
           : x.statut === 'Fait' ? `<button class="btn mini" data-jstat="Raté" data-jq="${q}" data-jdate="${d}" ${occ}>✗ Ratée</button>`
           : `<button class="btn mini or" data-jstat="Fait" data-jq="${q}" data-jdate="${d}" ${occ}>✓ Faite</button>`;
         const detail = x.statut === 'Repos' ? 'Joker' + (x.auto ? ' automatique' : '') : x.statut === 'Raté' && x.auto ? 'Raté automatique' : x.statut === 'Bonus' ? (x.note || 'Bonus') : (x.note || x.statut);
         return `<div class="jl ${ic[1]}"><span class="ji">${sceauJour(runeDe, x, false, true)}</span><div class="jt"><b>${esc(nomJournal(x.quete))}</b><small>${esc(detail)}${x.xp ? ' · +' + x.xp + ' XP' : ''}</small></div>${action}</div>`;
       }).join('');
-      const restantes = modifiable ? J.quotidiennes.concat(J.annexes).filter((q, i, a) => a.indexOf(q) === i && !vues.has(q)) : [];
+      const restantes = modifiable ? J.quotidiennes.concat(J.annexes, j.express && j.express.nom ? [j.express.nom] : []).filter((q, i, a) => a.indexOf(q) === i && !vues.has(q)) : []; // express : seulement celle de CE jour-là
       const ajout = restantes.length ? `<div class="joubli"><select id="jsel-${j.date}" aria-label="Quête à corriger"><option value="">Autre quête…</option>${restantes.map(q => `<option value="${esc(q)}">${esc(nomJournal(q))}</option>`).join('')}</select>
         <button class="btn mini or" data-jajout="Fait" data-jdate="${j.date}" ${occ}>✓</button><button class="btn mini" data-jajout="Raté" data-jdate="${j.date}" ${occ}>✗</button></div>` : '';
       socle = `<div class="st-socle" id="socle-${j.date}">${lignes || '<div class="muted" style="font-size:13px;padding:2px 0 4px">Rien de saisi.</div>'}${ajout}</div>`;
@@ -7567,7 +7611,7 @@ function vueJournal(s) {
   if (meilleur) steleLueurVue = true;
   // clé des runes : seulement les quêtes présentes sur les 7 jours affichés ; toutes les annexes partagent une seule marque
   const presentes = new Set(), annexes = new Set(J.annexes); let avecAnnexe = false;
-  sept.forEach(j => j.saisies.forEach(x => { if (x.statut === 'Bonus') return; if (annexes.has(x.quete) && !J.quotidiennes.includes(x.quete)) avecAnnexe = true; else presentes.add(x.quete); }));
+  sept.forEach(j => j.saisies.forEach(x => { if (x.statut === 'Bonus') return; if ((annexes.has(x.quete) || estNomExpress(x.quete)) && !J.quotidiennes.includes(x.quete)) avecAnnexe = true; else presentes.add(x.quete); }));
   const cle = [...presentes].sort((a, b) => rang(a) - rang(b)).map(q => `<span>${sceauJour(runeDe, { quete: q, statut: 'Fait' }, false, true)}${esc(nomJournal(q))}</span>`).join('')
     + (avecAnnexe ? `<span>${sceauJour(() => RUNE_ANNEXE, { quete: '', statut: 'Fait' }, false, true)}Annexes</span>` : '');
   return `<div class="st-journal">${DEFS_STELE}<p class="muted" style="font-size:12.5px;margin:0 0 8px">Touche une stèle pour passer une quête en faite ou en ratée après coup : séries, PV et XP sont recalculés.${journalEnCours ? ' <i>Mise à jour…</i>' : ''}</p>
@@ -7598,6 +7642,8 @@ document.addEventListener('click', e => {
   const date = (b || c).dataset.jdate, statut = (b || c).dataset.jstat || (c && c.dataset.jajout);
   let q = b ? b.dataset.jq : (document.getElementById('jsel-' + date) || {}).value;
   if (!q) { toast('Choisis d\'abord la quête'); return; }
+  if (c && estNomExpress(q) && statut !== 'Fait') { toast('⚡ L\'express se valide seulement comme faite : ignorée, elle ne coûte rien', 'info'); return; }
+  if (b && b.dataset.jretirer) { actionJournal('corrigerJour', [q, 'Raté', date], date + '|' + q, '↩ « ' + nomJournal(q) + ' » retirée du ' + dateCourte(date)); return; }
   if (statut === 'Fait') journalFrais = { cle: date + '|' + q, t: Date.now() };
   actionJournal('corrigerJour', [q, statut, date], date + '|' + q, (statut === 'Fait' ? '✓ « ' : '✗ « ') + q + ' » ' + (statut === 'Fait' ? 'faite' : 'ratée') + ' le ' + dateCourte(date));
 });
@@ -8217,6 +8263,7 @@ function render() {
     <div class="section"><h2>Aujourd'hui</h2></div>
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
+    ${carteExpress(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
     ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>bonus XP ×1,5</span></div>
@@ -8235,7 +8282,7 @@ function render() {
     const ok = st ? st.debloquee : s.niveau >= c.n;
     let actions = '';
     if (ok && st && st.action === 'preparer') {
-      const choix = [...s.habitudes.filter(h => !h.enPause), ...s.annexes];
+      const choix = [...s.habitudes.filter(h => !h.enPause), ...s.annexes].filter(q => !estNomExpress(q.nom)); // jamais sur l'express du jour (le moteur refuse)
       actions = `<div class="cact"><select id="sortQ">${choix.map(q => `<option value="${esc(q.nom)}" ${q.nom === CAP.sortPrepare ? 'selected' : ''}>${esc(nomVu(q))}</option>`).join('')}</select>
         <button class="btn mini or" data-pr="sort">${CAP.sortPrepare ? 'Changer' : '✨ Préparer'}</button></div>`;
     }
@@ -8907,7 +8954,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer)/.test(m);
+    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté' : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
@@ -9071,7 +9118,7 @@ function nomAmbiance(nom, s, phrase) {
   return moi ? (phrase ? 'toi' : 'Toi') : nomCompagnon(nom, phrase);
 }
 function toastAnnuler(nom) {
-  const q = ((state && state.habitudes) || []).concat((state && state.annexes) || []).find(x => x.nom === nom);
+  const q = ((state && state.habitudes) || []).concat((state && state.annexes) || [], expressQ(state) || []).find(x => x.nom === nom);
   toast('✓ « ' + ((q && q.sous) || nom) + ' » validée', 'ok');
   const t = document.getElementById('toast'); if (!t) return;
   const b = document.createElement('button'); b.className = 'toast-annuler'; b.textContent = '↩ Annuler';
@@ -9124,21 +9171,23 @@ function predire(s, nom, statut) {
   const R = s.regles;
   if (!R) return null;
   const n = copie(s);
-  const q = n.habitudes.find(h => h.nom === nom) || n.annexes.find(a => a.nom === nom);
+  const qx = expressQ(n), estEx = !!qx && qx.nom === nom; // annexe express du jour (moteur 6.42) : comme une annexe, sauf soin, sort, Attaque sournoise
+  const q = n.habitudes.find(h => h.nom === nom) || n.annexes.find(a => a.nom === nom) || (estEx ? qx : null);
   if (!q) return null;
+  if (estEx && statut !== 'Fait' && statut !== 'undo') return null; // ni raté, ni joker, ni « c'était hier » : le moteur refuse
   const estAnnexe = !n.habitudes.some(h => h.nom === nom);
   const res = { etat: n, dXp: 0, dPv: 0 };
   const capa = n.capacites || {};
   const gain = rang => {
     const epuise = n.arc || n.pv < n.seuilEpuise;
-    const sort = capa.sortPrepare === nom ? 1.5 : 1;
-    const sournoise = capa.roublard && estAnnexe && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? 2 : 1;
+    const sort = capa.sortPrepare === nom && !estEx ? 1.5 : 1;
+    const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? 2 : 1;
     const mq = !estAnnexe && mqDe(n, nom), base = mq && mq.xpProchaine != null ? Number(mq.xpProchaine) : Number(q.xp) || 0; // moteur 6.41 : XP de la prochaine réussite (plein, 25 % ou 0)
     return Math.round(base * R.rend[Math.min(rang, 2)] * (epuise ? n.malus : 1) * (R.xpMult || 1) * ((n.d20 && n.d20.mult) || 1) * sort * sournoise * multEvt(n, q, estAnnexe) * (maudite(n, q) ? 0.85 : 1));
   };
   // Coups spéciaux que cette quête brise (le Bouclier demande une quête de chacun : le Sheet tranchera)
   const brises = statut === 'Fait' && n.boss ? ['semaine', 'mois'].filter(t => { const b = n.boss[t], c = coupActif(b); return c && c.capacite !== 'bouclier' && briseCoup(n, b, q); }) : [];
-  const soin = estAnnexe ? R.soinAnnexe : R.soinHab;
+  const soin = estAnnexe && !estEx ? R.soinAnnexe : R.soinHab; // l'express soigne comme une quête du jour (+4)
   if (statut === 'Fait') {
     const deja = q.jour.fait;
     bougerXp(n, res, gain(deja));
@@ -9171,6 +9220,7 @@ function predire(s, nom, statut) {
       if (!n.arc) res.dPv = Math.min(n.pvMax - n.pv, R.pen);
     } else { q.jour.repos--; n.jokersRestants++; }
   }
+  if (estEx) n.express.fait = q.jour.fait > 0;
   // Boss : dégâts et riposte tout de suite
   if (n.boss && n.boss.regles) ['semaine', 'mois'].forEach(t => {
     const b = n.boss[t];
@@ -9221,7 +9271,8 @@ function agir(nom, statut) {
   const t = Date.now();
   if (statut === 'Fait' && dernierToucher[nom] && t - dernierToucher[nom] < 700) return;
   dernierToucher[nom] = t;
-  const annexe = state.annexes.find(x => x.nom === nom);
+  const annexe = state.annexes.find(x => x.nom === nom), qx = expressQ(state);
+  if (statut === 'Fait' && qx && qx.nom === nom && qx.jour.fait) { toast('⚡ L\'express du jour est déjà accomplie ✔', 'info'); return; }
   if (statut === 'Fait' && annexe && !annexe.repetable && annexe.jour.fait > 0) { toast('Quête unique : déjà accomplie ✔'); return; }
   if (!confirme) confirme = state;
   const avantSaisie = state;
@@ -9292,7 +9343,7 @@ function agir(nom, statut) {
       return;
     }
     retirerEnVol(item.id);
-    toast('Échec de l\'enregistrement : ' + (e && e.message ? e.message : e));
+    { const m = e && e.message ? e.message : String(e); if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
     // On revient à la vérité du Sheet
     return api('getState').then(s => { if (envoisEnCours === 0) { state = avecAttente(s); confirme = null; } else confirme = s; render(); })
       .catch(() => { if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; render(); } });
@@ -9316,6 +9367,7 @@ function joursPourDecaler(h) {
   };
 }
 function ouvrirMenu(nom) {
+  if (estNomExpress(nom)) { ouvrirMenuExpress(); return; }
   menuQuete = nom;
   const h = state && state.habitudes.find(x => x.nom === nom);
   document.getElementById('btnJour').style.display = h && h.type === 'Routine' && SEANCES_MOBILES.test(nom) ? '' : 'none';
@@ -9324,6 +9376,27 @@ function ouvrirMenu(nom) {
   document.getElementById('sheet').classList.add('on');
   document.getElementById('sheetBg').classList.add('on');
 }
+/** Menu « ⋯ » de l'express : une autre idée, ne plus me la proposer, annuler la saisie (ni raté, ni joker, ni renommer, ni « c'était hier ») */
+function ouvrirMenuExpress() {
+  const q = expressQ(state); if (!q) return;
+  const e = state.express, fait = q.jour.fait > 0, idees = Number(e.idees) || 0, el = document.getElementById('sheetPal');
+  el.innerHTML = `<h3>⚡ ${esc(q.sous)}</h3>
+    <p class="muted" style="font-size:13px;margin:0 0 4px">Express du jour · ${ICONES[q.carac] || ''} ${esc(q.carac)} · 5 min. Ignorée, elle ne coûte rien.</p>
+    ${fait ? '' : '<button data-express="fait">✅ Fait</button>'}
+    ${!fait && idees > 1 ? '<button data-express="autre">🔄 Une autre idée</button>' : ''}
+    ${idees > 1 ? '<button data-express="ecarter">🚫 Ne plus me proposer celle-ci</button>' : ''}
+    ${fait ? '<button data-express="undo">↩️ Annuler la saisie</button>' : ''}
+    <button class="cancel" data-pal-close="1">Fermer</button>`;
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-express]'); if (!b || !state) return;
+  const q = expressQ(state), a = b.dataset.express; fermerMenu(); if (!q) return;
+  if (a === 'fait') agir(q.nom, 'Fait');
+  else if (a === 'undo') agir(q.nom, 'undo');
+  else if (a === 'autre') regler('expressAutreIdee').then(ok => { const n = expressQ(state); if (ok && n) toast('🔄 Nouvelle idée : « ' + n.sous + ' »', 'info'); });
+  else if (a === 'ecarter') regler('expressEcarter', state.express.texte).then(ok => ok && toast('🚫 « ' + q.sous + ' » ne te sera plus proposée', 'info'));
+});
 function ouvrirChangerJour(nom) {
   const h = state.habitudes.find(x => x.nom === nom);
   if (!h) return;

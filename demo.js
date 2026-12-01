@@ -317,4 +317,44 @@ window.demo = (() => {
       fil, semaines: W.map((w, k) => ({ lundi: lunPlus(-7 * k), quotidien: w[0], prevu: 1500, extras: w[1], total: w[0] + w[1] })) };
   };
 })();
+/* Annexe express du jour de l'aperçu (Théo, 01/12/2026 ; même forme que le moteur 6.42 : etat.express, expressAutreIdee, expressEcarter).
+ * Une caractéristique par jour de la semaine, idées de la liste fixe du moteur ; non faite au départ. */
+(function () {
+  const IDEES = { Force: ['10 pompes', '20 squats', '30 secondes de gainage', 'Porter ou ranger quelque chose de lourd'],
+    Endurance: ['5 minutes de marche rapide', 'Monter deux étages à pied', '1 minute de jumping jacks', '2 minutes de montées de genoux'],
+    Agilité: ['3 minutes d\'étirements', '1 minute en équilibre sur chaque pied', '2 minutes de jonglage avec une balle', 'Délier épaules et nuque 2 minutes'],
+    Intelligence: ['Apprendre 3 mots d\'anglais', 'Lire un article de fond', '5 minutes d\'un tuto sur un sujet nouveau', 'Une grille de sudoku ou de mots'],
+    Sagesse: ['Lire 5 pages', '3 minutes de respiration lente', 'Noter 3 bonnes choses d\'hier', '5 minutes au calme, sans écran'],
+    Volonté: ['Ranger 5 minutes', 'Faire la petite tâche repoussée', 'Vider 10 mails', 'Préparer ses affaires de demain'],
+    Charisme: ['Envoyer un message à un proche', 'Appeler un proche 5 minutes', 'Faire un vrai compliment', 'Remercier quelqu\'un par écrit'] };
+  const ORDRE = ['Volonté', 'Force', 'Sagesse', 'Endurance', 'Charisme', 'Agilité', 'Intelligence']; // lundi → dimanche
+  const nomEx = c => 'Express ' + (/^[AEIOUÉ]/.test(c) ? 'd\'' : 'de ') + c;
+  const jIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const caracDu = d => ORDRE[(d.getDay() + 6) % 7];
+  const ecartees = [], X = { k: 0, fait: false, texte: '', g: 0 };
+  const idees = c => IDEES[c].filter(t => !ecartees.includes(t));
+  const etatEx = r => { const c = caracDu(new Date()), L = idees(c), fav = r.classe && (r.classe.fav1 === c || r.classe.fav2 === c);
+    return { date: r.today, carac: c, nom: nomEx(c), texte: X.fait ? X.texte : L[X.k % L.length], xp: Math.round(45 * (fav ? 1.1 : 1)), fait: X.fait, idees: L.length, dd: 3 }; };
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('express' in r)) r.express = etatEx(r); return r; }; });
+  const log = demo.logAction, undo = demo.undoToday;
+  demo.logAction = function (nom, statut) {
+    const e = demo.getState().express; if (!/^Express d/.test(String(nom))) return log.apply(this, arguments);
+    if (statut !== 'Fait') throw new Error('Express : elle se valide seulement comme faite (ni raté ni joker).');
+    if (nom !== e.nom) throw new Error('Express : celle du jour est « ' + e.nom + ' ».');
+    if (X.fait) throw new Error('Express : déjà faite ce jour-là.');
+    X.fait = true; X.texte = e.texte; return demo.getState();
+  };
+  demo.undoToday = function (nom) { if (/^Express d/.test(String(nom))) { X.fait = false; return demo.getState(); } return undo.apply(this, arguments); };
+  demo.expressAutreIdee = () => { if (X.fait) throw new Error('Express : déjà faite aujourd\'hui, l\'idée ne change plus.'); X.k++; return demo.getState(); };
+  demo.expressEcarter = t => { const c = Object.keys(IDEES).find(x => IDEES[x].includes(t)); if (!c) throw new Error('Express : idée inconnue.');
+    if (!ecartees.includes(t)) { if (idees(c).length <= 1) throw new Error('Express : garde au moins une idée pour cette caractéristique.'); ecartees.push(t); } return demo.getState(); };
+  const jr = demo.journalRecent; // chaque jour dit quelle express il accepte (corrigerJour)
+  demo.journalRecent = function () { const J = jr.apply(this, arguments);
+    J.jours.forEach(j => { const c = caracDu(new Date(j.date + 'T12:00:00')); j.express = { nom: nomEx(c), carac: c }; });
+    const hier = J.jours[1]; if (hier) hier.saisies.push({ quete: hier.express.nom, statut: 'Fait', note: 'Idée : ' + IDEES[hier.express.carac][0], xp: 45 });
+    return J; };
+  const jx = demo.journalXp; // rubrique à part « express » des extras (moteur 6.42)
+  demo.journalXp = function () { const J = jx.apply(this, arguments); J.semaine.extras.express = 135; return J; };
+})();
 window.dispatchEvent(new Event('demo-pret'));
