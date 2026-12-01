@@ -5385,7 +5385,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. Repère : environ <b>4 annexes chacun par semaine</b>' + sfxExpress(s) + '. Moins, et le boss tient souvent jusqu\'au bout ; plus, et il tombe plus tôt (mais le suivant arrive plus fort). Chaque annexe compte, contre le boss du mois aussi.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre' + sfxExpress(s) + '. <small>En général, 3 à 4 chacun par semaine.</small> Chaque annexe compte, contre le boss du mois aussi.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
@@ -6125,9 +6125,9 @@ function carteExpress(s) {
     <button class="more" data-more="${esc(q.nom)}" aria-label="Plus d'options pour l'express du jour">⋯</button>
   </div></div>`;
 }
-/** Livret et annonce des boss : « … ou 3 annexes et ton express presque chaque jour » (seulement avec un moteur qui connaît l'express) */
-const sfxExpress = s => s && s.express ? ', ou 3 annexes et ton express presque chaque jour'
-  : s && 'express' in s && String(s.today || '') < '2026-12-07' ? ', ou, dès le 7 décembre, 3 annexes et ton express presque chaque jour' : '';
+/** Livret, annonce et Grimoire (compteur en direct, 01/12) : l'express compte dans le compteur (seulement avec un moteur qui connaît l'express) */
+const sfxExpress = s => s && s.express ? ' (ton express du jour compte aussi)'
+  : s && 'express' in s && String(s.today || '') < '2026-12-07' ? ' (dès le 7 décembre, ton express du jour comptera aussi)' : '';
 
 /* ---------- d20 du jour ---------- */
 function d20Svg(n, cls) {
@@ -6298,6 +6298,18 @@ const css = `
 .bf-ere small { display: block; text-align: right; margin-top: 3px; color: var(--gold); font-weight: 700; font-size: 11.5px; }
 .bf-appris small { color: var(--muted); white-space: nowrap; }
 .bfm-a { flex: none; font-size: 11px; line-height: 1; }
+/* Compteur en direct (01/12) : la phrase qui dit, jour après jour, quand le boss tombe et combien d'annexes il vous manque */
+.bf-compteur { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--gold) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.bf-compteur .ic { flex: none; font-size: 15px; line-height: 1.3; }
+.bf-compteur p { margin: 0; min-width: 0; font: 500 13px/1.4 var(--f-lecture, var(--f-texte)); color: var(--text); overflow-wrap: anywhere; }
+.bf-compteur b { color: var(--gold); font-weight: 700; }
+.bf-compteur.prudent { background: var(--panel); border-color: color-mix(in srgb, var(--muted) 40%, transparent); }
+.bf-compteur.prudent p { color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+.boss-mini.bfm.avec-proj { flex-wrap: wrap; row-gap: 1px; }
+.bfm-proj { flex: 1 0 100%; order: 9; min-width: 0; padding-left: 4px; font: 500 11.5px/1.3 var(--f-lecture, var(--f-texte)); color: color-mix(in srgb, var(--text) 85%, var(--muted));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bfm-proj b { color: var(--gold); font-weight: 700; }
 .coups .armure-x { font: 700 11px var(--f-texte); color: #9fc4e8; white-space: nowrap; }
 .bk-note { font-size: 11.5px; color: #ff9a8a; margin-top: 3px; line-height: 1.3; } .bk-note b { font-weight: 600; } .bk-note span { display: block; color: color-mix(in srgb, #ff9a8a 75%, var(--muted)); }
 .bf-coups { margin-top: 7px; }
@@ -6381,6 +6393,45 @@ function ligneArmure(b, s) {
   if (A.jusqua && s && s.today && s.today !== isoPlus(A.jusqua, 1)) return '';
   return '<div class="bf-armure brisee">🛡 Armure brisée : vos coups comptent en entier</div>';
 }
+/** Compteur en direct (Théo, 01/12 : « 4 annexes, ça veut rien dire… mets ça pour que ce soit plus clair ») : b.projection (moteur 6.45, projectionBoss_)
+ *  = { pvReste, jourChute, pvFin, annexesPour: { vendredi, samedi, dimanche } | { fin }, annexesAvecExpress, heros, fiable, gardeFou } ; '' sans projection (ancien moteur, combat fini).
+ *  court : la ligne du bandeau de Quêtes. Phrases vraies : « jamais avant mercredi », armure lun-mar ×0,5, annexes arrondies au-dessus (moteur). */
+function compteurBoss(b, s, court) {
+  const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
+  const mois = b.type === 'mois', auj = s.today, demain = isoPlus(auj, 1);
+  const jr = d => d === auj ? 'aujourd\'hui' : d === demain ? 'demain' : mois ? 'le ' + dateCourte(d) : JOURS_LONGS[indexJour(d)];
+  const ici = d => d === auj ? 'ce soir' : mois ? 'le ' + dateCourte(d) : jr(d);
+  const ch = (Number(P.heros) || 0) >= 2 ? ' chacun' : '';
+  const an = n => `${n} annexe${n > 1 ? 's' : ''}`;
+  const ex = k => { const m = P.annexesAvecExpress && P.annexesAvecExpress[k], n = P.annexesPour && P.annexesPour[k];
+    return m == null || n == null || m >= n ? '' : court ? '' : `, ou ${m ? `<b>${an(m)} + ton express</b>` : '<b>ton express</b>'} chaque jour`; };
+  const fin = mois ? 'fin' : 'dimanche', ech = mois ? b.fin : isoPlus(b.debut, 6);
+  const reste = `Il reste <b>${nbF(P.pvReste)}&nbsp;PV</b>.`;
+  // Trop tôt (lundi, ou sans historique) : prudence, sans promesse
+  if (!P.fiable) {
+    const quand = mois ? 'dans quelques jours' : auj === b.debut && P.base === 'rythme' ? 'demain' : 'mercredi';
+    if (court) return `<span class="bfm-proj">🎯 Trop tôt pour prévoir : revenez ${quand}</span>`;
+    const habitude = P.base === 'rythme' ? (P.jourChute ? ` D'après vos dernières semaines, il tomberait <b>${jr(P.jourChute)}</b>.` : ' D\'après vos dernières semaines, il tiendrait jusqu\'au bout.') : '';
+    return `<div class="bf-compteur prudent"><span class="ic" aria-hidden="true">🎯</span><p>${reste} Trop tôt pour prévoir.${habitude} Revenez ${quand}.</p></div>`;
+  }
+  const J = P.jourChute, js = J && !mois ? indexJour(J) : -1;
+  let l1, l2 = '';
+  if (J && (mois || js <= 4)) { // il tombe à votre rythme (avant samedi pour le boss de la semaine)
+    const garde = !mois && P.gardeFou && js === 2 ? ' (jamais avant mercredi)' : '';
+    l1 = court ? `À votre rythme, il tombe <b>${jr(J)}</b> : continuez&nbsp;!` : `${reste} À votre rythme, il tombe <b>${jr(J)}</b>${garde} : continuez&nbsp;!`;
+  } else if (J) { // samedi ou dimanche : ce qu'il faut pour gagner un jour
+    const k = js === 6 ? 'samedi' : 'vendredi', n = P.annexesPour[k], cible = isoPlus(b.debut, js === 6 ? 5 : 4);
+    l1 = court ? `Il tombe <b>${jr(J)}</b>` : `${reste} À votre rythme, il tombe <b>${jr(J)}</b>.`;
+    if (n > 0 && cible >= auj) l2 = court ? ` · +${an(n)}${ch} → <b>${jr(cible)}</b>` : `<b>${an(n)} de plus${ch}</b> d'ici ${ici(cible)}, et il tombe dès <b>${jr(cible)}</b>${ex(k)}.`;
+  } else { // il s'échappe à votre rythme
+    const n = P.annexesPour[fin];
+    l1 = court ? '' : `${reste} À votre rythme, il s'échappe ${mois ? 'le ' + dateCourte(b.fin) : 'dimanche'} soir${P.pvFin > 0 ? ` (il lui resterait ≈&nbsp;${nbF(P.pvFin)}&nbsp;PV)` : ''}.`;
+    if (n > 0) l2 = court ? `Encore <b>${an(n)}${ch}</b> pour l'abattre` : `Encore <b>${an(n)}${ch}</b> pour l'abattre avant ${ech === auj ? 'ce soir' : mois ? 'le ' + dateCourte(b.fin) + ' au soir' : 'dimanche soir'}${ex(fin)}.`;
+    else l2 = court ? 'Chaque annexe compte' : 'Il faudrait un très gros effort pour l\'abattre : chaque annexe compte.';
+  }
+  if (court) return `<span class="bfm-proj">🎯 ${l1}${l2}</span>`;
+  return `<div class="bf-compteur"><span class="ic" aria-hidden="true">🎯</span><p>${l1}${l2 ? '<br>' + l2 : ''}</p></div>`;
+}
 const ligneAppris = b => { const R = b && b.regulateur; return R && R.raison && b.statut !== 'Vaincu' ? `<div class="bf-appris">🎓 Il a appris : ${esc(R.raison)}</div>` : ''; };
 /** Boss renforcé le 02/12 (b.renforce = { le, pvAvant }) : une ligne tant que son combat dure */
 function ligneRenforce(b, s) {
@@ -6419,7 +6470,7 @@ window.carteBoss = function (b, s) {
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}
       ${coups}${coupLigneB(b)}`;
   return `<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`;
 };
@@ -6434,8 +6485,8 @@ window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes 
   else if (b.statut === 'À venir') l = `<span class="bfm-t">Attaque ${dateLongueCourte(b.debut)}</span>`;
   else if (b.statut === 'Trêve') l = '<span class="bfm-t">Trêve</span>';
   else { const br = b.coupDuJour && b.coupDuJour.brise && b.coupDuJour.breche; // seule la brèche (rare, pousse à agir) ; le reste est dans Combat (critique)
-    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : +25 % de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>`; }
-  return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}" data-tab="combat" aria-label="Boss de la semaine : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
+    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : +25 % de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>${compteurBoss(b, s, true)}`; }
+  return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}${/bfm-proj/.test(l) ? ' avec-proj' : ''}" data-tab="combat" aria-label="Boss de la semaine : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
     <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><strong>${nomBoss(b)}</strong>${l}<span class="bm-go">›</span></button>`;
 };
 })();
@@ -6769,7 +6820,7 @@ const ANNONCE_BOSS = [
 function annonceBossLignes() {
   const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
   if (!neuf) return ANNONCE_BOSS;
-  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : les quêtes annexes font la différence. Repère : environ 4 annexes chacun par semaine' + sfxExpress(state) + '.'],
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : les quêtes annexes font la différence. L\'écran Combat vous dit, jour après jour, combien d\'annexes il vous manque pour l\'abattre' + sfxExpress(state) + '.'],
     ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
     ANNONCE_BOSS[1],
     ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant arrive moins fort. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
@@ -7387,7 +7438,7 @@ function vueGrimoire(s) {
       + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. Repère pour l\'abattre : environ <b>4 annexes chacun par semaine</b>' + sfxExpress(s) + '.'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque pour l\'abattre' + sfxExpress(s) + ' <small>(en général 3 à 4 chacun par semaine)</small>.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}

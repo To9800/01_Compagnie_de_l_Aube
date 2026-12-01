@@ -241,13 +241,17 @@ window.demo = (() => {
       coupDemain: { date: dem, capacite: 'malediction', nom: 'Malédiction', icone: '💀', annonce: 'La Liche du Scroll prépare une malédiction pour demain.', contre: 'Brisez-la : ' + moi + ' fait une quête de Intelligence.', cible: moi, carac: 'Sagesse', remede: 'Intelligence', faible: 'Intelligence' },
       capacites: [{ id: 'malediction', nom: 'Malédiction', icone: '💀' }, { id: 'sbire', nom: 'Sbire', icone: '👹' }],
       // moteur 6.40 (décision de Théo du 01/12) : armure du lundi-mardi, « le boss apprend », soin par raté ; l'aperçu les montre pour que les contrôles d'écran les voient
-      armure: { active: true, jusqua: auj > plus(1) ? auj : plus(1), mult: 0.5 }, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.01 };
+      armure: { active: true, jusqua: auj > plus(1) ? auj : plus(1), mult: 0.5 }, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.01,
+      // moteur 6.45 (Théo, 01/12) : compteur en direct (projectionBoss_) ; lundi : trop tôt, ensuite il tombe dimanche, 1 annexe chacun de plus → samedi
+      projection: auj === plus(0) ? { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: 2, samedi: 1, dimanche: 0 }, annexesAvecExpress: null, heros: 2, base: 'rythme', fiable: false, gardeFou: true }
+        : { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: auj <= plus(4) ? 2 : null, samedi: auj <= plus(5) ? 1 : null, dimanche: 0 }, annexesAvecExpress: { vendredi: null, samedi: null, dimanche: null }, heros: 2, base: 'mixte', fiable: true, gardeFou: false } };
     const m1 = jIso(new Date(n.getFullYear(), n.getMonth(), 1)), mFin = jIso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
     const mois = { coups: coups.slice(0, 2), type: 'mois', nom: 'La Procrastination', rang: 0, faible: 'Endurance', resiste: 'Charisme', debut: m1, fin: mFin,
       pvMax: 14000, pv: 9800, riposte: 540, degats: { [moi]: 2300, [lui]: 1900 }, statut: 'En cours', vaincuLe: '', xp: 2000, visuel: 'procrastination',
       incarne: 'Le « je le ferai demain »', description: 'Plus on la repousse, plus elle grandit.', conseil: 'Commence par cinq minutes.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Procrastination', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null, coupDemain: null,
-      capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }], armure: null, regulateur: null, riposteParRate: 0.0025, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 } };
+      capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }], armure: null, regulateur: null, riposteParRate: 0.0025, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 },
+      projection: { pvReste: 9800, jourChute: null, pvFin: 1300, annexesPour: { fin: 2 }, annexesAvecExpress: null, heros: 2, base: 'mixte', fiable: n.getDate() >= 8, gardeFou: false } };
     return { semaine, mois };
   };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
