@@ -7423,7 +7423,7 @@ function ouvrirAnnonceRegles() {
   const depuis = state && state.today >= '2026-12-14';
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
     ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
-      ['⚖️', (depuis ? 'Depuis' : 'Dès') + ' le 14 décembre, un seul niveau pour toutes les quêtes du jour', '« difficile mais faisable ». Chaque réussite vaut la même part de tes 1 500 XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
+      ['⚖️', (depuis ? 'Depuis' : 'Dès') + ' le 14 décembre, un seul niveau pour toutes les quêtes du jour', '«&nbsp;difficile mais faisable&nbsp;». Chaque réussite vaut la même part de tes 1&nbsp;500&nbsp;XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
       ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines sans faute, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
       ['🛡️', 'Les boss ont changé dès le 7 décembre', 'voir le livret, page Les boss.']]
       .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
