@@ -267,7 +267,7 @@ window.demo = (() => {
   let nId = 1; const id = () => 'pdemo' + nId++;
   const MQ = { pauses: { 'Forger l\'armure': { debut: plus(-3), fin: '', reprise: '' } }, prevus: [{ id: id(), quete: 'La Course des Éclaireurs', champ: 'jours', avant: 'Lun, Mer, Sam', apres: 'Lun, Mer, Ven', effet: l1 }],
     ajouts: [], cibles: { 'La Course des Éclaireurs': [35, 'min'], 'Forger l\'armure': [20, 'min'], 'Maîtrise de la Langue Ancienne': [20, 'min'], 'Le Couvre-feu du Mage': [] },
-    props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false }, niveau: { de: 12, deNom: 'Normal', vers: 6, versNom: 'Facile' } },
+    props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false }, niveau: { de: 12, deNom: 'Normal', vers: 10, versNom: 'Normal' } },
       { quete: 'La Course des Éclaireurs', sous: '', sens: 'niveau', niveau: { de: 18, deNom: 'Dur', vers: 14, versNom: 'Exigeant' } }], vu: null, noms: {},
     // niveau de chaque quête (Théo, 01/12, 23 h : barème sur 25) ; la Langue Ancienne a un DD non standard (« Normal · 12/25 »)
     dd: { 'La Course des Éclaireurs': 18, 'Maîtrise de la Langue Ancienne': 12, 'Le Couvre-feu du Mage': 6, 'Forger l\'armure': 14 },
@@ -282,14 +282,14 @@ window.demo = (() => {
   const mesQuetes = r => {
     const fav = c => c === r.classe.fav1 || c === r.classe.fav2;
     const actives = r.habitudes.filter(h => !MQ.pauses[h.nom]), n = actives.reduce((t, h) => t + fois(h), 0), poids = actives.reduce((t, h) => t + fois(h) * ddDe(h.nom), 0);
-    const part = dd => 1500 * dd / Math.max(poids, 70), base = part(10);
+    const D = Math.max(poids, 70, n > 0 ? poids * 7 / n : 0), part = dd => 1500 * dd / D, base = part(10); // les deux planchers du moteur
     const quetes = r.habitudes.map(h => { const P = MQ.pauses[h.nom], c = MQ.cibles[h.nom] || [];
       return { nom: h.nom, sous: h.sous, carac: h.carac, carac2: h.carac2, categorie: h.categorie, type: h.type, jours: h.jours, tousLes: h.tousLes, cible: c[0] || '', unite: c[1] || '',
         enPause: !!P && P.debut <= auj, pause: P ? { debut: P.debut, fin: P.fin, reprise: P.reprise } : null, partagee: h.nom === 'Le Couvre-feu du Mage', carnet: /course/i.test(h.nom) ? 'run' : null,
         dd: ddDe(h.nom), fois: Math.round(fois(h) * 1000) / 1000, xpParReussite: Math.round(part(ddDe(h.nom)) * (fav(h.carac) ? 1.1 : 1)), horsEnveloppe: !!P, galon: galon(h.nom), prevus: MQ.prevus.filter(p => p.quete === h.nom).map(p => ({ id: p.id, champ: p.champ, avant: p.avant, apres: p.apres, effet: p.effet })) }; });
     MQ.ajouts.forEach(a => quetes.push(Object.assign({ enPause: false, pause: null, partagee: false, carnet: null, xpParReussite: null, aVenir: a.effet, prevus: [{ id: a.id, champ: 'ajout', avant: '', apres: {}, effet: a.effet }] }, a.q)));
     return { quetes, prochainsLundis: [l1, l2], historique: MQ.histo.slice(-8).reverse(), limite: { max: 40, utilisees: 9 + MQ.ajouts.length },
-      enveloppe: { lundi: lun, n: Math.round(n * 1000) / 1000, poids: Math.round(poids * 1000) / 1000, plancher: 70, xp: Math.round(base), total: Math.round(1500 * Math.min(poids, 70) / 70) }, // l'aperçu montre la règle du 14/12 (le moteur envoie null avant)
+      enveloppe: { lundi: lun, n: Math.round(n * 1000) / 1000, poids: Math.round(poids * 1000) / 1000, plancher: 70, xp: Math.round(base), total: poids > 0 ? Math.round(1500 * poids / D) : 0 }, // l'aperçu montre la règle du 14/12 (le moteur envoie null avant)
       enveloppeProchaine: { lundi: l1, n: Math.round(n * 1000) / 1000, poids: Math.round(poids * 1000) / 1000, plancher: 70, q: {} },
       niveaux: [{ nom: 'Facile', dd: 6 }, { nom: 'Normal', dd: 10 }, { nom: 'Exigeant', dd: 14 }, { nom: 'Dur', dd: 18 }, { nom: 'Épique', dd: 22 }], ddMin: 5, ddMax: 25,
       uniqueDepuis: '2026-12-14', modeUniqueDepuis: '2026-12-14', propositions: MQ.props.slice(), vu: { 'regles-2026-12b': MQ.vu } };

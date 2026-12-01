@@ -5480,7 +5480,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
   { t: 'Ta journée', get s() { return rgSchema('aventure'); },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
       const MQ = s.mesQuetes; // Théo, 01/12, 23 h : chaque quête du jour garde son niveau (le « niveau unique », c'est l'application : plus de mode de jeu)
-      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun de vous deux ; au-delà de ton rythme, 25 %. ' : '')
+      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun de vous deux ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, 25 %. ' : '')
         + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée complète, sans raté : <b>+10</b> le lendemain.`,
         ...(s.express || ('express' in s && String(s.today || '') < '2026-12-07') ? [(s.express ? '⏱️ Chaque matin, une' : '⏱️ Dès le lundi 7 décembre, chaque matin, une') // annexe express (moteur 6.42)
@@ -5919,7 +5919,7 @@ async function appelDistant(fn, args) {
       const minuteur = ctrl && setTimeout(() => ctrl.abort(), delaiAppel(fn));
       let r, brut;
       try {
-        r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, cle: cleHeros }), signal: ctrl ? ctrl.signal : undefined });
+        r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, cle: cleHeros, av: NUMERO_APP }), signal: ctrl ? ctrl.signal : undefined });
         brut = await r.text();
       } catch (e) {
         if (e && e.name === 'AbortError') { const x = new Error('Pas de connexion au registre de la Compagnie (aucune réponse après ' + Math.round(delaiAppel(fn) / 1000) + ' s)'); x.delai = true; throw x; }
@@ -7558,7 +7558,7 @@ function vueGrimoire(s) {
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
     const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
     // quête devenue facile (Kevin : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
-    const N = p.niveau, nivTxt = N ? `${esc(N.deNom || niveauQ(N.de))} à ${esc(N.versNom || niveauQ(N.vers))}` : '';
+    const N = p.niveau, nivTxt = N ? `${esc(ddTxt(Number(N.de) || 10))} à ${esc(ddTxt(Number(N.vers) || 10))}` : ''; // « Normal · 12/25 à Normal · 10/25 »
     if (p.sens === 'niveau' && N) return `<div class="grim-prop"><p>🪶 « ${nom} » est devenue facile pour toi : on la passe de ${nivTxt} ? Elle pèsera un peu moins dans tes 1&nbsp;500&nbsp;XP de la semaine, tes autres quêtes un peu plus.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je la garde</button></div></div>`;
     return p.sens === 'monter'
@@ -7572,7 +7572,7 @@ function vueGrimoire(s) {
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
   const regles = ['Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1&nbsp;500&nbsp;XP</b> pour chacun de vous deux.',
     `Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP. Le niveau se règle quête par quête, ici (+${pct}&nbsp;% sur tes favorites).`
-      + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins que 7 réussites Normales), la semaine parfaite vaut moins.</span>',
+      + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : ' : ''}au-delà de ton rythme, 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>En général, 4 chacun par semaine (3 avec l\'express).</small>'];
@@ -7589,13 +7589,14 @@ function vueGrimoire(s) {
 }
 
 /* ----- Éditeur « Mes quêtes » (plein écran) ----- */
-/** Plancher de poids (01/12, 23 h ; ancien « n ≥ 7 ») : les quêtes de la semaine pèsent au moins 7 × 10 = 70 (Σ niveau × fois prévues) ;
- *  en dessous, la semaine parfaite vaut 1 500 × poids / 70. Ancien moteur (6.45) : enveloppe sans poids → plancher 70 tout de même. */
+/** Les DEUX planchers du moteur (relecture du maître du jeu, 01/12) : diviseur = max(poids, 70, poids × 7 / n) — poids = Σ niveau × fois prévues,
+ *  70 = 7 réussites Normales, n = réussites prévues (au moins 7, décision de Théo). Une semaine parfaite vaut 1 500 × poids / diviseur. */
 const plancherPoids = E => Number(E && E.plancher) || 70;
-const phrasePlancher = (poids, pl) => poids > 0 && pl > 0 && poids < pl ? ` Tes quêtes sont légères (moins que 7 réussites Normales) : ta semaine parfaite vaudra <b>${xpFr(1500 * poids / pl)} XP</b>.` : '';
+const diviseurQ = (poids, n, pl) => pl > 0 ? Math.max(poids, pl, n > 0 ? poids * 7 / n : 0) : poids;
+const phrasePlancher = total => total > 0 && total < 1499.5 ? ` Tes quêtes sont légères (moins de 7 réussites prévues, ou moins de 7 réussites Normales) : ta semaine parfaite vaudra <b>${xpFr(total)} XP</b>.` : '';
 function resumeEnveloppe(s) {
   const M = s.mesQuetes, E = M.enveloppe;
-  if (E && Number(E.poids) > 0) return `Ta semaine parfaite : <b>${xpFr(E.total)} XP</b>, partagés entre tes quêtes selon leur niveau. Une réussite Normale (10/25) vaut <b>${xpFr(E.xp)} XP</b>, une Dure (18/25) presque le double.${phrasePlancher(Number(E.poids), plancherPoids(E))}`;
+  if (E && Number(E.poids) > 0) return `Ta semaine parfaite : <b>${xpFr(E.total)} XP</b>, partagés entre tes quêtes selon leur niveau. Une réussite Normale (10/25) vaut <b>${xpFr(E.xp)} XP</b>, une Dure (18/25) presque le double.${phrasePlancher(Number(E.total))}`;
   return 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun de vous deux.';
 }
 function ligneQuete(s, q) {
@@ -7692,19 +7693,19 @@ function lireFormQuete() {
  *  de ce lundi-là, changements prévus et pauses compris) : « → Avec ce niveau, chaque réussite vaut ≈ N XP » et le rythme de la quête. */
 function majCalcQuete() {
   const c = document.getElementById('mqCalc'), cn2 = document.getElementById('mqCalcNiv'), s = state, M = s && s.mesQuetes; if (!c || !M || !grimForm) return;
-  const f = lireFormQuete(), L = M.prochainsLundis || [], lundi = L[Number(f.effet) || 0] || s.today;
+  const f = lireFormQuete(), L = M.prochainsLundis || [], lundi = L[Number(f.effet) || 0] || s.today, dep = M.uniqueDepuis || '2026-12-14';
   const quand = document.getElementById('mqQuand'); if (quand) quand.textContent = lundiTxt(lundi);
-  let n = 0, poids = 0;
-  (M.quetes || []).forEach(q => {
-    if (q.nom === grimForm.nom) return;
-    if (q.aVenir && q.aVenir > lundi) return;
-    const p = q.pause; if (p && p.debut <= lundi && (!p.reprise || p.reprise > lundi)) return;
-    const x = Object.assign({}, q); (q.prevus || []).forEach(z => { if (z.effet && z.effet <= lundi && ['jours', 'type', 'tousLes', 'dd'].includes(z.champ)) x[z.champ] = z.champ === 'dd' ? Number(z.apres) : z.apres; });
-    const fx = foisQ(x); n += fx; poids += fx * ddQ(x);
-  });
-  const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null, enPause = moi && moi.pause && moi.pause.debut <= lundi && (!moi.pause.reprise || moi.pause.reprise > lundi);
   const rythme = f.type === 'Rythme', fq = foisQ(rythme ? { type: 'Rythme', tousLes: f.tousLes } : { type: 'Routine', jours: f.jours });
-  if (!enPause) { n += fq; poids += fq * f.dd; }
+  const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null;
+  const enPauseLe = (q, l) => { const p = q && q.pause; return !!(p && p.debut <= l && (!p.reprise || p.reprise > l)); };
+  /** réussites prévues et poids des quêtes le lundi l, cette quête comprise avec ses valeurs du formulaire (comme calculerEnveloppe_) */
+  const cumul = l => { let n = 0, poids = 0;
+    (M.quetes || []).forEach(q => {
+      if (q.nom === grimForm.nom || (q.aVenir && q.aVenir > l) || enPauseLe(q, l)) return;
+      const x = Object.assign({}, q); (q.prevus || []).forEach(z => { if (z.effet && z.effet <= l && ['jours', 'type', 'tousLes', 'dd'].includes(z.champ)) x[z.champ] = z.champ === 'dd' ? Number(z.apres) : z.apres; });
+      const fx = foisQ(x); n += fx; poids += fx * ddQ(x); });
+    if (!enPauseLe(moi, l)) { n += fq; poids += fq * f.dd; }
+    return { n, poids }; };
   // niveau : le bouton du niveau le plus proche s'allume, la vraie valeur s'affiche (« Normal · 12/25 »)
   document.querySelectorAll('#sheetPal .mq-n').forEach(b => { const on = niveauQ(f.dd) === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const dt = document.getElementById('mqDdTxt'); if (dt) dt.textContent = ddTxt(f.dd);
@@ -7714,10 +7715,13 @@ function majCalcQuete() {
   const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
   const cn = document.getElementById('mqCarnet');
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
-  const pl = lundi >= (M.uniqueDepuis || '2026-12-14') ? plancherPoids(M.enveloppe || M.enveloppeProchaine) : 0, fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
-  if (cn2) cn2.innerHTML = poids > 0 && !enPause ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / Math.max(poids, pl) * (fav ? b : 1))} XP</b>${fav ? ' (★ favorite comprise)' : ''}.` : '';
-  if (!(n > 0)) { c.textContent = ''; return; }
-  c.innerHTML = `${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(n)} réussites, toutes tes quêtes du jour.${phrasePlancher(poids, pl)}`;
+  // le niveau ne compte jamais avant le lundi 14/12 (moteur) : « ≈ N XP » se calcule au lundi où il comptera, avec les deux planchers
+  const lNiv = lundi < dep ? dep : lundi, A = cumul(lNiv), pl = plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
+  const ddChange = !moi || f.dd !== ddQ(futurQ(moi));
+  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lNiv) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (★ favorite comprise)' : ''}${lundi < dep && ddChange ? '. Le niveau compte dès le lundi 14 décembre' : ''}.` : '';
+  const C = cumul(lundi);
+  if (!(C.n > 0)) { c.textContent = ''; return; }
+  c.innerHTML = `${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
 }
 async function validerFormQuete() {
   const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
@@ -7817,7 +7821,7 @@ function ouvrirAnnonceRegles() {
   const depuis = state && state.today >= '2026-12-14';
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
     ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
-      ['⚖️', 'Chaque quête a son niveau, et c\'est toi qui le règles', 'Facile, Normal, Exigeant, Dur ou Épique. Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = 1&nbsp;500&nbsp;XP pour chacun de vous deux. Tu vois ce que vaut chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
+      ['⚖️', 'Chaque quête a son niveau, et c\'est toi qui le règles', 'chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = 1&nbsp;500&nbsp;XP pour chacun de vous deux. Tu vois ce que vaut chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
       ['🎚', 'Le mode de jeu (Détendu / Normal / Héroïque) disparaît', 'tout le monde joue pareil. La difficulté se règle quête par quête, dans le Grimoire.' + (depuis ? '' : ' (Dès le 14 décembre.)')],
       ['🎖', 'Tes quêtes prennent du rang', 'une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang. Pour l\'honneur : pas d\'XP.'],
       ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines solides, ou si ça coince, l\'app te propose un nouvel objectif, ou de baisser le niveau d\'une quête devenue facile. C\'est toi qui dis oui : jamais imposé.'],
