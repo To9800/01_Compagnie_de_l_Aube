@@ -5951,7 +5951,7 @@ function gains(q, xp) {
   const b = state && state.boss && state.boss.semaine, enCombat = b && b.statut === 'En cours';
   const R = (state && state.boss && state.boss.regles) || {}, mage = state && estMage(state);
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
-    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ×${String(mage ? (R.faibleMage || 2) : (R.faible || 1.5)).replace('.', ',')}` : r ? ' · 🛡 ×0,5' : ''}</span>`; };
+    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ×${String(mage ? (R.faibleMage || 2) : (R.faible || 1.5)).replace('.', ',')}` : r ? ' · 🧱 ×0,5' : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
   return `<div class="gains">${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
 }
@@ -5992,7 +5992,7 @@ function ouvrirBoss(type) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   const capas = (b.capacites || []).filter(c => c && c.nom);
   ov.innerHTML = `<div class="bv-fiche"><div class="bv-av" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">${bossSvg(b.visuel, 'vue', b)}</div>
-    <h3>${nomBoss(b)}</h3>${b.incarne ? `<p>${esc(b.incarne)}</p>` : ''}<p>⚡ Faible&nbsp;: <b class="faible">${esc(b.faible)}</b> · 🛡 Résiste&nbsp;: ${esc(b.resiste)}</p>
+    <h3>${nomBoss(b)}</h3>${b.incarne ? `<p>${esc(b.incarne)}</p>` : ''}<p>⚡ Faible&nbsp;: <b class="faible">${esc(b.faible)}</b> · 🧱 Résiste&nbsp;: ${esc(b.resiste)}</p>
     ${b.description ? `<p class="bv-histoire">${esc(b.description)}</p>` : ''}
     ${capas.length ? `<div class="bv-capas"><b>Ses coups</b>${capas.map(c => `<div><span>${c.icone || '⚔'}</span><span><b>${esc(c.nom)}</b><small>${esc(CONTRE_COUP[c.id] || '')}</small></span></div>`).join('')}</div>` : ''}
     ${b.conseil ? `<p class="bv-conseil">« ${esc(b.conseil)} »</p>` : ''}</div><button class="btn or bv-retour" data-boss-fermer="1">Retour au combat</button>`;
@@ -7198,7 +7198,7 @@ function vueCombat(s) {
   const nq = c => { const h = (!c.heros || String(c.heros) === String(s.heros || '')) && [...(s.habitudes || []), ...(s.annexes || [])].find(x => x.nom === c.quete); return h ? nomVu(h) : c.quete; };
   const ligne = c => `<div class="coup ${c.type}">
       <span class="qui" style="color:${couleurHeros(c.heros, s)}">${esc(nomAmbiance(c.heros, s))}</span>
-      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🛡' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ×${String(c.armure).replace('.', ',')}">🛡 ×${String(c.armure).replace('.', ',')}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
+      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ×${String(c.armure).replace('.', ',')}">🛡 ×${String(c.armure).replace('.', ',')}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
       <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
   return `
     <div class="section"><h2>Boss du Crépuscule</h2><span>à abattre ensemble</span></div>
