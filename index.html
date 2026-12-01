@@ -1959,7 +1959,7 @@ html.th-egypte .hx-txt .hero-name { font-size: clamp(13px, 4.4vw, 17px); letter-
 html.th-egypte .hxc .hero-name { font-size: clamp(13px, calc(23px - var(--nl) * .5px), 16px) !important; }
 html.th-egypte .hxc-niv { font-family:var(--f-texte); font-weight:800; }
 html.th-egypte .hx-btn, html.th-egypte .engrenage { background: rgba(255,255,255,.04) !important; border:1px solid #46291a !important; }
-html.th-egypte .hxc { position:relative; isolation:isolate; overflow:hidden; }
+html.th-egypte .hxc { position:relative; isolation:isolate; overflow:clip; overflow-clip-margin:22px; } /* la zone de toucher de l'engrenage (20 px au-dessus) n'est pas coupée */
 html.th-egypte .hxc::after { content:''; position:absolute; left:-260px; top:-260px; width:520px; height:520px; z-index:-1; pointer-events:none; border-radius:50%;
   background: repeating-conic-gradient(from 95deg, rgba(255,205,130,.11) 0 4deg, transparent 4deg 12deg);
   -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 92%); mask: radial-gradient(closest-side, #000 25%, transparent 92%);
