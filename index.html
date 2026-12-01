@@ -6534,7 +6534,7 @@ function vueBilanDeux(s, B, chron) {
       <div class="bd-duo">${B.heros.map(tete).join('')}</div>
       <ul class="bd-c"><li><b>${C.faites}</b> quêtes du jour faites sur ${C.prevues}</li><li>Jours de Lien d'armes : <b>${C.lien}</b> sur ${C.lienSur || 7}</li>
         ${boss ? `<li>${boss}</li>` : ''}${pacte ? `<li>${pacte}</li>` : ''}<li>XP gagnés ensemble : <b>${nbFr(C.xpEnsemble)}</b></li></ul>
-      ${B.mot ? `<p class="bd-mot">🧙 ${esc(B.mot)}</p>` : ''}
+      ${B.mot ? `<p class="bd-mot">🧙 ${esc(B.mot).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')}</p>` : ''}
       ${(B.lignes || []).map(l => `<p class="bd-plus">✦ ${esc(l)}</p>`).join('')}
       <details class="bd-det"><summary>⚔ Le détail de chacun</summary><div class="bd-duo">${B.heros.map(detail).join('')}</div></details>
       ${chron ? `<details class="bd-chron"><summary>📜 La chronique de la semaine</summary>${chron}</details>` : ''}
@@ -7252,12 +7252,12 @@ function xpReussite(h) {
 /* ----- Rangs des quêtes (Théo, 01/12/2026, « oui aux trois ») : Novice · Aguerri · Chevronné · Émérite, pour l'honneur (pas d'XP).
  * Le moteur envoie h.galon = { niveau, nom, record, unite, depuis, max, constance, prevu } (null : quête commune). Rien n'est montré pour Novice. ----- */
 const GALONS = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
-/** Chevrons cousus (1 à 3, le 3e doré) : du bas vers le haut */
 /** Petit écusson à 1–3 gemmes en losange (la 3e, Émérite, dorée), un reflet passe sur la gemme la plus haute (coupé en mode calme) */
-const losange = x => `M${x} 5.7L${(x + 1.3).toFixed(1)} 7L${x} 8.3L${(x - 1.3).toFixed(1)} 7Z`;
+const losange = (x, y = 7) => `M${x} ${(y - 1.6).toFixed(1)}L${(x + 1.6).toFixed(1)} ${y}L${x} ${(y + 1.6).toFixed(1)}L${(x - 1.6).toFixed(1)} ${y}Z`;
 function ecussonSvg(n) {
-  const xs = n === 1 ? [7] : n === 2 ? [4.2, 9.8] : [4.2, 9.8, 7], haut = xs[xs.length - 1];
-  return `<svg viewBox="0 0 14 16" aria-hidden="true"><path class="ec" d="M1.5 1.5h11v6.5c0 3.5-2.8 5.8-5.5 6.8C4.3 13.8 1.5 11.5 1.5 8z"/>${xs.map((x, i) => `<path class="gm${i === 2 ? ' or' : ''}" d="${losange(x)}"/>`).join('')}<path class="lu" d="${losange(haut)}" transform="translate(${haut} 7) scale(.55) translate(${-haut} -7)"/></svg>`;
+  // gemmes de 3,2 px ; Émérite : la 3e (dorée) monte au-dessus des deux autres (avocat, 01/12)
+  const G = n === 1 ? [[7, 7]] : n === 2 ? [[4.4, 7.5], [9.6, 7.5]] : [[4.4, 8.8], [9.6, 8.8], [7, 4.6]], H = G[G.length - 1];
+  return `<svg viewBox="0 0 14 16" aria-hidden="true"><path class="ec" d="M1.5 1.5h11v6.5c0 3.5-2.8 5.8-5.5 6.8C4.3 13.8 1.5 11.5 1.5 8z"/>${G.map((g, i) => `<path class="gm${i === 2 ? ' or' : ''}" d="${losange(g[0], g[1])}"/>`).join('')}<path class="lu" d="${losange(H[0], H[1])}" transform="translate(${H[0]} ${H[1]}) scale(.55) translate(${-H[0]} ${-H[1]})"/></svg>`;
 }
 const galonsTombes = {}; // quête → instant où son écusson tombe (le lundi du rang, une fois)
 function badgeGalon(h, sansMot) {
