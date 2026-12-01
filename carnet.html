@@ -292,7 +292,7 @@ details.parcours>summary{min-height:40px;padding:8px 0;box-sizing:border-box}
    ENLUMINEUR · Carnet de quêtes (proposition du 19/11/2026)
    À coller À LA FIN du premier <style> de carnet.html (après la ligne 294),
    suivi du contenu de boss-anim.css (animations des boss, copiées de l'app).
-   Classes posées par le JS : html.ygg / html.th-aube / html.th-olympe / html.calme
+   Classes posées par le JS : html.ygg / html.th-aube / html.th-olympe / html.th-egypte / html.calme
    ===================================================================== */
 
 /* ---------- 1. Polices et couleurs selon le thème (mêmes que l'app) ---------- */
@@ -315,6 +315,23 @@ html.th-olympe{
   --boss-pv1:#a8452f; --boss-pv2:#e8846a; --boss-vide:rgba(200,210,255,.09);
   font-synthesis:none;
 }
+/* Égypte (Tombeau de lumière, 01/12) : titres Marcellus SC, chiffres et texte en Manrope, angles vifs, or et terre cuite */
+@font-face{font-family:"Egypte chiffres";font-style:normal;font-weight:400 800;font-display:swap;unicode-range:U+0030-0039;
+  src:url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format("woff2")}
+html.th-egypte{
+  --display:"Egypte chiffres","Marcellus SC", Georgia, serif; --body:Manrope, system-ui, sans-serif; --label:Manrope, system-ui, sans-serif;
+  --metal:#e2a94a; --metal2:#f5cf86; --metal-dark:#4a2a10; --metal-soft:rgba(226,169,74,.18);
+  --card-bg:linear-gradient(180deg,#221710,#1b130e); --card-line:#46291a; --card-r:6px;
+  --boss-pv1:#a8401f; --boss-pv2:#e86f4e; --boss-vide:rgba(255,240,210,.08);
+  --fig-tunique:#8a3a1a; --fig-cuir:#5d3a26;
+  font-synthesis:none;
+}
+html.th-egypte h1, html.th-egypte h2, html.th-egypte h3{font-weight:400;letter-spacing:.03em}
+html.th-egypte .card{box-shadow:0 10px 26px rgba(0,0,0,.35);border-top-color:rgba(192,88,44,.55)}
+html.th-egypte .card>.kicker:first-child{padding-bottom:4px;width:max-content;max-width:100%;background:linear-gradient(90deg,rgba(226,169,74,.6),rgba(192,88,44,.35) 60%,transparent) 0 100%/100% 1px no-repeat}
+html.th-egypte summary{font-size:.8rem;letter-spacing:.03em} html.th-egypte details.parcours summary{font-size:.86rem}
+html.th-egypte .eb-nom{font-size:1rem}
+@media (max-width:520px){html.th-egypte .quests .quest .big{font-size:min(.95rem,3.6vw);letter-spacing:0}}
 html.ygg, html.ygg *{font-feature-settings:"lnum" 1}              /* gardien : « 12 » et pas « I2 » */
 body{font-family:var(--body)}
 html.ygg h1, html.ygg h2, html.ygg h3, html.ygg .quest .big, html.ygg .cs-big, html.ygg .flash .w{font-weight:400;font-synthesis:none}
@@ -3335,8 +3352,8 @@ const R=document.documentElement;
 
 /* 1. Thème de l'app (même site) : classes pour le CSS + police Yggdrasil */
 function themeEnlu(){let th="aube";try{th=localStorage.getItem("theme")||"aube"}catch(e){}
-  if(th!=="olympe")th="aube";
-  R.classList.toggle("ygg",th==="aube");R.classList.toggle("th-aube",th==="aube");R.classList.toggle("th-olympe",th==="olympe")}
+  if(th!=="olympe"&&th!=="egypte")th="aube";
+  R.classList.toggle("ygg",th==="aube");R.classList.toggle("th-aube",th==="aube");R.classList.toggle("th-olympe",th==="olympe");R.classList.toggle("th-egypte",th==="egypte")}
 themeEnlu();
 addEventListener("storage",e=>{if(e.key==="theme"||e.key==="themeCarnet")themeEnlu()});
 if(!document.getElementById("policeYgg")&&!document.querySelector('link[href*="IM+Fell"]')){const l=document.createElement("link");l.id="policeYgg";l.rel="stylesheet";

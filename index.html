@@ -1931,6 +1931,115 @@ html.th-olympe .jour::after { content:''; position:absolute; right:64px; top:8px
     animation: olyScint 4s ease-in-out 4 alternate both; }
   @keyframes olyScint { from { opacity: .35; } to { opacity: 1; } }
   body.calme.th-olympe::before, html.th-olympe body.calme::before { animation: none; } @media (prefers-reduced-motion: reduce) { html.th-olympe body::before { animation: none; } } /* grille, critère 4 : mode calme = 0 animation */
+  /* ===== Thème « Égypte » (Tombeau de lumière, Théo 01/12 : habillage seulement, les décors suivent la saison) ===== */
+  /* chiffres dans la police du texte (Marcellus SC les a trop fins) : même fichier que Manrope, téléchargé seulement si ce thème est choisi */
+  @font-face { font-family: 'Egypte chiffres'; font-style: normal; font-weight: 400 800; font-display: swap; unicode-range: U+0030-0039;
+    src: url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format('woff2'); }
+html.th-egypte { font-synthesis:none; --f-lecture: Manrope, system-ui, sans-serif; }
+html.th-egypte, html.th-egypte body { background:#110b08 !important; }
+html.th-egypte body { background:
+  radial-gradient(70% 34% at 0% 0%, rgba(232,150,70,.20), transparent 70%),
+  radial-gradient(120% 60% at 50% 110%, rgba(120,40,16,.25), transparent 70%),
+  linear-gradient(180deg, #1d120b 0, #110b08 420px) !important; }
+/* rayons de Râ qui balaient lentement depuis le coin haut gauche (une seule source de lumière) + poussière qui monte dans la lumière */
+html.th-egypte body::before { content:''; display:block; position:fixed; inset:-450px auto auto -450px; width:900px; height:900px; pointer-events:none; z-index:-1; border-radius:50%;
+  background: radial-gradient(closest-side, rgba(255,214,140,.55) 0 7%, rgba(255,190,110,.16) 8%, transparent 80%), repeating-conic-gradient(from 95deg, rgba(255,200,120,.13) 0 4deg, transparent 4deg 11deg);
+  -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent);
+  animation: egRa 14s ease-in-out 4 alternate both; }
+html.th-egypte body::after { content:''; position:fixed; left:0; top:0; width:100%; height:calc(100vh + 420px); pointer-events:none; z-index:-1; opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='420'%3E%3Cg fill='%23ffd79a'%3E%3Ccircle cx='40' cy='60' r='1'/%3E%3Ccircle cx='120' cy='140' r='.8'/%3E%3Ccircle cx='70' cy='230' r='1.2'/%3E%3Ccircle cx='200' cy='90' r='.7'/%3E%3Ccircle cx='170' cy='300' r='.9'/%3E%3Ccircle cx='260' cy='200' r='.8'/%3E%3Ccircle cx='30' cy='360' r='.7'/%3E%3Ccircle cx='110' cy='400' r='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/390px 420px repeat;
+  animation: egPoussiere 26s linear 2; }
+@keyframes egRa { from { transform: rotate(-7deg); opacity:.75; } to { transform: rotate(7deg); opacity:1; } }
+@keyframes egPoussiere { from { transform: translate3d(0,0,0); } to { transform: translate3d(18px,-420px,0); } }
+/* en-tête : médaillon cerclé d'or et de terre cuite, rayons qui balaient derrière lui */
+html.th-egypte .hx-med { background: radial-gradient(80% 80% at 50% 25%, #46291a, #1b120d); box-shadow: 0 0 0 2px #110b08, 0 0 0 3.5px #e2a94a, 0 0 0 5.5px #8a3a1a, 0 0 20px rgba(226,169,74,.3); }
+html.th-egypte .hx-lvl { font-family:var(--f-titre); font-weight:800; }
+html.th-egypte .hero-name { font-family:var(--f-titre); font-weight:400; letter-spacing:.03em; }
+html.th-egypte .hx-txt .hero-name { font-size: clamp(13px, 4.4vw, 17px); letter-spacing: 0; }
+html.th-egypte .hxc .hero-name { font-size: clamp(13px, calc(23px - var(--nl) * .5px), 16px) !important; }
+html.th-egypte .hxc-niv { font-family:var(--f-texte); font-weight:800; }
+html.th-egypte .hx-btn, html.th-egypte .engrenage { background: rgba(255,255,255,.04) !important; border:1px solid #46291a !important; }
+html.th-egypte .hxc { position:relative; isolation:isolate; overflow:hidden; }
+html.th-egypte .hxc::after { content:''; position:absolute; left:-260px; top:-260px; width:520px; height:520px; z-index:-1; pointer-events:none; border-radius:50%;
+  background: repeating-conic-gradient(from 95deg, rgba(255,205,130,.11) 0 4deg, transparent 4deg 12deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 92%); mask: radial-gradient(closest-side, #000 25%, transparent 92%);
+  animation: egRa 14s ease-in-out 4 alternate both; }
+html.th-egypte .hxc::before { content:''; position:absolute; left:-36px; top:-36px; width:90px; height:90px; z-index:-1; pointer-events:none; border-radius:50%;
+  background: radial-gradient(closest-side, rgba(255,220,150,.35), rgba(255,190,110,.10) 60%, transparent); animation: egSouffle 5s ease-in-out 8 alternate both; }
+@keyframes egSouffle { from { opacity:.6; transform: scale(.92); } to { opacity:1; transform: scale(1.06); } }
+html.th-egypte .jour { border-radius:6px; border:1px solid rgba(226,169,74,.45); box-shadow: inset 0 0 0 4px #1b120d, inset 0 0 0 5px rgba(226,169,74,.16); }
+html.th-egypte .jour-sub b, html.th-egypte .dl-v b { font-family:var(--f-texte); font-weight:800; }
+html.th-egypte .jour-sub b { color:var(--xp2); }
+html.th-egypte .t { transform:none; height:6px !important; border-radius:2px !important; background: rgba(255,240,210,.08) !important; }
+html.th-egypte .t > i { background: linear-gradient(90deg, #9e7633, #f5cf86) !important; }
+html.th-egypte .t.pv > i { background: linear-gradient(90deg, #a8401f, #e86f4e) !important; }
+html.th-egypte .sous-onglets { border-radius:6px; background:#160e0a; border-color:#46291a; }
+html.th-egypte .sous-onglets button { font-size:15px; }
+html.th-egypte .sous-onglets button.on { background:linear-gradient(180deg, #4a2414, #351a0e); color:#fff0da; box-shadow: inset 0 0 0 1px rgba(226,169,74,.65); }
+/* titres dans un cartouche doré (ovale fermé par une double barre), reflet qui glisse */
+html.th-egypte .section { margin-top:24px; position:relative; padding-bottom:0; }
+html.th-egypte .section::after { content:''; position:absolute; left:40px; right:0; top:19px; height:1px; z-index:0; pointer-events:none;
+  background: linear-gradient(90deg, #e2a94a, rgba(226,169,74,.5) 50%, transparent); }
+html.th-egypte .section h2 { font-family:var(--f-titre); font-weight:400; font-style:normal; font-size:19px; letter-spacing:.06em; color:#f8dc9e; white-space:nowrap;
+  position:relative; z-index:1; overflow:hidden; display:inline-block; max-width:calc(100% - 8px); text-overflow:ellipsis; padding:5px 18px 4px 16px; border-radius:999px 7px 7px 999px;
+  border:1.5px solid #e2a94a; border-right:5px double #e2a94a; background: linear-gradient(180deg, #2a1a10, #1a100a); line-height:1.15;
+  box-shadow: inset 0 0 0 2.5px #1a100a, inset 0 0 0 3.3px rgba(226,169,74,.45), 0 0 14px rgba(226,169,74,.18); }
+html.th-egypte .section h2::after { content:''; position:absolute; top:0; bottom:0; left:0; width:40%; pointer-events:none;
+  background: linear-gradient(100deg, transparent, rgba(255,236,190,.22), transparent); transform: translateX(-120%); animation: egReflet 6s ease-in-out 1s 5 both; }
+@keyframes egReflet { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+html.th-egypte .section span { font-size:11.5px; }
+/* cartes à angles vifs, liseré de terre cuite en haut */
+html.th-egypte .card { border-radius:6px; background:linear-gradient(180deg, #221710, #1b130e); border:1px solid #46291a; border-top-color:rgba(192,88,44,.55); box-shadow: inset 0 1px 0 rgba(255,200,140,.05); }
+html.th-egypte .card.annexe { border-left:2px solid #c0582c; }
+html.th-egypte .card.express { border-left-color: var(--gold); }
+html.th-egypte .card.express:not(.done) { border: 1px dashed rgba(226,169,74,.55); border-left-width: 1px; }
+html.th-egypte .card.done { border-style:solid; border-color: rgba(226,169,74,.55); background: radial-gradient(80% 140% at 85% 50%, rgba(226,169,74,.14), transparent 60%), #241a10; box-shadow: 0 0 18px rgba(226,169,74,.10); }
+html.th-egypte .card.done .name { color:#d8c3a8; }
+html.th-egypte .name { font-family:var(--f-texte); font-weight:700; }
+html.th-egypte .icon { background:#1b120d; border-radius:50%; box-shadow: inset 0 0 0 1px rgba(226,169,74,.35); }
+html.th-egypte .card.done .icon { background: rgba(226,169,74,.16); }
+html.th-egypte .gains .g { background: rgba(255,255,255,.03); border-color:#46291a; }
+html.th-egypte .bar { background:#46291a; }
+html.th-egypte .epic { background: linear-gradient(135deg, #1b120d, #1e1510); border:1px solid #46291a; }
+html.th-egypte .sceau { filter: grayscale(1) sepia(1) saturate(3.2) brightness(1.4) drop-shadow(0 3px 5px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(226,169,74,.5)); }
+html.th-egypte .sceau:has(.sc-col) { filter: none; }
+html.th-egypte .galon { --galon: #d8c3a8; --gemme-or: #e2a94a; }
+html.th-egypte .galon .gm.or { stroke: #fff0c8; stroke-width: .7; filter: drop-shadow(0 0 1.2px #fff0c8); }
+html.th-egypte .ge-t small.ge-rang { color: #d8c3a8; }
+html.th-egypte .streak { color:#f5cf86; }
+html.th-egypte .empty { border-color:#46291a; }
+/* barre d'onglets : frise or et terre cuite */
+html.th-egypte .tabs { background:rgba(17,11,8,.96); border-top:0; box-shadow: 0 -1px 0 #3a2216; }
+html.th-egypte .tabs::before { content:''; position:absolute; left:0; right:0; top:0; height:7px; opacity:.6; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='7' viewBox='0 0 26 7'%3E%3Cpath d='M0 1 H26 M0 6 H26' stroke='%23e2a94a' stroke-width='.8'/%3E%3Crect x='10' y='2.2' width='6' height='2.6' rx='.6' fill='%23c0582c'/%3E%3C/svg%3E") 0 0/26px 7px repeat-x; }
+html[class].th-egypte .tabs button { font-family:var(--f-titre); font-weight:400; letter-spacing:.06em; font-size:13px; }
+html.th-egypte .tabs button.on::before { background: linear-gradient(90deg, transparent, #e2a94a, transparent); width:56px; height:2px; }
+/* combat, duel, Compagnie */
+html.th-egypte .boss-card { background:radial-gradient(90% 70% at 15% 20%, rgba(232,111,78,.22), transparent 60%), #1b120d !important; border:1px solid rgba(232,111,78,.45) !important; border-radius:6px;
+  box-shadow: inset 0 0 0 4px #1b120d, inset 0 0 0 5px rgba(226,169,74,.18); }
+html.th-egypte .boss-card b { font-family:var(--f-texte) !important; }
+html.th-egypte .boss-card h3, html.th-egypte .boss-card .bf-id > b { font-family:var(--f-titre) !important; font-weight:400; }
+html.th-egypte .bar.boss, html.th-egypte .bar.split { background:#46291a !important; }
+html.th-egypte .bar.boss i { background: linear-gradient(90deg, #a8401f, #e86f4e) !important; }
+html.th-egypte .bfm > strong { font-size:13px; letter-spacing:0; }
+html.th-egypte .duel { border-radius:6px; border:1px solid rgba(226,169,74,.35); background: radial-gradient(60% 80% at 22% 30%, rgba(143,176,232,.14), transparent 70%), radial-gradient(60% 80% at 78% 30%, rgba(95,201,180,.13), transparent 70%), #1b120d; }
+html.th-egypte .dl-niche { border-radius:40px 40px 4px 4px; }
+html.th-egypte .dl-vs, html.th-egypte .dl-noms b, html.th-egypte .comp-txt b { font-family:var(--f-titre); font-style:normal; font-weight:400; }
+html.th-egypte .dl-l i { transform:none; border-radius:2px; }
+html.th-egypte .cfu-tot b { font-family:var(--f-texte); font-style:normal; font-weight:800; }
+html.th-egypte .comp { background:#1e1510 !important; border:1px solid #46291a !important; }
+html.th-egypte .comp.moi { border-color: rgba(226,169,74,.5) !important; }
+html.th-egypte .bd-l, html.th-egypte .bd-h small { font-size: 11.5px; }
+html.th-egypte .ph-titre b { font-size: 14px; }
+html.th-egypte .trophees { border-radius:6px; border-color:#46291a; background: repeating-linear-gradient(0deg, #2a1a10 0 26px, #21140c 26px 28px), #2a1a10; } /* salle des trophées : niches taillées dans le grès du tombeau */
+html.th-egypte .tr-niche { background: radial-gradient(ellipse at 50% 30%, #4a2c1a, #130b07 75%); border-color:#5e3a22; }
+html.th-egypte .bd-mot { font-family: var(--f-lecture); } /* phrase à lire : jamais tout en petites capitales */
+html.th-egypte #recapOv { background: radial-gradient(circle at 50% 30%, #3a2414, #0c0806 75%); } /* récap du dimanche : la lumière du tombeau plutôt que la nuit violette */
+/* mode calme et « réduire les animations » : tout s'arrête, la lumière reste (image belle à l'arrêt) */
+html.th-egypte body.calme::before { display:block !important; }
+html.th-egypte body.calme::before, html.th-egypte body.calme::after, html.th-egypte body.calme .section h2::after, html.th-egypte body.calme .hxc::before, html.th-egypte body.calme .hxc::after { animation:none !important; }
+html.th-egypte body.calme .section h2::after { opacity:0; }
+@media (prefers-reduced-motion: reduce) { html.th-egypte body::before, html.th-egypte body::after, html.th-egypte .section h2::after, html.th-egypte .hxc::before, html.th-egypte .hxc::after { animation:none !important; } html.th-egypte .section h2::after { opacity:0; } }
   /* ===== Thème « Épopée arcanique » ===== */
 
 
@@ -2436,7 +2545,7 @@ body.calme .ph-regles.nouveau { animation: none; } @media (prefers-reduced-motio
 .cfu .t > i { transform-origin: 0 50%; animation: cfuRemplir 1s cubic-bezier(.25,1,.35,1) .15s both; }
 .cfu .dl-l i { transform-origin: 0 50%; animation: cfuRemplir 1s cubic-bezier(.25,1,.35,1) .25s both; } /* garde le skew du thème : scaleX seul n'est pas rejoué sur skewX */
 .cfu .dl-l i + i { transform-origin: 100% 50%; }
-html:not(.ygg):not(.th-olympe):not(.th-epopee) .cfu .dl-l i { animation-name: cfuRemplirSkew; }
+html:not(.ygg):not(.th-olympe):not(.th-egypte):not(.th-epopee) .cfu .dl-l i { animation-name: cfuRemplirSkew; }
 .cfu-q { display: flex; align-items: center; gap: 6px; min-height: 14px; }
 .cfu-pips { display: inline-flex; gap: 3px; } .cfu-pips i { width: 7px; height: 7px; transform: rotate(45deg); border-radius: 1.5px; border: 1.3px solid color-mix(in srgb, var(--c) 70%, transparent); }
 .cfu-pips i.on { background: var(--c); border-color: var(--c); box-shadow: 0 0 6px var(--c); animation: cfuPip .5s cubic-bezier(.3,1.7,.5,1) calc(.4s + var(--i) * .08s) both; }
@@ -3184,9 +3293,10 @@ const PICTO = {
   reglages: PICT_ + '<circle cx="12" cy="12" r="3"/><path d="M10.3 3.6a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.5 1.1 1.7 1.7 0 0 1 2.4 2.4 1.7 1.7 0 0 0 1.1 2.5 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1.1 2.5 1.7 1.7 0 0 1-2.4 2.4 1.7 1.7 0 0 0-2.5 1.1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.5-1.1 1.7 1.7 0 0 1-2.4-2.4 1.7 1.7 0 0 0-1.1-2.5 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1.1-2.5 1.7 1.7 0 0 1 2.4-2.4 1.7 1.7 0 0 0 2.5-1.1z"/></svg>',
   heros: PICT_ + '<path d="M12 3c4.4 0 7 3.2 7 7.5V19h-4.5v-5.5h-5V19H5v-8.5C5 6.2 7.6 3 12 3z"/><path d="M12 3v6M9.5 13.5h5"/></svg>'
 };
-const THEMES = [ // le joueur (19/11) : Yggdrasil et Olympe seulement ; un téléphone réglé sur un autre thème retombe sur Yggdrasil
+const THEMES = [ // le joueur (19/11) : Yggdrasil et Olympe ; Égypte ajouté le 01/12 (habillage seulement) ; un téléphone réglé sur un autre thème retombe sur Yggdrasil
   { id: 'aube', nom: 'Yggdrasil', aide: 'fjord, givre, aurores et bronze', v: {} },
   { id: 'olympe', nom: "Olympe", aide: "marbre de nuit, or, constellations", police: "Cinzel:wght@500;600;700;800;900&family=Manrope:wght@500;600;700;800", v: { 'bg': "#0e1220", 'panel': "#151a2b", 'card': "#181e31", 'card-done': "#17241f", 'line': "#2c3450", 'text': "#f4eee2", 'muted': "#9aa1b8", 'gold': "#e0b866", 'xp': "#e0b866", 'xp2': "#f6dc9c", 'pv': "#e2715a", 'ok': "#9fd39a", 'haut': "#1b2238", 'wax': "#c0563f", 'wax2': "#e2715a", 'theron': "#7aa2ff", 'allie': "#5fd0c4", 'rest': "#7aa2ff", 'epic': "#b79cff", 'f-titre': "Cinzel, Georgia, serif", 'f-recit': "Cinzel, Georgia, serif", 'f-texte': "Manrope, system-ui, sans-serif" } },
+  { id: 'egypte', nom: "Égypte", aide: "tombeau de lumière, ocre et terre cuite", police: "Marcellus+SC&family=Manrope:wght@500;600;700;800", v: { 'bg': "#110b08", 'panel': "#1b120d", 'card': "#1e1510", 'card-done': "#241a10", 'line': "#46291a", 'text': "#f6e9d8", 'muted': "#c4a68a", 'gold': "#e2a94a", 'xp': "#e2a94a", 'xp2': "#f5cf86", 'pv': "#e86f4e", 'ok': "#b6d08a", 'haut': "#22170f", 'wax': "#a8401f", 'wax2': "#e86f4e", 'theron': "#8fb0e8", 'allie': "#5fc9b4", 'rest': "#8fb0e8", 'epic': "#c9a2f2", 'f-titre': "'Egypte chiffres', 'Marcellus SC', Georgia, serif", 'f-recit': "'Egypte chiffres', 'Marcellus SC', Georgia, serif", 'f-texte': "Manrope, system-ui, sans-serif" } },
 ];
 /* Police des textes et taille : réglables à part, par-dessus le thème (gardées sur ce téléphone) */
 const POLICES_TEXTE = [
