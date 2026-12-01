@@ -1690,8 +1690,8 @@
   .reg .form label { font-size: 11px; color: var(--muted); display: grid; gap: 4px; }
   .btn { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text);
     font: 600 13px var(--f-texte); cursor: pointer; }
-  .btn.or { border-color: color-mix(in srgb, var(--gold) 75%, var(--card)); color: color-mix(in srgb, var(--xp2) 55%, #fff); text-shadow: 0 1px 2px rgba(0,0,0,.45);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--xp2) 58%, #2a1c0c), color-mix(in srgb, var(--gold) 46%, #2a1c0c)); /* fond brun chaud, pas --card : mêlé au bleu des thèmes, l'or virait au gris */
+  .btn.or { border-color: color-mix(in srgb, var(--gold) 75%, var(--card)); color: #1a1208; text-shadow: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--xp2) 95%, #2a1c0c), var(--gold)); /* avocat du diable, 01/12 : texte foncé sur or vif (≥ 7,5:1 dans les 2 thèmes ; le texte clair sur brun faisait 2,8–5,2:1) */
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 45%, var(--xp2)); } /* vrai dégradé or, lisible dans les 4 thèmes (Yggdrasil et Olympe paraissaient éteints) */
   .btn.plein { width: 100%; margin-top: 8px; }
   .btn.mini { padding: 5px 10px; min-height: 40px; font-size: 12px; }
@@ -2574,6 +2574,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .grim-prop p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; } .grim-bt { display: flex; flex-wrap: wrap; gap: 8px; } .grim-bt .btn { flex: 1 1 140px; }
 .grim-prevu { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px dashed var(--line); margin-bottom: 8px; }
 .grim-mod { min-height: 48px; font-size: 15px; margin-bottom: 4px; } .btn.contour { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+.grim-sous { display: block; margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--line); color: var(--muted); }
 .grim-regles { margin: 0; padding: 10px 14px 10px 32px; } .grim-regles li { font-size: 13px; line-height: 1.45; padding: 4px 0; }
 .grim-livret, .grim-lien { min-height: 40px; padding: 8px 0; font-size: 13px; display: inline-block; }
 .grim-ed .ge-sec { margin-top: 4px; } .grim-ed .lien.retour { font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; }
@@ -7195,7 +7196,8 @@ function vueGrimoire(s) {
   const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
   const regles = ['Une semaine parfaite de quêtes du jour = <b>1&nbsp;500&nbsp;XP</b>, pour chacun de vous deux.',
-    `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine (+${pct}&nbsp;% sur tes favorites). Au-delà (ou, pour «&nbsp;tous les N jours&nbsp;», avant N jours), 25&nbsp;%. Une quête reprise en cours de semaine ne rapporte de l'XP qu'à partir du lundi suivant (PV et série comptent).`,
+    `Chaque réussite prévue vaut <b>la même part</b> : 1&nbsp;500 ÷ le nombre de fois prévues dans ta semaine (+${pct}&nbsp;% sur tes favorites).`
+      + '<span class="grim-sous">Au-delà de ton rythme : 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite).</span>',
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Il faut environ <b>4 annexes chacun</b> par semaine pour l\'abattre.'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
@@ -7256,7 +7258,7 @@ function ouvrirFormQuete(nom, vue) {
   let corps;
   if (grimForm.vue === 'pause' && q) {
     corps = `<h3>Mettre en pause : ${esc(q.sous || q.nom)}</h3>
-      <p class="mq-aide">Mettre en pause dès maintenant (blessure, imprévu) ou à partir d'un lundi. Pas de raté, ta série est gelée. Cette semaine, ses XP prévues sont perdues ; dès lundi, tes autres quêtes se partagent les 1 500 XP.</p>
+      <p class="mq-aide">Mettre en pause dès maintenant (blessure, imprévu) ou à partir d'un lundi. Pas de raté, ta série est gelée. ${(L[0] || '') < (M.uniqueDepuis || '2026-12-14') ? 'À partir du 14 décembre, tes autres quêtes se partagent les 1 500 XP.' : 'Cette semaine, ses XP prévues sont perdues ; dès lundi, tes autres quêtes se partagent les 1 500 XP.'}</p>
       ${lundis('mqPause', true)}
       <label class="mq-l">Reprise le (facultatif)<input type="date" id="mqReprise" min="${isoPlus(s.today, 1)}"></label>
       <button class="btn or mq-ok" data-mq-pause-ok="1">Mettre en pause</button>
@@ -7401,10 +7403,13 @@ function annonceReglesAFaire() {
   const M = state && state.mesQuetes; if (!M || annonceReglesPrevue) return;
   let vu = !!(M.vu && M.vu[CLE_REGLES_VU]); try { vu = vu || !!localStorage.getItem('annonceRegles2026|' + (herosActif || state.heros || '')); } catch (e) {}
   if (vu) return;
+  if (state.today >= '2026-12-31' && state.today <= '2027-01-02') return; // pas pendant le Bilan du Rodage ni le Grand Recommencement
   annonceReglesPrevue = true;
   const essayer = () => {
     if (!state || !state.mesQuetes) return;
-    const occupe = document.body.classList.contains('bloque') || !!document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov') || [...document.querySelectorAll('#d20ov, #bossVue, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv')].some(el => el.classList.contains('on'));
+    if (state.today >= '2026-12-31' && state.today <= '2027-01-02') { annonceReglesPrevue = false; return; } // Bilan du Rodage et Grand Recommencement d'abord : l'annonce attend le 03/01
+    if (typeof bilanRodageEnAttente === 'function' && bilanRodageEnAttente()) { setTimeout(essayer, 2500); return; }
+    const occupe = document.body.classList.contains('bloque') || !!document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov') || [...document.querySelectorAll('#d20ov, #bossVue, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv, #bilanOv, #recoOv, #souvOv, #reglesOv')].some(el => el.classList.contains('on'));
     let boss = true; try { boss = !!localStorage.getItem('annonceBoss2026') || state.today > '2026-12-31'; } catch (e) {}
     if (occupe || !boss) { setTimeout(essayer, 2500); return; } // l'annonce des boss passe d'abord
     try { localStorage.setItem('annonceRegles2026|' + (herosActif || state.heros || ''), state.today); } catch (e) {}
@@ -7416,11 +7421,11 @@ function ouvrirAnnonceRegles() {
   let ov = document.getElementById('bossVue');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   const depuis = state && state.today >= '2026-12-14';
-  ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">${depuis ? 'Depuis le lundi 14 décembre :' : 'À partir du lundi 14 décembre :'}</p>
-    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
-      ['⚖️', 'Un seul niveau pour toutes les quêtes du jour', '« difficile mais faisable ». Chaque réussite vaut la même part de tes 1 500 XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
+  ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
+    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi suivant, jamais au milieu d\'une semaine.'],
+      ['⚖️', (depuis ? 'Depuis' : 'Dès') + ' le 14 décembre, un seul niveau pour toutes les quêtes du jour', '« difficile mais faisable ». Chaque réussite vaut la même part de tes 1 500 XP de la semaine. Tu la vois sur chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
       ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines sans faute, ou si ça coince, l\'app te propose un nouvel objectif. C\'est toi qui dis oui : jamais imposé.'],
-      ['🛡️', 'Les boss changent (dès le lundi 7 décembre)', 'armure le lundi et le mardi (tes coups comptent moitié), ils apprennent de vos victoires, et il faut environ 4 annexes chacun par semaine.']]
+      ['🛡️', 'Les boss ont changé dès le 7 décembre', 'voir le livret, page Les boss.']]
       .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <p class="ar-pied">Ton Grimoire montre d'où vient chaque point d'XP.</p>
     <div class="ar-bt"><button class="btn" data-boss-fermer="1">C'est compris</button><button class="btn or" data-grimoire="1">Ouvrir le Grimoire</button></div></div>`;
@@ -7964,7 +7969,7 @@ document.addEventListener('click', e => {
 });
 
 function carteHabitude(h, petite) {
-  const rythme = (h.type === 'Routine' ? h.jours.toLowerCase() : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0');
+  const rythme = (h.type === 'Routine' ? joursOrdre(h.jours).toLowerCase() : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // lun → dim, comme dans le Grimoire
   const okSem = h.semaine >= h.objectif;
   const libre = !h.jour.fait && !h.jour.rate && !h.jour.repos;
   const droite = petite && libre ? `<span class="chip n">${prochaine(h)}</span>`
