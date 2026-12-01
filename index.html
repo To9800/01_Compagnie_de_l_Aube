@@ -5248,11 +5248,12 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         'Un coffre qui n\'a plus rien pour toi donne des <b>éclats</b> : ' + (avant ? '10, 25, 60 ou 150 (le double dès le 1er décembre)' : '<b>20</b>, <b>50</b>, <b>120</b> ou <b>300</b>') + ' selon sa rareté. Les paliers 6, 11 et 13 en donnent 60.',
         'Touche ton compteur <b>✦</b> : le marchand te vend l\'objet de ton choix. Seul le <b>boss du mois</b> donne <b>sa panoplie</b> (cape, couronne, puis aura).']; } },
   { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et coffre</small></div></div></div>`,
-    get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 1000) / 10).replace('.', ',') : d; // décision de Théo du 01/12 (moteur 6.40)
-      return [`Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b> ; chaque raté le soigne un peu (<b>${pc((B.semaine || {}).riposteParRate, '2')} %</b> de sa vie pour celui de la semaine, <b>${pc((B.mois || {}).riposteParRate, '0,5')} %</b> pour celui du mois).`,
+    get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 1000) / 10).replace('.', ',') : d; // décisions de Théo du 01/12 (moteur 6.401 : V4-A, filet)
+      return [`Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b> ; chaque raté le soigne un peu (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie pour celui de la semaine, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>6 chacun par semaine</b>. Chaque annexe compte, contre le boss du mois aussi.',
+        '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>4 chacun par semaine</b>. Chaque annexe compte, contre le boss du mois aussi.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore. Certains boss ont une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.']; } },
   { t: 'À deux', get s() { return rgSchema('deux'); },
@@ -6559,7 +6560,7 @@ const ANNONCE_BOSS = [
 function annonceBossLignes() {
   const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
   if (!neuf) return ANNONCE_BOSS;
-  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 6 chacun par semaine.'],
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 4 chacun par semaine.'],
     ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
     ANNONCE_BOSS[1],
     ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant arrive moins fort. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
