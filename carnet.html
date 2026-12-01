@@ -2535,7 +2535,7 @@ Intègre les vrais détails de sa note (temps, météo, sensations) dans le réc
   });
   let lr=null;p.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{lr=+b.dataset.lr;p.querySelectorAll("[data-lr]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   if(openLog&&$("#lok")){$("#lok").onclick=()=>{state.run.logs[openLog]={date:$("#ld").value||todayISO(),rpe:lr,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
-  rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.querySelector("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
+  rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.matches("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
     [["plan","🗺","Plan et voyage",`${W.length} semaines, boss, décaler`],["allures","⏱","Mes allures","Tes vitesses par séance"],["montre","⌚","Montre et bilans","Sorties reçues, bilans"]], enteteCourse(), "Course");
   const ent=p.querySelector("[data-entete-run]");
   if(ent){let sx=null;W.forEach(w=>w.s.forEach(s=>{if(s.key===ent.dataset.enteteRun)sx=s}));const it={k:"run",key:"run|"+sx.key,s:sx};
