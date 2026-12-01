@@ -332,6 +332,7 @@ html.th-egypte .card>.kicker:first-child{padding-bottom:4px;width:max-content;ma
 html.th-egypte summary{font-size:.8rem;letter-spacing:.03em} html.th-egypte details.parcours summary{font-size:.86rem}
 html.th-egypte .eb-nom{font-size:1rem}
 @media (max-width:520px){html.th-egypte .quests .quest .big{font-size:min(.95rem,3.6vw);letter-spacing:0}}
+html.th-egypte body{background-color:#110b08;background-image:radial-gradient(60% 22% at 0% 0%,rgba(232,150,70,.20),transparent 70%),radial-gradient(1px 1px at 18% 22%,rgba(255,215,154,.5),transparent),radial-gradient(1px 1px at 72% 14%,rgba(255,215,154,.4),transparent),radial-gradient(1.5px 1.5px at 56% 44%,rgba(255,207,125,.5),transparent)} /* DA : la lumière du tombeau, plus de halos vert et violet */
 html.ygg, html.ygg *{font-feature-settings:"lnum" 1}              /* gardien : « 12 » et pas « I2 » */
 body{font-family:var(--body)}
 html.ygg h1, html.ygg h2, html.ygg h3, html.ygg .quest .big, html.ygg .cs-big, html.ygg .flash .w{font-weight:400;font-synthesis:none}
@@ -757,6 +758,8 @@ body.focus .wrap{padding-top:8px}
 function toParent(msg){try{if(window.parent!==window)window.parent.postMessage(msg,"*")}catch(e){}}
 /* Thème choisi dans la Compagnie (même site) : mêmes couleurs et polices dans le Carnet */
 function appliquerThemeCarnet(){let T={};try{T=JSON.parse(localStorage.getItem("themeCarnet")||"{}")}catch(e){}
+  /* Carnet ouvert directement, sans passage par l'app : couleurs et polices d'Égypte par défaut (ergonome, 01/12) */
+  try{if(!T["--bg"]&&localStorage.getItem("theme")==="egypte")T={"--bg":"#110b08","--surface":"#1b120d","--surface2":"#1e1510","--sunk":"#110b08","--line2":"#46291a","--fg":"#f6e9d8","--muted":"#c4a68a","--gold":"#e2a94a","--gold2":"#e2a94a",police:"Marcellus+SC&family=Manrope:wght@500;600;700;800",titre:"'Egypte chiffres', 'Marcellus SC', Georgia, serif",texte:"Manrope, system-ui, sans-serif"}}catch(e){}
   const r=document.documentElement;["--bg","--surface","--surface2","--sunk","--line2","--fg","--muted","--gold","--gold2"].forEach(k=>{if(T[k])r.style.setProperty(k,T[k]);else r.style.removeProperty(k)});
   let l=document.getElementById("policeTheme");if(T.police){if(!l){l=document.createElement("link");l.id="policeTheme";l.rel="stylesheet";document.head.appendChild(l)}l.href="https://fonts.googleapis.com/css2?family="+T.police+"&display=swap"}else if(l)l.remove();
   let st=document.getElementById("styleTheme");if(!st){st=document.createElement("style");st.id="styleTheme";document.head.appendChild(st)}

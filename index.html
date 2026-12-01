@@ -1590,7 +1590,7 @@
   .voir-themes { display: block; width: 100%; margin-top: 8px; padding: 8px; border-radius: 10px; border: 1px dashed var(--line); background: transparent; color: var(--gold); font: 600 13px var(--f-texte); cursor: pointer; }
   .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
   .theme { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); cursor: pointer; text-align: left; min-width: 0; }
-  .theme b { font-size: 13px; line-height: 1.15; } .theme small { font-size: 10px; opacity: .7; line-height: 1.2; }
+  .theme b { font-size: 13px; line-height: 1.15; } .theme small { font-size: 11px; opacity: .7; line-height: 1.2; } /* ergonome (01/12) : aide lisible */
   .theme.on { outline: 2px solid var(--gold); outline-offset: 1px; }
   .th-pal { display: flex; gap: 3px; } .th-pal i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.15); }
   details.titres > summary.voir-tout { list-style: none; cursor: pointer; text-align: center; font-size: 12.5px; color: var(--gold); padding: 8px 0 2px; }
@@ -1941,7 +1941,7 @@ html.th-egypte body { background:
   radial-gradient(70% 34% at 0% 0%, rgba(232,150,70,.20), transparent 70%),
   radial-gradient(120% 60% at 50% 110%, rgba(120,40,16,.25), transparent 70%),
   linear-gradient(180deg, #1d120b 0, #110b08 420px) !important; }
-/* rayons de Râ qui balaient lentement depuis le coin haut gauche (une seule source de lumière) + poussière qui monte dans la lumière */
+/* rayons du soleil qui balaient lentement depuis le coin haut gauche (une seule source de lumière) + poussière qui monte dans la lumière */
 html.th-egypte body::before { content:''; display:block; position:fixed; inset:-450px auto auto -450px; width:900px; height:900px; pointer-events:none; z-index:-1; border-radius:50%;
   background: radial-gradient(closest-side, rgba(255,214,140,.55) 0 7%, rgba(255,190,110,.16) 8%, transparent 80%), repeating-conic-gradient(from 95deg, rgba(255,200,120,.13) 0 4deg, transparent 4deg 11deg);
   -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent);
@@ -1962,7 +1962,8 @@ html.th-egypte .hx-btn, html.th-egypte .engrenage { background: rgba(255,255,255
 html.th-egypte .hxc { position:relative; isolation:isolate; overflow:clip; overflow-clip-margin:22px; } /* la zone de toucher de l'engrenage (20 px au-dessus) n'est pas coupée */
 html.th-egypte .hxc::after { content:''; position:absolute; left:-260px; top:-260px; width:520px; height:520px; z-index:-1; pointer-events:none; border-radius:50%;
   background: repeating-conic-gradient(from 95deg, rgba(255,205,130,.11) 0 4deg, transparent 4deg 12deg);
-  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 92%); mask: radial-gradient(closest-side, #000 25%, transparent 92%);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 92%), linear-gradient(90deg, transparent 238px, #000 262px), linear-gradient(180deg, transparent 238px, #000 262px); -webkit-mask-composite: source-in;
+  mask: radial-gradient(closest-side, #000 25%, transparent 92%), linear-gradient(90deg, transparent 238px, #000 262px), linear-gradient(180deg, transparent 238px, #000 262px); mask-composite: intersect; /* DA : estompés avant la coupure du cadre */
   animation: egRa 14s ease-in-out 4 alternate both; }
 html.th-egypte .hxc::before { content:''; position:absolute; left:-36px; top:-36px; width:90px; height:90px; z-index:-1; pointer-events:none; border-radius:50%;
   background: radial-gradient(closest-side, rgba(255,220,150,.35), rgba(255,190,110,.10) 60%, transparent); animation: egSouffle 5s ease-in-out 8 alternate both; }
@@ -2021,7 +2022,6 @@ html.th-egypte .boss-card b { font-family:var(--f-texte) !important; }
 html.th-egypte .boss-card h3, html.th-egypte .boss-card .bf-id > b { font-family:var(--f-titre) !important; font-weight:400; }
 html.th-egypte .bar.boss, html.th-egypte .bar.split { background:#46291a !important; }
 html.th-egypte .bar.boss i { background: linear-gradient(90deg, #a8401f, #e86f4e) !important; }
-html.th-egypte .bfm > strong { font-size:13px; letter-spacing:0; }
 html.th-egypte .duel { border-radius:6px; border:1px solid rgba(226,169,74,.35); background: radial-gradient(60% 80% at 22% 30%, rgba(143,176,232,.14), transparent 70%), radial-gradient(60% 80% at 78% 30%, rgba(95,201,180,.13), transparent 70%), #1b120d; }
 html.th-egypte .dl-niche { border-radius:40px 40px 4px 4px; }
 html.th-egypte .dl-vs, html.th-egypte .dl-noms b, html.th-egypte .comp-txt b { font-family:var(--f-titre); font-style:normal; font-weight:400; }
@@ -2033,6 +2033,12 @@ html.th-egypte .bd-l, html.th-egypte .bd-h small { font-size: 11.5px; }
 html.th-egypte .ph-titre b { font-size: 14px; }
 html.th-egypte .trophees { border-radius:6px; border-color:#46291a; background: repeating-linear-gradient(0deg, #2a1a10 0 26px, #21140c 26px 28px), #2a1a10; } /* salle des trophées : niches taillées dans le grès du tombeau */
 html.th-egypte .tr-niche { background: radial-gradient(ellipse at 50% 30%, #4a2c1a, #130b07 75%); border-color:#5e3a22; }
+html.th-egypte .rv-recomp { background: radial-gradient(#46291a, #1b120d); border-color: #e2a94a; }
+html.th-egypte #recapOv::before { content:''; position:absolute; left:50%; top:40%; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; pointer-events:none; z-index:-1;
+  background: repeating-conic-gradient(from 95deg, rgba(255,205,130,.10) 0 4deg, transparent 4deg 12deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 90%); mask: radial-gradient(closest-side, #000 20%, transparent 90%); } /* rayons immobiles derrière le héros */
+html.th-egypte .bfm > strong { font-size: 14px; } /* ergonome : nom du boss du bandeau lisible */
+html[class].th-egypte .tabs button { font-size: 14px; letter-spacing: .04em; }
+html.th-egypte #bossVue, html.th-egypte #bossVue:has(> .bv-fiche) { background: radial-gradient(70% 40% at 0% 0%, rgba(232,150,70,.16), transparent 70%), rgba(17,11,8,.97) !important; }
 html.th-egypte .bd-mot { font-family: var(--f-lecture); } /* phrase à lire : jamais tout en petites capitales */
 html.th-egypte #recapOv { background: radial-gradient(circle at 50% 30%, #3a2414, #0c0806 75%); } /* récap du dimanche : la lumière du tombeau plutôt que la nuit violette */
 /* mode calme et « réduire les animations » : tout s'arrête, la lumière reste (image belle à l'arrêt) */
