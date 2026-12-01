@@ -305,9 +305,9 @@ window.demo = (() => {
     MQ.props = MQ.props.filter(x => x !== p); if (oui) { const x = ligne(q, 'cible', p.de, p.vers, l1, 'prévu'); MQ.prevus.push({ id: x.id, quete: q, champ: 'cible', avant: p.de, apres: p.vers, effet: l1 }); } return demo.getState(); };
   demo.marquerVu = cle => { MQ.vu = auj; return { cle, le: auj }; };
   demo.journalXp = () => {
-    const fil = [[0, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 215, true, false, 0.5, true]]], [0, 'Déchiffrer un grimoire', 'annexes', 180, [['semaine', 270, false, false, 0.5, true], ['mois', 270, false, false, null, true]]],
-      [-1, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 98, false, true, 0.5, false]]], [-1, 'Série 7 jours', 'series', 75, []], [-2, 'Le Couvre-feu du Mage', 'quotidien', 130, [['mois', 130, false, false, null, true]]],
-      [-3, 'Taverne de la Compagnie', 'annexes', 135, [['semaine', 142, false, false, null, true]]], [-3, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 215, true, false, null, false]]],
+    const fil = [[0, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 150, true, false, 0.5, true]]], [0, 'Déchiffrer un grimoire', 'annexes', 180, [['semaine', 95, false, false, 0.5, true], ['mois', 189, false, false, null, true]]],
+      [-1, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 33, false, true, 0.5, false]]], [-1, 'Série 7 jours', 'series', 75, []], [-2, 'Le Couvre-feu du Mage', 'quotidien', 130, [['mois', 137, false, false, null, true]]],
+      [-3, 'Taverne de la Compagnie', 'annexes', 135, [['semaine', 142, false, false, null, true]]], [-3, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 286, true, false, null, false]]],
       [-4, 'Pacte : zéro raté', 'pacte', 150, []], [-5, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 130, false, false, null, true]]], [-6, 'Le Couvre-feu du Mage', 'quotidien', 130, []],
       [-7, 'L\'Alchimie des fourneaux', 'annexes', 113, []], [-8, 'La Course des Éclaireurs', 'quotidien', 120, []], [-9, 'Maîtrise de la Langue Ancienne', 'quotidien', 110, []], [-10, 'Encouragement de ton compagnon d\'armes', 'encouragements', 10, []], [-11, 'Le Couvre-feu du Mage', 'quotidien', 60, []]]
       .map(([k, q, s, xp, cs]) => ({ date: plus(k), quete: q, source: s, xp, note: '', coups: cs.map(([type, degats, faible, resiste, armure, lien]) => ({ boss: type === 'mois' ? 'La Procrastination' : 'La Liche du Scroll', type, degats, faible, resiste, armure, lien, talent: '' })) }))
