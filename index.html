@@ -5247,11 +5247,14 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         (avant ? 'Dès le 1er décembre, <b>plus de doublon</b>' : '<b>Plus de doublon</b>') + ' : si la rareté tirée est complète, le coffre monte d\'un cran (jusqu\'à épique).',
         'Un coffre qui n\'a plus rien pour toi donne des <b>éclats</b> : ' + (avant ? '10, 25, 60 ou 150 (le double dès le 1er décembre)' : '<b>20</b>, <b>50</b>, <b>120</b> ou <b>300</b>') + ' selon sa rareté. Les paliers 6, 11 et 13 en donnent 60.',
         'Touche ton compteur <b>✦</b> : le marchand te vend l\'objet de ton choix. Seul le <b>boss du mois</b> donne <b>sa panoplie</b> (cape, couronne, puis aura).']; } },
-  { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">⚔️<small>tes quêtes le frappent</small></div><b>→</b><div class="rg-bloc">🗡️<small>contre son coup spécial</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et coffre</small></div></div></div>`,
-    p: ['Un boss par semaine, un par mois. Ses PV suivent votre rythme : <b>toute l\'XP de vos quêtes le frappe</b>, chaque raté le soigne.',
-      '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %).',
-      'Sous 30 % de PV il est <b>Enragé</b>, sous 20 % il peut tenter un <b>dernier recours</b>. Un boss de la semaine ne tombe <b>jamais avant mercredi</b>.',
-      'S\'il s\'enfuit, le suivant arrive blessé (−5 %) mais peut vous maudire deux jours. Une quête oubliée, saisie dans les 7 jours, compte encore.'] },
+  { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et coffre</small></div></div></div>`,
+    get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 1000) / 10).replace('.', ',') : d; // décision de Théo du 01/12 (moteur 6.40)
+      return [`Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b> ; chaque raté le soigne un peu (<b>${pc((B.semaine || {}).riposteParRate, '2')} %</b> de sa vie pour celui de la semaine, <b>${pc((B.mois || {}).riposteParRate, '0,5')} %</b> pour celui du mois).`,
+        '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
+        '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : il faut aussi des <b>quêtes annexes</b>, environ <b>6 chacun par semaine</b>. Chaque annexe compte, contre le boss du mois aussi.',
+        '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
+        'Une quête oubliée, saisie dans les 7 jours, compte encore. Certains boss ont une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.']; } },
   { t: 'À deux', get s() { return rgSchema('deux'); },
     p: ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
@@ -6056,9 +6059,9 @@ function barreCoups(c, s) {
   return `<div class="bk-split" aria-hidden="true"><i style="width:${c.pMoi}%;background:var(--moi)"></i><i style="width:${100 - c.pMoi}%;background:var(--allie)"></i></div>
     <div class="bk-leg"><span><i style="background:var(--moi)"></i>Toi <b>${nbF(c.dMoi)}</b></span><span><b>${nbF(c.dLui)}</b> ${esc(nomCompagnon(((s || state || {}).compagnons || [])[0], true))}<i style="background:var(--allie)"></i></span></div>`;
 }
-const bkEtats = (b, vaincu) => `${b.statut === 'En cours' && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}${b.enhardi && !vaincu ? `<span class="bk-et">🩹 Blessé −5 %${b.enhardi === 'fuite' ? ' · 😈 rancunier' : ''}</span>` : ''}`;
+const bkEtats = (b, vaincu) => `${b.statut === 'En cours' && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}${b.enhardi && !vaincu ? (b.regulateur ? (b.enhardi === 'fuite' ? '<span class="bk-et">😈 rancunier</span>' : '') : `<span class="bk-et">🩹 Blessé −5 %${b.enhardi === 'fuite' ? ' · 😈 rancunier' : ''}</span>`) : ''}`; // nouvelles règles (01/12) : l'effet est dit par regulateur.raison, jamais un chiffre inventé
 /** Fuite : le boss garde des PV à la fin de sa période */
-const bkFuite = c => c.max && c.pv / c.max > 0.1 ? 'Le prochain arrive blessé (−5 %), mais rancunier&nbsp;: maudit 2 jours.' : 'De justesse : le prochain arrive blessé (−5 %).';
+const bkFuite = (c, b) => b && (b.regulateur || b.renforce) ? 'Le boss apprend de vos combats : le prochain arrive moins fort.' : c.max && c.pv / c.max > 0.1 ? 'Le prochain arrive blessé (−5 %), mais rancunier&nbsp;: maudit 2 jours.' : 'De justesse : le prochain arrive blessé (−5 %).';
 /** Nom du boss : guillemets insécables (jamais un « » orphelin en bout de ligne) */
 const nomBoss = b => esc(b.nomStade || b.nom).replace(/« /g, '«&nbsp;').replace(/ »/g, '&nbsp;»');
 
@@ -6113,6 +6116,20 @@ const css = `
 .bk-vie .v { background: linear-gradient(90deg, #8f2b24, var(--boss)); }
 .bk-vie .r { background: repeating-linear-gradient(-45deg, #ff8b8b 0 4px, #b8433a 4px 8px); background-size: 11.3px 11.3px; animation: bkSuinte 1.6s linear infinite; }
 @keyframes bkSuinte { to { background-position: 11.3px 0; } }
+/* Armure du lundi-mardi et « le boss apprend » (décision de Théo du 01/12, boss de la semaine à partir du 07/12) */
+.bf-pv.armure .bk-vie { box-shadow: inset 0 0 0 2px color-mix(in srgb, #9fc4e8 70%, transparent), 0 0 10px rgba(159,196,232,.28); }
+.bf-pv .bf-bouclier { position: absolute; right: -4px; top: 50%; width: 24px; height: 24px; margin-top: -12px; display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 85%, #9fc4e8); border: 1.5px solid #9fc4e8; font-size: 13px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,.45); pointer-events: none; }
+.bf-pv.armure { margin-right: 14px; }
+.bf-armure, .bf-appris { font-size: 11.5px; line-height: 1.3; margin-top: 4px; color: #b9d4ee; }
+.bf-armure b { font-weight: 700; } .bf-armure.brisee { color: var(--muted); }
+.bf-appris { color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+.bf-ere { display: block; width: calc(100% - 16px); margin: 8px 8px 0; min-height: 44px; padding: 8px 10px; text-align: left; border-radius: 11px; border: 1px solid color-mix(in srgb, #9fc4e8 60%, transparent);
+  background: color-mix(in srgb, var(--panel) 88%, #9fc4e8); color: var(--text); font: 500 12.5px/1.35 var(--f-lecture, var(--f-texte)); cursor: pointer; }
+.bf-ere small { display: block; text-align: right; margin-top: 3px; color: var(--gold); font-weight: 700; font-size: 11.5px; }
+.bf-appris small { color: var(--muted); white-space: nowrap; }
+.bfm-a { flex: none; font-size: 11px; line-height: 1; }
+.coups .armure-x { font: 700 11px var(--f-texte); color: #9fc4e8; white-space: nowrap; }
 .bk-note { font-size: 11.5px; color: #ff9a8a; margin-top: 3px; line-height: 1.3; } .bk-note b { font-weight: 600; } .bk-note span { display: block; color: color-mix(in srgb, #ff9a8a 75%, var(--muted)); }
 .bf-coups { margin-top: 7px; }
 .bk-ch { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 4px; } .bk-ch b { color: var(--text); }
@@ -6184,6 +6201,34 @@ function coupLigneB(b) {
   return h;
 }
 const repliqueB = b => repliqueBoss(b).replace('class="bk-dit', 'class="bf-dit');
+/** Armure du lundi-mardi (moteur 6.40 : b.armure = { active, jusqua, mult } | null), tolérant à l'ancien moteur */
+const armureActive = (b, s) => !!(b && b.armure && b.armure.active && (!b.armure.jusqua || !s || !s.today || s.today <= b.armure.jusqua));
+function ligneArmure(b, s) {
+  const A = b && b.armure; if (!A || b.type === 'mois' || b.statut !== 'En cours') return '';
+  const m = Number(A.mult) || 0.5, moitie = Math.abs(m - 0.5) < 1e-9 ? 'comptent moitié' : 'comptent ×' + String(m).replace('.', ',');
+  if (armureActive(b, s)) { const j = A.jusqua ? JOURS_LONGS[indexJour(A.jusqua)] : 'mardi';
+    return `<div class="bf-armure">🛡 <b>Armure</b> jusqu'à ${esc(j)} soir : vos coups ${moitie}</div>`; }
+  // brisée : seulement le lendemain de sa fin (le mercredi), une ligne sobre, sans animation
+  if (A.jusqua && s && s.today && s.today !== isoPlus(A.jusqua, 1)) return '';
+  return '<div class="bf-armure brisee">🛡 Armure brisée : vos coups comptent en entier</div>';
+}
+const ligneAppris = b => { const R = b && b.regulateur; return R && R.raison && b.statut !== 'Vaincu' ? `<div class="bf-appris">🧠 Il a appris : ${esc(R.raison)}</div>` : ''; };
+/** Boss renforcé le 02/12 (b.renforce = { le, pvAvant }) : une ligne tant que son combat dure */
+function ligneRenforce(b, s) {
+  const R = b && b.renforce; if (!R || !R.le || b.statut !== 'En cours' || (s && s.today && b.fin && s.today > b.fin)) return '';
+  const pv = Number(R.pvAvant) > 0 && Number(b.pvMax) > Number(R.pvAvant) ? ` <small>(${nbF(R.pvAvant)} → ${nbF(b.pvMax)} PV)</small>` : '';
+  return `<div class="bf-appris">💪 ${esc(b.nomStade || b.nom)} s'est renforcé le ${dateCourte(R.le)} : nouvelles règles de la Compagnie. Vos coups déjà portés comptent.${pv}</div>`;
+}
+/** « Nouvelle ère » : une fois par téléphone, sur la 1re carte de boss aux nouvelles règles (renforce ou regulateur) ; fermée au toucher */
+const CLE_NOUVELLE_ERE = 'nouvelleEreBoss2026';
+let nouvelleEreMontree = '';
+function accueilNouvelleEre(b) {
+  if (!b || !(b.regulateur || b.renforce) || b.statut !== 'En cours') return '';
+  if (nouvelleEreMontree && nouvelleEreMontree !== b.type) return ''; // une seule carte à la fois
+  if (!nouvelleEreMontree) { let vu = true; try { vu = !!localStorage.getItem(CLE_NOUVELLE_ERE); } catch (e) {} if (vu) return ''; nouvelleEreMontree = b.type; }
+  return `<button class="bf-ere" data-nouvelle-ere="1"><span>🛡 <b>Nouvelle ère</b> : les boss portent une armure le lundi et le mardi et vous attendent de pied ferme. Il faudra vos annexes pour les abattre.</span><small>Compris ✓</small></button>`;
+}
+document.addEventListener('click', e => { if (!e.target.closest('[data-nouvelle-ere]')) return; try { localStorage.setItem(CLE_NOUVELLE_ERE, '1'); } catch (er) {} nouvelleEreMontree = 'vu'; document.querySelectorAll('.bf-ere').forEach(x => x.remove()); });
 const noteRiposte = c => c.rip ? `<div class="bk-note"><b>↺ +${nbF(c.rip)} PV regagnés par vos ratés</b>${c.mort ? '<span>Sans vos ratés, il serait déjà vaincu.</span>' : c.plein ? '<span>Vos ratés l\'ont remis à pleine vie.</span>' : ''}</div>` : '';
 
 window.carteBoss = function (b, s) {
@@ -6200,14 +6245,14 @@ window.carteBoss = function (b, s) {
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `Vos coups : <b>${nbF(c.tot)}</b>` : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
-  else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c)}</span></div>${coups}`;
+  else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${coups}`;
   else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV · ses PV tiennent compte de vos vacances.</span></div>`;
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv">${barreVie(c)}<i class="crans"></i></div>${noteRiposte(c)}
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}
       ${coups}${coupLigneB(b)}`;
-  return `<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${scene}<div class="bf-corps">${corps}</div></div>`;
+  return `<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`;
 };
 
 window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes reste aux quêtes (le joueur, 19/11)
@@ -6220,7 +6265,7 @@ window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes 
   else if (b.statut === 'À venir') l = `<span class="bfm-t">Attaque ${dateLongueCourte(b.debut)}</span>`;
   else if (b.statut === 'Trêve') l = '<span class="bfm-t">Trêve</span>';
   else { const br = b.coupDuJour && b.coupDuJour.brise && b.coupDuJour.breche; // seule la brèche (rare, pousse à agir) ; le reste est dans Combat (critique)
-    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : +25 % de dégâts">✨</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>`; }
+    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : +25 % de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>`; }
   return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}" data-tab="combat" aria-label="Boss de la semaine : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
     <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><strong>${nomBoss(b)}</strong>${l}<span class="bm-go">›</span></button>`;
 };
@@ -6413,6 +6458,11 @@ document.addEventListener('click', e => {
   recapAller(e.clientX < window.innerWidth / 3 ? recapEtat.i - 1 : recapEtat.i + 1);
 });
 /** Une fois par semaine : dimanche dès 18 h (semaine en cours), sinon lundi (semaine passée) */
+/** Les écrans d'accueil plein écran (récap de la semaine, avant-match du lundi, cornes du dimanche) n'interrompent jamais le joueur :
+ * ils attendent 4 s sans toucher, aucune feuille ouverte (Encourager, menus) et la fiche du compagnon refermée (01/12 : ils couvraient l'onglet Compagnie en plein geste) */
+let dernierGeste = 0;
+['pointerdown', 'click', 'keydown'].forEach(t => document.addEventListener(t, () => { dernierGeste = Date.now(); }, true));
+function joueurOccupe() { return Date.now() - dernierGeste < 4000 || !!document.querySelector('.sheet.on') || (typeof compVue !== 'undefined' && !!compVue); }
 function recapAFaire() {
   const s = state; if (!s || !s.bilan || !s.bilan.semaine || !confort().animations) return;
   const j = indexJour(s.today), h = new Date().getHours();
@@ -6421,7 +6471,7 @@ function recapAFaire() {
   if (prec && !(s.bilan.precedente && s.bilan.precedente.faits)) return;
   try { if (localStorage.getItem(cle)) return; } catch (e) { return; }
   // réessaie tant qu'un autre écran est ouvert (ex. la fuite d'un boss le lundi) ; « vu » seulement quand il s'ouvre (ergonome, 24/11)
-  const essayer = () => { if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine')) { setTimeout(essayer, 2000); return; }
+  const essayer = () => { if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine') || joueurOccupe()) { setTimeout(essayer, 2000); return; }
     try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) { return; } ouvrirRecap(prec); };
   setTimeout(essayer, 2500);
 }
@@ -6505,12 +6555,21 @@ const ANNONCE_BOSS = [
   ['🔥', 'Enragé puis Aux abois', 'sous 30 % de PV il riposte plus fort ; sous 20 % il peut tenter un dernier recours. Un boss de la semaine ne tombe jamais avant mercredi : écrasé plus tôt, il tient à 1 PV.'],
   ['😈', 'S\'il s\'enfuit', 'le boss suivant arrive blessé par la poursuite (−5 % de PV) ; si le fuyard gardait plus de 10 % de ses PV, il maudit la Compagnie les deux premiers jours. Une quête oubliée, saisie dans les 7 jours, frappe encore le boss enfui.'],
 ];
+/** Nouvelles règles du 01/12 (moteur 6.40) : dès qu'un boss les porte, l'annonce ne dit plus « calés sur votre rythme » ni « blessé −5 % » */
+function annonceBossLignes() {
+  const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
+  if (!neuf) return ANNONCE_BOSS;
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : il faut aussi des quêtes annexes, environ 6 chacun par semaine.'],
+    ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
+    ANNONCE_BOSS[1],
+    ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant arrive moins fort. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
+}
 function ouvrirAnnonceBoss() {
   let ov = document.getElementById('bossVue');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="annonce-boss"><div class="bv-av" style="--aura-c:255,120,90">${bossSvg('golem', 'annonce', { stade: 3, teinte: 300, attribut: 'couronne' })}</div>
     <h3>⚔ Les boss changent !</h3><p class="muted" style="margin:0 0 10px">${state && state.today >= '2026-11-23' ? 'Depuis le 23 novembre' : 'À partir du lundi 23 novembre'} (le 1er décembre pour le boss du mois)</p>
-    ${ANNONCE_BOSS.map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
+    ${annonceBossLignes().map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <div style="text-align:center"><button class="btn or" data-boss-fermer="1" style="margin-top:14px">À l'attaque !</button></div></div>`;
   ov.classList.add('on'); document.body.classList.add('bloque');
 }
@@ -7139,7 +7198,7 @@ function vueCombat(s) {
   const nq = c => { const h = (!c.heros || String(c.heros) === String(s.heros || '')) && [...(s.habitudes || []), ...(s.annexes || [])].find(x => x.nom === c.quete); return h ? nomVu(h) : c.quete; };
   const ligne = c => `<div class="coup ${c.type}">
       <span class="qui" style="color:${couleurHeros(c.heros, s)}">${esc(nomAmbiance(c.heros, s))}</span>
-      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🛡' : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
+      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🛡' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ×${String(c.armure).replace('.', ',')}">🛡 ×${String(c.armure).replace('.', ',')}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
       <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
   return `
     <div class="section"><h2>Boss du Crépuscule</h2><span>à abattre ensemble</span></div>
@@ -7211,10 +7270,13 @@ function tagsCoups(s, q) {
 function effetCoup(type) {
   document.querySelectorAll('.boss-mini, .boss-card').forEach(el => { el.classList.remove('eclat', 'subi'); void el.offsetWidth; el.classList.add(type); setTimeout(() => el.classList.remove(type), 1200); });
 }
+/** Soin du boss par raté, en % : boss.riposteParRate (moteur 6.40) en priorité, sinon l'ancien réglage du Sheet */
+function ripPct(s) { const B = (s && s.boss) || {}, b = B.semaine || B.mois || {}, R = B.regles || {};
+  const v = Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : Number(R.ripSemaine) || 0; return String(Math.round(v * 1000) / 10).replace('.', ','); }
 function regleBoss(s) {
   const R = (s.boss && s.boss.regles) || {};
   const f = x => String(x).replace('.', ',');
-  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ×${f(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ×${f(R.resiste)} sur sa résistance${estMage(s) ? `, ×${f(R.sort)} avec le sort préparé` : `, ×${f(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${Math.round((R.ripSemaine || 0) * 100)} % de ses PV.</div>`;
+  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ×${f(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ×${f(R.resiste)} sur sa résistance${estMage(s) ? `, ×${f(R.sort)} avec le sort préparé` : `, ×${f(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
 }
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
 function degatsQuete(s, b, q, dXp, estAnnexe) {
@@ -7972,7 +8034,7 @@ function avantMatchAFaire(s) {
   const k = 'avantMatch|' + lundi; let vu = false; try { vu = !!localStorage.getItem(k); } catch (e) {} if (vu) return;
   avantMatchPrevu = true;
   const essayer = () => {
-    if (document.body.classList.contains('bloque') || !!document.querySelector('.boss-win') || [...document.querySelectorAll('#d20ov, .boss-win, #bossVue, #coffreOv, .rc-ov')].some(el => el.classList.contains('on'))) { setTimeout(essayer, 2000); return; }
+    if (document.body.classList.contains('bloque') || joueurOccupe() || !!document.querySelector('.boss-win') || [...document.querySelectorAll('#d20ov, .boss-win, #bossVue, #coffreOv, .rc-ov')].some(el => el.classList.contains('on'))) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
     const moi = { nom: s.heros, classe: (s.classe || {}).nom, look: s.look, niveau: s.niveau, moi: true };
     const dess = (c, id) => { const cl = classeDe({ classe: { nom: c.classe } }); return orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), c.moi ? ornAvecSerie(s) : ornCompagnon(c), id); };
@@ -7995,7 +8057,7 @@ function finSemaineAFaire(s) {
   const k = 'corne|' + s.today; let vu = false; try { vu = !!localStorage.getItem(k); } catch (e) {} if (vu) return;
   finSemainePrevue = true;
   const essayer = () => {
-    if (document.body.classList.contains('bloque')) { setTimeout(essayer, 2000); return; }
+    if (document.body.classList.contains('bloque') || joueurOccupe()) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
     const a = Number(s.bilan.semaine.xp) || 0, b = Number(lui.xpSemaine) || 0, cl = (s.classe || {}).nom;
     const ov = document.createElement('div'); ov.className = 'am-ov on'; ov.setAttribute('role', 'dialog');

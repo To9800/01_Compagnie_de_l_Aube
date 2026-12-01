@@ -226,19 +226,21 @@ window.demo = (() => {
     const coups = [{ date: auj, heros: moi, quete: 'Lire 20 pages', type: 'coup', valeur: 312, faible: true, resiste: false, lien: true },
       { date: auj, heros: lui, quete: 'Course à pied', type: 'coup', valeur: 268, faible: false, resiste: false, lien: true },
       { date: plus(0), heros: lui, quete: 'Sommeil', type: 'riposte', valeur: 180 },
-      { date: plus(0), heros: moi, quete: 'Anglais', type: 'coup', valeur: 205, faible: false, resiste: true }];
+      { date: plus(0), heros: moi, quete: 'Anglais', type: 'coup', valeur: 205, faible: false, resiste: true, armure: 0.5 }];
     const semaine = { coups, type: 'semaine', nom: 'La Liche du Scroll', rang: 1, faible: 'Intelligence', resiste: 'Sagesse', debut: plus(0), fin: plus(6),
       pvMax: 3200, pv: 1420, riposte: 180, degats: { [moi]: 1030, [lui]: 930 }, statut: 'En cours', vaincuLe: '', xp: 600, visuel: 'liche',
       incarne: 'Le défilement sans fin', description: 'Elle se nourrit des minutes perdues à faire défiler l\'écran.', conseil: 'Pose le téléphone, ouvre un livre.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Liche du Scroll', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null,
       coupDemain: { date: dem, capacite: 'malediction', nom: 'Malédiction', icone: '💀', annonce: 'La Liche du Scroll prépare une malédiction pour demain.', contre: 'Brisez-la : ' + moi + ' fait une quête de Intelligence.', cible: moi, carac: 'Sagesse', remede: 'Intelligence', faible: 'Intelligence' },
-      capacites: [{ id: 'malediction', nom: 'Malédiction', icone: '💀' }, { id: 'sbire', nom: 'Sbire', icone: '👹' }] };
+      capacites: [{ id: 'malediction', nom: 'Malédiction', icone: '💀' }, { id: 'sbire', nom: 'Sbire', icone: '👹' }],
+      // moteur 6.40 (décision de Théo du 01/12) : armure du lundi-mardi, « le boss apprend », soin par raté ; l'aperçu les montre pour que les contrôles d'écran les voient
+      armure: { active: true, jusqua: auj > plus(1) ? auj : plus(1), mult: 0.5 }, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.02 };
     const m1 = jIso(new Date(n.getFullYear(), n.getMonth(), 1)), mFin = jIso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
     const mois = { coups: coups.slice(0, 2), type: 'mois', nom: 'La Procrastination', rang: 0, faible: 'Endurance', resiste: 'Charisme', debut: m1, fin: mFin,
       pvMax: 14000, pv: 9800, riposte: 540, degats: { [moi]: 2300, [lui]: 1900 }, statut: 'En cours', vaincuLe: '', xp: 2000, visuel: 'procrastination',
       incarne: 'Le « je le ferai demain »', description: 'Plus on la repousse, plus elle grandit.', conseil: 'Commence par cinq minutes.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Procrastination', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null, coupDemain: null,
-      capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }] };
+      capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }], armure: null, regulateur: null, riposteParRate: 0.005, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 } };
     return { semaine, mois };
   };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
