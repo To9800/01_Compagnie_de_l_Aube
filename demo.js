@@ -385,7 +385,7 @@ window.demo = (() => {
   const jour = (r, n) => { const h = new Date(r.today + 'T12:00:00'); h.setDate(h.getDate() - n); return h.toISOString().slice(0, 10); };
   const base = r => { const pen = Number((r.regles || {}).pen) || 8;
     return [[1, 'Le Couvre-feu du Mage', 'Endurance', 12], [2, 'La Course des Éclaireurs', 'Endurance', 12]].map(([n, q, c, sc]) => { const d = jour(r, n);
-      return { id: d + '|' + q, date: d, quete: q, carac: c, score: sc, mod: Math.floor((sc - 10) / 2), dd: 10, pen, esquive: false, seulLe: jour(r, n - 3) }; }); };
+      return { id: d + '|' + q, date: d, quete: q, carac: c, score: sc, mod: Math.floor((sc - 10) / 2), dd: 10, pen, esquive: false, seulLe: jour(r, n - 2) }; }); };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = base(r).filter(j => !lances[j.id]); return r; }; });
   demo.lancerSauvegarde = (date, quete) => {
