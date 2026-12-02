@@ -379,14 +379,21 @@ window.demo = (() => {
   const jx = demo.journalXp; // rubrique à part « express » des extras (moteur 6.42)
   demo.journalXp = function () { const J = jx.apply(this, arguments); J.semaine.extras.express = 135; return J; };
 })();
-/* Jet de sauvegarde à découvrir (moteur 6.47, app 16.3) : un raté d'hier attend son jet (dé fixé d'avance : 14 + 1, Endurance 12 → réussi, 6 PV au lieu de 8) */
+/* Jet de sauvegarde à lancer (moteur 6.47, app 16.3) : deux ratés attendent leur dé (hier et avant-hier) ; le « moteur » de l'aperçu tire le d20 au toucher */
 (() => {
-  const vus = [];
-  const jetsDe = r => { const h = new Date(r.today + 'T12:00:00'); h.setDate(h.getDate() - 1); const hier = h.toISOString().slice(0, 10), pen = Number((r.regles || {}).pen) || 8;
-    return [{ id: hier + '|Le Couvre-feu du Mage', date: hier, quete: 'Le Couvre-feu du Mage', de: 14, mod: 1, carac: 'Endurance', score: 12, res: 'reussie', total: 15, dd: 10, pen, perdus: Math.floor(pen * 3 / 4), esquive: false }]
-      .filter(j => !vus.includes(j.id)); };
+  const lances = {};
+  const jour = (r, n) => { const h = new Date(r.today + 'T12:00:00'); h.setDate(h.getDate() - n); return h.toISOString().slice(0, 10); };
+  const base = r => { const pen = Number((r.regles || {}).pen) || 8;
+    return [[1, 'Le Couvre-feu du Mage', 'Endurance', 12], [2, 'La Course des Éclaireurs', 'Endurance', 12]].map(([n, q, c, sc]) => { const d = jour(r, n);
+      return { id: d + '|' + q, date: d, quete: q, carac: c, score: sc, mod: Math.floor((sc - 10) / 2), dd: 10, pen, esquive: false, seulLe: jour(r, n - 3) }; }); };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
-    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = jetsDe(r); return r; }; });
-  demo.jetVu = ids => { (Array.isArray(ids) ? ids : [ids]).forEach(i => vus.push(String(i))); return { vus: ids, le: new Date().toISOString().slice(0, 10) }; };
+    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = base(r).filter(j => !lances[j.id]); return r; }; });
+  demo.lancerSauvegarde = (date, quete) => {
+    const st = demo.getState(), id = date + '|' + quete, j = base(st).find(x => x.id === id);
+    if (!j) throw new Error('Plus rien à lancer : ce raté n\'existe plus (corrigé ou remplacé par un joker).');
+    const deja = !!lances[id]; if (!deja) lances[id] = 1 + Math.floor(Math.random() * 20);
+    const de = lances[id], total = de + j.mod, res = de === 20 ? 'critique' : total >= 10 ? 'reussie' : 'ratee', perdus = res === 'critique' ? 0 : res === 'reussie' ? Math.floor(j.pen * 3 / 4) : j.pen;
+    const r = demo.getState(); r.jetLance = Object.assign({}, j, { de, total, res, perdus, rendus: j.pen - perdus, auto: false, deja, message: deja ? 'Déjà lancé : le dé ne se relance pas.' : undefined }); return r;
+  };
 })();
 window.dispatchEvent(new Event('demo-pret'));
