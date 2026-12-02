@@ -555,6 +555,21 @@
   .jet-btn .d20 { width: 32px; height: 32px; margin: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   .jet-box .d20-sub b { color: #f3d9a8; } .jet-box .d20-res .texte b { color: #f3d9a8; }
   .jet-box .d20-res .titre.ok { color: #9fdc8f; }
+  /* Dé de sauvegarde : acier bleuté, bronze bleuté en Égypte ; éclat bleu en bouclier */
+  .acier, .jet-btn { --a1:#eef4fa; --a2:#93a9bf; --a3:#34485e; --f1:#f8fbff; --f2:#b4c5d8; --tr:#16222f; --bt:#8fb6dc; }
+  html.th-egypte .acier, html.th-egypte .jet-btn { --a1:#f3e8d2; --a2:#9aa3a6; --a3:#4a4034; --f1:#fcf5e6; --f2:#c3c4bc; --tr:#231a12; --bt:#a7b3b8; }
+  .a1 { stop-color:var(--a1) } .a2 { stop-color:var(--a2) } .a3 { stop-color:var(--a3) } .f1 { stop-color:var(--f1) } .f2 { stop-color:var(--f2) } .ds-tr { stroke:var(--tr); stroke-linejoin:round } .ds-n { fill:var(--tr) }
+  .ds-reflet { opacity:0; transform-box:view-box; transform-origin:50px 50px; animation:dsReflet 4.2s ease-in-out 1s infinite } @keyframes dsReflet { 0% { transform:rotate(25deg) } 8% { opacity:1 } 30%,100% { transform:translateX(150px) rotate(25deg); opacity:0 } }
+  .jet-btn .acier { animation:dsAttend 4.2s ease-in-out 1s infinite } @keyframes dsAttend { 10% { transform:rotate(-10deg) } 20% { transform:rotate(6deg) } 0%,30% { transform:none } }
+  .jet-box #d20zone { padding:22px 0 26px } .ds-scene { position:relative; width:170px; margin:10px auto } .ds-scene .d20 { position:relative; margin:0 }
+  .ds-eclat { position:absolute; left:-30px; top:-30px; width:230px; height:230px; filter:drop-shadow(0 0 10px #64afffd9); opacity:.9; animation:dsEclat .7s cubic-bezier(.2,1.4,.4,1) both, dsVit 2.4s ease-in-out .7s infinite }
+  @keyframes dsEclat { 0% { transform:scale(.55); opacity:0 } } @keyframes dsVit { 50% { opacity:.55 } }
+  .ds-crit .ds-eclat { left:-45px; top:-50px; width:260px; height:260px; animation-name:dsPose, dsVit } @keyframes dsPose { 0% { transform:translateY(-60px) scale(1.35); opacity:0 } 60% { opacity:1 } }
+  .ds-crit .ds-eclat path { fill:#78beff4d; stroke:#c8e8ff; stroke-width:3 } .ds-crit .acier { filter:drop-shadow(0 0 14px #78beffbf) }
+  .ds-rate .ds-eclat, .ds-rate .ds-reflet { display:none } .ds-ombre { opacity:.42; animation:dsSombre .9s ease-out both } @keyframes dsSombre { 0% { opacity:0 } }
+  .jet-box .d20-res .titre.crit { color:#cfe9ff; text-shadow:0 0 14px #6eb4ffbf }
+  .jet-btn:has(.acier) { border-color:color-mix(in srgb, var(--bt) 50%, var(--card)); background:color-mix(in srgb, var(--bt) 14%, var(--card)); color:color-mix(in srgb, var(--bt) 45%, var(--text)) }
+  body.calme :is(.acier, .acier *, .ds-eclat) { animation:none !important } body.calme .ds-reflet { display:none } @media (prefers-reduced-motion: reduce) { :is(.acier, .acier *, .ds-eclat) { animation:none !important } .ds-reflet { display:none } }
   body.calme .d20.pose, body.calme .d20.crit, body.calme .d20.fumble { animation: none; } @media (prefers-reduced-motion: reduce) { .d20.pose, .d20.crit, .d20.fumble { animation: none; } } /* mode calme : le dé se pose sans bouger */
   .sort { color: #c9a2ff; font-weight: 600; }
   .cst { display: block; margin-top: 4px; font-size: 12px; color: var(--gold); }
@@ -6274,6 +6289,22 @@ function d20Svg(n, cls) {
     <path d="M50,3 L91,26 L50,22 Z" fill="rgba(255,255,255,.22)"/><path d="M24,66 L50,97 L76,66 Z" fill="rgba(0,0,0,.18)"/>
     <text x="50" y="${String(n).length > 1 ? 58 : 59}" text-anchor="middle" font-size="${String(n).length > 1 ? 19 : 22}" fill="#2a1a05">${n}</text></svg>`;
 }
+/* Dé de SAUVEGARDE (Théo, 02/12) : acier bleuté (couleurs : CSS .acier), bouclier gravé sur le 20 (discret au repos), reflet qui passe.
+ * etat : '' repos, 'ok' éclat bleu en bouclier, 'crit' grand bouclier qui se pose, 'rate' le dé s'assombrit. */
+function deSauvegardeSvg(n, cls, etat) {
+  const v = String(n), vingt = v === '20', H = 'points="50,3 91,26 91,74 50,97 9,74 9,26"', B = 'd="M40,40H60V50Q60,59 50,64Q40,59 40,50Z"';
+  const de = `<svg class="d20 acier ${cls || ''} ${etat ? 'pose' : ''}" viewBox="0 0 100 100" aria-hidden="true"><defs>
+    <linearGradient id="dsg" x2="1" y2="1"><stop class="a1"/><stop offset=".55" class="a2"/><stop offset="1" class="a3"/></linearGradient>
+    <linearGradient id="dsf" x2="0" y2="1"><stop class="f1"/><stop offset="1" class="f2"/></linearGradient><clipPath id="dsc"><polygon ${H}/></clipPath></defs>
+    <polygon class="ds-tr" ${H} fill="url(#dsg)" stroke-width="2.2"/><polygon class="ds-tr" points="50,22 76,66 24,66" fill="url(#dsf)" stroke-width="1.8"/>
+    <path class="ds-tr" d="M50,3V22M9,26L50,22L91,26L76,66L91,74M9,26L24,66L9,74M24,66L50,97L76,66" fill="none" stroke-width="1.5"/>
+    <path d="M10.5,27L49,23.5M50,4.5V21M25,65L49.5,23.5" fill="none" stroke="#fff8" stroke-width=".8"/><path d="M50,3L91,26L50,22Z" fill="#ffffff47"/><path d="M24,66L50,97L76,66Z" fill="#00142833"/>
+    <g clip-path="url(#dsc)"><rect class="ds-reflet" x="-30" y="-20" width="14" height="140" fill="#fff8"/></g>
+    ${vingt || v === '?' ? `<g class="ds-motif" opacity="${vingt ? 1 : .4}"><path ${B} fill="none" stroke="#fffc" stroke-width=".8" transform="translate(.6 .8)"/><path class="ds-tr" ${B} fill="#1e3c5a24"/></g>` : ''}
+    ${etat === 'rate' ? `<polygon class="ds-ombre" ${H} fill="#0a1018"/>` : ''}
+    <text class="ds-n" x="50" y="${vingt ? 56.5 : v.length > 1 ? 58 : 59}" text-anchor="middle" font-size="${vingt ? 15 : v.length > 1 ? 19 : 22}">${n}</text></svg>`;
+  return etat ? `<div class="ds-scene ds-${etat}"><svg class="ds-eclat" viewBox="0 0 100 100" aria-hidden="true"><path d="M12,8H88V46Q88,80 50,97Q12,80 12,46Z" fill="#6eb4ff33" stroke="#9fd6ff" stroke-width="2.5"/></svg>${de}</div>` : de;
+}
 const COURT_MOD = m => (m >= 0 ? '+' : '−') + Math.abs(m);
 /* Dessins des boss (BOSS_DESSINS, BOSS_DESSINS_2, lots du Rodage, bossSvg, attributBoss…) : dans boss-dessins.js, chargé juste avant ce script (partagé avec carnet.html depuis le 24/11/2026, app 11.6). */
 
@@ -8400,7 +8431,7 @@ function quetesRateesJets(s) {
     const h = ((s.habitudes) || []).find(x => x.nom === j.quete);
     return `<div class="card small rate jet-q"><div class="icon">${ICONES[(h && h.carac) || j.carac] || '⭐'}</div><div class="body"><div class="name">${esc(nomQueteJet(s, j.quete))}</div>
       <div class="meta">Ratée ${esc(quandJet(s, j.date))} · <b class="jet-pv">−${Number(j.pen) || 0}&nbsp;PV</b> pour l'instant${j.date < s.today ? ' · lance-le avant ta prochaine quête' : ''}</div></div>
-      <button class="jet-btn" data-jet-date="${esc(j.date)}" data-jet-quete="${esc(j.quete)}" aria-label="Lancer le jet de sauvegarde de ${esc(nomQueteJet(s, j.quete))}">${d20Svg('?', 'jet-mini')}<small>Lancer</small></button></div>`; }).join('')}</div>`;
+      <button class="jet-btn" data-jet-date="${esc(j.date)}" data-jet-quete="${esc(j.quete)}" aria-label="Lancer le jet de sauvegarde de ${esc(nomQueteJet(s, j.quete))}">${deSauvegardeSvg('?', 'jet-mini')}<small>Lancer</small></button></div>`; }).join('')}</div>`;
 }
 /** Le résultat EXPLIQUÉ, avec les chiffres du moteur (dé, bonus, score, PV d'un raté ce jour-là, PV rendus). */
 function resultatJetHtml(j) {
@@ -8422,16 +8453,17 @@ async function lancerJetQuete(date, quete) {
   ov.innerHTML = `<div class="d20-box jet-box">
       <h2>🎲 Jet de sauvegarde</h2>
       <p class="d20-sub">Ratée ${esc(quandJet(s, j.date))} : <b>${esc(nomQueteJet(s, j.quete))}</b>.<br>Le d20 + ton bonus ${esc(deCarac(j.carac || 'caractéristique'))} (${COURT_MOD(Number(j.mod) || 0)}) : <b>${Number(j.dd) || 10} ou plus</b> et tu récupères des PV.</p>
-      <div id="d20zone">${d20Svg('?', '')}</div>
+      <div id="d20zone">${deSauvegardeSvg('?', '')}</div>
       <div class="d20-res" id="jetres"></div>
       <button class="btn or plein" id="jetgo" disabled>Le dé roule…</button>
     </div>`;
   ov.classList.add('on');
-  const zone = document.getElementById('d20zone'), de = zone.querySelector('svg'), btn = document.getElementById('jetgo');
+  const zone = document.getElementById('d20zone'), de = zone.querySelector('svg.d20'), btn = document.getElementById('jetgo');
   const anim = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches && de && de.animate;
   const envoi = api('lancerSauvegarde', date, quete); envoi.catch(() => {});
   let tic = null;
   if (anim) { // ~1,5 s : le dé roule sur la table, rebondit, se pose (mode calme : pas d'animation, le résultat dès la réponse du moteur)
+    const m = de.querySelector('.ds-motif'); if (m) m.remove(); // le bouclier discret du dé au repos s'efface quand il roule
     tic = setInterval(() => { const t = de.querySelector('text'); if (t) t.textContent = 1 + Math.floor(Math.random() * 20); }, 60);
     const a = de.animate([
       { transform: 'translate(-110px,-70px) rotate(-320deg) scale(.85)', easing: 'cubic-bezier(.5,0,1,1)' },
@@ -8450,14 +8482,14 @@ async function lancerJetQuete(date, quete) {
   const res = document.getElementById('jetres');
   btn.disabled = false; btn.textContent = 'Fermer'; btn.dataset.fermer = '1';
   if (err || !r || !r.jetLance) {
-    zone.innerHTML = d20Svg('?', '');
+    zone.innerHTML = deSauvegardeSvg('?', '');
     if (res) res.innerHTML = `<div class="texte">${estHorsLigne(err) ? '📴 Pas de réseau : le dé n\'a pas été lancé. Il t\'attend sur la quête.' : 'Le dé n\'a pas pu être lancé (' + esc(String((err && err.message) || err || 'réponse vide')) + '). Il t\'attend sur la quête.'}</div>`;
     if (r && r.habitudes) { state = avecAttente(r); render(); }
     return;
   }
   const J = r.jetLance;
   if (envoisEnCours === 0) { state = avecAttente(r); confirme = null; } else confirme = r;
-  zone.innerHTML = d20Svg(J.de, J.de === 20 ? 'crit' : 'pose');
+  zone.innerHTML = deSauvegardeSvg(J.de, '', J.res === 'critique' ? 'crit' : J.res === 'reussie' ? 'ok' : 'rate');
   if (res) res.innerHTML = resultatJetHtml(J);
   vib(J.res === 'critique' ? [80, 50, 80, 50, 200] : J.res === 'reussie' ? [40, 30, 40] : [120]);
   render();
