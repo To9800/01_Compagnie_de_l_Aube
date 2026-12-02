@@ -379,4 +379,14 @@ window.demo = (() => {
   const jx = demo.journalXp; // rubrique à part « express » des extras (moteur 6.42)
   demo.journalXp = function () { const J = jx.apply(this, arguments); J.semaine.extras.express = 135; return J; };
 })();
+/* Jet de sauvegarde à découvrir (moteur 6.47, app 16.3) : un raté d'hier attend son jet (dé fixé d'avance : 14 + 1, Endurance 12 → réussi, 6 PV au lieu de 8) */
+(() => {
+  const vus = [];
+  const jetsDe = r => { const h = new Date(r.today + 'T12:00:00'); h.setDate(h.getDate() - 1); const hier = h.toISOString().slice(0, 10), pen = Number((r.regles || {}).pen) || 8;
+    return [{ id: hier + '|Le Couvre-feu du Mage', date: hier, quete: 'Le Couvre-feu du Mage', de: 14, mod: 1, carac: 'Endurance', score: 12, res: 'reussie', total: 15, dd: 10, pen, perdus: Math.floor(pen * 3 / 4), esquive: false }]
+      .filter(j => !vus.includes(j.id)); };
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = jetsDe(r); return r; }; });
+  demo.jetVu = ids => { (Array.isArray(ids) ? ids : [ids]).forEach(i => vus.push(String(i))); return { vus: ids, le: new Date().toISOString().slice(0, 10) }; };
+})();
 window.dispatchEvent(new Event('demo-pret'));

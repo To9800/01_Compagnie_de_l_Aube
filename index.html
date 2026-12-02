@@ -548,6 +548,16 @@
   .d20-card span { margin-left: auto; }
   .d20-card.fait { font: 600 13px inherit; font-family: inherit; color: var(--text); border-color: var(--line); background: var(--card); }
   .d20-card.fait b { color: var(--gold); }
+  /* Jet de sauvegarde à découvrir (02/12/2026) : carte en haut de Quêtes, puis le dé dans la fenêtre du d20 */
+  .jet-carte { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 10px 12px; border-radius: 14px; color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--card)); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 14%, var(--card)), var(--panel)); }
+  .jet-carte .d20 { width: 38px; height: 38px; flex: none; margin: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+  .jet-carte .jt { flex: 1; min-width: 0; font: 600 13px/1.35 var(--f-lecture, var(--f-texte, system-ui)); overflow-wrap: anywhere; }
+  .jet-carte .jt b { color: var(--gold); } .jet-carte .jt small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+  .jet-carte .btn { flex: none; white-space: nowrap; padding: 8px 12px; font-size: 13px; }
+  .jet-box .d20-sub b { color: #f3d9a8; } .jet-box .d20-res .texte b { color: #f3d9a8; }
+  .jet-box .d20-res .titre.ok { color: #9fdc8f; }
+  body.calme .d20.pose, body.calme .d20.crit, body.calme .d20.fumble { animation: none; } @media (prefers-reduced-motion: reduce) { .d20.pose, .d20.crit, .d20.fumble { animation: none; } } /* mode calme : le dé se pose sans bouger */
   .sort { color: #c9a2ff; font-weight: 600; }
   .cst { display: block; margin-top: 4px; font-size: 12px; color: var(--gold); }
   .cact { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -5486,7 +5496,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée complète, sans raté : <b>+10</b> le lendemain.`,
         ...(s.express || ('express' in s && String(s.today || '') < '2026-12-07') ? [(s.express ? '⏱️ Chaque matin, une' : '⏱️ Dès le lundi 7 décembre, chaque matin, une') // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
-        `🎲 <b>Jet de sauvegarde</b> : à chaque raté, un d20 + ta caractéristique. <b>10 ou plus</b> : tu perds ${Math.floor(pen * 3 / 4)} PV au lieu de ${pen} ; <b>20</b> : rien.`,
+        '🎲 Un raté lance un <b>jet de sauvegarde</b> (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir le Grimoire).',
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
@@ -5524,14 +5534,18 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
     p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à 10, 21, 45 et 90 jours. Il ne recule jamais.',
       'Les formes en ombre t\'attendent encore. Chaque saison a son familier.'] },
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
-    get p() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`;
+    get p() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
       return ['Chaque caractéristique cache un talent : il s\'éveille à <b>12</b> (I), grandit à <b>15</b> (II), culmine à <b>18</b> (III).',
         l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 %'), l('Endurance', 'Épuisé, ton XP vaut ×0,90 / 0,95 / 1'),
         l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 (bonus total plafonné à +5)'),
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
         l('Charisme', 'ton encouragement donne 15 / 20 / 25 XP à ton compagnon et 5 / 10 / 15 XP à toi'),
         'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
-        'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, il reste.']; } },
+        'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, il reste.',
+        // Jet de sauvegarde (25/11 ; à découvrir soi-même depuis le 02/12) : 3 lignes
+        '🎲 <b>Jet de sauvegarde</b> : à chaque raté, un d20 + le bonus de la caractéristique de la quête (12-13 : +1, 14-15 : +2… ; 8-9 : −1).',
+        `<b>10 ou plus</b> : tu perds ${Math.floor(penL() * 3 / 4)} PV au lieu de ${penL()}. <b>20</b> naturel : aucun PV perdu. Sinon, le raté compte normalement.`,
+        'Le dé était déjà jeté au moment du raté : touche <b>« Lancer le dé »</b> en haut de Quêtes pour le découvrir.']; } },
   { t: 'Les saisons', get s() { return rgSchema('saisons'); },
     get p() { const s1 = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}).id === 's1'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
@@ -6071,7 +6085,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1,
   getProfil: 0, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1, jetVu: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -7411,9 +7425,9 @@ const rythmeQ = q => q.type === 'Routine' ? joursOrdre(q.jours).toLowerCase() ||
 const objectifQ = q => Number(q.cible) > 0 ? decFr(q.cible) + ' ' + (q.unite || '') : '';
 const favQ = (s, c) => { const cl = s.classe || {}; return !!c && (c === cl.fav1 || c === cl.fav2); };
 const mqDe = (s, nom) => ((s.mesQuetes || {}).quetes || []).find(q => q.nom === nom);
-/* Niveau de chaque quête (Théo, 01/12/2026, 23 h : « au niveau des QUÊTES, il faut toujours garder ce niveau de difficulté ») : barème sur 25 (DD 5 à 25),
+/* Niveau de chaque quête (Théo, 01/12/2026, 23 h : « au niveau des QUÊTES, il faut toujours garder ce niveau de difficulté ») : barème sur 25 (DD 1 à 25 depuis le 02/12),
  * 5 niveaux nommés + un réglage fin ±1. Une quête au DD non standard affiche son niveau le plus proche ET sa vraie valeur (« Normal · 12/25 »). */
-const NIVEAUX_Q = [['Facile', 6], ['Normal', 10], ['Exigeant', 14], ['Dur', 18], ['Épique', 22]], DD_MIN_Q = 5, DD_MAX_Q = 25;
+const NIVEAUX_Q = [['Facile', 6], ['Normal', 10], ['Exigeant', 14], ['Dur', 18], ['Épique', 22]], DD_MIN_Q = 1, DD_MAX_Q = 25; // de 1 à 25 (Théo, 02/12 : « on pourrait mettre 3, 2, 1 ») : sous 6, « Facile · 3/25 »
 const ddQ = q => { const d = Math.round(Number(q && q.dd) || 0); return d >= DD_MIN_Q && d <= DD_MAX_Q ? d : 10; };
 const niveauQ = dd => NIVEAUX_Q.reduce((m, x) => Math.abs(x[1] - dd) < Math.abs(m[1] - dd) ? x : m, NIVEAUX_Q[0])[0];
 const ddTxt = dd => `${niveauQ(dd)} · ${dd}/25`;
@@ -7699,13 +7713,14 @@ function majCalcQuete() {
   const rythme = f.type === 'Rythme', fq = foisQ(rythme ? { type: 'Rythme', tousLes: f.tousLes } : { type: 'Routine', jours: f.jours });
   const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null;
   const enPauseLe = (q, l) => { const p = q && q.pause; return !!(p && p.debut <= l && (!p.reprise || p.reprise > l)); };
-  /** réussites prévues et poids des quêtes le lundi l, cette quête comprise avec ses valeurs du formulaire (comme calculerEnveloppe_) */
-  const cumul = l => { let n = 0, poids = 0;
+  /** réussites prévues et poids des quêtes le lundi l, cette quête comprise avec ses valeurs du formulaire (comme calculerEnveloppe_) ;
+   *  avant le 14/12 (ancienne répartition, coefEnveloppe_ du moteur) : les quêtes en pause comptent encore dans le poids */
+  const cumul = l => { let n = 0, poids = 0; const ancien = l < dep;
     (M.quetes || []).forEach(q => {
-      if (q.nom === grimForm.nom || (q.aVenir && q.aVenir > l) || enPauseLe(q, l)) return;
+      if (q.nom === grimForm.nom || (q.aVenir && q.aVenir > l) || (!ancien && enPauseLe(q, l))) return;
       const x = Object.assign({}, q); (q.prevus || []).forEach(z => { if (z.effet && z.effet <= l && ['jours', 'type', 'tousLes', 'dd'].includes(z.champ)) x[z.champ] = z.champ === 'dd' ? Number(z.apres) : z.apres; });
       const fx = foisQ(x); n += fx; poids += fx * ddQ(x); });
-    if (!enPauseLe(moi, l)) { n += fq; poids += fq * f.dd; }
+    if (ancien || !enPauseLe(moi, l)) { n += fq; poids += fq * f.dd; }
     return { n, poids }; };
   // niveau : le bouton du niveau le plus proche s'allume, la vraie valeur s'affiche (« Normal · 12/25 »)
   document.querySelectorAll('#sheetPal .mq-n').forEach(b => { const on = niveauQ(f.dd) === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -7716,13 +7731,13 @@ function majCalcQuete() {
   const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
   const cn = document.getElementById('mqCarnet');
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
-  // le niveau ne compte jamais avant le lundi 14/12 (moteur) : « ≈ N XP » se calcule au lundi où il comptera, avec les deux planchers
-  const lNiv = lundi < dep ? dep : lundi, A = cumul(lNiv), pl = plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
-  const ddChange = !moi || f.dd !== ddQ(futurQ(moi));
-  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lNiv) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
-  const C = cumul(lundi);
+  // le niveau compte au lundi choisi, comme le reste (Théo, 02/12) : « ≈ N XP » se calcule à ce lundi-là ; dès le 14/12 avec les deux planchers,
+  // avant (semaine du 07/12) avec l'ancienne répartition sans plancher (1 500 × niveau / poids)
+  const A = cumul(lundi), pl = lundi < dep ? 0 : plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
+  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lundi) ? `→ Avec ce niveau, chaque réussite vaut ≈ <b>${xpFr(1500 * f.dd / diviseurQ(A.poids, A.n, pl) * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
+  const C = A;
   if (!(C.n > 0)) { c.textContent = ''; return; }
-  c.innerHTML = `${lundi < dep && ddChange ? '<b>Le niveau comptera à partir du lundi 14&nbsp;décembre&nbsp;; les autres changements, dès le lundi choisi.</b><br>' : ''}${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
+  c.innerHTML = `${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
 }
 async function validerFormQuete() {
   const s = state, M = s.mesQuetes, f = lireFormQuete(), nom = grimForm.nom, q0 = nom ? mqDe(s, nom) : null, q = q0 ? futurQ(q0) : null;
@@ -8372,6 +8387,87 @@ document.addEventListener('click', e => {
   if (e.target.id === 'd20later') { fermerD20(); }
 });
 
+/* ===== Jets de sauvegarde à découvrir (Théo, 02/12/2026 : « au lieu que ça s'affiche rapidement, mettre un "lancer" à côté de la quête ratée d'hier ») =====
+ * Le moteur fixe le dé AU MOMENT du raté (hachage héros|date|quête) et l'écrit au Journal : ici on le RÉVÈLE seulement, rien ne change.
+ * Carte en haut de Quêtes tant qu'un raté a un jet pas encore découvert (state.jets, moteur 6.47) ; un jet par raté, à la suite.
+ * Vu : noté sur le téléphone (tout de suite) et au moteur (jetVu ; renvoyé plus tard s'il n'a pas pu partir). */
+const cleJetsVus = () => 'jetsVus|' + (herosActif || '');
+function jetsVusLocaux() { try { const v = JSON.parse(localStorage.getItem(cleJetsVus()) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function noterJetVu(id) { try { localStorage.setItem(cleJetsVus(), JSON.stringify(jetsVusLocaux().filter(x => x !== id).concat([id]).slice(-40))); } catch (e) {} }
+const jetsRenvoyes = new Set();
+function jetsAFaire(s) {
+  const v = jetsVusLocaux(), L = ((s && s.jets) || []).filter(j => j && j.id);
+  const enRetard = L.filter(j => v.includes(j.id) && !jetsRenvoyes.has(j.id)).map(j => j.id); // vu ici, pas encore au moteur (réseau) : on le redit
+  if (enRetard.length) { enRetard.forEach(id => jetsRenvoyes.add(id)); setTimeout(() => api('jetVu', enRetard).catch(() => enRetard.forEach(id => jetsRenvoyes.delete(id))), 0); }
+  return L.filter(j => !v.includes(j.id));
+}
+const nomQueteJet = (s, q) => { const h = ((s && s.habitudes) || []).find(x => x.nom === q); return (h && h.sous) || q; };
+const quandJet = (s, d) => d === s.today ? 'aujourd\'hui' : d === plusJours(s.today, -1) ? 'hier' : dateLongue(d).split(' ')[0].toLowerCase();
+const tonCarac = c => (/^(Force|Sagesse|Volonté)$/.test(c) ? 'ta ' : 'ton ') + c;
+function carteJets(s) {
+  const L = jetsAFaire(s); if (!L.length) return '';
+  const j = L[0];
+  return `<div class="jet-carte" role="group" aria-label="Jet de sauvegarde à lancer">${d20Svg('?', 'jet-mini')}<div class="jt"><b>🎲 Raté ${esc(quandJet(s, j.date))} : ${esc(nomQueteJet(s, j.quete))}.</b> Lance ton jet de sauvegarde&nbsp;!${L.length > 1 ? `<small>${L.length} jets en attente</small>` : ''}</div><button class="btn or" data-jet="1">Lancer le dé</button></div>`;
+}
+let jetOuvert = null;
+function ouvrirJet() {
+  const s = state, L = jetsAFaire(s); if (!L.length) return;
+  const j = jetOuvert = L[0], ov = document.getElementById('d20ov');
+  const bonus = j.carac ? `ton bonus ${/^[AEIOUÉ]/i.test(j.carac) ? 'd\'' : 'de '}${esc(j.carac)} (${COURT_MOD(Number(j.mod) || 0)})` : 'ton bonus';
+  ov.innerHTML = `<div class="d20-box jet-box">
+      <h2>🎲 Jet de sauvegarde</h2>
+      <p class="d20-sub">Raté ${esc(quandJet(s, j.date))} : <b>${esc(nomQueteJet(s, j.quete))}</b>.<br>Le dé + ${bonus} : il faut <b>${Number(j.dd) || 10} ou plus</b> pour perdre moins de PV.</p>
+      <div id="d20zone">${d20Svg('?', '')}</div>
+      <div class="d20-res" id="jetres"><div class="texte">Le dé était déjà jeté au moment du raté : à toi de le découvrir.</div></div>
+      <button class="btn or plein" id="jetgo">Lancer le dé</button>
+      ${L.length > 1 ? `<p class="d20-sub" style="margin-top:8px">${L.length} jets en attente</p>` : ''}
+      <button class="d20-later" id="d20later">Plus tard</button>
+    </div>`;
+  ov.classList.add('on');
+}
+/** Le résultat EXPLIQUÉ, avec les vrais chiffres du moteur (dé, bonus, score, PV d'un raté ce jour-là, PV perdus). */
+function resultatJetHtml(j) {
+  const mod = Number(j.mod) || 0, qui = j.carac ? (j.score ? `${tonCarac(j.carac)} ${j.score}` : `bonus ${/^[AEIOUÉ]/i.test(j.carac) ? 'd\'' : 'de '}${j.carac}`) : 'ta caractéristique';
+  const calc = j.res === 'critique' ? `<b>${j.de}</b> naturel` : `${j.de} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${esc(qui)}) = <b>${j.total}</b>`;
+  const titre = j.res === 'critique' ? 'Aucun PV perdu !' : j.res === 'reussie' ? 'Réussi !' : 'Raté…';
+  const texte = j.esquive ? 'Ton Esquive avait déjà effacé ce raté : aucun PV perdu de toute façon.'
+    : j.res === 'critique' ? `20 naturel : le raté ne te coûte rien (au lieu de <b>${j.pen}&nbsp;PV</b>).`
+    : j.res === 'reussie' ? `Tu perds <b>${j.perdus}&nbsp;PV</b> au lieu de ${j.pen}.`
+    : `Il fallait ${Number(j.dd) || 10} : tu perds <b>${j.pen}&nbsp;PV</b>, comme un raté normal.`;
+  return `<div class="calc">${calc}</div><div class="titre ${j.res === 'critique' ? 'crit' : j.res === 'reussie' ? 'ok' : 'fumble'}">${titre}</div><div class="texte">${texte}</div>`;
+}
+async function lancerJet() {
+  const j = jetOuvert, btn = document.getElementById('jetgo'); if (!j || !btn) return;
+  if (btn.dataset.fait) { if (jetsAFaire(state).length) ouvrirJet(); else fermerD20(); return; } // jet suivant, ou fermer
+  btn.disabled = true; btn.textContent = 'Le dé roule…'; const later = document.getElementById('d20later'); if (later) later.remove();
+  const zone = document.getElementById('d20zone'); zone.innerHTML = d20Svg('?', '');
+  const de = zone.querySelector('svg'), anim = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches && de && de.animate;
+  if (anim) { // ~1,5 s : le dé roule sur la table, rebondit, se pose (mode calme : résultat direct)
+    const tic = setInterval(() => { const t = de.querySelector('text'); if (t) t.textContent = 1 + Math.floor(Math.random() * 20); }, 60);
+    const a = de.animate([
+      { transform: 'translate(-110px,-70px) rotate(-320deg) scale(.85)', easing: 'cubic-bezier(.5,0,1,1)' },
+      { transform: 'translate(-55px,0) rotate(-150deg) scale(.95)', offset: .32, easing: 'cubic-bezier(0,0,.5,1)' },
+      { transform: 'translate(-30px,-26px) rotate(-70deg)', offset: .48, easing: 'cubic-bezier(.5,0,1,1)' },
+      { transform: 'translate(-12px,0) rotate(-18deg)', offset: .64, easing: 'cubic-bezier(0,0,.5,1)' },
+      { transform: 'translate(-5px,-8px) rotate(-6deg)', offset: .76, easing: 'cubic-bezier(.5,0,1,1)' },
+      { transform: 'translate(0,0) rotate(3deg)', offset: .88 }, { transform: 'translate(0,0) rotate(0)' }], { duration: 1500 });
+    [.32, .64, .88].forEach((o, k) => setTimeout(() => vib(k === 2 ? 15 : 30), o * 1500));
+    await a.finished.catch(() => {}); clearInterval(tic);
+  }
+  noterJetVu(j.id); jetsRenvoyes.add(j.id);
+  api('jetVu', [j.id]).catch(() => jetsRenvoyes.delete(j.id)); // le résultat était déjà au Journal : le moteur note seulement qu'il a été découvert
+  zone.innerHTML = d20Svg(j.de, j.de === 20 ? 'crit' : 'pose');
+  const res = document.getElementById('jetres'); if (res) res.innerHTML = resultatJetHtml(j);
+  vib(j.res === 'critique' ? [80, 50, 80, 50, 200] : j.res === 'reussie' ? [40, 30, 40] : [120]);
+  const reste = jetsAFaire(state).length;
+  btn.disabled = false; btn.dataset.fait = '1'; btn.textContent = reste ? `Jet suivant (${reste} en attente)` : 'Fermer';
+  render();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-jet]')) { ouvrirJet(); return; }
+  if (e.target.id === 'jetgo') lancerJet();
+});
+
 function carteHabitude(h, petite) {
   const rythme = (h.type === 'Routine' ? joursOrdre(h.jours).toLowerCase() : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // lun → dim, comme dans le Grimoire
   const okSem = h.semaine >= h.objectif;
@@ -8613,6 +8709,7 @@ function render() {
     ${sousOnglet === 'nouvelles' ? vueNouvelles + '<div style="height:20px"></div>' : sousOnglet === 'grimoire' ? vueGrimoire(s) + '<div style="height:20px"></div>' : `
     ${bandeauHorsLigne(s)}
     ${bandeauMontre(s)}
+    ${carteJets(s)}
     ${bandeauCoffresRodage(s)}
     ${bandeauRappels(s)}
     ${carteDefi(s)}
@@ -9399,6 +9496,8 @@ function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
   setTimeout(fin, 15000);
 }
 function celebrer(liste) {
+  // jets de sauvegarde : plus de petit message rapide quand le moteur envoie state.jets (6.47) ; la carte « Lance ton jet » les montre
+  if (state && Array.isArray(state.jets)) liste = (liste || []).filter(b => !/^🎲 Jet de sauvegarde/.test(String((b && b.titre) || '')));
   (liste || []).slice().sort((x, y) => (x.type === 'boss' && !!x.mois) - (y.type === 'boss' && !!y.mois)).filter(b => {
     if (b.type === 'souvenir') { souvenirAFaire(b); return false; }
     if (b.type !== 'boss') return true;
