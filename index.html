@@ -5543,7 +5543,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         // Jet de sauvegarde (25/11 ; un vrai lancer, sur la quête ratée, depuis le 02/12) : 3 lignes
         '🎲 <b>Jet de sauvegarde</b> : à chaque raté, un dé de sauvegarde t\'attend sur la quête ratée.',
         `Lance-le : <b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…), tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b>, tous.`,
-        'S\'il n\'est pas lancé, il se lance seul la nuit suivante.']; } },
+        'S\'il n\'est pas lancé, il se lance seul la nuit suivante, ou dès que tu valides une quête un autre jour (tu vois alors son résultat).']; } },
   { t: 'Les saisons', get s() { return rgSchema('saisons'); },
     get p() { const s1 = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}).id === 's1'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
@@ -8387,7 +8387,8 @@ document.addEventListener('click', e => {
 
 /* ===== Jet de sauvegarde : le dé est SUR LA QUÊTE RATÉE (Théo, 02/12/2026 : « un vrai lancer » ; « tu mets le dé sur la quête ratée de la veille ») =====
  * Chaque raté (à partir du 03/12) attend son jet (state.jets, moteur 6.47) : en attendant, il coûte ses PV normaux. Toucher le dé : le MOTEUR tire
- * le d20 (lancerSauvegarde), une seule fois ; réussi, il rend la différence. Pas lancé : il se lance seul la nuit suivante (avant que l'XP d'« Épuisé » ne se fige). Le lancer demande le réseau. */
+ * le d20 (lancerSauvegarde), une seule fois ; réussi, il rend la différence. Pas lancé : il se lance seul la nuit suivante, ou dès qu'une quête d'un autre jour est validée
+ * (l'XP d'« Épuisé » se fige avec les PV : gardien, 02/12) ; le moteur l'annonce (célébration type 'jet', affichée 5 s). Le lancer demande le réseau. */
 const nomQueteJet = (s, q) => { const h = ((s && s.habitudes) || []).find(x => x.nom === q); return (h && h.sous) || q; };
 const quandJet = (s, d) => d === s.today ? 'aujourd\'hui' : d === plusJours(s.today, -1) ? 'hier' : d === plusJours(s.today, -2) ? 'avant-hier' : dateLongue(d).split(' ')[0].toLowerCase();
 const tonCarac = c => (/^(Force|Sagesse|Volonté)$/.test(c) ? 'ta ' : 'ton ') + c;
@@ -8398,7 +8399,7 @@ function quetesRateesJets(s) {
   return `<div class="section jets-sec"><h2>Ratées</h2><span>🎲 lance ton jet de sauvegarde</span></div><div class="list">${L.map(j => {
     const h = ((s.habitudes) || []).find(x => x.nom === j.quete);
     return `<div class="card small rate jet-q"><div class="icon">${ICONES[(h && h.carac) || j.carac] || '⭐'}</div><div class="body"><div class="name">${esc(nomQueteJet(s, j.quete))}</div>
-      <div class="meta">Ratée ${esc(quandJet(s, j.date))} · <b class="jet-pv">−${Number(j.pen) || 0}&nbsp;PV</b> pour l'instant${j.seulLe && j.seulLe <= plusJours(s.today, 1) ? ' · à lancer avant ce soir' : ''}</div></div>
+      <div class="meta">Ratée ${esc(quandJet(s, j.date))} · <b class="jet-pv">−${Number(j.pen) || 0}&nbsp;PV</b> pour l'instant${j.date < s.today ? ' · lance-le avant ta prochaine quête' : ''}</div></div>
       <button class="jet-btn" data-jet-date="${esc(j.date)}" data-jet-quete="${esc(j.quete)}" aria-label="Lancer le jet de sauvegarde de ${esc(nomQueteJet(s, j.quete))}">${d20Svg('?', 'jet-mini')}<small>Lancer</small></button></div>`; }).join('')}</div>`;
 }
 /** Le résultat EXPLIQUÉ, avec les chiffres du moteur (dé, bonus, score, PV d'un raté ce jour-là, PV rendus). */
@@ -9505,7 +9506,7 @@ function celebrer(liste) {
     const el = document.createElement('div');
     el.className = 'bonus-pop';
     el.innerHTML = `<b>${esc(b.titre)}</b><span>${esc(b.texte)}</span>`;
-    document.body.appendChild(el); setTimeout(() => el.remove(), 2700);
+    document.body.appendChild(el); setTimeout(() => el.remove(), b.type === 'jet' ? 5000 : 2700); // jet lancé tout seul : le temps de lire le résultat
     vib([40, 30, 40]);
   }, 900 + i * 2800));
 }
