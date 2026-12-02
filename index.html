@@ -560,7 +560,7 @@
   html.th-egypte .acier, html.th-egypte .jet-btn { --a1:#e4f1ee; --a2:#6fa9a6; --a3:#24484a; --f1:#f3faf8; --f2:#a9d2cd; --tr:#14282a; --bt:#7fbcb6; }
   .a1 { stop-color:var(--a1) } .a2 { stop-color:var(--a2) } .a3 { stop-color:var(--a3) } .f1 { stop-color:var(--f1) } .f2 { stop-color:var(--f2) } .ds-tr { stroke:var(--tr); stroke-linejoin:round } .ds-n { fill:var(--tr) }
   .ds-reflet { opacity:0; transform-box:view-box; transform-origin:50px 50px; animation:dsReflet 4.2s ease-in-out 1s infinite } @keyframes dsReflet { 0% { transform:rotate(25deg) } 8% { opacity:1 } 30%,100% { transform:translateX(150px) rotate(25deg); opacity:0 } }
-  .jet-btn .acier { animation:dsAttend 4.2s ease-in-out 1s infinite } @keyframes dsAttend { 10% { transform:rotate(-10deg) } 20% { transform:rotate(6deg) } 0%,30% { transform:none } }
+  .jet-btn .acier { animation:dsAttend 4.2s ease-in-out 1s 3 } .jet-btn .ds-reflet { animation-iteration-count:3 } @keyframes dsAttend { 10% { transform:rotate(-10deg) } 20% { transform:rotate(6deg) } 0%,30% { transform:none } }
   .jet-box #d20zone { padding:22px 0 26px } .ds-scene { position:relative; width:170px; margin:10px auto } .ds-scene .d20 { position:relative; margin:0 } .ds-crit { margin-bottom:26px }
   .ds-eclat { position:absolute; left:-30px; top:-30px; width:230px; height:230px; filter:drop-shadow(0 0 10px #64afffd9); opacity:.9; animation:dsEclat .7s cubic-bezier(.2,1.4,.4,1) both, dsVit 2.4s ease-in-out .7s infinite }
   @keyframes dsEclat { 0% { transform:scale(.55); opacity:0 } } @keyframes dsVit { 50% { opacity:.55 } }
