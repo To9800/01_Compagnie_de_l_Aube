@@ -555,6 +555,9 @@
   .jet-btn .d20 { width: 32px; height: 32px; margin: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   .jet-box .d20-sub b { color: #f3d9a8; } .jet-box .d20-res .texte b { color: #f3d9a8; }
   .jet-box .d20-res .titre.ok { color: #9fdc8f; }
+  /* Jet déjà lancé sans toi (03/12/2026) : le dé figé sur sa valeur, l'explication, « Compris » */
+  .jet-q.jet-vu { opacity: 1; align-items: flex-start; } .jet-vu .meta { white-space: normal; line-height: 1.4; } .jet-vu .meta b { color: var(--text); }
+  .jet-vu .jet-ok { margin-top: 8px; } .jet-fige .acier, .jet-fige .ds-reflet { animation: none !important; } .jet-fige .d20 { width: 40px; height: 40px; } .jet-fige.rate .d20 { filter: brightness(.6) drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   /* Dé de sauvegarde (faïence en Égypte) */
   .acier, .jet-btn { --a1:#eef4fa; --a2:#93a9bf; --a3:#34485e; --f1:#f8fbff; --f2:#b4c5d8; --tr:#16222f; --bt:#8fb6dc; }
   html.th-egypte .acier, html.th-egypte .jet-btn { --a1:#e4f1ee; --a2:#6fa9a6; --a3:#24484a; --f1:#f3faf8; --f2:#a9d2cd; --tr:#14282a; --bt:#7fbcb6; }
@@ -8418,34 +8421,73 @@ document.addEventListener('click', e => {
 /* ===== Jet de sauvegarde : le dé est SUR LA QUÊTE RATÉE (Théo, 02/12/2026 : « un vrai lancer » ; « tu mets le dé sur la quête ratée de la veille ») =====
  * Chaque raté (à partir du 03/12) attend son jet (state.jets, moteur 6.47) : en attendant, il coûte ses PV normaux. Toucher le dé : le MOTEUR tire
  * le d20 (lancerSauvegarde), une seule fois ; réussi, il rend la différence. Pas lancé : il se lance seul la nuit suivante, ou dès qu'une quête d'un autre jour est validée
- * (l'XP d'« Épuisé » se fige avec les PV : gardien, 02/12) ; le moteur l'annonce (célébration type 'jet', affichée 5 s). Le lancer demande le réseau. */
+ * (l'XP d'« Épuisé » se fige avec les PV : gardien, 02/12) ; son résultat attend alors sur la quête (lance: true, moteur 6.48, plus d'éclair). Le lancer demande le réseau. */
 const nomQueteJet = (s, q) => { const h = ((s && s.habitudes) || []).find(x => x.nom === q); return (h && h.sous) || q; };
 const quandJet = (s, d) => d === s.today ? 'aujourd\'hui' : d === plusJours(s.today, -1) ? 'hier' : d === plusJours(s.today, -2) ? 'avant-hier' : dateLongue(d).split(' ')[0].toLowerCase();
 const tonCarac = c => (/^(Force|Sagesse|Volonté)$/.test(c) ? 'ta ' : 'ton ') + c;
 const deCarac = c => (/^[AEIOUÉ]/i.test(c) ? 'd\'' : 'de ') + c;
-/** Les quêtes ratées dont le dé attend, juste sous les quêtes du jour : une ligne par raté, le dé à droite. */
+/* Résultats de jet lancés SANS le joueur (moteur 6.48 : lancé seul la nuit suivante ou avant une quête ; ancienne règle, ratés du 02/12) : state.jets avec
+ * lance: true. Plus d'affichage éclair (Théo, 03/12 : « juste un récap rapide, on comprend rien ») : une ligne sur la quête ratée, dé figé, explication en clair,
+ * « Compris » → vu (moteur : marquerVu('jet|date|quête') ; téléphone : jetsVus|héros, au cas où le moteur ne le sait pas encore). */
+const cleJetsVus = () => 'jetsVus|' + (herosActif || '');
+function jetsVusLocaux() { try { const a = JSON.parse(localStorage.getItem(cleJetsVus()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function jetsAMontrer(s) { const vus = jetsVusLocaux(); return ((s && s.jets) || []).filter(j => !j.esquive && !(j.lance && vus.includes(j.id))); } // un raté esquivé ne coûte rien : pas de dé
+function marquerJetVu(id) {
+  try { localStorage.setItem(cleJetsVus(), JSON.stringify(jetsVusLocaux().filter(x => x !== id).concat([id]).slice(-60))); } catch (e) {}
+  if (state && state.jets) state.jets = state.jets.filter(j => !(j.lance && j.id === id));
+  api('marquerVu', 'jet|' + id).catch(() => {}); // un moteur d'avant 6.48 refuse (« Choisis un écran connu ») : le téléphone s'en souvient
+  render();
+}
+/** La phrase, en clair : « 🎲 Coucher avant 23 h (hier) : ton dé s'est lancé tout seul. 14 + 1 (ton Endurance) = 15 : réussi ! Tu as récupéré 2 PV (6 au lieu de 8). » */
+function phraseJetLance(s, j) {
+  const mod = Number(j.mod) || 0, calc = `${j.de} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${j.carac ? tonCarac(j.carac) : 'ton bonus'}) = ${j.total}`;
+  const comment = j.mode === 'ancien' ? 'ton dé a été lancé automatiquement (ancienne règle)' : 'ton dé s\'est lancé tout seul';
+  const res = j.res === 'critique' ? `20 naturel : tu as récupéré tes ${j.pen} PV !`
+    : j.res === 'reussie' ? `${calc} : réussi ! Tu as récupéré ${j.rendus} PV (${j.perdus} au lieu de ${j.pen}).`
+    : `${calc} : raté (il fallait ${Number(j.dd) || 10}), les ${j.pen} PV sont perdus.`;
+  return { tete: `🎲 ${nomQueteJet(s, j.quete)} (${quandJet(s, j.date)})`, texte: `${comment}. ${res}`, comment };
+}
+/** Les quêtes ratées, juste sous les quêtes du jour : une ligne par raté ; dé à lancer à droite, ou dé déjà lancé (figé) avec son explication et « Compris ». */
 function quetesRateesJets(s) {
-  const L = ((s && s.jets) || []).filter(j => !j.esquive); if (!L.length) return ''; // un raté esquivé ne coûte rien : pas de dé
-  return `<div class="section jets-sec"><h2>Ratées</h2><span>🎲 lance ton jet de sauvegarde</span></div><div class="list">${L.map(j => {
-    const h = ((s.habitudes) || []).find(x => x.nom === j.quete);
-    return `<div class="card small rate jet-q"><div class="icon">${ICONES[(h && h.carac) || j.carac] || '⭐'}</div><div class="body"><div class="name">${esc(nomQueteJet(s, j.quete))}</div>
+  const L = jetsAMontrer(s); if (!L.length) return '';
+  const aLancer = L.some(j => !j.lance);
+  return `<div class="section jets-sec"><h2>Ratées</h2><span>🎲 ${aLancer ? 'lance ton jet de sauvegarde' : 'ton jet de sauvegarde'}</span></div><div class="list">${L.map(j => {
+    const h = ((s.habitudes) || []).find(x => x.nom === j.quete), ic = `<div class="icon">${ICONES[(h && h.carac) || j.carac] || '⭐'}</div>`;
+    if (j.lance) { const p = phraseJetLance(s, j);
+      return `<div class="card small rate jet-q jet-vu" data-jet-id="${esc(j.id)}">${ic}<div class="body"><div class="name">${esc(p.tete)}</div>
+        <div class="meta">${esc(p.texte)}</div><button class="btn mini jet-ok" data-jet-vu="${esc(j.id)}">Compris</button></div>
+        <button class="jet-btn jet-fige ${j.res === 'ratee' ? 'rate' : ''}" data-jet-voir="${esc(j.id)}" aria-label="Voir le jet de sauvegarde de ${esc(nomQueteJet(s, j.quete))} : ${j.de}">${deSauvegardeSvg(j.de, 'jet-mini')}<small>Déjà lancé</small></button></div>`; }
+    return `<div class="card small rate jet-q">${ic}<div class="body"><div class="name">${esc(nomQueteJet(s, j.quete))}</div>
       <div class="meta">Ratée ${esc(quandJet(s, j.date))} · <b class="jet-pv">−${Number(j.pen) || 0}&nbsp;PV</b> pour l'instant${j.date < s.today ? ' · lance-le avant ta prochaine quête' : ''}</div></div>
       <button class="jet-btn" data-jet-date="${esc(j.date)}" data-jet-quete="${esc(j.quete)}" aria-label="Lancer le jet de sauvegarde de ${esc(nomQueteJet(s, j.quete))}">${deSauvegardeSvg('?', 'jet-mini')}<small>Lancer</small></button></div>`; }).join('')}</div>`;
 }
+/** Toucher le dé figé : la grande fenêtre du dé, en mode « résultat » (même explication), et « Compris ». */
+function ouvrirJetResultat(id) {
+  const s = state, j = ((s && s.jets) || []).find(x => x.lance && x.id === id); if (!j) return;
+  const ov = document.getElementById('d20ov'), p = phraseJetLance(s, j);
+  ov.innerHTML = `<div class="d20-box jet-box">
+      <h2>🎲 Jet de sauvegarde</h2>
+      <p class="d20-sub">Ratée ${esc(quandJet(s, j.date))} : <b>${esc(nomQueteJet(s, j.quete))}</b>.<br>${esc(p.comment.charAt(0).toUpperCase() + p.comment.slice(1))}.</p>
+      <div id="d20zone">${deSauvegardeSvg(j.de, '', j.res === 'critique' ? 'crit' : j.res === 'reussie' ? 'ok' : 'rate')}</div>
+      <div class="d20-res" id="jetres">${resultatJetHtml(Object.assign({}, j, { deja: false }), true)}</div>
+      <button class="btn or plein" id="jetcompris" data-jet-vu="${esc(j.id)}">Compris</button>
+    </div>`;
+  ov.classList.add('on');
+}
 /** Le résultat EXPLIQUÉ, avec les chiffres du moteur (dé, bonus, score, PV d'un raté ce jour-là, PV rendus). */
-function resultatJetHtml(j) {
+function resultatJetHtml(j, passe) { // passe : jet déjà lancé sans toi (« tu as récupéré »)
   const mod = Number(j.mod) || 0, qui = j.carac ? (j.score ? `${tonCarac(j.carac)} ${j.score}` : `bonus ${deCarac(j.carac)}`) : 'ta caractéristique';
   const calc = `${j.de} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${esc(qui)}) = <b>${j.total}</b>`;
   const titre = j.res === 'critique' ? 'Coup de chance !' : j.res === 'reussie' ? 'Réussi !' : 'Raté…';
   const texte = j.esquive ? 'Ton Esquive avait déjà effacé ce raté : aucun PV perdu de toute façon.'
-    : j.res === 'critique' ? `20 naturel : tu récupères tes <b>${j.pen}&nbsp;PV</b> !`
-    : j.res === 'reussie' ? `${j.total} : réussi ! Tu récupères <b>${j.rendus}&nbsp;PV</b> (${j.perdus} au lieu de ${j.pen}).`
+    : j.res === 'critique' ? `20 naturel : tu ${passe ? 'as récupéré' : 'récupères'} tes <b>${j.pen}&nbsp;PV</b> !`
+    : j.res === 'reussie' ? `${j.total} : réussi ! Tu ${passe ? 'as récupéré' : 'récupères'} <b>${j.rendus}&nbsp;PV</b> (${j.perdus} au lieu de ${j.pen}).`
     : `${j.total} : raté (il fallait ${Number(j.dd) || 10}), les <b>${j.pen}&nbsp;PV</b> sont perdus.`;
   return `<div class="calc">${j.res === 'critique' ? `<b>20</b> naturel` : calc}</div><div class="titre ${j.res === 'critique' ? 'crit' : j.res === 'reussie' ? 'ok' : 'fumble'}">${titre}</div><div class="texte">${texte}</div>${j.deja ? '<div class="texte" style="margin-top:6px">(Déjà lancé : le dé ne se relance pas.)</div>' : ''}`;
 }
 let jetEnCours = false;
 async function lancerJetQuete(date, quete) {
-  const s = state, j = ((s && s.jets) || []).find(x => x.date === date && x.quete === quete); if (!j || jetEnCours) return;
+  const s = state, j = ((s && s.jets) || []).find(x => !x.lance && x.date === date && x.quete === quete); if (!j || jetEnCours) return;
   if (lireAttente().length || navigator.onLine === false) { toast('📴 Le jet de sauvegarde demande le réseau : ton dé t\'attend sur la quête.', 'info'); return; }
   jetEnCours = true;
   const ov = document.getElementById('d20ov');
@@ -8495,6 +8537,8 @@ async function lancerJetQuete(date, quete) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-jet-date]'); if (b) { lancerJetQuete(b.dataset.jetDate, b.dataset.jetQuete); return; }
+  const v = e.target.closest('[data-jet-vu]'); if (v) { if (v.id === 'jetcompris') fermerD20(); marquerJetVu(v.dataset.jetVu); return; }
+  const w = e.target.closest('[data-jet-voir]'); if (w) { ouvrirJetResultat(w.dataset.jetVoir); return; }
   if (e.target.id === 'jetgo' && e.target.dataset.fermer) fermerD20();
 });
 
@@ -9526,7 +9570,8 @@ function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
   setTimeout(fin, 15000);
 }
 function celebrer(liste) {
-  (liste || []).slice().sort((x, y) => (x.type === 'boss' && !!x.mois) - (y.type === 'boss' && !!y.mois)).filter(b => {
+  (liste || []).filter(b => !(b && (b.type === 'jet' || /^🎲 (Jet de sauvegarde|Ton jet de sauvegarde)/.test(String(b.titre || ''))))) // plus d'éclair du jet (Théo, 03/12) : le résultat est sur la quête (rubrique « Ratées »)
+    .slice().sort((x, y) => (x.type === 'boss' && !!x.mois) - (y.type === 'boss' && !!y.mois)).filter(b => {
     if (b.type === 'souvenir') { souvenirAFaire(b); return false; }
     if (b.type !== 'boss') return true;
     const nom = String(b.titre).replace(/^⚔️ /, '').replace(/ est vaincue?s? !$/, '');
@@ -9537,7 +9582,7 @@ function celebrer(liste) {
     const el = document.createElement('div');
     el.className = 'bonus-pop';
     el.innerHTML = `<b>${esc(b.titre)}</b><span>${esc(b.texte)}</span>`;
-    document.body.appendChild(el); setTimeout(() => el.remove(), b.type === 'jet' ? 5000 : 2700); // jet lancé tout seul : le temps de lire le résultat
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2700);
     vib([40, 30, 40]);
   }, 900 + i * 2800));
 }

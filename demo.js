@@ -379,15 +379,18 @@ window.demo = (() => {
   const jx = demo.journalXp; // rubrique à part « express » des extras (moteur 6.42)
   demo.journalXp = function () { const J = jx.apply(this, arguments); J.semaine.extras.express = 135; return J; };
 })();
-/* Jet de sauvegarde à lancer (moteur 6.47, app 16.3) : deux ratés attendent leur dé (hier et avant-hier) ; le « moteur » de l'aperçu tire le d20 au toucher */
+/* Jet de sauvegarde (moteur 6.47, app 16.3 ; 6.48 / 16.6) : un raté d'hier attend son dé ; celui d'avant-hier s'est lancé tout seul cette nuit
+ * (résultat pas encore vu, « Compris » le retire) ; le « moteur » de l'aperçu tire le d20 au toucher */
 (() => {
-  const lances = {};
+  const lances = {}, vus = {};
   const jour = (r, n) => { const h = new Date(r.today + 'T12:00:00'); h.setDate(h.getDate() - n); return h.toISOString().slice(0, 10); };
   const base = r => { const pen = Number((r.regles || {}).pen) || 8;
-    return [[1, 'Le Couvre-feu du Mage', 'Endurance', 12], [2, 'La Course des Éclaireurs', 'Endurance', 12]].map(([n, q, c, sc]) => { const d = jour(r, n);
-      return { id: d + '|' + q, date: d, quete: q, carac: c, score: sc, mod: Math.floor((sc - 10) / 2), dd: 10, pen, esquive: false, seulLe: jour(r, n - 2) }; }); };
+    return [[1, 'Le Couvre-feu du Mage', 'Endurance', 12]].map(([n, q, c, sc]) => { const d = jour(r, n);
+      return { id: d + '|' + q, date: d, quete: q, carac: c, score: sc, mod: Math.floor((sc - 10) / 2), dd: 10, pen, esquive: false, seulLe: jour(r, n - 2), lance: false }; }); };
+  const dejaLances = r => { const pen = Number((r.regles || {}).pen) || 8, d = jour(r, 2), q = 'La Course des Éclaireurs', perdus = Math.floor(pen * 3 / 4);
+    return [{ id: d + '|' + q, date: d, quete: q, carac: 'Endurance', score: 12, de: 14, mod: 1, total: 15, res: 'reussie', dd: 10, pen, perdus, rendus: pen - perdus, esquive: false, auto: true, lance: true, vu: false, mode: 'auto' }]; };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
-    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = base(r).filter(j => !lances[j.id]); return r; }; });
+    demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = base(r).filter(j => !lances[j.id]).concat(dejaLances(r).filter(j => !vus[j.id])); return r; }; });
   demo.lancerSauvegarde = (date, quete) => {
     const st = demo.getState(), id = date + '|' + quete, j = base(st).find(x => x.id === id);
     if (!j) throw new Error('Plus rien à lancer : ce raté n\'existe plus (corrigé ou remplacé par un joker).');
@@ -395,5 +398,7 @@ window.demo = (() => {
     const de = lances[id], total = de + j.mod, res = de === 20 ? 'critique' : total >= 10 ? 'reussie' : 'ratee', perdus = res === 'critique' ? 0 : res === 'reussie' ? Math.floor(j.pen * 3 / 4) : j.pen;
     const r = demo.getState(); r.jetLance = Object.assign({}, j, { de, total, res, perdus, rendus: j.pen - perdus, auto: false, deja, message: deja ? 'Déjà lancé : le dé ne se relance pas.' : undefined }); return r;
   };
+  const mv = demo.marquerVu; // « Compris » sur un jet lancé tout seul : 'jet|date|quête'
+  demo.marquerVu = cle => { const m = /^jet\|(.+)$/.exec(String(cle || '')); if (!m) return mv(cle); vus[m[1]] = true; return { cle, le: demo.getState().today }; };
 })();
 window.dispatchEvent(new Event('demo-pret'));
