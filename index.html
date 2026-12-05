@@ -265,7 +265,7 @@
   .st-ok { color: var(--ok); font-weight: 600; } .st-late { color: var(--warn); font-weight: 600; }
   .st-done { color: var(--gold); font-weight: 700; } .st-fail { color: var(--pv); font-weight: 600; }
 
-  .streak { color: #ff9b4a; font-weight: 700; }
+  .streak, .cl .streak { color: #ff9b4a; font-weight: 700; } /* .cl : fiche du compagnon (les couleurs des thèmes passent devant) */
   .streak i { font-style: normal; display: inline-block; transform-origin: 50% 90%; }
   .streak.fl1 i { transform: scale(.8); opacity: .7; } .streak.fl3 i { transform: scale(1.15); filter: drop-shadow(0 0 2px rgba(255,140,40,.6)); }
   .streak.fl4 i { transform: scale(1.3); filter: drop-shadow(0 0 3px rgba(255,140,40,.8)); animation: flVacille 1.8s ease-in-out infinite; }
