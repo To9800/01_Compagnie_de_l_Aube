@@ -3277,16 +3277,16 @@ const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
 const CAPACITES_MAGE = [
-  { n: 5, nom: 'Sort préparé', d: 'Une fois par semaine, tu prépares une quête : si tu l\'accomplis, son XP passe à ×1,2 (tous les bonus sont plafonnés à ×1,2 depuis le 7 décembre).' },
+  { n: 5, nom: 'Sort préparé', d: 'Chaque semaine, tu prépares une quête : chacune de ses réussites jusqu\'à dimanche rapporte ×1,2 (tous les bonus sont plafonnés à ×1,2 depuis le 7 décembre).' },
   { n: 20, nom: 'Restauration arcanique', d: 'Une fois par mois, tu effaces un raté des 7 derniers jours : PV rendus et série intacte.' },
   { n: 50, nom: 'Maîtrise des sorts', d: 'Rythmes Intelligence et Sagesse : +1 jour de tolérance, bonus de série ×1,5.' },
-  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, ta première quête accomplie rapporte ×1,2 (plafond des bonus).' }
+  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte ×1,2. Jamais gâché : si tes bonus atteignent déjà le plafond de ×1,2, il attend.' }
 ];
 const CAPACITES_VOLEUR = [
-  { n: 5, nom: 'Attaque sournoise', d: 'Une fois par semaine, une quête annexe accomplie rapporte ×1,2 (plafond des bonus).' },
+  { n: 5, nom: 'Attaque sournoise', d: 'Une fois par semaine, toutes tes quêtes annexes du jour où elle part rapportent ×1,2 (pas l\'express). Jamais gâchée : si tes bonus atteignent déjà le plafond de ×1,2, elle attend.' },
   { n: 20, nom: 'Esquive', d: 'Les 2 premiers ratés de chaque mois ne coûtent aucun PV (la série casse quand même).' },
   { n: 50, nom: 'Pas de l\'ombre', d: 'Le 1er raté de chaque mois ne casse pas ta série (les PV sont perdus).' },
-  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, ta première quête accomplie rapporte ×1,2 (plafond des bonus).' }
+  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte ×1,2. Jamais gâché : si tes bonus atteignent déjà le plafond de ×1,2, il attend.' }
 ];
 
 /* ---------- Classes jouables : dessin, évolutions, passif, capacités ---------- */
@@ -5534,8 +5534,8 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>' + (plafActif(s) ? 'En général, 5 chacun par semaine (4 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small> Chaque annexe compte, contre le boss du mois aussi.' + (plafActif(s) ? ' <b>Bonus plafonnés</b> : tous les bonus d\'une quête ensemble (d20, faiblesse, capacités, roublard…) ne dépassent jamais ×1,2, en XP comme en dégâts ; une quête ne se valide qu\'une fois par jour.' : ''),
-        '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>' + (plafActif(s) ? 'En général, 6 chacun par semaine (5 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small> Chaque annexe compte, contre le boss du mois aussi.' + (plafActif(s) ? ' <b>Bonus plafonnés</b> : tous les bonus d\'une quête ensemble (d20, faiblesse, capacités, roublard, Brèche, Lien d\'armes, événements…) ne dépassent jamais ×1,2, en XP comme en dégâts ; une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.' : ''),
+        '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
   { t: 'À deux', get s() { return rgSchema('deux'); },
@@ -6540,7 +6540,7 @@ function coupLigneB(b) {
   if (c) {
     const neutre = c.capacite === 'vol' || c.capacite === 'hurlement';
     const [cls, suite] = c.etourdi ? ['ok', '😵 étourdi, son coup échoue'] : neutre ? (c.brise ? ['ok', '🙏 aucun raté, tenez jusqu\'à minuit'] : ['ko', c.capacite === 'vol' ? '🃏 joker volé' : '📢 riposte ×2'])
-      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche +25 %' : '')] : ['', '🗡 ' + esc(sansVerbe(c.contre))];
+      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + esc(sansVerbe(c.contre))];
     h += ligne(cls, c.icone, `<b>${esc(c.nom)}</b>`, neutre && !c.brise && cls !== 'ko' ? '🙏 ne ratez rien' : suite, c.annonce + (c.brise ? '' : ' ' + c.contre));
   }
   if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, '', d.annonce + ' ' + d.contre);
@@ -6657,7 +6657,7 @@ window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes 
   else if (b.statut === 'À venir') l = `<span class="bfm-t">Attaque ${dateLongueCourte(b.debut)}</span>`;
   else if (b.statut === 'Trêve') l = '<span class="bfm-t">Trêve</span>';
   else { const br = b.coupDuJour && b.coupDuJour.brise && b.coupDuJour.breche; // seule la brèche (rare, pousse à agir) ; le reste est dans Combat (critique)
-    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : +25 % de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>${compteurBoss(b, s, true)}`; }
+    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : ${txtBreche()} de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>${compteurBoss(b, s, true)}`; }
   return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}${/bfm-proj/.test(l) ? ' avec-proj' : ''}" data-tab="combat" aria-label="Boss de la semaine : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
     <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><strong>${nomBoss(b)}</strong>${l}<span class="bm-go">›</span></button>`;
 };
@@ -6984,7 +6984,7 @@ document.addEventListener('click', e => {
 /* ---------- Annonce des nouvelles règles des boss (une fois par téléphone) ---------- */
 const ANNONCE_BOSS = [
   ['🎯', 'Des PV à votre mesure', 'les PV du boss sont calés sur votre vrai rythme des dernières semaines : la victoire se mérite, elle n\'est plus garantie.'],
-  ['⚔', 'Des coups spéciaux', 'le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille. Chacun se contre : la quête qui le brise est marquée « 🗡 brise… » et ouvre une Brèche (+25 % de dégâts).'],
+  ['⚔', 'Des coups spéciaux', 'le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille. Chacun se contre : la quête qui le brise est marquée « 🗡 brise… » et ouvre une Brèche (' + txtBreche() + ' de dégâts).'],
   ['🔥', 'Enragé puis Aux abois', 'sous 30 % de PV il riposte plus fort ; sous 20 % il peut tenter un dernier recours. Un boss de la semaine ne tombe jamais avant mercredi : écrasé plus tôt, il tient à 1 PV.'],
   ['😈', 'S\'il s\'enfuit', 'le boss suivant arrive blessé par la poursuite (−5 % de PV) ; si le fuyard gardait plus de 10 % de ses PV, il maudit la Compagnie les deux premiers jours. Une quête oubliée, saisie dans les 7 jours, frappe encore le boss enfui.'],
 ];
@@ -7261,7 +7261,7 @@ document.addEventListener('click', e => {
 let mjDemande = '';
 const BENED = { tout: { type: 'tout', mult: 1.1 }, joker: { type: 'joker' }, avantage: { type: 'avantage' } };
 ['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'].forEach(c => { BENED['carac_' + c] = { type: 'carac', carac: c, mult: 1.2 }; });
-function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; return c ? Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}) : null; }
+function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; if (!c) return null; const B = Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}); if (plafActif(s) && B.mult > 1.1) B.mult = 1.1; return B; } // 07/12 : bénédictions ×1,1 (Théo, 05/12)
 let rebondDemande = '';
 function demanderMJ(s) {
   if (!(enLigne || distant) || !s.mj) return;
@@ -7621,7 +7621,7 @@ function vueGrimoire(s) {
       + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : ' : ''}au-delà de ton rythme, 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>' + (plafActif(s) ? 'En général, 5 chacun par semaine (4 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small>'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>' + (plafActif(s) ? 'En général, 6 chacun par semaine (5 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small>'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
@@ -8074,6 +8074,7 @@ function carteEvenement(s, lignes) {
 /* Plafond des bonus (Théo, 04/12 : « tous les bonus confondus, entre 1 et 1,2 max ») : à partir du 07/12, comme le moteur (Boss.js PLAFOND_) :
  * bonus (> 1) multipliés puis plafonnés à ×1,2, malus (< 1) gardés ; capacités ×1,2 ; d20 ×1,05 / ×1,15 / 20 naturel ×1,2. */
 const PLAFOND_DEPUIS = '2026-12-07', PLAFOND_MAX = 1.2;
+const txtBreche = () => plafActif(state) ? 'jusqu\'à +20 %' : '+25 %'; // 07/12 : la Brèche entre dans le plafond ×1,2
 const plafActif = s => String((s && s.today) || isoLocal()) >= PLAFOND_DEPUIS;
 function capXp(s, facteurs) {
   if (!plafActif(s)) return facteurs.reduce((a, x) => a * (Number(x) || 1), 1);
@@ -8087,7 +8088,7 @@ function multEvt(s, q, estAnnexe) {
   if (B && B.type === 'tout') mb = B.mult;
   else if (B && B.type === 'carac' && (q.carac === B.carac || q.carac2 === B.carac)) mb = B.mult;
   const RB = s.mj && s.mj.rebond && s.mj.rebond.effet;
-  if (RB && (RB.type === 'tout' || (RB.type === 'carac' && (q.carac === RB.carac || q.carac2 === RB.carac)))) mb *= RB.mult;
+  if (RB && (RB.type === 'tout' || (RB.type === 'carac' && (q.carac === RB.carac || q.carac2 === RB.carac)))) mb *= plafActif(s) ? Math.min(RB.mult, RB.type === 'tout' ? 1.1 : 1.2) : RB.mult; // 07/12 : même plafond que le moteur
   return mb * multEvt0(s, q, estAnnexe);
 }
 function multEvt0(s, q, estAnnexe) {
@@ -8201,13 +8202,18 @@ function regleBoss(s) {
   return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ×${f(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ×${f(R.resiste)} sur sa résistance${estMage(s) ? `, ×${f(R.sort)} avec le sort préparé` : `, ×${f(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
 }
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
-function degatsQuete(s, b, q, dXp, estAnnexe) {
+function degatsQuete(s, b, q, dXp, estAnnexe, kxp) {
   const R = s.boss.regles || {}, mage = estMage(s), capa = s.capacites || {};
   const f = q.carac === b.faible ? (mage ? R.faibleMage : R.faible) : q.carac === b.resiste ? R.resiste : 1;
   // Nouvelles règles : Carapace (quêtes DD 9 ou moins ÷2, sauf celle qui la brise), Brèche (+25 % après un coup brisé)
   const c = b.coupDuJour, dd = Number(q.dd) || 0;
   const k = (c && c.capacite === 'carapace' && coupActif(b) && !briseCoup(s, b, q) && dd > 0 && dd <= 9 ? 0.5 : 1) * (c && c.breche ? 1.25 : 1);
-  return Math.round(dXp * f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1));
+  const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1);
+  if (!plafActif(s) || dXp < 0) return Math.round(dXp * kc);
+  // 07/12 (Théo, 04/12) : même calcul que le moteur (degatsPlafonnesB_) : bonus de l'XP × bonus de combat ≤ ×1,2, malus à part
+  const kx = Math.max(1, Number(kxp) || 1), parts = [f, c && c.breche ? 1.25 : 1, mage && capa.sortPrepare === q.nom ? R.sort : 1, !mage && estAnnexe ? R.annexeRoublard : 1, k / (c && c.breche ? 1.25 : 1)];
+  let kb = 1, km = 1; parts.forEach(x => { x = Number(x) || 1; if (x > 1) kb *= x; else km *= x; });
+  return Math.round(dXp / kx * Math.max(1, Math.min(kx * kb, PLAFOND_MAX)) * km);
 }
 const bossFetes = {};
 const fileVictoires = []; // deux boss tombés le même jour : chacun sa cinématique, l'un après l'autre (semaine puis mois)
@@ -9655,9 +9661,12 @@ function predire(s, nom, statut) {
   const gain = rang => {
     const epuise = n.arc || n.pv < n.seuilEpuise;
     const sort = capa.sortPrepare === nom && !estEx ? multSort(n) : 1;
-    const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? multCapa2(n) : 1;
+    const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^(Prête|Lancée aujourd)/.test(c.statut)) ? multCapa2(n) : 1;
+    const ultime = plafActif(n) && (capa.liste || []).some(c => c.n === 100 && c.debloquee && /^(Prêt|Lancé aujourd)/.test(c.statut)) ? multCapa2(n) : 1; // 07/12 : toute la journée
     const mq = !estAnnexe && mqDe(n, nom), base = mq && mq.xpProchaine != null ? Number(mq.xpProchaine) : Number(q.xp) || 0; // moteur 6.41 : XP de la prochaine réussite (plein, 25 % ou 0)
-    return Math.round(base * R.rend[Math.min(rang, 2)] * capXp(n, [epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, sort, sournoise, multEvt(n, q, estAnnexe), maudite(n, q) ? 0.85 : 1]));
+    const kx = capXp(n, [epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, sort, sournoise, ultime, multEvt(n, q, estAnnexe), maudite(n, q) ? 0.85 : 1]);
+    res.kxp = kx; // pour les dégâts plafonnés (degatsQuete), comme la colonne M du moteur
+    return Math.round(base * R.rend[Math.min(rang, 2)] * kx);
   };
   // Coups spéciaux que cette quête brise (le Bouclier demande une quête de chacun : le Sheet tranchera)
   const brises = statut === 'Fait' && n.boss ? ['semaine', 'mois'].filter(t => { const b = n.boss[t], c = coupActif(b); return c && c.capacite !== 'bouclier' && briseCoup(n, b, q); }) : [];
@@ -9701,7 +9710,7 @@ function predire(s, nom, statut) {
     if (!b || b.statut !== 'En cours') return;
     const rip = Math.round(b.pvMax * (t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine));
     let d = 0;
-    if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe);
+    if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe, res.kxp);
     if (brises.includes(t) && b.coupDuJour) { b.coupDuJour.brise = true; b.coupDuJour.breche = true; (res.brise = res.brise || []).push(b.coupDuJour.nom); }
     if (statut === 'Raté' && coupActif(b) && (b.coupDuJour.capacite === 'vol' || b.coupDuJour.capacite === 'hurlement')) res.subi = b.coupDuJour;
     if (d > 0 && b.sbire && !b.sbire.vaincu) { // le sbire prend les coups d'abord
@@ -9770,7 +9779,7 @@ function agir(nom, statut) {
     if (pred.coups && pred.coups.length) setTimeout(() => flotter(`⚔ −${pred.coups[0].d} PV au boss`, '#ff8b7a', nom, true), 450);
     setTimeout(() => frapperBoss(pred.coups && pred.coups.length && pred.coups[0].d > 0 ? 'hit' : statut === 'Raté' ? 'riposte' : ''), 60);
     (pred.victoires || []).slice().sort(ordreVictoire).forEach((b, i) => setTimeout(() => bossVaincu(b), 700 + i * 300));
-    if (pred.brise) setTimeout(() => { effetCoup('eclat'); toast('✨ Contré : ' + pred.brise.join(' et ') + ' ! Brèche : +25 % de dégâts aujourd\'hui'); }, 900);
+    if (pred.brise) setTimeout(() => { effetCoup('eclat'); toast('✨ Contré : ' + pred.brise.join(' et ') + ' ! Brèche : ' + txtBreche() + ' de dégâts aujourd\'hui'); }, 900);
     if (pred.sbireAbattu) setTimeout(() => toast('👹 Sbire abattu ! +20 XP chacun'), 1300);
     if (pred.subi) setTimeout(() => { effetCoup('subi'); toast(pred.subi.capacite === 'vol' ? '🃏 Le boss te vole ton joker !' : '📢 Le boss hurle : sa riposte compte double'); }, 900);
     if (pred.monte) { // montée de niveau fêtée tout de suite, sans attendre la réponse du Sheet
@@ -9820,7 +9829,7 @@ function agir(nom, statut) {
       return;
     }
     retirerEnVol(item.id);
-    { const m = e && e.message ? e.message : String(e); if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
+    { const m = e && e.message ? e.message : String(e); if (/^Déjà faite/.test(m)) toast('Déjà validée ce jour-là ✔ : une quête compte une seule fois par jour', 'info'); else if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
     // On revient à la vérité du Sheet
     return api('getState').then(s => { if (envoisEnCours === 0) { state = avecAttente(s); confirme = null; } else confirme = s; render(); })
       .catch(() => { if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; render(); } });
