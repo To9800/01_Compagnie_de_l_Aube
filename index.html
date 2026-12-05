@@ -8074,8 +8074,8 @@ function carteEvenement(s, lignes) {
 /* Plafond des bonus (Théo, 04/12 : « tous les bonus confondus, entre 1 et 1,2 max ») : à partir du 07/12, comme le moteur (Boss.js PLAFOND_) :
  * bonus (> 1) multipliés puis plafonnés à ×1,2, malus (< 1) gardés ; capacités ×1,2 ; d20 ×1,05 / ×1,15 / 20 naturel ×1,2. */
 const PLAFOND_DEPUIS = '2026-12-07', PLAFOND_MAX = 1.2;
-const txtBreche = () => plafActif(state) ? 'jusqu\'à +20 %' : '+25 %'; // 07/12 : la Brèche entre dans le plafond ×1,2
-const plafActif = s => String((s && s.today) || isoLocal()) >= PLAFOND_DEPUIS;
+function txtBreche() { return plafActif(typeof state !== 'undefined' ? state : null) ? 'jusqu\'à +20 %' : '+25 %'; } // 07/12 : la Brèche entre dans le plafond ×1,2 (fonction : appelée avant cette ligne au chargement)
+function plafActif(s) { return String((s && s.today) || isoLocal()) >= '2026-12-07'; } // = PLAFOND_DEPUIS (fonction : utilisable dès le chargement)
 function capXp(s, facteurs) {
   if (!plafActif(s)) return facteurs.reduce((a, x) => a * (Number(x) || 1), 1);
   let b = 1, m = 1; facteurs.forEach(x => { x = Number(x) || 1; if (x > 1) b *= x; else m *= x; });
