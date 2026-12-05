@@ -5529,7 +5529,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         'Un coffre qui n\'a plus rien pour toi donne des <b>éclats</b> : ' + (avant ? '10, 25, 60 ou 150 (le double dès le 1er décembre)' : '<b>20</b>, <b>50</b>, <b>120</b> ou <b>300</b>') + ' selon sa rareté. Les paliers 6, 11 et 13 en donnent 60.',
         'Touche ton compteur <b>✦</b> : le marchand te vend l\'objet de ton choix. Seul le <b>boss du mois</b> donne <b>sa panoplie</b> (cape, couronne, puis aura).']; } },
   { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et coffre</small></div></div></div>`,
-    get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 1000) / 10).replace('.', ',') : d; // décisions de Théo du 01/12 (moteur 6.401 : V4-A, filet)
+    get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 10000) / 100).replace('.', ',') : d; // décisions de Théo du 01/12 (moteur 6.401 : V4-A, filet)
       return [`Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b> ; chaque raté le soigne un peu (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie pour celui de la semaine, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
@@ -8195,7 +8195,7 @@ function effetCoup(type) {
 }
 /** Soin du boss par raté, en % : boss.riposteParRate (moteur 6.40) en priorité, sinon l'ancien réglage du Sheet */
 function ripPct(s) { const B = (s && s.boss) || {}, b = B.semaine || B.mois || {}, R = B.regles || {};
-  const v = Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : Number(R.ripSemaine) || 0; return String(Math.round(v * 1000) / 10).replace('.', ','); }
+  const v = Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : Number(R.ripSemaine) || 0; return String(Math.round(v * 10000) / 100).replace('.', ','); } // 0,5 % / 0,13 % dès le 07/12
 function regleBoss(s) {
   const R = (s.boss && s.boss.regles) || {};
   const f = x => String(x).replace('.', ',');
@@ -9708,7 +9708,7 @@ function predire(s, nom, statut) {
   if (n.boss && n.boss.regles) ['semaine', 'mois'].forEach(t => {
     const b = n.boss[t];
     if (!b || b.statut !== 'En cours') return;
-    const rip = Math.round(b.pvMax * (t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine));
+    const rip = Math.round(b.pvMax * (Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine)); // taux du jour envoyé par le moteur (÷2 dès le 07/12)
     let d = 0;
     if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe, res.kxp);
     if (brises.includes(t) && b.coupDuJour) { b.coupDuJour.brise = true; b.coupDuJour.breche = true; (res.brise = res.brise || []).push(b.coupDuJour.nom); }
