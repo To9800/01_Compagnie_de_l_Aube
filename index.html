@@ -3852,7 +3852,7 @@ document.addEventListener('click', e => {
  */
 const t_ = id => s => !!((s.titres && s.titres.liste) || []).find(x => x.id === id && x.obtenu);
 /* Flamme de quête (Théo, 05/12) : la 🔥 grandit avec la série de la quête, purement visuel, aucun bonus. 5 paliers : 1-2 braise, 3-6, 7-13, 14-29 (vacille), 30+ (brasier). */
-function flammeQ(h) { const n = Number(h.serie) || 0, st = n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1, rec = n >= 3 && n >= (Number(h.record) || 0); return `<span class="streak fl${st}" style="--fd:-${(String(h.nom || '').length % 7) / 5}s" title="${n} validations d'affilée${rec ? ' · ton record !' : ''}"><i>🔥</i> ${n}</span>`; }
+function flammeQ(h) { const n = Number(h.serie) || 0, st = n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1, rec = n >= 3 && n >= (Number(h.record) || 0); return `<span class="streak fl${st}" style="--fd:-${(String(h.nom || '').length % 7) / 5}s" title="${n} validations d'affilée${rec ? ' · record !' : ''}"><i>🔥</i> ${n}</span>`; }
 const recordMax = s => Number(s.recordJours) || Math.max(0, ...(s.habitudes || []).map(h => Number(h.record) || 0)); // jours de régularité (moteur), validations sinon
 const EMPLACEMENTS = [
   { id: 'familier', nom: 'Familier', aide: 'un petit compagnon à tes pieds' },
@@ -5560,7 +5560,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       'Un <b>point rouge</b> sur l\'Armurerie = un nouvel objet à voir. Ton compagnon d\'armes voit ce que tu portes.'] },
   { t: 'Ton familier', id: 'familier', get s() { return bestiaireFamilier(); },
     p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à 10, 21, 45 et 90 jours. Il ne recule jamais.',
-      'La 🔥 à côté d\'une quête, c\'est sa série : plus elle dure, plus la flamme grandit (à 3, 7, 14 et 30 jours). Elle est juste là pour le plaisir des yeux et ne donne aucun bonus.',
+      'La 🔥 à côté d\'une quête, c\'est sa série : plus elle dure, plus la flamme grandit (à 3, 7, 14 et 30 validations d\'affilée). Elle est juste là pour le plaisir des yeux et ne donne aucun bonus.',
       'Les formes en ombre t\'attendent encore. Chaque saison a son familier.'] },
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
     get p() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
@@ -8977,7 +8977,7 @@ document.addEventListener('toggle', e => { if (e.target.matches && e.target.matc
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓ Fait</span>' : h.jour.rate ? '<span class="chip r">Raté</span>' : h.jour.repos ? '<span class="chip p">Repos</span>' : '<span class="chip n">à faire</span>';
-  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h, true)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · 🔥 ${h.serie}` : ''}</span></div>${droite}</div>`;
+  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h, true)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · ${flammeQ(h)}` : ''}</span></div>${droite}</div>`;
   const auj = c.habitudes.filter(h => !h.enPause && (h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos));
   const sem = c.habitudes.filter(h => !h.enPause);
   const ann = c.annexes.filter(a => a.jour.fait || a.fois);
