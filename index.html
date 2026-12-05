@@ -3277,16 +3277,16 @@ const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
 const CAPACITES_MAGE = [
-  { n: 5, nom: 'Sort préparé', d: 'Une fois par semaine, tu prépares une quête : si tu l\'accomplis, son XP passe à ×1,5.' },
+  { n: 5, nom: 'Sort préparé', d: 'Une fois par semaine, tu prépares une quête : si tu l\'accomplis, son XP passe à ×1,2 (tous les bonus sont plafonnés à ×1,2 depuis le 7 décembre).' },
   { n: 20, nom: 'Restauration arcanique', d: 'Une fois par mois, tu effaces un raté des 7 derniers jours : PV rendus et série intacte.' },
   { n: 50, nom: 'Maîtrise des sorts', d: 'Rythmes Intelligence et Sagesse : +1 jour de tolérance, bonus de série ×1,5.' },
-  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, ta première quête accomplie compte double (XP ×2).' }
+  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, ta première quête accomplie rapporte ×1,2 (plafond des bonus).' }
 ];
 const CAPACITES_VOLEUR = [
-  { n: 5, nom: 'Attaque sournoise', d: 'Une fois par semaine, une quête annexe accomplie rapporte ×2.' },
+  { n: 5, nom: 'Attaque sournoise', d: 'Une fois par semaine, une quête annexe accomplie rapporte ×1,2 (plafond des bonus).' },
   { n: 20, nom: 'Esquive', d: 'Les 2 premiers ratés de chaque mois ne coûtent aucun PV (la série casse quand même).' },
   { n: 50, nom: 'Pas de l\'ombre', d: 'Le 1er raté de chaque mois ne casse pas ta série (les PV sont perdus).' },
-  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, ta première quête accomplie compte double (XP ×2).' }
+  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, ta première quête accomplie rapporte ×1,2 (plafond des bonus).' }
 ];
 
 /* ---------- Classes jouables : dessin, évolutions, passif, capacités ---------- */
@@ -5534,7 +5534,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>En général, 4 chacun par semaine (3 avec l\'express).</small> Chaque annexe compte, contre le boss du mois aussi.',
+        '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>' + (plafActif(s) ? 'En général, 5 chacun par semaine (4 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small> Chaque annexe compte, contre le boss du mois aussi.' + (plafActif(s) ? ' <b>Bonus plafonnés</b> : tous les bonus d\'une quête ensemble (d20, faiblesse, capacités, roublard…) ne dépassent jamais ×1,2, en XP comme en dégâts ; une quête ne se valide qu\'une fois par jour.' : ''),
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (+25 %). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
@@ -6246,7 +6246,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
 
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
-const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ' · <span class="sort">✨ sort préparé : XP ×1,5 à la validation</span>' : '';
+const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP ×${plafActif(state) ? '1,2' : '1,5'} à la validation</span>` : '';
 /* ---------- Annexe express du jour (Théo, 01/12/2026 ; moteur 6.42, dès le lundi 07/12) ----------
  * s.express = { date, carac, nom (« Express de Force »), texte (l'idée du jour), xp, fait, idees, dd } ; absent ou null : rien ne s'affiche.
  * Une petite annexe de 5 minutes : un toucher la valide ; ignorée, elle ne coûte rien (jamais de raté ni de joker) ; soigne +4 PV ;
@@ -6261,7 +6261,7 @@ function expressQ(s) {
 /** XP affichée : la valeur du moteur × les mêmes facteurs que la saisie (d20, événement, malédiction, Épuisé) ; jamais de sort préparé */
 function xpExpress(s, q) {
   const R = s.regles || {}, epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1;
-  return Math.round(q.xp * (R.xpMult || 1) * ((s.d20 && s.d20.mult) || 1) * multEvt(s, q, true) * (maudite(s, q) ? 0.85 : 1) * epuise);
+  return Math.round(q.xp * capXp(s, [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, multEvt(s, q, true), maudite(s, q) ? 0.85 : 1, epuise]));
 }
 function carteExpress(s) {
   const q = expressQ(s); if (!q) return '';
@@ -7466,7 +7466,7 @@ const ddTxt = dd => `${niveauQ(dd)} · ${dd}/25`;
  *  Épuisé (ou à terre) à part, pour pouvoir le dire. */
 function multsXp(s, h) {
   const capa = s.capacites || {}, R = s.regles || {};
-  const autres = (R.xpMult || 1) * ((s.d20 && s.d20.mult) || 1) * (capa.sortPrepare === h.nom ? 1.5 : 1) * multEvt(s, h, false) * (maudite(s, h) ? 0.85 : 1);
+  const autres = capXp(s, [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // plafond ×1,2 (07/12)
   return { autres, epuise: (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1 };
 }
 /** XP de la prochaine réussite d'une quête du jour (« +N XP » sur sa carte) : xpProchaine du moteur (plein, 25 % ou 0, avec sa raison),
@@ -7567,7 +7567,7 @@ function filXp(s, f) {
   const un = p => C.some(p);
   if (un(c => c.armure)) t.push('armure : ' + (C.find(c => c.armure).armure === 0.5 ? 'moitié' : '×' + virT(C.find(c => c.armure).armure)));
   if (un(c => c.faible)) t.push('sa faiblesse : ×' + virT(mage ? (R.faibleMage || 2) : (R.faible || 1.5)));
-  if (un(c => c.resiste)) t.push('sa résistance : ×0,5');
+  if (un(c => c.resiste)) t.push('sa résistance : ×' + virT(R.resiste || 0.5));
   if (un(c => c.lien)) t.push('Lien +' + lien + '&nbsp;%');
   C.forEach(c => { if (c.talent && !t.includes(esc(c.talent))) t.push(esc(c.talent)); });
   const bonus = (String(f.note || '').match(/(Sort préparé|Attaque sournoise) ×[\d,]+/g) || []).map(esc); // la note du Journal dit le multiplicateur gagné
@@ -7621,7 +7621,7 @@ function vueGrimoire(s) {
       + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : ' : ''}au-delà de ton rythme, 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>En général, 4 chacun par semaine (3 avec l\'express).</small>'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>' + (plafActif(s) ? 'En général, 5 chacun par semaine (4 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small>'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
@@ -8071,6 +8071,16 @@ function carteEvenement(s, lignes) {
     <div class="evt-e">${esc(e.effetTexte)} · ${E.actuel ? "jusqu'au " + dateCourte(e.fin) : 'dès le ' + dateCourte(e.debut)}</div>
     ${texte ? plie(texte, 'evt-x', lignes || 1) : ''}</div>`;
 }
+/* Plafond des bonus (Théo, 04/12 : « tous les bonus confondus, entre 1 et 1,2 max ») : à partir du 07/12, comme le moteur (Boss.js PLAFOND_) :
+ * bonus (> 1) multipliés puis plafonnés à ×1,2, malus (< 1) gardés ; capacités ×1,2 ; d20 ×1,05 / ×1,15 / 20 naturel ×1,2. */
+const PLAFOND_DEPUIS = '2026-12-07', PLAFOND_MAX = 1.2;
+const plafActif = s => String((s && s.today) || isoLocal()) >= PLAFOND_DEPUIS;
+function capXp(s, facteurs) {
+  if (!plafActif(s)) return facteurs.reduce((a, x) => a * (Number(x) || 1), 1);
+  let b = 1, m = 1; facteurs.forEach(x => { x = Number(x) || 1; if (x > 1) b *= x; else m *= x; });
+  return Math.min(b, PLAFOND_MAX) * m;
+}
+const multSort = s => plafActif(s) ? 1.2 : 1.5, multCapa2 = s => plafActif(s) ? 1.2 : 2;
 function multEvt(s, q, estAnnexe) {
   const B = beneditionActive(s);
   let mb = 1;
@@ -8328,7 +8338,7 @@ function ouvrirD20() {
       <div class="d20-res" id="d20res">${deja ? resultatD20Html(deja) : ''}</div>
       <button class="btn or plein" id="d20go">${deja ? 'À l\'aventure !' : 'Lancer le dé'}</button>
       ${deja ? '' : '<button class="d20-later" id="d20later">Plus tard</button>'}
-      <details class="d20-table"><summary>Comment ça marche</summary>Un jet par jour, plus ton bonus de caractéristique (comme en D&D : 8-9 → −1, 10-11 → +0, 12-13 → +1, 14-15 → +2…), plus Esprit vif (Intelligence 12 / 15 / 18 : +1 / 2 / 3) ou Distrait (Intelligence 8 : −1) ; bonus total plafonné à +5. Le résultat multiplie l'XP de toutes tes quêtes du jour.<br>1 naturel : échec critique ×0,8 · 2-9 : ×1 · 10-17 : ×1,1<br>18 et plus : ×1,25 · 20 naturel : coup critique ×1,5</details>
+      <details class="d20-table"><summary>Comment ça marche</summary>Un jet par jour, plus ton bonus de caractéristique (comme en D&D : 8-9 → −1, 10-11 → +0, 12-13 → +1, 14-15 → +2…), plus Esprit vif (Intelligence 12 / 15 / 18 : +1 / 2 / 3) ou Distrait (Intelligence 8 : −1) ; bonus total plafonné à +5. Le résultat multiplie l'XP de toutes tes quêtes du jour.<br>1 naturel : échec critique ×0,8 · 2-9 : ×1 · 10-17 : ×${plafActif(state) ? '1,05' : '1,1'}<br>18 et plus : ×${plafActif(state) ? '1,15' : '1,25'} · 20 naturel : coup critique ×${plafActif(state) ? '1,2' : '1,5'}${plafActif(state) ? '<br>Tous les bonus d\'une quête ensemble ne dépassent jamais ×1,2.' : ''}</details>
     </div>`;
   ov.classList.add('on');
 }
@@ -8348,10 +8358,11 @@ function d20Local(s, d1, d2) {
   const E = s.evenement && s.evenement.actuel, B = beneditionActive(s);
   const avantage = !!((E && E.effet && E.effet.type === 'avantage') || (B && B.type === 'avantage'));
   const de = avantage ? Math.max(d1, d2) : d1, total = de + mod;
-  const r = de === 20 ? { mult: 1.5, titre: 'COUP CRITIQUE !', texte: 'Les dieux sont avec toi : XP ×1,5 sur toutes tes quêtes du jour.' }
+  const pl = String((typeof state !== 'undefined' && state && state.today) || (typeof isoLocal === 'function' ? isoLocal() : '')) >= '2026-12-07'; // plafond des bonus (07/12, PLAFOND_DEPUIS) : même table que le moteur (resultatD20_)
+  const r = de === 20 ? { mult: pl ? 1.2 : 1.5, titre: 'COUP CRITIQUE !', texte: `Les dieux sont avec toi : XP ×${pl ? '1,2' : '1,5'} sur toutes tes quêtes du jour.` }
     : de === 1 ? { mult: 0.8, titre: 'Échec critique…', texte: 'XP ×0,8 aujourd\'hui : le destin rit, à toi de lui prouver qu\'il a tort.' }
-    : total >= 18 ? { mult: 1.25, titre: 'Inspiration héroïque', texte: 'XP ×1,25 sur toutes tes quêtes du jour.' }
-    : total >= 10 ? { mult: 1.1, titre: 'Bon présage', texte: 'XP ×1,1 sur toutes tes quêtes du jour.' }
+    : total >= 18 ? { mult: pl ? 1.15 : 1.25, titre: 'Inspiration héroïque', texte: `XP ×${pl ? '1,15' : '1,25'} sur toutes tes quêtes du jour.` }
+    : total >= 10 ? { mult: pl ? 1.05 : 1.1, titre: 'Bon présage', texte: `XP ×${pl ? '1,05' : '1,1'} sur toutes tes quêtes du jour.` }
     : { mult: 1, titre: 'Journée ordinaire', texte: 'Ni bonus ni malus : aujourd\'hui, c\'est toi qui fais la différence.' };
   return Object.assign({ de, mod, talent: mod - modCarac, carac, total, avantage: avantage ? [d1, d2] : null }, r);
 }
@@ -9643,10 +9654,10 @@ function predire(s, nom, statut) {
   const capa = n.capacites || {};
   const gain = rang => {
     const epuise = n.arc || n.pv < n.seuilEpuise;
-    const sort = capa.sortPrepare === nom && !estEx ? 1.5 : 1;
-    const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? 2 : 1;
+    const sort = capa.sortPrepare === nom && !estEx ? multSort(n) : 1;
+    const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? multCapa2(n) : 1;
     const mq = !estAnnexe && mqDe(n, nom), base = mq && mq.xpProchaine != null ? Number(mq.xpProchaine) : Number(q.xp) || 0; // moteur 6.41 : XP de la prochaine réussite (plein, 25 % ou 0)
-    return Math.round(base * R.rend[Math.min(rang, 2)] * (epuise ? n.malus : 1) * (R.xpMult || 1) * ((n.d20 && n.d20.mult) || 1) * sort * sournoise * multEvt(n, q, estAnnexe) * (maudite(n, q) ? 0.85 : 1));
+    return Math.round(base * R.rend[Math.min(rang, 2)] * capXp(n, [epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, sort, sournoise, multEvt(n, q, estAnnexe), maudite(n, q) ? 0.85 : 1]));
   };
   // Coups spéciaux que cette quête brise (le Bouclier demande une quête de chacun : le Sheet tranchera)
   const brises = statut === 'Fait' && n.boss ? ['semaine', 'mois'].filter(t => { const b = n.boss[t], c = coupActif(b); return c && c.capacite !== 'bouclier' && briseCoup(n, b, q); }) : [];
@@ -9737,6 +9748,9 @@ function agir(nom, statut) {
   const annexe = state.annexes.find(x => x.nom === nom), qx = expressQ(state);
   if (statut === 'Fait' && qx && qx.nom === nom && qx.jour.fait) { toast('⏱️ L\'express du jour est déjà accomplie ✔', 'info'); return; }
   if (statut === 'Fait' && annexe && !annexe.repetable && annexe.jour.fait > 0) { toast('Quête unique : déjà accomplie ✔'); return; }
+  // Doublons interdits (Théo, 04/12) : une quête se valide une seule fois par jour (le moteur refuse aussi)
+  const habD = state.habitudes.find(x => x.nom === nom);
+  if (statut === 'Fait' && ((habD && habD.jour && habD.jour.fait > 0) || (annexe && annexe.jour && annexe.jour.fait > 0))) { toast('Déjà validée aujourd\'hui ✔ : une quête compte une seule fois par jour', 'info'); return; }
   if (!confirme) confirme = state;
   const avantSaisie = state;
   const pred = predire(state, nom, statut);
@@ -9984,7 +9998,7 @@ function actionProfil(b) {
   if (a === 'cle-mod') { cleRefusee = true; ecranCle('Entre ta clé (elle remplace celle de ce téléphone).'); return; }
   if (a === 'sort') {
     const q = document.getElementById('sortQ').value;
-    regler('preparerSort', q).then(ok => ok && toast(`✨ Sort préparé sur « ${q} » : accomplis-la cette semaine pour ×1,5`));
+    regler('preparerSort', q).then(ok => ok && toast(`✨ Sort préparé sur « ${q} » : accomplis-la cette semaine pour ×${plafActif(state) ? '1,2' : '1,5'}`));
     return;
   }
   if (a === 'restaurer') {
