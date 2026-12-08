@@ -263,6 +263,14 @@ window.demo = (() => {
       nouvellesRegles: true, stade: 1, nomStade: 'La Procrastination', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null, coupDemain: null,
       capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }], armure: null, regulateur: null, riposteParRate: 0.00125, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 },
       projection: { pvReste: 9800, jourChute: null, pvFin: 1300, annexesPour: { fin: 2 }, annexesAvecExpress: null, heros: 2, base: 'mixte', fiable: n.getDate() >= 8, gardeFou: false } };
+    // à trois (08/12) : qui est dans chaque combat (comme le moteur 6.56) ; en janvier, les trois frappent (l'avocat : la barre à trois couleurs doit être contrôlée)
+    if (location.hash === '#trois' || location.hash === '#troisjanvier') {
+      const tous = ['Theron Corvane', 'Kael', 'Lyra'], tiers = tous.filter(h => h !== moi && h !== lui)[0];
+      if (location.hash === '#troisjanvier') {
+        [semaine, mois].forEach(b => { b.combattants = tous.slice(); b.degats[tiers] = b.type === 'mois' ? 1200 : 640; });
+        semaine.coups.unshift({ date: auj, heros: tiers, quete: 'Gammes', type: 'coup', valeur: 140, faible: false, resiste: false, lien: true });
+      } else [semaine, mois].forEach(b => { b.combattants = ['Theron Corvane', 'Kael']; });
+    }
     return { semaine, mois };
   };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;

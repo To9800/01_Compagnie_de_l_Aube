@@ -3431,7 +3431,7 @@ const CLASSES = {
     passif: () => 'Passif Opportuniste : quêtes annexes +10&nbsp;%' },
   // Apprentie (08/12) : héroïne arrivée en cours de route, en attendant sa vraie classe (créée avec elle) : une seule tenue, aucun pouvoir
   'Apprentie': { paliers: [{ n: 1, titre: "l'Apprentie", desc: 'Tunique de voyage, écharpe mauve, la lanterne de l\'Aube.' }], dessin: (st, id, look) => apprentie(st, id, look), capacites: [],
-    passif: () => 'Apprentie : tes pouvoirs s\'éveilleront avec ta classe' }
+    passif: () => 'Apprentie : la lanterne de l\'Aube t\'accompagne' }
 };
 /** Classe du héros affiché (tolérant : « Voleur », « Assassin », « Roublard » → voleur assassin). */
 function classeDe(s) {
@@ -6492,7 +6492,9 @@ document.addEventListener('click', e => {
 const etoiles = r => '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r));
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
 const estMage = s => /magicien/i.test(String(((s || state).classe || {}).nom || ''));
-function couleurHeros(nom, s) { return nom === s.heros ? 'var(--moi)' : 'var(--allie)'; }
+/** À trois ou plus (avocat, 08/12) : chacun dans la couleur de sa classe, soi compris (comme l'arène) ; à deux : moi / allié comme avant. */
+const couleurClasseDe = (nom, s) => { if (nom === s.heros) return couleurClasse((s.classe || {}).nom); const x = (s.compagnons || []).find(h => h.nom === nom); return couleurClasse(x && (x.classe && x.classe.nom ? x.classe.nom : x.classe)); };
+function couleurHeros(nom, s) { return (s.compagnons || []).length > 1 ? couleurClasseDe(nom, s) : nom === s.heros ? 'var(--moi)' : 'var(--allie)'; }
 /* ===== Cartes de boss : outils communs aux options A et B (maquette de l'Enlumineur, 19/11/2026) ===== */
 const nbF = n => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/ /g, ' ');
 /** Les chiffres d'un boss, prêts à afficher. Jamais PV > PV max, même si le moteur renvoie un PV trop haut. */
@@ -6543,8 +6545,8 @@ function barreCoups(c, s) {
   s = s || state || {};
   // À trois ou plus, ou apprentie (08/12) : une part par héros, dans la couleur de sa classe (comme l'arène) ; à deux, la barre d'avant
   if ((c.autres || []).length > 1 || estApprentie(s)) {
-    const cls = n => { const x = (s.compagnons || []).find(h => h.nom === n); return couleurClasse(x && (x.classe && x.classe.nom ? x.classe.nom : x.classe)); };
-    const parts = (estApprentie(s) && !c.dMoi ? [] : [{ nom: s.heros, d: c.dMoi, coul: 'var(--moi)', toi: true }]).concat((c.autres || []).map(a => Object.assign({ coul: cls(a.nom) }, a)));
+    const cls = n => couleurClasseDe(n, s);
+    const parts = (estApprentie(s) && !c.dMoi ? [] : [{ nom: s.heros, d: c.dMoi, coul: cls(s.heros), toi: true }]).concat((c.autres || []).map(a => Object.assign({ coul: cls(a.nom) }, a)));
     const tot = parts.reduce((t, p) => t + p.d, 0) || 1;
     return `<div class="bk-split" aria-hidden="true">${parts.map(p => `<i style="width:${p.d / tot * 100}%;background:${p.coul}"></i>`).join('')}</div>
     <div class="bk-leg n">${parts.map(p => `<span><i style="background:${p.coul}"></i>${p.toi ? 'Toi' : esc(nomCompagnon(p.nom))} <b>${nbF(p.d)}</b></span>`).join('')}</div>`;
@@ -7459,7 +7461,7 @@ function vueSaga(s) {
   }).join('');
   const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti)), nV = autresVotants(s).length;
   const aVote = autres.length ? ' · ' + esc(prenomsEt(autres)) + (autres.length > 1 ? ' ont voté' : ' a voté') : '';
-  const regle = estApprentie(s) ? `Tu voteras dès le 1er janvier : jusque-là, ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} choisissent.`
+  const regle = estApprentie(s) ? `Tu voteras dès le lundi 4 janvier : jusque-là, ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} choisissent.`
     : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : 'Votez tous les deux le même choix, sinon le Maître du Jeu tranche mercredi.';
   return `<div class="saga" id="ancre-saga"><div class="saga-t">📜 Chapitre ${m.numero} · ${esc(titreChapitre(m))}</div>
     ${plie(m.texte, 'saga-x')}
@@ -8965,7 +8967,7 @@ function render() {
       <div class="hero-perso" data-vitrine="1" role="button" aria-label="Voir ton personnage en grand"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">⤢ Vitrine</span></div>
       <div>
         <div class="classe">${esc(cl.nom || 'Magicien')}</div>
-        <div class="classe-sub" style="color:var(--gold)">Veilleur de l'Aube</div>
+        <div class="classe-sub" style="color:var(--gold)">${CL === CLASSES.Apprentie ? 'Apprentie de l\'Aube' : 'Veilleur de l\'Aube'}</div>
         <div class="classe-sub">${esc(CL.paliers[pal].desc)}</div>
         <div class="classe-sub">★ ${esc(cl.fav1)} et ${esc(cl.fav2)}&nbsp;: +${pctBonus}&nbsp;%&nbsp;d'XP<br>${CL.passif(cl)}</div>
         ${prochain ? `<div class="next-evo">${avatar(pal + 1, 'n', s)}<div>Prochaine évolution<br><b>Niveau ${prochain.n}</b> · ${String(prochain.titre).replace(' ', '\u00a0')}</div></div>`
@@ -9813,6 +9815,10 @@ const prenomsEt = l => { const p = l.map(c => nomCompagnon(c)); return p.length 
 const horsDuCombat = (s, b) => !!b && (Array.isArray(b.combattants) ? b.combattants.indexOf(s.heros) < 0 : estApprentie(s));
 let apprentieCompris = false; const apprentieVue = () => { if (apprentieCompris) return true; try { return !!localStorage.getItem('apprentieCompris|' + herosActif); } catch (e) { return false; } };
 function carteApprentie(s, ou) {
+  if (ou === 'camp' && !estApprentie(s)) { // du 01 au 03/01 (avocat, 08/12) : pacte et vote de la semaine commencée en décembre, sans elle
+    const B = s.boss || {}; if (!(B.semaine && B.semaine.statut === 'En cours' && horsDuCombat(s, B.semaine))) return '';
+    return `<div class="apprentie-c petit"><b>🏮 Cette semaine a commencé en décembre, sans toi.</b> Son pacte et son vote se décident entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} ; les tiens commencent le lundi ${dateCourte(isoPlus(B.semaine.fin, 1))}.</div>`;
+  }
   if (ou === 'combat' && !estApprentie(s)) { // du 01 au 03/01 : le boss de la semaine a commencé en décembre, sans elle
     const B = s.boss || {}, hs = B.semaine && B.semaine.statut === 'En cours' && horsDuCombat(s, B.semaine), hm = B.mois && B.mois.statut === 'En cours' && horsDuCombat(s, B.mois);
     if (!hs && !hm) return '';
