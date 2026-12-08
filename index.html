@@ -2626,7 +2626,7 @@ body.calme .cfu *, body.calme .cfu *::after { animation: none !important; transi
 .clt-b { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; margin-top: 2px; } .clt-b > i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--gold)); }
 .clt-x { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; } .clt-x b { font-size: 15px; color: var(--text); } .clt-t b { color: var(--c, var(--text)); } .clt-l.moi { background: color-mix(in srgb, var(--c) 7%, transparent); border-radius: 10px; }
 .clt-l.premier .clt-av { width: 48px; height: 48px; border: 2px solid var(--gold); box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 40%, transparent); } .clt-l.res .clt-x b { color: var(--muted); }
-.clt-l.res { opacity: .8; } .clt-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; text-align: center; }
+.clt-l.res .clt-av, .clt-l.res .clt-b { opacity: .8; }
 .cfa-col { display: grid; gap: 3px; justify-items: stretch; text-align: center; min-width: 0; }
 .cfa-col .dl-noms { margin-top: 3px; } .cfa-cl { color: var(--muted); font-size: 10.5px; line-height: 1.2; }
 .cfa-col .cfu-q { justify-content: center; }
@@ -9152,24 +9152,23 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
 }
 /* ===== Classement de la semaine à 3 et plus (Théo, 08/12 : « notre versus… pour voir les comparaisons d'XP, pour pas que ça soit écrasé ») =====
  * Sous le duel, sans le changer. Une héroïne en réserve y figure à 0 XP, « hors classement » : pur affichage, aucun calcul (boss, pacte…) ne la voit. */
-function vueClassement(s, tous, reserve) {
+function vueClassement(s, tous, reserve, sansCouronne) { // sansCouronne : bilan du lundi au mercredi en haut, ni médaille ni couronne (décision de Théo)
   if (tous.length + reserve.length < 3) return '';
-  const B = (s.boss || {}).semaine, bossOk = B && B.statut !== 'À venir', dg = n => Math.round(Number(((B || {}).degats || {})[n]) || 0);
   const tri = tous.slice().sort((x, y) => (Number(y.xpSemaine) || 0) - (Number(x.xpSemaine) || 0));
   const max = Math.max(1, ...tri.map(c => Number(c.xpSemaine) || 0));
   const medaille = ['🥇', '🥈', '🥉'];
   const dessin = (c, id) => { const cl = classeDe({ classe: { nom: c.classe } }); return orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), c.moi ? ornAvecSerie(s) : ornCompagnon(c), id); };
   const ligne = (c, i) => { const xp = Number(c.xpSemaine) || 0, coul = couleurClasse(c.classe);
-    return `<div class="clt-l ${c.moi ? 'moi' : ''} ${i === 0 && xp ? 'premier' : ''}" style="--c:${coul}"><span class="clt-r">${xp ? medaille[i] || (i + 1) : ''}</span>
+    return `<div class="clt-l ${c.moi ? 'moi' : ''} ${i === 0 && xp && !sansCouronne ? 'premier' : ''}" style="--c:${coul}"><span class="clt-r">${!xp ? '' : sansCouronne ? i + 1 : medaille[i] || (i + 1)}</span>
       <span class="clt-av">${dessin(c, 'clt' + i)}</span>
-      <span class="clt-t"><b>${esc(c.moi ? (String(c.nom || '').split(' ')[0] || 'Toi') : nomCompagnon(c))}</b><small>niv.&nbsp;${c.niveau || 1} · ${Number(c.faitsAujourdhui) || 0}&nbsp;quête${(Number(c.faitsAujourdhui) || 0) > 1 ? 's' : ''}&nbsp;auj.${bossOk ? ' · ' + nbFr(dg(c.nom)) + '&nbsp;dégâts' : ''}</small>
+      <span class="clt-t"><b>${esc(c.moi ? (String(c.nom || '').split(' ')[0] || 'Toi') : nomCompagnon(c))}</b><small>niv.&nbsp;${c.niveau || 1}</small>
         <i class="clt-b"><i style="width:${xp / max * 100}%"></i></i></span>
       <span class="clt-x"><b>${nbFr(xp)}</b> XP</span></div>`; };
   const ligneRes = r => `<div class="clt-l res"><span class="clt-r"></span><span class="clt-av">${SIL_RESERVE}</span>
-      <span class="clt-t"><b>${esc(r.nom)}</b><small>en réserve · ${r.creation && r.creation.etat === 'pret' ? 'personnage prêt' : 'arrive bientôt'} · hors classement</small><i class="clt-b"><i style="width:0"></i></i></span>
+      <span class="clt-t"><b>${esc(r.nom)}</b><small>en réserve · hors&nbsp;classement</small><i class="clt-b"><i style="width:0"></i></i></span>
       <span class="clt-x"><b>0</b> XP</span></div>`;
   return `<div class="card clt"><div class="clt-h">🏆 Classement de la semaine</div>${tri.map(ligne).join('')}${reserve.map(ligneRes).join('')}
-    ${reserve.length ? '<p class="clt-note">Une héroïne en réserve n\'entre dans aucun calcul : ni boss, ni pacte, ni XP de la Compagnie.</p>' : ''}</div>`;
+</div>`;
 }
 /* ===== Feuille « Ton titre » ouverte depuis la plaque (Enlumineur, 19/11/2026) : réutilise choisirTitre (data-titre) et reglerDevise (data-pr="devise") ===== */
 function ouvrirFeuilleTitre() {
@@ -9222,7 +9221,7 @@ function vueCompagnie(s, faits, total) {
     ${haut}
     ${autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${autres.length > 1 ? `<div class="list">${autres.slice(1).map(carte).join('')}</div>` : ''}
-    ${vueClassement(s, tous, s.reserveHeros || [])}
+    ${vueClassement(s, tous, s.reserveHeros || [], !!haut)}
     ${(s.reserveHeros || []).length ? `<div class="list" style="margin-top:10px">${s.reserveHeros.map(carteReserve).join('')}</div>` : ''}
     ${vueCamp(s)}
 `;
