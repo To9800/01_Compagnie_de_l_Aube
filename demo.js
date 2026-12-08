@@ -36,6 +36,7 @@ window.demo = (() => {
   let d20Demo = null, sortDemo = '', restauDemo = false;
   const rbDemo = () => location.hash === '#voleur' || herosActif === 'Kael';
   function capaDemo() {
+    if (estLyra()) return { niveau: 2, roublard: false, sortPrepare: '', restaurables: [], liste: [] }; // apprentie : pas encore de pouvoirs
     const rb = rbDemo();
     return { niveau: 12, roublard: rb, sortPrepare: rb ? '' : sortDemo,
       restaurables: [],
@@ -48,20 +49,24 @@ window.demo = (() => {
   // Camp et Saga (duo seulement, même forme que le moteur : camp_ et mjPublic_) : le script de publication contrôle ainsi
   // les rappels en haut de Quêtes (pacte à proposer, chapitre à voter) et l'onglet Compagnie (24/11)
   let pacteDemo = null, voteDemo = null;
-  const duo = () => location.hash === '#duo';
-  const moiDemo = () => herosActif === 'Kael' ? 'Kael' : 'Theron Corvane', autreDemo = () => moiDemo() === 'Kael' ? 'Theron Corvane' : 'Kael';
+  // #trois (08/12) : la Compagnie à trois, la 3e héroïne (Lyra) APPRENTIE jusqu'au 31/12 (comme le moteur : hors camp, pacte, votes, boss)
+  // #troisjanvier : la même Compagnie après le 01/01, Lyra n'est plus apprentie (Lien d'armes, votes, pacte et boss à trois)
+  const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || trois(), enRodage = () => location.hash === '#trois',
+    lyraMoi = () => trois() && herosActif === 'Lyra', estLyra = () => enRodage() && herosActif === 'Lyra';
+  const LYRA = { nom: 'Lyra', classe: 'Apprentie', get apprenti() { return enRodage(); }, look: '', niveau: 2, titre: "l'Apprentie", palierSaison: 0, pv: 92, faitsAujourdhui: 1, quetesDuJour: 2, xpSemaine: 310 };
+  const moiDemo = () => lyraMoi() ? 'Lyra' : herosActif === 'Kael' ? 'Kael' : 'Theron Corvane', autreDemo = () => moiDemo() === 'Kael' ? 'Theron Corvane' : 'Kael';
   const MODELES_PACTE = [{ id: 'zero_rate', texte: 'Zéro raté dans toute la Compagnie cette semaine' }, { id: 'chaque_jour', texte: 'Chacun valide au moins une quête chaque jour (vacances exceptées)' },
     { id: 'annexes', texte: 'Au moins 3 quêtes annexes chacun' }, { id: 'boss', texte: 'Abattre le boss de la semaine avant dimanche soir' }];
-  const campDemo = () => !duo() ? null : { aujourdhui: [{ nom: moiDemo(), faits: 1, moi: true }, { nom: autreDemo(), faits: 0, moi: false }], ensemble: 1,
+  const campDemo = () => !duo() ? null : { aujourdhui: estLyra() ? [{ nom: 'Theron Corvane', faits: 1, moi: false }, { nom: 'Kael', faits: 0, moi: false }] : [{ nom: moiDemo(), faits: 1, moi: true }, { nom: autreDemo(), faits: 0, moi: false }].concat(trois() && !enRodage() && !lyraMoi() ? [{ nom: 'Lyra', faits: 2, moi: false }] : lyraMoi() ? [{ nom: 'Theron Corvane', faits: 2, moi: false }] : []), ensemble: 1,
     fil: [{ date: lundi, texte: '🔥 ' + autreDemo().split(' ')[0] + ' : série 7 jours sur « Lecture »' }], pacte: pacteDemo, pactePrecedent: null, modeles: MODELES_PACTE, lundi, encourage: false,
     messages: ['Courage, on lâche rien ! ⚔️', 'Bien joué aujourd\'hui ! 👏', 'Le boss tremble, continue ! 🐉', 'Fier de toi, compagnon. 🌅'],
-    recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: moiDemo(), xp: 1240, faits: 12 }, { nom: autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
+    recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: estLyra() ? 'Theron Corvane' : moiDemo(), xp: 1240, faits: 12 }, { nom: estLyra() ? 'Kael' : autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
   // Bilan de la Compagnie du lundi (moteur 6.44, même forme que bilanDeuxEtat_) : en haut de l'onglet jusqu'au mercredi (dans l'aperçu : toute la semaine)
   function bilanDemo() { const l = ilYa((now.getDay() + 6) % 7 + 7);
     return { lundi: l, dimanche: ilYa((now.getDay() + 6) % 7 + 1), jusqua: ilYa(-7), note: 78, cas: 3, mot: 'Le boss est tombé. Chacun a porté sa part : on recommence cette semaine.', // boss vaincu, note < 85 % : cas « vaincu » (comme le moteur)
       lignes: ['Pacte tenu : +150 XP chacun'],
-      heros: [{ nom: moiDemo(), moi: true, prevues: 15, faites: 12, pct: 80, annexes: 4, express: 3, coups: 2140, series: { n: 1, xp: 50 }, repos: false },
-        { nom: autreDemo(), moi: false, prevues: 25, faites: 19, pct: 76, annexes: 3, express: 0, coups: 1860, series: { n: 0, xp: 0 }, repos: false }],
+      heros: [{ nom: lyraMoi() ? 'Theron Corvane' : moiDemo(), moi: !lyraMoi(), prevues: 15, faites: 12, pct: 80, annexes: 4, express: 3, coups: 2140, series: { n: 1, xp: 50 }, repos: false },
+        { nom: lyraMoi() ? 'Kael' : autreDemo(), moi: false, prevues: 25, faites: 19, pct: 76, annexes: 3, express: 0, coups: 1860, series: { n: 0, xp: 0 }, repos: false }].concat(trois() && !enRodage() ? [{ nom: 'Lyra', moi: lyraMoi(), prevues: 10, faites: 8, pct: 80, annexes: 2, express: 4, coups: 940, series: { n: 0, xp: 0 }, repos: false }] : []),
       commun: { faites: 31, prevues: 40, pct: 78, lien: 6, lienSur: 7, boss: { nom: 'La Liche du Scroll', vaincu: true, pv: 0, pvMax: 3200, justesse: false }, pacte: { texte: 'Au moins 3 quêtes annexes chacun', tenu: true, xp: 150 }, xpEnsemble: 5230 } }; }
   const mjDemo = () => !duo() ? { lundi, pret: false } : { lundi, pret: true, numero: 4, titre: 'Le gué des brumes',
     texte: 'La Compagnie atteint un gué noyé de brume. Une voix propose un passage sûr, contre une promesse. Il faut choisir avant la nuit.',
@@ -90,12 +95,18 @@ window.demo = (() => {
         : h.derniere === 'Jamais' || ecartJours(h.derniere, today) >= h.tousLes);
     });
     regDemo.vacances.forEach(v => { v.enCours = v.debut <= today && (!v.fin || today <= v.fin); });
-    const classeD = location.hash === '#voleur' || herosActif === 'Kael' ? { nom: 'Roublard assassin', fav1: 'Volonté', fav2: 'Charisme', bonus: 1.1 }
+    const classeD = lyraMoi() ? { nom: 'Apprentie', fav1: 'Charisme', fav2: 'Sagesse', bonus: 1.1 } : location.hash === '#voleur' || herosActif === 'Kael' ? { nom: 'Roublard assassin', fav1: 'Volonté', fav2: 'Charisme', bonus: 1.1 }
       : { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
     const statsD = scoresDemo(classeD), talD = talentsDemo(statsD), tD = c => talentDe({ talents: talD }, c);
     const malusD = tD('Endurance').talent ? TALENTS_APP.Endurance.valeurs[tD('Endurance').talent - 1] : tD('Endurance').defaut ? 0.8 : 0.85;
     const penD = tD('Volonté').talent ? Math.floor(10 * (10 - tD('Volonté').talent) / 10) : tD('Volonté').defaut ? 11 : 10;
-    return { today, heros: location.hash === '#duo' ? (herosActif || 'Theron Corvane') : 'Ton nom de héros', titre, niveau: niv, xpTotale: xp, xpSuivant: Math.round(haut - xp),
+    return { today, heros: duo() ? (moiDemo()) : 'Ton nom de héros', apprenti: estLyra() ? { jusqua: '2026-12-31', arrivee: ilYa(2) } : null,
+      // Lien d'armes (comme le moteur) : rien pour l'apprentie ; à trois en janvier, Lyra n'a pas encore combattu (manque = qui on attend)
+      lienArmes: !duo() || estLyra() ? null : location.hash === '#troisjanvier'
+        ? (lyraMoi() ? { actif: false, moi: false, compagnon: true, joursSemaine: 2, bonus: 0.05, vacances: { moi: false, compagnon: false }, manque: [] }
+          : { actif: false, moi: true, compagnon: false, joursSemaine: 2, bonus: 0.05, vacances: { moi: false, compagnon: false }, manque: ['Lyra'] })
+        : { actif: true, moi: true, compagnon: true, joursSemaine: 4, bonus: 0.05, vacances: { moi: false, compagnon: false } },
+      titre, niveau: niv, xpTotale: xp, xpSuivant: Math.round(haut - xp),
       progression: Math.max(0, Math.min(1, (xp - bas) / (haut - bas))), pv, pvMax: 100,
       etat: pv <= 0 ? 'À terre' : pv >= 40 ? 'En forme' : 'Épuisé (XP ×' + String(malusD).replace('.', ',') + ')', xpParPoint: seuil,
       stats: statsD, talents: talD, encouragement: encouragementApp({ talents: talD }), malusSansTalent: 0.85,
@@ -107,10 +118,10 @@ window.demo = (() => {
       regles: { rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
       classe: classeD,
       look: herosActif === 'Kael' ? '#c99a74,#2b1d14,#3d6e9e' : '',
-      compagnie: location.hash === '#duo' ? [{ nom: 'Theron Corvane', classe: 'Magicien' }, { nom: 'Kael', classe: 'Voleur assassin' }] : [{ nom: 'Ton nom de héros', classe: 'Magicien' }],
-      compagnons: location.hash !== '#duo' ? [] : [herosActif === 'Kael'
-        ? { nom: 'Theron Corvane', classe: 'Magicien', look: '', niveau: 14, titre: 'le Vagabond', palierSaison: 5, pv: 85, faitsAujourdhui: 2, quetesDuJour: 4, xpSemaine: 1240 }
-        : { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 70, faitsAujourdhui: 0, quetesDuJour: 3, xpSemaine: 860 }],
+      compagnie: duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', moi: moiDemo() === 'Theron Corvane' }, { nom: 'Kael', classe: 'Voleur assassin', moi: moiDemo() === 'Kael' }].concat(trois() ? [{ nom: 'Lyra', classe: 'Apprentie', moi: lyraMoi(), apprenti: enRodage() }] : []) : [{ nom: 'Ton nom de héros', classe: 'Magicien' }],
+      compagnons: !duo() ? [] : [{ nom: 'Theron Corvane', classe: 'Magicien', look: '', niveau: 14, titre: 'le Vagabond', palierSaison: 5, pv: 85, faitsAujourdhui: 2, quetesDuJour: 4, xpSemaine: 1240 },
+        { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 70, faitsAujourdhui: 0, quetesDuJour: 3, xpSemaine: 860 }]
+        .concat(trois() ? [LYRA] : []).filter(c => c.nom !== moiDemo()),
       camp: campDemo(), mj: mjDemo(),
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris
       d20: d20Demo, capacites: capaDemo(),
@@ -129,8 +140,8 @@ window.demo = (() => {
     voirCompagnon(nom) { return Object.assign(etat(), { heros: nom, moi: false }); }, // fiche du compagnon (contrôle d'écran, 25/11)
     maitreDuJeu() { return mjDemo(); },
     getHeros() {
-      return location.hash === '#duo' ? [{ nom: 'Theron Corvane', classe: 'Magicien', titre: 'le Vagabond', niveau: 12, look: '' },
-        { nom: 'Kael', classe: 'Voleur assassin', titre: "l'Aventurier", niveau: 9, look: '#c99a74,#2b1d14,#3d6e9e' }]
+      return duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', titre: 'le Vagabond', niveau: 12, look: '' },
+        { nom: 'Kael', classe: 'Voleur assassin', titre: "l'Aventurier", niveau: 9, look: '#c99a74,#2b1d14,#3d6e9e' }].concat(trois() ? [{ nom: 'Lyra', classe: 'Apprentie', titre: "l'Apprentie", niveau: 2, look: '' }] : [])
         : [{ nom: 'Ton nom de héros', classe: 'Magicien', titre: 'le Vagabond', niveau: 12, look: '' }];
     },
     toggleVacances() { vacDemo = !vacDemo; return etat(); },
@@ -224,7 +235,8 @@ window.demo = (() => {
   const jIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const bossDemo = r => {
     const n = new Date(), lun = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7), plus = k => jIso(new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + k));
-    const moi = r.heros, lui = ((demo.getHeros() || []).find(h => h.nom !== moi) || {}).nom || 'ton compagnon d\'armes';
+    // apprentie (#trois, Lyra) : comme le moteur, ce sont les deux autres qui frappent ; elle n'a aucun coup
+    const moi = r.apprenti ? 'Theron Corvane' : r.heros, lui = r.apprenti ? 'Kael' : ((demo.getHeros() || []).find(h => h.nom !== moi) || {}).nom || 'ton compagnon d\'armes';
     const auj = jIso(n), dem = jIso(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1));
     const coups = [{ date: auj, heros: moi, quete: 'Lire 20 pages', type: 'coup', valeur: 312, faible: true, resiste: false, lien: true },
       { date: auj, heros: lui, quete: 'Course à pied', type: 'coup', valeur: 268, faible: false, resiste: false, lien: true },
