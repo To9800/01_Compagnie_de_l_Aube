@@ -4192,7 +4192,7 @@ function annonceMiseAJour(s) {
  * Chaque rappel disparaît dès que c'est fait ; un appui ouvre le camp (onglet Compagnie). */
 function bandeauRappels(s) {
   const C = s.camp, P = C && C.pacte, m = s.mj;
-  if (!(s.compagnons || []).length || estApprentie(s)) return ''; // en solo, l'onglet Compagnie n'existe pas ; apprentie : ni pacte ni vote (08/12)
+  if (!(s.compagnons || []).length || horsCamp(s)) return ''; // en solo, l'onglet Compagnie n'existe pas ; apprentie : ni pacte ni vote (08/12)
   const pacte = C && !P && (C.modeles || []).length ? '<b>Pacte de la semaine</b> : à proposer'
     : P && !P.accepte && P.par !== s.heros ? '<b>Un pacte t\'attend</b> : scelle-le' : '';
   const vote = m && m.pret && m.monVote == null && m.decision == null ? `<b>Chapitre ${esc(String(m.numero || ''))}</b> : choisis la suite` : '';
@@ -6938,7 +6938,7 @@ function vueCamp(s) {
       ${h.moi ? '' : `<button class="btn ${C.encourage ? '' : 'or'}" data-enc="1" ${C.encourage ? 'disabled' : ''}>${C.encourage ? 'Encouragé ✓' : '⚔️ Encourager'}</button>`}</div>`).join('');
   const P = C.pacte;
   let pacte; const nV = autresVotants(s).length;
-  if (estApprentie(s)) pacte = P ? `<p><b>« ${esc(P.texte)} »</b></p><p class="muted" style="font-size:13px">${P.accepte ? `Pacte scellé entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}` : `Pacte proposé par ${esc(nomCompagnon(P.par))}`}. Ton premier pacte : la semaine du lundi 4 janvier.</p>`
+  if (horsCamp(s)) pacte = P ? `<p><b>« ${esc(P.texte)} »</b></p><p class="muted" style="font-size:13px">${P.accepte ? `Pacte scellé entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}` : `Pacte proposé par ${esc(nomCompagnon(P.par))}`}. ${estApprentie(s) ? 'Ton premier pacte' : 'Ton prochain pacte'} : la semaine du lundi 4 janvier.</p>`
     : `<p class="muted" style="font-size:13px;margin:0">Le pacte de la semaine se choisit entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}. Tu en proposeras dès le lundi 4 janvier.</p>`;
   else if (!P) pacte = `<p class="muted" style="margin:0 0 8px;font-size:13px">Proposez-vous un défi commun. Tenu dimanche : +150 XP chacun, comptés le lundi suivant… donc aussi en dégâts sur le nouveau boss.</p>
       ${C.modeles.map(m => `<button class="pacte-m" data-pacte="${m.id}">${esc(m.texte)}</button>`).join('')}`;
@@ -7457,14 +7457,14 @@ function vueSaga(s) {
   if (!m.pret) return `<div class="saga"><div class="saga-t">📜 La Saga de l'Aube</div><p class="muted" style="font-size:13px;margin:6px 0 0">Le Maître du Jeu écrit le chapitre de la semaine…</p></div>`;
   const ch = m.choix.map((c, i) => {
     const elu = m.decision === i, vote = m.monVote === i;
-    return `<button class="saga-c ${elu ? 'elu' : ''} ${vote ? 'vote' : ''}" ${(m.decision != null && m.monVote != null) || estApprentie(s) ? 'disabled' : ''} data-vote="${i}">
+    return `<button class="saga-c ${elu ? 'elu' : ''} ${vote ? 'vote' : ''}" ${(m.decision != null && m.monVote != null) || horsCamp(s) ? 'disabled' : ''} data-vote="${i}">
       <b>${esc(c.texte)}</b><span>${esc(c.effetTexte)}${elu ? ' · ✓ ' + (m.parMJ ? 'tranché par le Maître du Jeu' : 'choisi par la Compagnie') : vote ? ' · ton vote' : ''}</span></button>`;
   }).join('');
   const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti)), nV = autresVotants(s).length;
   const aVote = autres.length ? ' · ' + esc(prenomsEt(autres)) + (autres.length > 1 ? ' ont voté' : ' a voté') : '';
-  const regle = estApprentie(s) ? `Tu voteras dès le lundi 4 janvier : jusque-là, ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} choisissent.`
+  const regle = horsCamp(s) ? `Tu voteras dès le lundi 4 janvier : jusque-là, ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} choisissent.`
     : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : 'Votez tous les deux le même choix, sinon le Maître du Jeu tranche mercredi.';
-  return `<div class="saga${estApprentie(s) ? ' appr' : ''}" id="ancre-saga"><div class="saga-t">📜 Chapitre ${m.numero} · ${esc(titreChapitre(m))}</div>
+  return `<div class="saga${horsCamp(s) ? ' appr' : ''}" id="ancre-saga"><div class="saga-t">📜 Chapitre ${m.numero} · ${esc(titreChapitre(m))}</div>
     ${plie(m.texte, 'saga-x')}
     <div class="saga-q">${m.decision != null ? 'La bénédiction de la semaine' : 'Votre choix pour la semaine'}${m.decision == null ? aVote : ''}</div>${ch}
     ${m.decision == null ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0">${regle}</p>` : ''}
@@ -9814,16 +9814,19 @@ const autresVotants = s => (s.compagnie || []).filter(c => !c.apprenti && !c.moi
 const prenomsEt = l => { const p = l.map(c => nomCompagnon(c)); return p.length > 1 ? p.slice(0, -1).join(', ') + ' et ' + p[p.length - 1] : p.join(''); };
 /** Hors de CE combat ? Le moteur (6.56) envoie `combattants` ; sans lui, l'apprentie est hors de tout combat (maître du jeu, 08/12). */
 const horsDuCombat = (s, b) => !!b && (Array.isArray(b.combattants) ? b.combattants.indexOf(s.heros) < 0 : estApprentie(s));
+/** Hors du pacte et des votes : l'apprentie, et du 01 au 03/01 qui n'est pas dans le boss de la semaine commencé en décembre (avocat, 08/12). */
+const horsCamp = s => estApprentie(s) || !!(s && s.boss && s.boss.semaine && s.boss.semaine.statut === 'En cours' && horsDuCombat(s, s.boss.semaine));
+const finPhrase = d => /\.$/.test(d) ? d : d + '.';
 let apprentieCompris = false; const apprentieVue = () => { if (apprentieCompris) return true; try { return !!localStorage.getItem('apprentieCompris|' + herosActif); } catch (e) { return false; } };
 function carteApprentie(s, ou) {
   if (ou === 'camp' && !estApprentie(s)) { // du 01 au 03/01 (avocat, 08/12) : pacte et vote de la semaine commencée en décembre, sans elle
     const B = s.boss || {}; if (!(B.semaine && B.semaine.statut === 'En cours' && horsDuCombat(s, B.semaine))) return '';
-    return `<div class="apprentie-c petit"><b>🏮 Cette semaine a commencé en décembre, sans toi.</b> Son pacte et son vote se décident entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} ; les tiens commencent le lundi ${dateCourte(isoPlus(B.semaine.fin, 1))}.</div>`;
+    return `<div class="apprentie-c petit"><b>🏮 Cette semaine a commencé en décembre, sans toi.</b> Son pacte et son vote se décident entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} ; les tiens commencent le lundi ${finPhrase(dateCourte(isoPlus(B.semaine.fin, 1)))}</div>`;
   }
   if (ou === 'combat' && !estApprentie(s)) { // du 01 au 03/01 : le boss de la semaine a commencé en décembre, sans elle
     const B = s.boss || {}, hs = B.semaine && B.semaine.statut === 'En cours' && horsDuCombat(s, B.semaine), hm = B.mois && B.mois.statut === 'En cours' && horsDuCombat(s, B.mois);
     if (!hs && !hm) return '';
-    return `<div class="apprentie-c petit"><b>🏮 Ce boss a commencé en décembre, sans toi.</b> ${hm && hs ? 'Tu frappes dès les prochains boss.' : hs ? `Tu frappes déjà le boss du mois ; celui de la semaine, dès le lundi ${dateCourte(isoPlus(B.semaine.fin, 1))}.` : 'Tu frappes déjà le boss de la semaine ; celui du mois, dès le prochain.'}</div>`;
+    return `<div class="apprentie-c petit"><b>🏮 Ce boss a commencé en décembre, sans toi.</b> ${hm && hs ? 'Tu frappes dès les prochains boss.' : hs ? `Tu frappes déjà le boss du mois ; celui de la semaine, dès le lundi ${finPhrase(dateCourte(isoPlus(B.semaine.fin, 1)))}` : 'Tu frappes déjà le boss de la semaine ; celui du mois, dès le prochain.'}</div>`;
   }
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
