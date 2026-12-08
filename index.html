@@ -9262,7 +9262,7 @@ function vueCompagnie(s, faits, total) {
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
       : autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${autres.length > 2 ? `<div class="list">${autres.slice(2).map(carte).join('')}</div>` : ''}
-    ${(s.reserveHeros || []).length ? `<div class="list" style="margin-top:10px">${s.reserveHeros.map(carteReserve).join('')}</div>` : ''}
+    ${(s.reserveHeros || []).some(r => !r.apercu) ? `<div class="list" style="margin-top:10px">${s.reserveHeros.filter(r => !r.apercu).map(carteReserve).join('')}</div>` : ''}
     ${vueCamp(s)}
 `;
 }
@@ -10278,7 +10278,7 @@ function vueReserve(s) {
 let creaEtape = null, creaBrouillon = null, creaEnvoi = false, creaLettre = null; // création de personnage : code dans creation.js (chargé à la demande)
 const SIL_AUBE = '<svg class="rc-sil a3-aube" viewBox="0 0 60 50" aria-hidden="true"><defs><radialGradient id="a3hAube"><stop offset="0" stop-color="#ffe08a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><circle cx="30" cy="40" r="24" fill="url(#a3hAube)"/><g class="a3-soleil"><g stroke="#f2c94c" stroke-width="2.2" stroke-linecap="round"><path d="M30 23V18M38.5 25.3L41 21M44.7 31.5L49 29M21.5 25.3L19 21M15.3 31.5L11 29"/></g><path d="M16 40a14 14 0 0 1 28 0Z" fill="#f2c94c" stroke="#8a5a1e" stroke-width="1.2"/></g><path d="M2 50Q6 41 18 39.5Q30 37 42 39.5Q54 41 58 50Z" fill="#5a3a1e" stroke="#3a2412" stroke-width="1" stroke-linejoin="round"/></svg>';
 const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="26" cy="26" r="24" stroke-opacity=".5" stroke-dasharray="4 4"/><circle cx="26" cy="20" r="7" stroke-dasharray="3 3"/><path d="M13 41c2-8 7-11 13-11s11 3 13 11" stroke-dasharray="3 3"/></svg>';
-/* Carte « en réserve » dans l'onglet Compagnie : montrée au 1er héros seulement (le moteur n'envoie rien aux autres) */
+/* Carte « en réserve » dans l'onglet Compagnie : 1er héros seulement (les autres reçoivent son prénom seul, `apercu`, pour la niche de l'arène) */
 const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
     <b>${esc(r.nom)}${r.creation && r.creation.nomHeros ? ' · ' + esc(r.creation.nomHeros) : ''}</b><span class="tt">en réserve · ${r.creation && r.creation.etat === 'pret' ? '✅ personnage prêt' + (r.creation.classe ? ' (' + esc(r.creation.classe.toLowerCase()) + ')' : '') : r.creation ? 'création en cours (étape ' + Math.max(1, r.creation.etape || 1) + '/8)' : 'personnage à créer'}</span>
     ${r.creation && r.creation.etat === 'pret' ? `<details class="rc-det"><summary>Voir ses choix</summary>${r.creation.devise ? `<p>« ${esc(r.creation.devise)} »</p>` : ''}${r.creation.look && r.creation.look.style ? `<p>🎨 ${esc(r.creation.look.style)}</p>` : ''}<p>⭐ ${(r.creation.favs || []).map(esc).join(' · ')}</p><p>⚔️ ${(r.creation.quetes || []).map(q => esc(q.nom) + ' <small>(' + esc(q.niveau) + ')</small>').join(' · ')}</p>${(r.creation.annexes || []).length ? `<p>🗺️ ${r.creation.annexes.map(esc).join(' · ')}</p>` : ''}${(r.creation.epiques || []).length ? `<p>🏔️ ${r.creation.epiques.map(esc).join(' · ')}</p>` : ''}${r.creation.serment ? `<p>📜 « ${esc(r.creation.serment)} »</p>` : ''}</details>` : ''}
@@ -10286,7 +10286,7 @@ const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div cl
 /* « [héroïne] a choisi [classe] » : prévient le 1er héros une fois par choix de classe (Théo, 08/12), pour lancer le dessin */
 function annonceReserve(s) {
   (s.reserveHeros || []).forEach(r => {
-    const cl = r.creation && r.creation.etat === 'pret' && r.creation.classe; if (!cl) return; // avocat 08/12 : seulement une fois envoyé
+    const cl = !r.apercu && r.creation && r.creation.etat === 'pret' && r.creation.classe; if (!cl) return; // avocat 08/12 : seulement une fois envoyé
     let vu = ''; try { vu = localStorage.getItem('reserveClasse|' + r.nom) || ''; } catch (e) {}
     if (vu === cl) return;
     try { localStorage.setItem('reserveClasse|' + r.nom, cl); } catch (e) {}
