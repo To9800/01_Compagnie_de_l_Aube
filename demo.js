@@ -45,6 +45,7 @@ window.demo = (() => {
           { n: 20, debloquee: false, statut: '' }, { n: 50, debloquee: false, statut: '' }, { n: 100, debloquee: false, statut: '' }] };
   }
   let vacDemo = false, xp = 3400, rates = 0, pvDemo = 35, jokers = 1, log = [], nouveaux = [];
+  const xpVrai = () => xp, pvVrai = () => pvDemo; // lus par etat() (qui les masque pour la 3e héroïne)
   const lundi = ilYa((now.getDay() + 6) % 7);
   // Camp et Saga (duo seulement, même forme que le moteur : camp_ et mjPublic_) : le script de publication contrôle ainsi
   // les rappels en haut de Quêtes (pacte à proposer, chapitre à voter) et l'onglet Compagnie (24/11)
@@ -79,10 +80,12 @@ window.demo = (() => {
   const talentsDemo = st => ({ liste: st.map(x => { const n = x.score >= 18 ? 3 : x.score >= 15 ? 2 : x.score >= 12 ? 1 : 0;
     return n ? { carac: x.nom, nom: TALENTS_APP[x.nom].nom, niveau: n, depuis: ilYa(30) } : x.score <= 8 ? { carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom, niveau: 0, defaut: true, depuis: ilYa(30) } : null; }).filter(Boolean), surmontes: [] });
   function etat() {
+    // la 3e héroïne (#trois, #troisjanvier) a ses propres chiffres : niveau 2, l'Apprentie (DA, 08/12 : l'arène montrait ceux de Theron)
+    const xp = lyraMoi() ? Math.round(a * Math.pow(2.4, k)) : xpVrai(), pvDemo = lyraMoi() ? 92 : pvVrai();
     const niv = Math.max(1, Math.floor(Math.pow(xp / a, 1 / k)));
     const bas = niv === 1 ? 0 : a * Math.pow(niv, k), haut = a * Math.pow(niv + 1, k);
     const pv = Math.max(0, Math.min(100, pvDemo));
-    const titre = TITRES.filter(t => t[0] <= niv).pop()[1];
+    const titre = lyraMoi() ? "l'Apprentie" : TITRES.filter(t => t[0] <= niv).pop()[1];
     objectifs.forEach(o => {
       o.progression = o.faites / o.visees;
       o.temps = ecartJours(o.debut, today) / ecartJours(o.debut, o.echeance);

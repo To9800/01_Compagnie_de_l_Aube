@@ -1034,6 +1034,9 @@
   @keyframes hTete { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-1.4deg); } 70% { transform: rotate(1deg); } }
   @keyframes hCligne { 0%, 90%, 100% { transform: scaleY(0); } 93% { transform: scaleY(1); } 95% { transform: scaleY(.1); } 97% { transform: scaleY(1); } }
   @keyframes hArme { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-1.2deg); } }
+  /* Lanterne de l'apprentie : elle se balance depuis la main (DA, 08/12) ; mode calme et mouvement réduit : les règles ci-dessous l'arrêtent */
+  .hero-perso .h-arme.lant, .vit-perso .h-arme.lant, .cfu .dl-niche .h-arme.lant { transform-origin: 121.5px 128px; animation: hLant 3.2s ease-in-out infinite; }
+  @keyframes hLant { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
   body.calme .h-corps, body.calme .h-tete, body.calme .h-arme, body.calme .h-paup ellipse { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .h-corps, .h-tete, .h-arme, .h-paup ellipse { animation: none !important; } }
   .orn-flotte { animation: flotteC 3.2s ease-in-out infinite; } .orn-aura { animation: etinc 3.4s ease-in-out infinite; opacity: .8; } .orn-etinc { animation: etinc 2.4s ease-in-out infinite; }
@@ -3144,7 +3147,8 @@ function apprentie(st, id, look) {
     <path d="M84,140 Q100,145 116,140 L127,196 Q100,204 73,196Z" fill="url(#atun${id})"/>
     <path d="M92,150 Q88,172 84,196 M108,150 Q112,172 116,196 M100,146 L100,200" stroke="${C.tuniqueOmbre}" stroke-width="1.2" opacity=".8" fill="none"/>
     <path d="M73,196 Q100,204 127,196" stroke="${C.mauve}" stroke-width="2.4" fill="none"/>
-    <path d="M94,101 Q100,110 106,101" fill="none" stroke="${C.tuniqueOmbre}" stroke-width="1.6"/>`;
+    <path d="M94,101 Q100,110 106,101" fill="none" stroke="${C.tuniqueOmbre}" stroke-width="1.6"/>
+    <ellipse cx="117" cy="158" rx="7" ry="14" fill="#ffcf6a" opacity=".16"/>`;
   // Ceinture-écharpe mauve, nouée sur le côté (un pan qui tombe)
   s += `<path d="M83,134 Q100,140 117,134 L117,143 Q100,149 83,143Z" fill="${C.mauve}"/>
     <path d="M83,136 Q100,142 117,136" stroke="#c7a2ff" stroke-width="1" fill="none" opacity=".8"/>
@@ -3159,13 +3163,12 @@ function apprentie(st, id, look) {
     <path d="M71,140 L80,141 M120,141 L129,140" stroke="${C.mauve}" stroke-width="2"/>
     <ellipse cx="75.5" cy="150" rx="5" ry="5.4" fill="${L.peau}"/><ellipse cx="124.5" cy="150" rx="5" ry="5.4" fill="${L.peau}"/>`;
   // Lanterne de l'Aube, tenue à bout de bras (elle se balance ; la flamme danse)
-  s += `<g class="h-arme"><circle class="orn-aura" cx="129" cy="180" r="22" fill="url(#alum${id})"/>
-    <path d="M124.5,154 L129,166" stroke="#3a2a1a" stroke-width="1.4"/>
+  s += `<g class="h-arme lant"><g transform="translate(-3,-22)"><circle class="orn-aura" cx="129" cy="180" r="22" fill="url(#alum${id})"/>
     <path d="M122,166 L136,166 L134,170 L124,170Z M123,190 L135,190 L136,194 L122,194Z" fill="${C.laiton}"/>
     <path d="M124,170 L134,170 L135,190 L123,190Z" fill="#fff4d6" opacity=".35" stroke="${C.laiton}" stroke-width="1.4"/>
     <path class="orn-flamme" d="M129,174 Q133,180 131,185 Q129,188 127,185 Q125,180 129,174Z" fill="${C.flamme}"/>
     <path d="M129,179 Q130.6,182 129.8,184.5 Q129,185.6 128.2,184.5 Q127.6,182 129,179Z" fill="#fff8e0"/>
-    <path d="M126,166 Q129,160 132,166" stroke="${C.laiton}" stroke-width="1.4" fill="none"/></g>`;
+    <path d="M126,166 Q129,160 132,166" stroke="${C.laiton}" stroke-width="1.4" fill="none"/></g></g>`;
   s += '<g class="h-tete">';
   // Cou, visage
   s += `<path d="M94.5,86 L105.5,86 L106.5,100 Q100,103.5 93.5,100Z" fill="${L.peauOmbre}"/>
@@ -3186,7 +3189,7 @@ function apprentie(st, id, look) {
   s += `<path d="M85,76 Q83,56 100,54.5 Q117,55 115.4,76 Q113,64 106,61.5 Q100,67 92,63.5 Q87.5,67 85,76Z" fill="${L.cheveux}"/>
     <path d="M86,70 Q84,86 87,98 M114,70 Q116,86 113,98" stroke="${L.cheveux}" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M116,78 Q120,96 118,112" stroke="${L.cheveux}" stroke-width="3.6" stroke-dasharray="3 1.6" fill="none" stroke-linecap="round"/>
-    <circle cx="118" cy="113" r="2.2" fill="${C.mauve}"/>`;
+    <circle cx="117.5" cy="108" r="2.2" fill="${C.mauve}"/>`;
   s += '</g>'; // fin h-tete
   return s + '</g></svg>';
 }
@@ -6720,6 +6723,7 @@ function ligneArmure(b, s) {
  *  court : la ligne du bandeau de Quêtes. Phrases vraies : « jamais avant mercredi », armure lun-mar ×0,5, annexes arrondies au-dessus (moteur). */
 function compteurBoss(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
+  if (horsDuCombat(s, b)) return ''; // apprentie : les annexes « à faire » ne la concernent pas (maître du jeu, 08/12)
   const mois = b.type === 'mois', auj = s.today, demain = isoPlus(auj, 1);
   const jr = d => d === auj ? 'aujourd\'hui' : d === demain ? 'demain' : mois ? 'le ' + dateCourte(d) : JOURS_LONGS[indexJour(d)];
   const ici = d => d === auj ? 'ce soir' : mois ? 'le ' + dateCourte(d) : jr(d);
@@ -6789,7 +6793,7 @@ window.carteBoss = function (b, s) {
       <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
   const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
-  const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `Vos coups : <b>${nbF(c.tot)}</b>` : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
+  const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
   else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${coups}`;
@@ -6931,8 +6935,8 @@ function vueCamp(s) {
       ${h.moi ? '' : `<button class="btn ${C.encourage ? '' : 'or'}" data-enc="1" ${C.encourage ? 'disabled' : ''}>${C.encourage ? 'Encouragé ✓' : '⚔️ Encourager'}</button>`}</div>`).join('');
   const P = C.pacte;
   let pacte; const nV = autresVotants(s).length;
-  if (estApprentie(s)) pacte = P ? `<p><b>« ${esc(P.texte)} »</b></p><p class="muted" style="font-size:13px">${P.accepte ? 'Pacte scellé' : 'Pacte proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} : tu le rejoindras au 1er janvier.</p>`
-    : `<p class="muted" style="font-size:13px;margin:0">Le pacte de la semaine se choisit entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}. Tu en proposeras dès le 1er janvier.</p>`;
+  if (estApprentie(s)) pacte = P ? `<p><b>« ${esc(P.texte)} »</b></p><p class="muted" style="font-size:13px">${P.accepte ? `Pacte scellé entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}` : `Pacte proposé par ${esc(nomCompagnon(P.par))}`}. Ton premier pacte : la semaine du lundi 4 janvier.</p>`
+    : `<p class="muted" style="font-size:13px;margin:0">Le pacte de la semaine se choisit entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}. Tu en proposeras dès le lundi 4 janvier.</p>`;
   else if (!P) pacte = `<p class="muted" style="margin:0 0 8px;font-size:13px">Proposez-vous un défi commun. Tenu dimanche : +150 XP chacun, comptés le lundi suivant… donc aussi en dégâts sur le nouveau boss.</p>
       ${C.modeles.map(m => `<button class="pacte-m" data-pacte="${m.id}">${esc(m.texte)}</button>`).join('')}`;
   else if (!P.accepte) pacte = P.par === s.heros
@@ -7763,7 +7767,7 @@ function vueGrimoire(s) {
     const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today), g = p.galon;
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
     const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
-    // quête devenue facile (Kevin : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
+    // quête devenue facile (ton compagnon d'armes : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
     const nb = d => esc(ddTxt(Number(d) || 10)).replace(/ · /g, '&nbsp;·&nbsp;'), N = p.niveau, nivTxt = N ? `${nb(N.de)} à ${nb(N.vers)}` : ''; // « Normal · 12/25 à Normal · 10/25 »
     if (p.sens === 'niveau' && N) return `<div class="grim-prop"><p>🪶 « ${nom} » est devenue facile pour toi : on la passe de ${nivTxt} ? Elle pèsera un peu moins dans tes 1&nbsp;500&nbsp;XP de la semaine, tes autres quêtes un peu plus.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je la garde</button></div></div>`;
@@ -8284,7 +8288,7 @@ function vueCombat(s) {
       <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ×${String(c.armure).replace('.', ',')}">🛡 ×${String(c.armure).replace('.', ',')}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
       <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
   return `
-    <div class="section"><h2>Boss du Crépuscule</h2><span>à abattre ensemble</span></div>
+    <div class="section"><h2>Boss du Crépuscule</h2><span>${estApprentie(s) ? 'la Compagnie au combat' : 'à abattre ensemble'}</span></div>
     ${carteApprentie(s, 'combat')}
     ${B.semaine || B.mois ? carteBoss(B.semaine, s) + carteBoss(B.mois, s)
       : '<div class="empty">Aucun boss en ce moment : le prochain arrive bientôt.</div>'}
@@ -9805,17 +9809,24 @@ const estApprentie = s => !!(s && s.apprenti);
 /** Les autres membres qui décident (votes, pacte) : la Compagnie sans soi ni les apprentis. */
 const autresVotants = s => (s.compagnie || []).filter(c => !c.apprenti && !c.moi && c.nom !== s.heros);
 const prenomsEt = l => { const p = l.map(c => nomCompagnon(c)); return p.length > 1 ? p.slice(0, -1).join(', ') + ' et ' + p[p.length - 1] : p.join(''); };
+/** Hors de CE combat ? Le moteur (6.56) envoie `combattants` ; sans lui, l'apprentie est hors de tout combat (maître du jeu, 08/12). */
+const horsDuCombat = (s, b) => !!b && (Array.isArray(b.combattants) ? b.combattants.indexOf(s.heros) < 0 : estApprentie(s));
 let apprentieCompris = false; const apprentieVue = () => { if (apprentieCompris) return true; try { return !!localStorage.getItem('apprentieCompris|' + herosActif); } catch (e) { return false; } };
 function carteApprentie(s, ou) {
+  if (ou === 'combat' && !estApprentie(s)) { // du 01 au 03/01 : le boss de la semaine a commencé en décembre, sans elle
+    const B = s.boss || {}, hs = B.semaine && B.semaine.statut === 'En cours' && horsDuCombat(s, B.semaine), hm = B.mois && B.mois.statut === 'En cours' && horsDuCombat(s, B.mois);
+    if (!hs && !hm) return '';
+    return `<div class="apprentie-c petit"><b>🏮 Ce boss a commencé en décembre, sans toi.</b> ${hm && hs ? 'Tu frappes dès les prochains boss.' : hs ? `Tu frappes déjà le boss du mois ; celui de la semaine, dès le lundi ${dateCourte(isoPlus(B.semaine.fin, 1))}.` : 'Tu frappes déjà le boss de la semaine ; celui du mois, dès le prochain.'}</div>`;
+  }
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
   if (ou === 'quetes') return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
-    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. Les boss, le pacte, les votes et l'Avent, tu les découvres en regardant faire ${esc(eux)}.</p>
+    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. Les boss, le pacte, les votes et l'Avent se jouent entre ${esc(eux)} : toi, tu t'entraînes.</p>
     <p>Le <b>1er janvier</b>, tu entres dans la Compagnie pour la Saison 1 : tout le monde repart au niveau 1, toi avec.</p>
     <button class="btn or" data-apprentie-ok="1">Compris</button></div>`;
   return `<div class="apprentie-c petit"><b>🏮 Apprentie jusqu'au ${fin}</b> ${ou === 'combat'
-    ? 'Tu regardes ce combat : tes quêtes ne touchent pas encore les boss. Tu frapperas avec la Compagnie dès le 1er janvier.'
-    : `Le pacte et les votes se décident entre ${esc(eux)}. Tu les rejoins le 1er janvier, pour la Saison 1.`}</div>`;
+    ? 'Tu t\'entraînes pendant ce combat : tes quêtes ne touchent pas encore les boss. Tu frappes dès le boss du mois de janvier, et celui de la semaine dès le lundi 4 janvier.'
+    : `Le pacte et les votes se décident entre ${esc(eux)}. Les tiens commencent le lundi 4 janvier, avec la Saison 1.`}</div>`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-apprentie-ok]')) return; apprentieCompris = true;
   try { localStorage.setItem('apprentieCompris|' + herosActif, '1'); } catch (x) {} const c = document.getElementById('carteApprentie'); if (c) c.remove(); });
@@ -9938,7 +9949,7 @@ function predire(s, nom, statut) {
   // Boss : dégâts et riposte tout de suite
   if (n.boss && n.boss.regles) ['semaine', 'mois'].forEach(t => {
     const b = n.boss[t];
-    if (!b || b.statut !== 'En cours') return;
+    if (!b || b.statut !== 'En cours' || horsDuCombat(n, b)) return; // apprentie, ou boss commencé avant son arrivée : ni coup ni soin (comme le moteur)
     const rip = Math.round(b.pvMax * (Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine)); // taux du jour envoyé par le moteur (÷2 dès le 07/12)
     let d = 0;
     if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe, res.kxp);
