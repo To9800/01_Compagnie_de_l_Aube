@@ -2632,6 +2632,7 @@ html.th-olympe .a3 .dl-niche.res { background: radial-gradient(80% 60% at 50% 95
 @keyframes a3Pose { from { transform: translate(-50%,-14px) rotate(-24deg); opacity: 0; } 60% { transform: translate(-50%,2px) rotate(-6deg); opacity: 1; } to { transform: translateX(-50%) rotate(-10deg); } }
 @keyframes a3Flotte { 0%,100% { transform: translateX(-50%) rotate(-10deg); } 50% { transform: translate(-50%,-2px) rotate(-7deg); } }
 @media (prefers-reduced-motion: reduce) { .a3 *, .a3 *::before { animation: none !important; } }  .a3 .cfa-col.res .dl-noms { color: var(--troisieme); }
+.a3-choix { margin: 2px 12px 8px; text-align: left; } .a3-choix p { margin: 4px 0; }
 .a3-act { flex-wrap: wrap; gap: 6px; } .a3-act .cfu-voir { font-size: 12.5px; }
 .a3-v { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 2px 0 3px; } .a3-v span:nth-child(2) { text-align: center; } .a3-v span:nth-child(3) { text-align: right; }
 .a3-v b { font: italic 900 16px var(--f-titre); color: var(--c); }
@@ -9177,7 +9178,7 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
 const nomA3 = n => { const l = String(n).replace(/<[^>]*>|&[a-z]+;/g, 'x').length; return `<b${l > 10 ? ' class="tres-long"' : l > 8 ? ' class="long"' : ''}>${n}</b>`; };
 function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouronne) {
   const K = cfuDonnees(s, moi, autres[0] || moi);
-  const actifs = [moi].concat(autres).slice(0, 3), res = reserve.slice(0, Math.max(0, 3 - actifs.length)).map(r => ({ nom: r.nom, reserve: true, xpSemaine: 0, creation: r.creation }));
+  const actifs = [moi].concat(autres).slice(0, 3), res = reserve.slice(0, Math.max(0, 3 - actifs.length)).map(r => ({ nom: r.nom, reserve: true, xpSemaine: 0, creation: r.creation, apercu: r.apercu }));
   const xp = c => Number(c.xpSemaine) || 0, rang = c => c.reserve ? 9 : 1 + actifs.filter(o => xp(o) > xp(c)).length;
   const tri = actifs.slice().sort((x, y) => xp(y) - xp(x)).concat(res);
   const meneurs = actifs.filter(c => rang(c) === 1 && xp(c) > 0), podium = !sansCouronne && meneurs.length === 1;
@@ -9186,7 +9187,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
   const pos = ['g', 'c', 'd'];
   const col = (c, i) => { const centre = podium && i === 1, cls = (centre ? 'centre' : 'cote') + ' ' + pos[i];
     if (c.reserve) return `<div class="cfa-col ${cls} res" style="--c:var(--troisieme)"><div class="dl-niche res" aria-label="${esc(c.nom)}, en réserve">${SIL_AUBE}</div>
-      <div class="dl-noms">${nomA3(esc(String(c.nom).split(' ')[0]))}</div><small class="cfa-cl">arrive bientôt</small><div class="cfu-q"><em><b>0</b> XP</em></div></div>`;
+      <div class="dl-noms">${nomA3(esc(String(c.nom).split(' ')[0]))}</div><small class="cfa-cl">${!c.apercu && c.creation ? (c.creation.etat === 'pret' ? '✅ personnage prêt' : 'création ' + Math.max(1, c.creation.etape || 1) + '/8') : 'arrive bientôt'}</small><div class="cfu-q"><em><b>0</b> XP</em></div></div>`;
     return `<div class="cfa-col ${cls}" style="--c:${coul(c)}">
       <div class="dl-niche ${pos[i]}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'a3' + pos[i])}<span class="loupe">⤢</span></div>
       <div class="dl-noms">${nomA3(K.prenom(c))}</div>
@@ -9206,6 +9207,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
   return `<div class="duel cfu cfa a3 ${podium ? 'podium' : 'plat'}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
     <div class="dl-face a3-face">${ordre.map(col).join('')}${couronne}</div>
     <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
+    ${res.filter(r => !r.apercu && r.creation && r.creation.etat === 'pret').map(r => `<details class="rc-det a3-choix"><summary>Voir les choix de ${esc(String(r.nom).split(' ')[0])}</summary>${choixReserve(r)}</details>`).join('')}
     ${barre3('XP de cette semaine', c => xp(c))}
     ${ecart ? `<div class="dl-ecart">${ecart}</div>` : ''}
     ${K.bossOk ? barre3('Dégâts ' + esc(aLaBoss(K.B.nomStade || K.B.nom)), c => c.reserve ? 0 : K.dg(c.nom)) : ''}
@@ -9264,7 +9266,7 @@ function vueCompagnie(s, faits, total) {
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
       : autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${autres.length > 2 ? `<div class="list">${autres.slice(2).map(carte).join('')}</div>` : ''}
-    ${(s.reserveHeros || []).some(r => !r.apercu) ? `<div class="list" style="margin-top:10px">${s.reserveHeros.filter(r => !r.apercu).map(carteReserve).join('')}</div>` : ''}
+    ${(r => r.length ? `<div class="list" style="margin-top:10px">${r.map(carteReserve).join('')}</div>` : '')((s.reserveHeros || []).filter(r => !r.apercu).slice(Math.max(0, 2 - autres.length)))}
     ${vueCamp(s)}
 `;
 }
@@ -10281,9 +10283,10 @@ let creaEtape = null, creaBrouillon = null, creaEnvoi = false, creaLettre = null
 const SIL_AUBE = '<svg class="rc-sil a3-aube" viewBox="0 0 60 50" aria-hidden="true"><defs><radialGradient id="a3hAube"><stop offset="0" stop-color="#ffe08a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><circle cx="30" cy="40" r="24" fill="url(#a3hAube)"/><g class="a3-soleil"><g stroke="#f2c94c" stroke-width="2.2" stroke-linecap="round"><path d="M30 23V18M38.5 25.3L41 21M44.7 31.5L49 29M21.5 25.3L19 21M15.3 31.5L11 29"/></g><path d="M16 40a14 14 0 0 1 28 0Z" fill="#f2c94c" stroke="#8a5a1e" stroke-width="1.2"/></g><path d="M2 50Q6 41 18 39.5Q30 37 42 39.5Q54 41 58 50Z" fill="#5a3a1e" stroke="#3a2412" stroke-width="1" stroke-linejoin="round"/></svg>';
 const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="26" cy="26" r="24" stroke-opacity=".5" stroke-dasharray="4 4"/><circle cx="26" cy="20" r="7" stroke-dasharray="3 3"/><path d="M13 41c2-8 7-11 13-11s11 3 13 11" stroke-dasharray="3 3"/></svg>';
 /* Carte « en réserve » dans l'onglet Compagnie : 1er héros seulement (les autres reçoivent son prénom seul, `apercu`, pour la niche de l'arène) */
+const choixReserve = r => `${r.creation.devise ? `<p>« ${esc(r.creation.devise)} »</p>` : ''}${r.creation.look && r.creation.look.style ? `<p>🎨 ${esc(r.creation.look.style)}</p>` : ''}<p>⭐ ${(r.creation.favs || []).map(esc).join(' · ')}</p><p>⚔️ ${(r.creation.quetes || []).map(q => esc(q.nom) + ' <small>(' + esc(q.niveau) + ')</small>').join(' · ')}</p>${(r.creation.annexes || []).length ? `<p>🗺️ ${r.creation.annexes.map(esc).join(' · ')}</p>` : ''}${(r.creation.epiques || []).length ? `<p>🏔️ ${r.creation.epiques.map(esc).join(' · ')}</p>` : ''}${r.creation.serment ? `<p>📜 « ${esc(r.creation.serment)} »</p>` : ''}`;
 const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
     <b>${esc(r.nom)}${r.creation && r.creation.nomHeros ? ' · ' + esc(r.creation.nomHeros) : ''}</b><span class="tt">en réserve · ${r.creation && r.creation.etat === 'pret' ? '✅ personnage prêt' + (r.creation.classe ? ' (' + esc(r.creation.classe.toLowerCase()) + ')' : '') : r.creation ? 'création en cours (étape ' + Math.max(1, r.creation.etape || 1) + '/8)' : 'personnage à créer'}</span>
-    ${r.creation && r.creation.etat === 'pret' ? `<details class="rc-det"><summary>Voir ses choix</summary>${r.creation.devise ? `<p>« ${esc(r.creation.devise)} »</p>` : ''}${r.creation.look && r.creation.look.style ? `<p>🎨 ${esc(r.creation.look.style)}</p>` : ''}<p>⭐ ${(r.creation.favs || []).map(esc).join(' · ')}</p><p>⚔️ ${(r.creation.quetes || []).map(q => esc(q.nom) + ' <small>(' + esc(q.niveau) + ')</small>').join(' · ')}</p>${(r.creation.annexes || []).length ? `<p>🗺️ ${r.creation.annexes.map(esc).join(' · ')}</p>` : ''}${(r.creation.epiques || []).length ? `<p>🏔️ ${r.creation.epiques.map(esc).join(' · ')}</p>` : ''}${r.creation.serment ? `<p>📜 « ${esc(r.creation.serment)} »</p>` : ''}</details>` : ''}
+    ${r.creation && r.creation.etat === 'pret' ? `<details class="rc-det"><summary>Voir ses choix</summary>${choixReserve(r)}</details>` : ''}
     <span class="muted" style="font-size:12px">Ses choix : visibles par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que sa date d\'arrivée n\'est pas fixée'}</span></div></div>`;
 /* « [héroïne] a choisi [classe] » : prévient le 1er héros une fois par choix de classe (Théo, 08/12), pour lancer le dessin */
 function annonceReserve(s) {
