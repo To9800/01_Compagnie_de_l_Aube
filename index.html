@@ -6079,7 +6079,7 @@ setInterval(() => { if (lireAttente().length && navigator.onLine !== false) envo
 /** Fiche gardée d'un jour précédent, ouverte sans réseau : on la remet au jour d'aujourd'hui (estimation). */
 function passerAuJour(s) {
   const t = isoLocal();
-  if (!s || !s.today || s.today >= t) return s;
+  if (!s || s.enReserve || !s.today || s.today >= t) return s; // accueil d'une héroïne en réserve : rien à passer au jour (gardien 08/12)
   const n = copie(s), nouvelleSemaine = lundiDe(t) !== lundiDe(s.today);
   n.today = t; n.d20 = null; n.estime = true;
   n.habitudes.forEach(h => {
