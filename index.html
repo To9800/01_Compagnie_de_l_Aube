@@ -33,7 +33,7 @@
     --line: #1f3442; --text: #eaf3f6; --muted: #88a2b0;
     --gold: #d39a5c; --xp: #d39a5c; --xp2: #f3c88c; --pv: #e8604f; --ok: #63e6ad;
     --warn: #e0a040; --rest: #6fb3ff; --epic: #a98bff; --wax: #a3382f; --wax2: #e8604f;
-    --theron: #6fb3ff; --allie: #55e3c2;
+    --theron: #6fb3ff; --allie: #55e3c2; --troisieme: #c79bff; /* 3e héros : mauve (Théo, 08/12) */
     --haut: #0f2230; --f-titre: 'IM Fell English SC', Georgia, serif; --f-recit: Vollkorn, Georgia, serif; --f-texte: Vollkorn, Georgia, serif; /* le joueur (19/11) : « Grimoire chaleureux » choisi en conseil */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -2631,7 +2631,7 @@ html.th-olympe .a3 .dl-niche.res { background: radial-gradient(80% 60% at 50% 95
 @keyframes a3Leve { 0%,100% { transform: translateY(2px); opacity: .85; } 50% { transform: translateY(-1px); opacity: 1; } }
 @keyframes a3Pose { from { transform: translate(-50%,-14px) rotate(-24deg); opacity: 0; } 60% { transform: translate(-50%,2px) rotate(-6deg); opacity: 1; } to { transform: translateX(-50%) rotate(-10deg); } }
 @keyframes a3Flotte { 0%,100% { transform: translateX(-50%) rotate(-10deg); } 50% { transform: translate(-50%,-2px) rotate(-7deg); } }
-@media (prefers-reduced-motion: reduce) { .a3 *, .a3 *::before { animation: none !important; } }  .a3 .cfa-col.res .dl-noms { color: color-mix(in srgb, var(--gold) 75%, var(--muted)); }
+@media (prefers-reduced-motion: reduce) { .a3 *, .a3 *::before { animation: none !important; } }  .a3 .cfa-col.res .dl-noms { color: var(--troisieme); }
 .a3-act { flex-wrap: wrap; gap: 6px; } .a3-act .cfu-voir { font-size: 12.5px; }
 .a3-v { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 2px 0 3px; } .a3-v span:nth-child(2) { text-align: center; } .a3-v span:nth-child(3) { text-align: right; }
 .a3-v b { font: italic 900 16px var(--f-titre); color: var(--c); }
@@ -2639,7 +2639,8 @@ html.th-olympe .a3 .dl-niche.res { background: radial-gradient(80% 60% at 50% 95
 html .a3.podium .cfa-col.centre .dl-niche { box-shadow: inset 0 0 0 2.5px var(--c), 0 0 30px color-mix(in srgb, var(--c) 50%, transparent), 0 0 60px rgba(255,224,138,.18) !important; }
 html.th-olympe .a3.podium .cfa-col.centre .dl-niche { box-shadow: inset 0 0 0 1.5px var(--c), inset 0 0 0 5px #10142a, inset 0 0 0 6px color-mix(in srgb, var(--c) 40%, transparent), 0 0 30px color-mix(in srgb, var(--c) 50%, transparent), 0 0 60px rgba(216,168,58,.2) !important; }
 .a3-v b.zero { color: var(--muted); font-size: 14px; } .a3-v b.vide { color: var(--muted); opacity: .6; }
-.a3 .dl-l i:nth-child(2) { animation-delay: .1s; } .a3 .dl-l i:nth-child(3) { animation-delay: .2s; } .a3 .dl-l i + i { box-shadow: inset 2px 0 0 rgba(0,0,0,.4); }
+.a3 .dl-l i { animation-duration: .6s !important; } .a3 .dl-l i:nth-child(2) { animation-delay: .05s; } .a3 .dl-l i:nth-child(3) { animation-delay: .1s; }
+.a3 .dl-couronne.a3.posee { animation: a3Flotte 4.5s ease-in-out infinite; } .a3 .dl-l i + i { box-shadow: inset 2px 0 0 rgba(0,0,0,.4); }
 .cfa.a3 .a3-face .cfa-col .dl-noms b.long { font-size: 12px !important; letter-spacing: 0 !important; } .cfa.a3 .a3-face .cfa-col .dl-noms b.tres-long { font-size: 10.5px !important; letter-spacing: 0 !important; }
 .a3-act { row-gap: 10px; } .cfa.a3.plat .a3-face { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .a3.podium .a3-face { isolation: isolate; position: relative; }
@@ -9071,7 +9072,7 @@ function corneSvg(xp, classe, miroir) {
     <path d="M10 9 Q30 4 50 7" stroke="var(--c)" stroke-width="2" fill="none" opacity=".8"/><path d="M50 40 Q46 46 40 41" stroke="#8a5a2a" stroke-width="3" fill="none"/></svg>`;
 }
 /* Duel de la semaine (charte 2026) : les deux héros face à face, chacun sa couleur fixe (mage azur, voleur jade), couronne au meneur */
-const couleurClasse = c => /voleur|assassin|roublard/i.test(String(c || '')) ? 'var(--allie)' : 'var(--theron)';
+const couleurClasse = c => /voleur|assassin|roublard/i.test(String(c || '')) ? 'var(--allie)' : /gu[ée]riss|r[ôo]deu|barde|paladin|druid/i.test(String(c || '')) ? 'var(--troisieme)' : 'var(--theron)';
 /** Avant-match : le lundi, une fois par semaine, les deux héros entrent en scène et le « VS » claque */
 let avantMatchPrevu = false;
 function avantMatchAFaire(s) {
@@ -9121,7 +9122,8 @@ function finSemaineAFaire(s) {
 /** Couronne vivante : elle glisse d'un héros à l'autre quand l'avance change */
 function placerCouronne() {
   const d = document.querySelector('.duel'), c = d && d.querySelector('.dl-couronne'); if (!c) return;
-  const cote = d.dataset.meneur; if (!cote || d.classList.contains('a3')) return; let avant = ''; try { avant = sessionStorage.getItem('couronne') || ''; } catch (e) {}
+  if (d.classList.contains('a3')) { const n = d.dataset.meneurA3 || ''; let avant = ''; try { avant = sessionStorage.getItem('couronneA3') || ''; sessionStorage.setItem('couronneA3', n); } catch (e) {} if (n && avant === n) c.classList.add('posee'); return; } // arène à trois : la couronne se pose seulement quand le meneur change (avocat 08/12)
+  const cote = d.dataset.meneur; if (!cote) return; let avant = ''; try { avant = sessionStorage.getItem('couronne') || ''; } catch (e) {}
   c.classList.add(avant || cote); if (avant && avant !== cote) requestAnimationFrame(() => requestAnimationFrame(() => { c.classList.remove(avant); c.classList.add(cote); }));
   try { sessionStorage.setItem('couronne', cote); } catch (e) {}
 }
@@ -9180,10 +9182,10 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
   const tri = actifs.slice().sort((x, y) => xp(y) - xp(x)).concat(res);
   const meneurs = actifs.filter(c => rang(c) === 1 && xp(c) > 0), podium = !sansCouronne && meneurs.length === 1;
   const ordre = podium ? [tri[1], tri[0], tri[2]] : [moi].concat(autres, res).slice(0, 3); // gauche, centre, droite
-  const coul = c => c.reserve ? 'var(--gold)' : couleurClasse(c.classe);
+  const coul = c => c.reserve ? 'var(--troisieme)' : couleurClasse(c.classe);
   const pos = ['g', 'c', 'd'];
   const col = (c, i) => { const centre = podium && i === 1, cls = (centre ? 'centre' : 'cote') + ' ' + pos[i];
-    if (c.reserve) return `<div class="cfa-col ${cls} res" style="--c:var(--gold)"><div class="dl-niche res" aria-label="${esc(c.nom)}, en réserve">${SIL_AUBE}</div>
+    if (c.reserve) return `<div class="cfa-col ${cls} res" style="--c:var(--troisieme)"><div class="dl-niche res" aria-label="${esc(c.nom)}, en réserve">${SIL_AUBE}</div>
       <div class="dl-noms">${nomA3(esc(String(c.nom).split(' ')[0]))}</div><small class="cfa-cl">arrive bientôt</small><div class="cfu-q"><em><b>0</b> XP</em></div></div>`;
     return `<div class="cfa-col ${cls}" style="--c:${coul(c)}">
       <div class="dl-niche ${pos[i]}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'a3' + pos[i])}<span class="loupe">⤢</span></div>
@@ -9200,8 +9202,8 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
   const devant = actifs.filter(o => xp(o) > xp(moi)).sort((x, y) => xp(x) - xp(y))[0];
   const second = tri.filter(c => !c.reserve)[1];
   const ecart = !podium ? '' : rang(moi) === 1 && meneurs.length === 1 && second ? `${esc(nomCompagnon(second))} est à <b>${nbFr(xp(moi) - xp(second))} XP</b> de la couronne`
-    : devant ? (rang(devant) === 1 ? `Plus que <b>${nbFr(xp(devant) - xp(moi) + 1)} XP</b> pour prendre la couronne` : `Plus que <b>${nbFr(xp(devant) - xp(moi) + 1)} XP</b> pour passer ${esc(nomCompagnon(devant))}`) : '';
-  return `<div class="duel cfu cfa a3 ${podium ? 'podium' : 'plat'}">
+    : devant ? (rang(devant) === 1 ? `Plus que <b>${nbFr(xp(devant) - xp(moi))} XP</b> pour prendre la couronne` : `Plus que <b>${nbFr(xp(devant) - xp(moi) + 1)} XP</b> pour passer ${esc(nomCompagnon(devant))}`) : '';
+  return `<div class="duel cfu cfa a3 ${podium ? 'podium' : 'plat'}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
     <div class="dl-face a3-face">${ordre.map(col).join('')}${couronne}</div>
     <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
     ${barre3('XP de cette semaine', c => xp(c))}
