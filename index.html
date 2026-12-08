@@ -1418,7 +1418,7 @@
     background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
   .saga-c b { display: block; font-size: 13.5px; } .saga-c span { font-size: 12px; color: var(--gold); }
   .saga-c.vote { border-color: color-mix(in srgb, var(--gold) 45%, var(--card)); } .saga-c.elu { border-color: var(--gold); box-shadow: 0 0 12px rgba(242,165,65,.25); }
-  .saga-c:disabled { cursor: default; opacity: .85; } .saga-c:disabled:not(.elu) { opacity: .5; }
+  .saga-c:disabled { cursor: default; opacity: .85; } .saga-c:disabled:not(.elu) { opacity: .5; } .saga.appr .saga-c:disabled:not(.elu) { opacity: .72; } /* l'apprentie doit pouvoir lire les choix (ergonome, 08/12) */
   .evt { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--gold) 45%, var(--card)); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 14%, var(--card)), var(--panel)); }
   .evt.on { border-style: solid; box-shadow: 0 0 18px rgba(242,165,65,.18); }
   .evt-t { font: 700 14.5px var(--f-recit); color: var(--gold); } .evt-e { font-size: 12.5px; color: var(--text); margin-top: 2px; }
@@ -2374,6 +2374,7 @@ body.calme .defi, body.calme .defi * { animation: none !important; } body.calme 
 @keyframes lienPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 /* Étiquette dans la grande carte du boss (onglet Compagnie), seulement quand le lien est actif */
 .bc-tags .tag.lien-t { display: inline-flex; align-items: center; gap: 4px; border-color: color-mix(in srgb, var(--gold) 45%, var(--card)); color: var(--gold); }
+.hx .lien { position: relative; } .hx .lien::after { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 40px; margin-top: -20px; } /* zone de toucher ≥ 40 px (ergonome, 08/12) */
 .bc-tags .tag.lien-t .lien { padding: 0; margin: 0; cursor: default; } .bc-tags .tag.lien-t svg { width: 18px; height: 11px; }
 
 /* ===== Empreinte du compagnon (carte « Les Premiers Pas ») : son pas se pose au bout de sa part de barre ===== */
@@ -5684,11 +5685,11 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
-  { t: 'À deux', get s() { return rgSchema('deux'); },
-    p: ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
+  { get t() { return (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return rgSchema('deux'); },
+    get p() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length; return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
       '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; la <b>Saga</b> se vote ; un <b>encouragement</b> donne 10 XP à ton compagnon (plus avec le talent Meneur).',
-      '<b>Échos du Rodage</b>, dès février : un week-end par mois, un ancien boss revient 48 h ; vaincu, 60 éclats chacun. <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les PV des boss comptent ces jours pour moitié.'] },
+      '<b>Échos du Rodage</b>, dès février : un week-end par mois, un ancien boss revient 48 h ; vaincu, 60 éclats chacun. <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les PV des boss comptent ces jours pour moitié.'].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga et les Échos, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes, Lien d\'armes et Avent commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4).'] : []); } },
   { t: 'La garde-robe', get s() { return rgSchema('garde'); },
     p: ['Jusqu\'à 13 emplacements, de la cape au sceau. Un cadenas : pas encore gagné, le « ? » dit comment l\'obtenir.',
       'Les petits ornements (familier de poche, sol, emblème, lueur) se gagnent tout seuls avec ton niveau, tes séries et tes titres.',
@@ -7463,7 +7464,7 @@ function vueSaga(s) {
   const aVote = autres.length ? ' · ' + esc(prenomsEt(autres)) + (autres.length > 1 ? ' ont voté' : ' a voté') : '';
   const regle = estApprentie(s) ? `Tu voteras dès le lundi 4 janvier : jusque-là, ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} choisissent.`
     : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : 'Votez tous les deux le même choix, sinon le Maître du Jeu tranche mercredi.';
-  return `<div class="saga" id="ancre-saga"><div class="saga-t">📜 Chapitre ${m.numero} · ${esc(titreChapitre(m))}</div>
+  return `<div class="saga${estApprentie(s) ? ' appr' : ''}" id="ancre-saga"><div class="saga-t">📜 Chapitre ${m.numero} · ${esc(titreChapitre(m))}</div>
     ${plie(m.texte, 'saga-x')}
     <div class="saga-q">${m.decision != null ? 'La bénédiction de la semaine' : 'Votre choix pour la semaine'}${m.decision == null ? aVote : ''}</div>${ch}
     ${m.decision == null ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0">${regle}</p>` : ''}
@@ -8013,7 +8014,7 @@ let annonceReglesPrevue = false;
 function annonceReglesAFaire() {
   const M = state && state.mesQuetes; if (!M || annonceReglesPrevue) return;
   let vu = !!(M.vu && M.vu[CLE_REGLES_VU]); try { vu = vu || !!localStorage.getItem('annonceRegles2026b|' + (herosActif || state.heros || '')); } catch (e) {}
-  if (vu) return;
+  if (vu || estApprentie(state)) return; // l'annonce « ce qui change » parle aux anciens : une nouvelle venue ne la voit pas (ergonome, 08/12)
   if (state.today >= '2026-12-31' && state.today <= '2027-01-02') return; // pas pendant le Bilan du Rodage ni le Grand Recommencement
   annonceReglesPrevue = true;
   const essayer = () => {
