@@ -1486,11 +1486,14 @@
   .tabs button.carn { color: var(--xp2); } .tabs button.carn svg { filter: drop-shadow(0 0 6px rgba(242,165,65,.45)); } .tabs button.carn.on { color: var(--text); }
   .comp { display: flex; gap: 12px; align-items: center; background: var(--panel, var(--panel)); border: 1px solid #3a2c22; border-radius: 16px; padding: 10px 12px; }
   .comp.moi { border-color: rgba(242,165,65,.45); }
-  .comp.reserve-carte { border-style: dashed; opacity: .9; } .rc-sil { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 2px dashed rgba(242,165,65,.5); display: grid; place-items: center; font: 700 22px Georgia, serif; color: rgba(242,165,65,.75); animation: rcRespire 3s ease-in-out infinite; }
-  .reserve-accueil .ra-bienvenue { font-size: 20px; margin: 6px 0 4px; } .reserve-accueil .ra-nom { font-weight: 700; color: var(--or, #f2a541); } .reserve-accueil .ra-cle { color: inherit; opacity: .75; font-size: 14px; display: inline-block; padding: 10px 6px; } .reserve-accueil .ra-liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
-  .reserve-accueil .ra-liste span { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(242,165,65,.35); font-size: 14px; } .ra-soleil { display: inline-block; animation: rcRespire 3s ease-in-out infinite; }
-  @keyframes rcRespire { 0%,100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.08); opacity: 1; } }
-  body.calme .rc-sil, body.calme .ra-soleil { animation: none !important; } @media (prefers-reduced-motion: reduce) { .rc-sil, .ra-soleil { animation: none !important; } }
+  .list .comp.reserve-carte { border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent) !important; } .rc-sil { width: 52px; height: 52px; flex: none; animation: rcRespire 3s ease-in-out infinite; }
+  .reserve-accueil .ra-buste { width: 72px; height: 72px; display: block; margin: 14px auto 4px; }
+  .reserve-accueil .ra-bienvenue { font-size: 20px; margin: 6px 0 4px; } .reserve-accueil .ra-nom { font-size: inherit; font-weight: 700; color: var(--gold); } .reserve-accueil .ra-cle { color: inherit; opacity: .75; font-size: 14px; display: inline-block; padding: 10px 6px; }
+  .reserve-accueil .ra-liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+  .reserve-accueil .ra-liste span { padding: 6px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); font-size: 13px; color: inherit; white-space: nowrap; }
+  .reserve-accueil .ra-soleil { font-size: inherit; color: var(--gold); text-shadow: 0 0 8px rgba(255,224,138,.55); display: inline-block; }
+  @keyframes rcRespire { 0%,100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
+  body.calme .rc-sil { animation: none !important; } @media (prefers-reduced-motion: reduce) { .rc-sil { animation: none !important; } }
   .duel { margin-top: 12px; padding: 8px 12px 10px; border-radius: 20px; border: 1px solid var(--line); position: relative; overflow: hidden;
     background: linear-gradient(90deg, color-mix(in srgb, var(--theron) 14%, transparent), transparent 42%, transparent 58%, color-mix(in srgb, var(--allie) 14%, transparent)), var(--card); }
   .dl-face { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; position: relative; padding-top: 16px; }
@@ -10183,6 +10186,7 @@ function vueReserve(s) {
   dernierHtml = '';
   const d = s.entree ? new Date(s.entree + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   document.getElementById('app').innerHTML = `<div class="choix reserve-accueil"><h1><span class="ra-soleil">☀</span> La Compagnie de l'Aube</h1>
+    ${SIL_RESERVE.replace('class="rc-sil"', 'class="rc-sil ra-buste"')}
     <p class="ra-bienvenue">Bienvenue, <span class="ra-nom">${esc(s.heros || 'héros')}</span> !</p>
     <p>Ta place est gardée dans la Compagnie : ton personnage est en préparation.</p>
     <div class="ra-liste"><span>🛡️ ta classe</span><span>🎨 ton apparence</span><span>⭐ tes caractéristiques</span><span>⚔️ tes quêtes du jour</span></div>
@@ -10190,8 +10194,9 @@ function vueReserve(s) {
     <p style="margin-top:18px"><a href="#" class="ra-cle" id="raCle">Changer de clé</a></p></div>`;
   const b = document.getElementById('raCle'); if (b) b.onclick = e => { e.preventDefault(); ecranCle(); };
 }
+const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="26" cy="26" r="24" stroke-opacity=".5" stroke-dasharray="4 4"/><circle cx="26" cy="20" r="7" stroke-dasharray="3 3"/><path d="M13 41c2-8 7-11 13-11s11 3 13 11" stroke-dasharray="3 3"/></svg>';
 /* Carte « en réserve » dans l'onglet Compagnie : montrée au 1er héros seulement (le moteur n'envoie rien aux autres) */
-const carteReserve = r => `<div class="comp reserve-carte"><div class="rc-sil" aria-hidden="true">?</div><div class="comp-txt">
+const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
     <b>${esc(r.nom)}</b><span class="tt">en réserve · personnage à créer${r.classe ? ' · ' + esc(r.classe) : ''}</span>
     <span class="muted" style="font-size:12px">Visible par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que son « Début du suivi » est vide'}</span></div></div>`;
 function ecranCle(msg) {
