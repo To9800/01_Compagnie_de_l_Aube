@@ -1488,7 +1488,7 @@
   .comp.moi { border-color: rgba(242,165,65,.45); }
   .list .comp.reserve-carte { border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent) !important; } .rc-sil { width: 52px; height: 52px; flex: none; animation: rcRespire 3s ease-in-out infinite; }
   .reserve-accueil .ra-buste { width: 72px; height: 72px; display: block; margin: 14px auto 4px; }
-  .reserve-accueil .ra-bienvenue { font-size: 20px; margin: 6px 0 4px; } .reserve-accueil .ra-nom { font-size: inherit; font-weight: 700; color: var(--gold); } .reserve-accueil .ra-cle { color: inherit; opacity: .75; font-size: 14px; display: inline-block; padding: 10px 6px; }
+  .reserve-accueil .ra-bienvenue { font-size: 20px; margin: 6px 0 4px; } .reserve-accueil .ra-nom { font-size: inherit; font-weight: 700; color: var(--gold); } .reserve-accueil .ra-cle { color: inherit; font-size: 14px; display: inline-block; padding: 12px 10px; min-height: 44px; box-sizing: border-box; }
   .reserve-accueil .ra-liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
   .reserve-accueil .ra-liste span { padding: 6px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); font-size: 13px; color: inherit; white-space: nowrap; }
   .reserve-accueil .ra-soleil { font-size: inherit; color: var(--gold); text-shadow: 0 0 8px rgba(255,224,138,.55); display: inline-block; }
@@ -10188,6 +10188,7 @@ function vueReserve(s) {
   document.getElementById('app').innerHTML = `<div class="choix reserve-accueil"><h1><span class="ra-soleil">☀</span> La Compagnie de l'Aube</h1>
     ${SIL_RESERVE.replace('class="rc-sil"', 'class="rc-sil ra-buste"')}
     <p class="ra-bienvenue">Bienvenue, <span class="ra-nom">${esc(s.heros || 'héros')}</span> !</p>
+    <p>Ici, tes bonnes habitudes deviennent des quêtes, à vivre en équipe.</p>
     <p>Ta place est gardée dans la Compagnie : ton personnage est en préparation.</p>
     <div class="ra-liste"><span>🛡️ ta classe</span><span>🎨 ton apparence</span><span>⭐ tes caractéristiques</span><span>⚔️ tes quêtes du jour</span></div>
     <p class="muted">${d ? 'Ton entrée sur la route est prévue le <b>' + esc(d) + '</b>.' : 'Tu choisiras tout ça très bientôt. On te préviendra dès que c\'est prêt.'}</p>
@@ -10198,7 +10199,7 @@ const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" 
 /* Carte « en réserve » dans l'onglet Compagnie : montrée au 1er héros seulement (le moteur n'envoie rien aux autres) */
 const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
     <b>${esc(r.nom)}</b><span class="tt">en réserve · personnage à créer${r.classe ? ' · ' + esc(r.classe) : ''}</span>
-    <span class="muted" style="font-size:12px">Visible par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que son « Début du suivi » est vide'}</span></div></div>`;
+    <span class="muted" style="font-size:12px">Visible par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que sa date d\'arrivée n\'est pas fixée'}</span></div></div>`;
 function ecranCle(msg) {
   dernierHtml = '';
   document.getElementById('app').innerHTML = `<div class="choix"><h1>☀ La Compagnie de l'Aube</h1>
