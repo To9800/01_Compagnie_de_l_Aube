@@ -10184,14 +10184,13 @@ document.addEventListener('click', e => {
  * (aucune quête, aucun calcul) tant que son « Début du suivi » n'est pas rempli dans le Sheet. Le prénom vient du moteur. */
 function vueReserve(s) {
   dernierHtml = '';
-  const d = s.entree ? new Date(s.entree + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   document.getElementById('app').innerHTML = `<div class="choix reserve-accueil"><h1><span class="ra-soleil">☀</span> La Compagnie de l'Aube</h1>
     ${SIL_RESERVE.replace('class="rc-sil"', 'class="rc-sil ra-buste"')}
     <p class="ra-bienvenue">Bienvenue, <span class="ra-nom">${esc(s.heros || 'héros')}</span> !</p>
     <p>Ici, tes bonnes habitudes deviennent des quêtes, à vivre en équipe.</p>
     <p>Ta place est gardée dans la Compagnie : ton personnage est en préparation.</p>
     <div class="ra-liste"><span>🛡️ ta classe</span><span>🎨 ton apparence</span><span>⭐ tes caractéristiques</span><span>⚔️ tes quêtes du jour</span></div>
-    <p class="muted">${d ? 'Ton entrée sur la route est prévue le <b>' + esc(d) + '</b>.' : 'Tu choisiras tout ça très bientôt. On te préviendra dès que c\'est prêt.'}</p>
+    <p class="muted">Tu choisiras tout ça très bientôt. On te préviendra dès que c'est prêt.</p>
     <p style="margin-top:18px"><a href="#" class="ra-cle" id="raCle">Changer de clé</a></p></div>`;
   const b = document.getElementById('raCle'); if (b) b.onclick = e => { e.preventDefault(); ecranCle(); };
 }
