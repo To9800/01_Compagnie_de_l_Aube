@@ -128,7 +128,7 @@ window.demo = (() => {
       camp: campDemo(), mj: mjDemo(),
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris
       d20: d20Demo, capacites: capaDemo(),
-      bilan: { semaine: { lundi, dimanche: ilYa((now.getDay() + 6) % 7 - 6), xp: Math.round(xp - 1220), faits: 7 + log.filter(l => l.statut === 'Fait').length,
+      bilan: { semaine: { lundi, dimanche: ilYa((now.getDay() + 6) % 7 - 6), xp: lyraMoi() ? 310 : Math.round(xp - 1220), faits: 7 + log.filter(l => l.statut === 'Fait').length,
           rates: rates, jokers: 1 - jokers, bonus: 2, aJour: 2, total: 4 },
         precedente: { lundi: ilYa((now.getDay() + 6) % 7 + 7), dimanche: ilYa((now.getDay() + 6) % 7 + 1), xp: 540, faits: 9, rates: 1, jokers: 1, bonus: 1, aJour: 2, total: 4 } } };
   }
