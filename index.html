@@ -2613,7 +2613,8 @@ html.th-olympe .cfu-tot b { font-family: Cinzel; font-style: normal; font-weight
 body.calme .cfu *, body.calme .cfu *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .cfu *, .cfu *::after { animation: none !important; transition: none !important; } }
 /* Option A : l'Arène */
-.cfa .dl-face { grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; }
+.cfa .dl-face { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px; }
+.cfa .dl-face > .cfa-col:first-child { grid-column: 1; } .cfa .dl-face > .dl-vs + .cfa-col { grid-column: 3; } /* « VS » masqué : le héros de droite garde sa colonne (ergonome 08/12, chevauchement à 360 px) */
 .cfa .dl-vs { padding: 34px 0 0; }
 .cfa-col { display: grid; gap: 3px; justify-items: stretch; text-align: center; min-width: 0; }
 .cfa-col .dl-noms { margin-top: 3px; } .cfa-cl { color: var(--muted); font-size: 10.5px; line-height: 1.2; }
