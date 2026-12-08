@@ -6893,7 +6893,7 @@ document.addEventListener('click', e => {
 /* ---------- Bilan de la Compagnie (Théo, 01/12/2026) : le lundi, à la place du « Récap de la semaine » ; en haut de l'onglet du lundi au mercredi ----------
  * s.camp.recap.bilan (moteur 6.44, dès le lundi 21/12) : les deux héros côte à côte sans couronne ni classement, le commun, le mot du maître du jeu.
  * Pastille sur l'onglet Compagnie tant qu'il n'est pas vu (bilanVu|héros|lundi, mémoire du téléphone). */
-const bilanDe = s => { const B = s && s.camp && s.camp.recap && s.camp.recap.bilan; return B && B.heros && B.heros.length === 2 && B.commun ? B : null; };
+const bilanDe = s => { const B = s && s.camp && s.camp.recap && s.camp.recap.bilan; return B && B.heros && B.heros.length >= 2 && B.commun ? B : null; };
 const bilanEnHaut = s => { const B = bilanDe(s); return !!B && !!s.today && s.today <= (B.jusqua || isoPlus(B.lundi, 9)); };
 const cleBilanVu = (s, B) => 'bilanVu|' + (s.heros || '') + '|' + B.lundi;
 function bilanAVoir(s) { const B = bilanDe(s); if (!B || !bilanEnHaut(s)) return false; try { return !localStorage.getItem(cleBilanVu(s, B)); } catch (e) { return false; } }
