@@ -1486,6 +1486,11 @@
   .tabs button.carn { color: var(--xp2); } .tabs button.carn svg { filter: drop-shadow(0 0 6px rgba(242,165,65,.45)); } .tabs button.carn.on { color: var(--text); }
   .comp { display: flex; gap: 12px; align-items: center; background: var(--panel, var(--panel)); border: 1px solid #3a2c22; border-radius: 16px; padding: 10px 12px; }
   .comp.moi { border-color: rgba(242,165,65,.45); }
+  .comp.reserve-carte { border-style: dashed; opacity: .9; } .rc-sil { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 2px dashed rgba(242,165,65,.5); display: grid; place-items: center; font: 700 22px Georgia, serif; color: rgba(242,165,65,.75); animation: rcRespire 3s ease-in-out infinite; }
+  .reserve-accueil .ra-bienvenue { font-size: 20px; margin: 6px 0 4px; } .reserve-accueil .ra-nom { font-weight: 700; color: var(--or, #f2a541); } .reserve-accueil .ra-cle { color: inherit; opacity: .75; font-size: 14px; display: inline-block; padding: 10px 6px; } .reserve-accueil .ra-liste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+  .reserve-accueil .ra-liste span { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(242,165,65,.35); font-size: 14px; } .ra-soleil { display: inline-block; animation: rcRespire 3s ease-in-out infinite; }
+  @keyframes rcRespire { 0%,100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.08); opacity: 1; } }
+  body.calme .rc-sil, body.calme .ra-soleil { animation: none !important; } @media (prefers-reduced-motion: reduce) { .rc-sil, .ra-soleil { animation: none !important; } }
   .duel { margin-top: 12px; padding: 8px 12px 10px; border-radius: 20px; border: 1px solid var(--line); position: relative; overflow: hidden;
     background: linear-gradient(90deg, color-mix(in srgb, var(--theron) 14%, transparent), transparent 42%, transparent 58%, color-mix(in srgb, var(--allie) 14%, transparent)), var(--card); }
   .dl-face { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; position: relative; padding-top: 16px; }
@@ -8655,6 +8660,7 @@ function glisserXp() {
 }
 function render() {
   if (!state) return;
+  if (state.enReserve) return vueReserve(state);
   annonceMiseAJour(state);
   if (ongletAffiche !== onglet) { ongletAffiche = onglet; document.querySelectorAll('.float').forEach(x => x.remove()); } // un gain ne flotte pas sur l'onglet suivant
   annonceBossAFaire();
@@ -9180,6 +9186,7 @@ function vueCompagnie(s, faits, total) {
     ${haut}
     ${autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${autres.length > 1 ? `<div class="list">${autres.slice(1).map(carte).join('')}</div>` : ''}
+    ${(s.reserveHeros || []).length ? `<div class="list" style="margin-top:10px">${s.reserveHeros.map(carteReserve).join('')}</div>` : ''}
     ${vueCamp(s)}
 `;
 }
@@ -10112,7 +10119,8 @@ function lancer() {
   try { memo = JSON.parse(localStorage.getItem(cleEtat()) || 'null'); } catch (e) {}
   // Nouveau jour : la fiche d'hier est tout de suite « passée au jour » sur le téléphone (compteurs du jour remis à zéro),
   // en attendant les chiffres exacts du Sheet. Plus d'écran d'hier pendant 10 secondes.
-  if (memo && (enLigne || distant)) { state = passerAuJour(memo); render(); }
+  if (memo && memo.enReserve) { state = memo; render(); }
+  else if (memo && (enLigne || distant)) { state = passerAuJour(memo); render(); }
   else { dernierHtml = ''; document.getElementById('app').innerHTML = '<div class="loading">Chargement de ta feuille de personnage…</div>'; }
   // une saisie interrompue (app fermée pendant l'envoi) rejoint la file ; puis la file part d'abord, et la réponse est l'état à jour
   recupererEnVol();
@@ -10120,6 +10128,7 @@ function lancer() {
   premier.then(s => {
     state = avecAttente(s); premierEtatRecu = true;
     if (s.heros && herosActif !== String(s.heros)) { herosActif = String(s.heros); try { localStorage.setItem('heros', herosActif); } catch (e) {} }
+    if (s.enReserve) { render(); return; }
     render(); celebrer(s.nouveauxBonus);
     if (!s.d20 && !d20Vu) setTimeout(() => { if (!document.getElementById('d20ov').classList.contains('on')) ouvrirD20(); }, 350); // jamais par-dessus une fenêtre déjà ouverte (04/12)
     setTimeout(() => prechargerFiches(state || s), 4000); // fiche du compagnon prête avant même d'ouvrir l'onglet
@@ -10168,6 +10177,23 @@ document.addEventListener('click', e => {
   lancer();
 });
 /** App installable : saisie de la clé secrète du héros (une seule fois par téléphone). */
+/* Héroïne EN RÉSERVE (Théo, 08/12/2026) : sa clé l'amène ici, et seulement ici. Le moteur ne lui donne rien d'autre
+ * (aucune quête, aucun calcul) tant que son « Début du suivi » n'est pas rempli dans le Sheet. Le prénom vient du moteur. */
+function vueReserve(s) {
+  dernierHtml = '';
+  const d = s.entree ? new Date(s.entree + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  document.getElementById('app').innerHTML = `<div class="choix reserve-accueil"><h1><span class="ra-soleil">☀</span> La Compagnie de l'Aube</h1>
+    <p class="ra-bienvenue">Bienvenue, <span class="ra-nom">${esc(s.heros || 'héros')}</span> !</p>
+    <p>Ta place est gardée dans la Compagnie : ton personnage est en préparation.</p>
+    <div class="ra-liste"><span>🛡️ ta classe</span><span>🎨 ton apparence</span><span>⭐ tes caractéristiques</span><span>⚔️ tes quêtes du jour</span></div>
+    <p class="muted">${d ? 'Ton entrée sur la route est prévue le <b>' + esc(d) + '</b>.' : 'Tu choisiras tout ça très bientôt. On te préviendra dès que c\'est prêt.'}</p>
+    <p style="margin-top:18px"><a href="#" class="ra-cle" id="raCle">Changer de clé</a></p></div>`;
+  const b = document.getElementById('raCle'); if (b) b.onclick = e => { e.preventDefault(); ecranCle(); };
+}
+/* Carte « en réserve » dans l'onglet Compagnie : montrée au 1er héros seulement (le moteur n'envoie rien aux autres) */
+const carteReserve = r => `<div class="comp reserve-carte"><div class="rc-sil" aria-hidden="true">?</div><div class="comp-txt">
+    <b>${esc(r.nom)}</b><span class="tt">en réserve · personnage à créer${r.classe ? ' · ' + esc(r.classe) : ''}</span>
+    <span class="muted" style="font-size:12px">Visible par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que son « Début du suivi » est vide'}</span></div></div>`;
 function ecranCle(msg) {
   dernierHtml = '';
   document.getElementById('app').innerHTML = `<div class="choix"><h1>☀ La Compagnie de l'Aube</h1>
