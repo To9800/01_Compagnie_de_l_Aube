@@ -87,7 +87,7 @@ window.demo = (() => {
       saisons: [{ nom: 'Le Rodage', debut: '2026-11-02', fin: '2026-12-31', prete: true, enCours: true, pastille: 'vert', texte: 'en cours' },
         { nom: 'Saison 1', debut: '2027-01-01', fin: '2027-06-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
         { nom: 'Saison 2', debut: '', fin: '', prete: false, enCours: false, pastille: 'gris', texte: 'plus tard' }], // aperçu public : rien du calendrier à venir (gardien, 09/12)
-      saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' } },
+      saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' }, liste: [{ quand: today + ' 08:40', source: 'app', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }, { quand: today + ' 09:12', source: 'serveur', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }] },
       nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '' },
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: '' }, crans: CRANS_D, notes: [] };
   }

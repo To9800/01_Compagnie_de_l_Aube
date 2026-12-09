@@ -1811,6 +1811,7 @@
   .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
   .mt-sous { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font: 600 13px/1.2 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
   .mt-carte { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
   .mt-carte h3 { margin: 0 0 10px; font-size: 16px; }
   .mt sup { font-size: .7em; vertical-align: .35em; line-height: 0; }
@@ -6123,6 +6124,17 @@ document.addEventListener('click', e => { // Suivi de la Compagnie : difficulté
   const b = e.target.closest('[data-dif]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
   regler('reglerDifficulteBoss', Number(b.dataset.dif)); // la ligne « Choisi : … » sous les boutons confirme (ergonome : un toast cachait les crans)
 });
+document.addEventListener('click', async e => { // Salle du maître : le détail des bugs, prêt à coller dans une conversation Claude
+  if (!e.target.closest('[data-copier-bugs]')) return; e.preventDefault();
+  const S = (state && state.suivi) || {}, E = S.erreurs || {}, L = E.liste || [];
+  const txt = [`La Compagnie de l'Aube : ${E.n || 0} erreur(s) ces 7 derniers jours (app v${NUMERO_APP}, moteur v${(state.reglages && state.reglages.numeroMoteur) || '?'}).`,
+    'Peux-tu les regarder et les corriger ? Le détail est dans l\'onglet « Erreurs de l\'app » du Sheet.', '',
+    ...L.map(x => `- ${x.quand} · ${x.source || '?'} · ${x.action || '?'} : ${x.message || ''}${x.version ? ` (${x.version})` : ''}`)].join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (err) {
+    try { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (err2) {} }
+  toast(ok ? '📋 Copié : colle-le dans une conversation Claude' : 'Copie impossible ici : le détail est dans l\'onglet « Erreurs de l\'app » du Sheet');
+});
 onglet = 'quetes'; // le joueur (20/11) : à chaque ouverture, on arrive sur l'onglet Quêtes
 if (onglet === 'profil') onglet = 'heros';
 try { filtre = localStorage.getItem('filtre') || 'Tout'; } catch (e) {}
@@ -9597,7 +9609,7 @@ function vueProfil(s) {
     ${vueJournal(s)}<div style="height:20px"></div>`;
   if (modeProfil === 'maitre' && SV) {
     const g = SV.global === 'rouge' ? 'rouge' : SV.global === 'vert' ? 'vert' : 'orange';
-    const tuile = (c, lab, val, unite, sous) => `<div class="mt-tuile ${esc(c)}"><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div></div>`;
+    const tuile = (c, lab, val, unite, sous, plus) => `<div class="mt-tuile ${esc(c)}"><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div>${plus || ''}</div>`;
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
     return `
@@ -9610,7 +9622,7 @@ function vueProfil(s) {
       </div>
       <div class="mt-tuiles">
         ${tuile(SV.boss.pastille, 'Boss prêts', SV.boss.semaines, 'sem.', SV.boss.jusqua ? `jusqu'au ${dCourte(SV.boss.jusqua)} · ${SV.boss.mois} boss du mois` : `${SV.boss.mois} boss du mois`)}
-        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours')}
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '')}
         ${tuile(SV.nuit.pastille, 'Nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore fait')}
         ${tuile(SV.mail.pastille, 'Rapport', SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.actif ? 'e-mail seulement s\'il y a du nouveau' : 'demande à Claude')}
       </div>
