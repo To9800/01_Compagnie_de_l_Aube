@@ -79,6 +79,20 @@ window.demo = (() => {
     return Object.keys(stats).map(n => ({ nom: n, xp: stats[n], score: Math.min(20, base[ordre.indexOf(n)] + Math.floor(stats[n] / seuil)) })); };
   const talentsDemo = st => ({ liste: st.map(x => { const n = x.score >= 18 ? 3 : x.score >= 15 ? 2 : x.score >= 12 ? 1 : 0;
     return n ? { carac: x.nom, nom: TALENTS_APP[x.nom].nom, niveau: n, depuis: ilYa(30) } : x.score <= 8 ? { carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom, niveau: 0, defaut: true, depuis: ilYa(30) } : null; }).filter(Boolean), surmontes: [] });
+  let difDemo = 0;
+  const CRANS_D = [{ cran: -2, nom: 'Très facile' }, { cran: -1, nom: 'Facile' }, { cran: 0, nom: 'Normal' }, { cran: 1, nom: 'Difficile' }, { cran: 2, nom: 'Très difficile' }];
+  function suiviDemo() {
+    const d = CRANS_D.find(x => x.cran === difDemo);
+    return { global: 'orange', boss: { pastille: 'vert', semaines: 29, mois: 6, jusqua: '2027-07-04' },
+      saisons: [{ nom: 'Le Rodage', debut: '2026-11-02', fin: '2026-12-31', prete: true, enCours: true, pastille: 'vert', texte: 'en cours' },
+        { nom: 'Saison 1', debut: '2027-01-01', fin: '2027-06-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
+        { nom: 'Intermède d\'été', debut: '2027-07-05', fin: '2027-08-01', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' },
+        { nom: 'Saison 2', debut: '2027-08-02', fin: '', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' },
+        { nom: 'Saison 3', debut: '', fin: '', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' }],
+      saisonsPastille: 'orange', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: 'getState' } },
+      nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '' },
+      difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: '' }, crans: CRANS_D, notes: [] };
+  }
   function etat() {
     // la 3e héroïne (#trois, #troisjanvier) a ses propres chiffres : niveau 2, l'Apprentie (DA, 08/12 : l'arène montrait ceux de Theron)
     const xp = lyraMoi() ? Math.round(a * Math.pow(2.4, k)) : xpVrai(), pvDemo = lyraMoi() ? 92 : pvVrai();
@@ -118,6 +132,7 @@ window.demo = (() => {
       objectifs: JSON.parse(JSON.stringify(objectifs)),
       vacances: vacDemo || regDemo.vacances.some(v => v.enCours) ? { depuis: today } : null,
       reglages: JSON.parse(JSON.stringify(regDemo)), sheetUrl: 'https://docs.google.com/spreadsheets/',
+      suivi: !duo() || moiDemo() === 'Theron Corvane' ? suiviDemo() : null, // suivi du maître de la Compagnie (1er héros seulement)
       regles: { rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
       classe: classeD,
       look: herosActif === 'Kael' ? '#c99a74,#2b1d14,#3d6e9e' : '',
@@ -176,6 +191,7 @@ window.demo = (() => {
     renommerQuete(a, n) { if (habs.concat(annexes).some(q => q.nom === n)) throw new Error('Une quête porte déjà ce nom'); const q = habs.concat(annexes).find(x => x.nom === a); q.nom = n; return etat(); },
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
+    reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Très facile et Très difficile.'); difDemo = Number(c); return etat(); },
     lancerD20(o) {
       if (!d20Demo) {
         const forcer = /d20=(\d+)/.exec(location.hash), recu = o && Number(o.d1) ? d20Local(state, Number(o.d1), Number(o.d2) || Number(o.d1)).de : 0; // le dé tiré sur le téléphone : pas de faux « autre appareil »
