@@ -1520,6 +1520,9 @@
   .dl-l { display: flex; gap: 4px; height: 6px; } .dl-l i { display: block; height: 100%; border-radius: 3px; transform: skewX(-14deg); min-width: 4px; }
   body.calme .dl-couronne { transition: none; }
   body.en-pause *, body.en-pause *::before, body.en-pause *::after { animation-play-state: paused !important; }
+  /* Mode batterie (Théo, 09/12) : 5 s sans toucher l'écran, les animations d'AMBIANCE de la page (#app, décors du thème sur body::before/after) se figent ;
+     elles repartent au premier geste. Les scènes en plein écran (victoire, coffre, dé, récap…) sont hors de #app : jamais figées en plein milieu. */
+  body.en-veille #app *, body.en-veille #app *::before, body.en-veille #app *::after, body.en-veille::before, body.en-veille::after { animation-play-state: paused !important; }
   .cornes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 8px; }
   .corne { width: 64px; height: 48px; justify-self: center; } .cornes.grand { width: min(90vw, 380px); } .cornes.grand .corne { width: 130px; height: 98px; } .corne .hydromel { transition: y .8s ease-out; }
   .corne.pleine { filter: drop-shadow(0 0 8px rgba(255,210,122,.7)); }
@@ -3556,6 +3559,12 @@ function flocons() {
 }
 // flocons retirés (avis du critique : décor permanent = bruit visuel et batterie)
 document.addEventListener('visibilitychange', () => document.body && document.body.classList.toggle('en-pause', document.hidden));
+// Mode batterie (Théo, 09/12 : « les animations se figent au bout de 5 secondes si on ne regarde pas ») : 5 s sans geste → body.en-veille
+const VEILLE_MS = 5000; let veilleT = 0;
+const reveil = () => { if (!document.body) return; document.body.classList.remove('en-veille'); clearTimeout(veilleT); veilleT = setTimeout(() => document.body.classList.add('en-veille'), VEILLE_MS); };
+['pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown', 'mousemove'].forEach(t => window.addEventListener(t, reveil, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reveil(); });
+if (document.body) reveil(); else document.addEventListener('DOMContentLoaded', reveil);
 function ambianceHeure() { const h = new Date().getHours(), c = h >= 5 && h < 10 ? 'h-aube' : h >= 18 && h < 23 ? 'h-soir' : h >= 23 || h < 5 ? 'h-nuit' : 'h-jour';
   ['h-aube', 'h-jour', 'h-soir', 'h-nuit'].forEach(k => document.body && document.body.classList.toggle(k, k === c));
   veilleeArmes(h); }
