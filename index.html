@@ -4991,7 +4991,7 @@ function plateauHTML(s) {
   const clComp = comp ? classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }) : null;
   const lui = comp && comp.palierSaison != null ? pion(orner(clComp.dessin(palierDe(Number(comp.niveau) || 1, clComp), 'plc', lookDe(comp.look)), ornCompagnon(comp), 'plc'), comp.palierSaison, 22, 'lui', nomCompagnon(comp), '#3a6ad8') : '';
   const moi = pion(avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'plm', s), plateauDepart != null ? plateauDepart : S.palier, -8, 'moi', 'Toi', '#c8902a');
-  return `<div class="plateau"><div class="pl-tete"><b>🗺 ${s1 ? 'Le chemin de la Saison 1' : 'Le chemin du Rodage'}${livretReduit() ? ' <button class="regles-mini" data-regles="0" aria-label="Livret des règles">? Règles</button>' : ''}</b><span>${S.palier} / ${N}${comp && comp.palierSaison != null ? ` · ${esc(nomCompagnon(comp))} : ${comp.palierSaison}` : ''}</span></div>
+  return `<div class="plateau"><div class="pl-tete"><b>🗺 ${s1 ? (window.CHEMIN_SAISON || 'Le chemin de la Saison 1') : 'Le chemin du Rodage'}${livretReduit() ? ' <button class="regles-mini" data-regles="0" aria-label="Livret des règles">? Règles</button>' : ''}</b><span>${S.palier} / ${N}${comp && comp.palierSaison != null ? ` · ${esc(nomCompagnon(comp))} : ${comp.palierSaison}` : ''}</span></div>
     <div class="pl-legende"><span><i style="background:#4a8ae8"></i>objet</span><span><i style="background:#f2c94c"></i>gros lot</span><span><i style="background:#e84a5a"></i>coffre</span><span><i style="background:#5ac86a"></i>éclats</span></div>
     <div class="pl-cadre"><svg viewBox="0 0 ${PL_W} ${H}" class="pl-svg" role="img" aria-label="Chemin de la saison : étape ${S.palier} sur ${N}">
       ${sol}${riviere}${deco.join('')}
@@ -6083,7 +6083,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp']);
+const LECTURES = new Set(['chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -6167,7 +6167,7 @@ function recupererEnVol() {
 /* Saisies encore en attente : leur effet est réappliqué sur chaque nouvelle fiche reçue du Sheet (lot 2.3),
    sinon elles disparaissaient de l'écran jusqu'à leur envoi (et on risquait de les refaire). */
 function avecAttente(s) {
-  s = avecCoffresEnVol(s);
+  s = avecCoffresEnVol(s); if (s && s.saisonsCode) verifierSaisons(s.saisonsCode);
   const l = lireAttente(); if (!s || !s.today || !l.length) return s;
   let n = s;
   l.forEach(x => {
@@ -6232,6 +6232,26 @@ document.addEventListener('click', e => { if (e.target.closest('[data-envoyer]')
 /* Erreurs vues sur ce téléphone : envoyées au Sheet (onglet « Erreurs de l'app ») pour être réparées */
 const erreursEnvoi = [], erreursVues = new Set();
 let erreursTimer = null;
+/* Saisons livrées par le moteur (09/12/2026, « l'app doit tourner seule ») : l'état liste les saisons sorties ({ id, v }) ;
+ * l'app télécharge celles qu'elle n'a pas (ou dont le code a changé), les garde sur le téléphone (hors connexion) et se recharge une fois.
+ * Le petit chargeur en bas de page les exécute à chaque ouverture, juste après ce script (comme l'ancien <script src="saison1.js">). */
+let saisonsEnCours = false;
+function verifierSaisons(liste) {
+  if (saisonsEnCours || !API_URL || !Array.isArray(liste)) return;
+  let garde = []; try { garde = JSON.parse(localStorage.getItem('saisonsCode') || '[]'); } catch (e) {}
+  const manque = liste.filter(x => !garde.some(g => g.id === x.id && g.v === x.v));
+  const pareil = liste.length === garde.length && !manque.length;
+  if (pareil) return;
+  if (!manque.length) { try { localStorage.setItem('saisonsCode', JSON.stringify(liste)); } catch (e) {} return; } // une saison retirée : on l'oublie au prochain lancement
+  saisonsEnCours = true;
+  (async () => {
+    for (const x of manque) { const r = await api('chargerSaison', x.id); localStorage.setItem('saisonCode|' + x.id, JSON.stringify({ v: r.v, code: r.code })); }
+    localStorage.setItem('saisonsCode', JSON.stringify(liste));
+    let deja = ''; try { deja = sessionStorage.getItem('saisonRecharge') || ''; } catch (e) {}
+    const cle = liste.map(x => x.id + x.v).join();
+    if (deja !== cle) { try { sessionStorage.setItem('saisonRecharge', cle); } catch (e) {} location.reload(); }
+  })().catch(e => { saisonsEnCours = false; signaler({ ou: 'saison', msg: String((e && e.message) || e) }); });
+}
 function signaler(o) {
   if (!distant || !cleHeros) return;
   const k = (o.ou || '') + '|' + (o.fn || '') + '|' + String(o.msg || '').slice(0, 120);
@@ -6248,7 +6268,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1,
-  getProfil: 0, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
@@ -10525,6 +10545,12 @@ else if (herosActif) lancer(); else choisirHerosEcran();
     return true;
   };
 })();
+</script>
+<script>/* Chargeur des saisons sorties (voir verifierSaisons) : le code gardé sur le téléphone s'exécute ici, à chaque ouverture. */
+(function () { let l = []; try { l = JSON.parse(localStorage.getItem('saisonsCode') || '[]'); } catch (e) {}
+  l.forEach(function (x) { try { const c = JSON.parse(localStorage.getItem('saisonCode|' + x.id) || 'null'); if (!c || c.v !== x.v) return;
+    const s = document.createElement('script'); s.textContent = c.code + '\n//# sourceURL=saison-' + x.id + '.js'; document.body.appendChild(s);
+  } catch (e) { try { signaler({ ou: 'saison', msg: x.id + ' : ' + e.message }); } catch (z) {} } }); })();
 </script>
 </body>
 </html>
