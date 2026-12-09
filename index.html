@@ -4969,7 +4969,7 @@ const PL_W = 360, PL_STEP = 44, PL_Y0 = 56;
 function posCase(n) { return [Math.round(PL_W / 2 + 118 * Math.sin(n * 1.15 + 0.4)), PL_Y0 + n * PL_STEP]; }
 function hashPl(n) { return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; }
 // Nom du chemin et plateau propres à une saison (le fichier de saison peut fournir PLATEAU_SAISON[id] et NOMS_CHEMIN[id])
-function titreChemin(S) { const n = (window.NOMS_CHEMIN || {})[S.id] || ({ rev: 'Le chemin des Revenants' }[S.id]) || (/^rev\d+$/.test(S.id || '') ? 'Le chemin des Revenants' : ''); if (n) return n; if (S.id === 'pre') return 'Le chemin du Rodage'; if (S.id === 's1') return window.CHEMIN_SAISON || 'Le chemin de la Saison 1'; return S.nom ? 'Le chemin · ' + S.nom : 'Le chemin de la saison'; }
+function titreChemin(S) { const n = (window.NOMS_CHEMIN || {})[S.id] || ({ rev: 'Le chemin des Revenants' }[S.id]) || (/^rev\d+$/.test(S.id || '') ? 'Le chemin des Revenants' : ''); if (n) return n; if (S.id === 'pre') return 'Le chemin du Rodage'; if (S.id === 's1') return window.CHEMIN_SAISON || 'Le chemin de la Saison 1'; if (/^s([4-9]|\d{2,})$/.test(S.id || '') && S.nom) return S.nom; return S.nom ? 'Le chemin · ' + S.nom : 'Le chemin de la saison'; }
 function plateauHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   if (window.PLATEAU_SAISON && typeof window.PLATEAU_SAISON[A.saison.id] === 'function') return window.PLATEAU_SAISON[A.saison.id](s);
