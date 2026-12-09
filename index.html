@@ -1012,6 +1012,7 @@
   .aventure.saison-s1 .saison { background: linear-gradient(180deg, #16243a, var(--panel)); border-color: #3a5a9a; }
   #ouvertureOv { position: fixed; inset: 0; z-index: 85; display: none; background: radial-gradient(circle at 50% 35%, #1a2e4a, #05070e 75%); color: var(--text); overflow: hidden; }
   #ouvertureOv.on { display: grid; place-items: center; animation: vitIn .6s ease-out; }
+  body.calme .ouv-ciel i { animation: none; } @media (prefers-reduced-motion: reduce) { .ouv-ciel i { animation: none; } }
   .ouv-ciel i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #bfe8ff; box-shadow: 0 0 6px #8ad0ff; animation: etinc 2.6s ease-in-out infinite; }
   .ouv-box { position: relative; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 20px; max-width: 420px; }
   .ouv-sous { letter-spacing: .2em; text-transform: uppercase; font-size: 12px; color: #8ad0ff; animation: rcIn .6s ease-out both; }
@@ -4952,8 +4953,11 @@ const CHEMIN_APP = { 1: { item: 'cape_rouge' }, 2: { item: 'bandeau' }, 3: { cof
 const PL_W = 360, PL_STEP = 44, PL_Y0 = 56;
 function posCase(n) { return [Math.round(PL_W / 2 + 118 * Math.sin(n * 1.15 + 0.4)), PL_Y0 + n * PL_STEP]; }
 function hashPl(n) { return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; }
+// Nom du chemin et plateau propres à une saison (le fichier de saison peut fournir PLATEAU_SAISON[id] et NOMS_CHEMIN[id])
+function titreChemin(S) { const n = (window.NOMS_CHEMIN || {})[S.id] || { rev: 'Le chemin des Revenants' }[S.id]; if (n) return n; if (S.id === 'pre') return 'Le chemin du Rodage'; if (S.id === 's1') return window.CHEMIN_SAISON || 'Le chemin de la Saison 1'; return S.nom ? 'Le chemin · ' + S.nom : 'Le chemin de la saison'; }
 function plateauHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
+  if (window.PLATEAU_SAISON && typeof window.PLATEAU_SAISON[A.saison.id] === 'function') return window.PLATEAU_SAISON[A.saison.id](s);
   const S = A.saison, N = S.paliers, CC = s.catalogueCosm || {}, CH = (CC.chemins && CC.chemins[S.id]) || CC.chemin || CHEMIN_APP;
   const H = PL_Y0 + N * PL_STEP + 130;
   const pts = Array.from({ length: N + 1 }, (_, n) => posCase(n));
@@ -5059,7 +5063,7 @@ function plateauHTML(s) {
   const clComp = comp ? classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }) : null;
   const lui = comp && comp.palierSaison != null ? pion(orner(clComp.dessin(palierDe(Number(comp.niveau) || 1, clComp), 'plc', lookDe(comp.look)), ornCompagnon(comp), 'plc'), comp.palierSaison, 22, 'lui', nomCompagnon(comp), '#3a6ad8') : '';
   const moi = pion(avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'plm', s), plateauDepart != null ? plateauDepart : S.palier, -8, 'moi', 'Toi', '#c8902a');
-  return `<div class="plateau"><div class="pl-tete"><b>🗺 ${s1 ? (window.CHEMIN_SAISON || 'Le chemin de la Saison 1') : 'Le chemin du Rodage'}${livretReduit() ? ' <button class="regles-mini" data-regles="0" aria-label="Livret des règles">? Règles</button>' : ''}</b><span>${S.palier} / ${N}${comp && comp.palierSaison != null ? ` · ${esc(nomCompagnon(comp))} : ${comp.palierSaison}` : ''}</span></div>
+  return `<div class="plateau"><div class="pl-tete"><b>🗺 ${titreChemin(S)}${livretReduit() ? ' <button class="regles-mini" data-regles="0" aria-label="Livret des règles">? Règles</button>' : ''}</b><span>${S.palier} / ${N}${comp && comp.palierSaison != null ? ` · ${esc(nomCompagnon(comp))} : ${comp.palierSaison}` : ''}</span></div>
     <div class="pl-legende"><span><i style="background:#4a8ae8"></i>objet</span><span><i style="background:#f2c94c"></i>gros lot</span><span><i style="background:#e84a5a"></i>coffre</span><span><i style="background:#5ac86a"></i>éclats</span></div>
     <div class="pl-cadre"><svg viewBox="0 0 ${PL_W} ${H}" class="pl-svg" role="img" aria-label="Chemin de la saison : étape ${S.palier} sur ${N}">
       ${sol}${riviere}${deco.join('')}
@@ -5359,7 +5363,7 @@ function parcoursHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   const S = A.saison, N = S.paliers, E = etapesParcours(s), P = E[S.palier] || null, fini = S.palier >= N, coffres = (A.coffres || []).length;
   if (!N) return parcoursSansChemin(s);
-  const titre = S.id === 'pre' ? 'Le chemin du Rodage' : 'Le chemin de la saison';
+  const titre = titreChemin(S);
   const pct = fini ? 1 : (S.palier + S.dansPalier / S.cout) / N;
   const X = n => 26 + n / N * 290, Y = x => 96 + 5 * Math.sin(x / 38);
   let d = ''; for (let x = 26; x <= 316; x += 5) d += (d ? ' L' : 'M') + x + ' ' + Y(x).toFixed(1);
@@ -5493,7 +5497,7 @@ function salleTrophees(s) {
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}${t.victoires > 1 ? ` (vaincu ${t.victoires} fois)` : ''}">
       <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires - 1)}
-      <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} · ${dateCourte(t.date)}</small></div></button>`
+      <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} ·\u00a0${dateCourte(t.date).replace(' ', '\u00a0')}</small></div></button>`
     : `<div class="tr-niche vide"><div class="tr-boss">?</div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
   const vides = Math.max(3 - (T.length % 3 || 3) + (T.length ? 0 : 0), T.length ? (3 - T.length % 3) % 3 : 3);
   return `<div class="section"><h2>Salle des trophées</h2><span>${T.length} boss vaincu${T.length > 1 ? 's' : ''}${mois ? ` · dont ${mois} du mois` : ''}${V > T.length ? ` · ${V} victoires` : ''}</span></div>
@@ -8440,10 +8444,11 @@ function vueCombat(s) {
   return `
     <div class="section"><h2>Boss du Crépuscule</h2><span>${estApprentie(s) ? 'la Compagnie au combat' : 'à abattre ensemble'}</span></div>
     ${carteApprentie(s, 'combat')}
+    ${revancheEnHaut(s) ? carteRevanche(s) : ''}
     ${B.semaine || B.mois ? carteBoss(B.semaine, s) + carteBoss(B.mois, s)
       : '<div class="empty">Aucun boss en ce moment : le prochain arrive bientôt.</div>'}
     ${carteEcho(s)}
-    ${carteRevanche(s)}
+    ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2><span>cette semaine</span></div>
     <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
@@ -8452,15 +8457,16 @@ function vueCombat(s) {
  * La semaine de l'Écho : vote entre 3 anciens boss (du lundi au jeudi) ; le week-end : petit combat de 48 h en plus du boss de la semaine ;
  * vaincu = 60 éclats chacun. État envoyé par le moteur : s.echo = { debut, fin, enCours, impose, candidats, votes, monVote, decision, boss }. */
 /* Revanche de l'été (moteur : boss.revanche, du 12 au 24/07/2027) : un boss qui vous a échappé revient le lundi 26/07 ; vote de chacun (décision de Théo, 09/12) */
+const revancheEnHaut = s => { const V = s.boss && s.boss.revanche; return !!(V && !V.choix && (V.candidats || []).length && !(V.votes || {})[s.heros]); }; // ergonome : pas encore voté = en haut de Combat
 function carteRevanche(s) {
   const V = s.boss && s.boss.revanche; if (!V || !(V.candidats || []).length) return '';
   const mon = (V.votes || {})[s.heros], lui = Object.keys(V.votes || {}).filter(h => h !== s.heros).map(h => V.votes[h]);
   const vis = n => (V.visuels || {})[n] || ((s.trophees || []).find(t => t.nom === n) || {}).visuel || (/dragon/i.test(n) ? 'dragon' : /mimique/i.test(n) ? 'mimique' : /archid/i.test(n) ? 'archidemon' : '');
-  const port = n => vis(n) && typeof bossSvg === 'function' ? `<span class="ec-p">${bossSvg(vis(n), 'rv' + hashCof(n))}</span>` : '<span class="ec-p rv-ombre" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 8 C18 8 12 18 13 28 C8 32 8 44 14 50 L46 50 C52 44 52 32 47 28 C48 18 42 8 30 8Z" fill="#0d0b12" stroke="#2a2433" stroke-width="1"/><circle cx="24" cy="27" r="2.2" fill="#8a7aa8"/><circle cx="36" cy="27" r="2.2" fill="#8a7aa8"/></svg></span>';
+  const port = n => vis(n) && typeof bossSvg === 'function' ? `<span class="ec-p" aria-hidden="true">${bossSvg(vis(n), 'rv' + hashCof(n))}</span>` : '<span class="ec-p rv-ombre" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 8 C18 8 12 18 13 28 C8 32 8 44 14 50 L46 50 C52 44 52 32 47 28 C48 18 42 8 30 8Z" fill="#0d0b12" stroke="#2a2433" stroke-width="1"/><circle cx="24" cy="27" r="2.2" fill="#8a7aa8"/><circle cx="36" cy="27" r="2.2" fill="#8a7aa8"/></svg></span>';
   if (V.choix) return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche</b><span>lundi ${dateCourte(V.lundi)}</span></div>
     <div class="ec-b">${port(V.choix)}<div><b>${esc(V.choix)}</b> revient pour la revanche, ${dateLongueCourte(V.lundi)}.</div></div></div>`;
   return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche de l'été</b><span>vote jusqu'au ${dateCourte(V.jusquau)}</span></div>
-    <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi)}</b>. Lequel voulez-vous affronter de nouveau ?</p>
+    <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi).replace(/ (?=\S+$)/, '\u00a0')}</b>. Lequel voulez-vous affronter de nouveau ?</p>
     <div class="ec-choix">${V.candidats.map(n => `<button class="ec-c ${mon === n ? 'on' : ''}" data-revanche-vote="${esc(n)}" aria-pressed="${mon === n}">${port(n)}<b>${esc(n)}</b>${lui.includes(n) ? '<i class="ec-lui">ton compagnon</i>' : ''}</button>`).join('')}</div>
     <p class="muted ec-n">${mon ? 'Ton vote est noté. ' : ''}Le plus voté revient ; à égalité ou sans vote, celui qui s'est enfui le plus récemment.</p></div>`;
 }
