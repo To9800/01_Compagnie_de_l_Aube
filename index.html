@@ -5487,12 +5487,12 @@ function tropheesGroupes(T) { // T : plus récent d'abord (moteur) → un troph�
   (T || []).forEach(t => { const k = t.visuel || t.nom; if (vus[k]) { vus[k].victoires++; return; } vus[k] = Object.assign({}, t, { victoires: 1 }); L.push(vus[k]); });
   return L;
 }
-const etoilesTr = n => n <= 1 ? '<span class="tr-etoiles" aria-hidden="true"></span>' : `<span class="tr-etoiles" aria-label="${n} victoires">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
+const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></span>' : `<span class="tr-etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''}">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
 function salleTrophees(s) {
   const T = tropheesGroupes(s.trophees), V = (s.trophees || []).length;
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}${t.victoires > 1 ? ` (vaincu ${t.victoires} fois)` : ''}">
-      <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires)}
+      <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires - 1)}
       <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} · ${dateCourte(t.date)}</small></div></button>`
     : `<div class="tr-niche vide"><div class="tr-boss">?</div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
   const vides = Math.max(3 - (T.length % 3 || 3) + (T.length ? 0 : 0), T.length ? (3 - T.length % 3) % 3 : 3);
@@ -5817,8 +5817,8 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       if (sa === 's1') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
       if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
-      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la Saison 1 reviennent, <b>une étoile de plus</b>, même force. Chaque victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
-      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes dons restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force (pas de boss du mois). Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
+      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et ta <b>Cape du Vétéran</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? ' court jusqu\'au ' + dateCourte(S.fin) + '.' : '.')]; } }
 ];
 /* Bestiaire du familier (Théo, 25/11) : ses 5 formes, dessinées si atteintes, en ombre sinon (avec la série qui les débloque) */
@@ -7433,7 +7433,7 @@ function dessinerVitrine() {
     </div>
     <p class="vit-aide">Incline-le du doigt · touche-le pour le saluer</p>
     ${moi && state.armurerie ? `<div class="vit-acts">${(state.armurerie.coffres || []).length ? `<button class="btn or vit-coffre" data-coffre="1">🎁 Ouvrir un coffre <b>${state.armurerie.coffres.length}</b></button>` : ''}<button class="btn vit-ancre" data-vit-garde="1">🧥 Garde-robe ↓</button></div>` : ''}
-    ${moi && state.armurerie && state.armurerie.saison ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
+    ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
     ${moi ? blocArmurerie() : ''}
@@ -8462,7 +8462,7 @@ function carteRevanche(s) {
   return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche de l'été</b><span>vote jusqu'au ${dateCourte(V.jusquau)}</span></div>
     <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi)}</b>. Lequel voulez-vous affronter de nouveau ?</p>
     <div class="ec-choix">${V.candidats.map(n => `<button class="ec-c ${mon === n ? 'on' : ''}" data-revanche-vote="${esc(n)}" aria-pressed="${mon === n}">${port(n)}<b>${esc(n)}</b>${lui.includes(n) ? '<i class="ec-lui">ton compagnon</i>' : ''}</button>`).join('')}</div>
-    <p class="muted ec-n">${mon ? 'Ton vote est noté. ' : ''}Le plus voté revient ; à égalité, celui qui s'est enfui le plus récemment.</p></div>`;
+    <p class="muted ec-n">${mon ? 'Ton vote est noté. ' : ''}Le plus voté revient ; à égalité ou sans vote, celui qui s'est enfui le plus récemment.</p></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-revanche-vote]'); if (!b) return; regler('voterRevanche', b.dataset.revancheVote).then(ok => ok && toast('⚔️ Ton vote pour la revanche est noté')); });
 function carteEcho(s) {
