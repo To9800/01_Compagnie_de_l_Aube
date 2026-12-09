@@ -1854,7 +1854,7 @@
   .mt-frise .mt-prep small { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .mt-frise .mt-prep ul { list-style: none; margin: 0 0 2px; padding: 0; font-size: 12px; line-height: 1.35; }
   .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
-  .mt-frise .mt-prep li b { flex: none; display: inline; width: 14px; text-align: left; font-size: 12px; }
+  .mt-frise .mt-prep li b { flex: none; display: inline-block; width: 16px; text-align: left; font: 700 14px/1.1 system-ui, sans-serif; }
   .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--muted); }
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
@@ -9715,7 +9715,7 @@ function vueProfil(s) {
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
     // jauge « prête à X % » d'une saison à venir + ses points à déplier (moteur : preparation.criteres ; aucun nom de boss)
-    const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep ${esc(P.pastille || '')}"><summary aria-label="Voir les ${P.total} points"><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} faits</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul><p class="mt-prep-aide">Les ○ se font avec Claude : dis-lui « prépare la saison ».</p></details>`;
+    const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep ${esc(P.pastille || '')}"><summary aria-label="Voir les ${P.total} points"><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} faits</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul><p class="mt-prep-aide">Rien ne s'arrête si un point reste à faire : la saison d'avant continue en attendant.</p></details>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="mt">
