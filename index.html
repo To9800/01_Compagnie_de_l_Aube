@@ -1885,7 +1885,7 @@
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
-  .mt-jauge button.rempli i { background: color-mix(in srgb, var(--gold) 70%, transparent); } .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
   .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); font-weight: 700; }
   .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
   .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
@@ -1901,12 +1901,42 @@
   .btn.plein { width: 100%; margin-top: 8px; }
   .btn.mini { padding: 5px 10px; min-height: 40px; font-size: 12px; }
   .btn:disabled { opacity: .45; }
-  .sw { position: relative; width: 44px; height: 26px; flex: none; }
-  .sw input { opacity: 0; width: 0; height: 0; }
-  .sw span { position: absolute; inset: 0; background: #3a2c22; border-radius: 13px; transition: .2s; }
-  .sw span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
-  .sw input:checked + span { background: var(--gold); }
+  .sw { position: relative; display: inline-block; width: 44px; height: 26px; flex: none; }
+  .sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+  /* éteint : fond assez contrasté pour se voir sur le panneau (ergonome, 09/12), liseré clair */
+  .sw > span { position: absolute; inset: 0; background: color-mix(in srgb, var(--muted) 38%, var(--card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--muted) 85%, transparent); border-radius: 13px; transition: .2s; }
+  .sw > span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: .2s; }
+  .sw input:checked + span { background: var(--gold); box-shadow: none; }
   .sw input:checked + span::before { transform: translateX(18px); }
+  .sw input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* ligne d'interrupteur entièrement cliquable (un <label>), 44 px de haut au moins (ergonome, 09/12) */
+  .reg .sw-ligne { min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .reg .sw-ligne > span:first-child { flex: 1; min-width: 0; }
+  .reg .sw-ligne small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .reg .vib-test { min-width: 92px; flex: none; }
+  .reg .sw-duo { padding: 0; } .reg .sw-duo .sw-ligne { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+  .reg-sec { margin: 22px 2px 8px; display: flex; align-items: baseline; gap: 8px; }
+  .reg-sec h2 { margin: 0; font-size: 15px; letter-spacing: .02em; font-family: var(--f-titre); font-weight: 400; color: var(--gold); }
+  html.th-olympe .reg-sec h2 { font-family: Cinzel, serif; font-weight: 700; letter-spacing: .05em; }
+  .reg-sec span { font-size: 11.5px; color: var(--muted); }
+  .reg .reg-bouton { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-top: 10px; text-decoration: none; text-align: center; }
+  .reg .cg-conf { margin-top: 8px; }
+  .heros-tete { display: flex; justify-content: flex-end; margin: 10px 0 -6px; }
+  .engrenage.heros-eng { position: static; width: auto; height: 44px; padding: 0 12px; display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font: 600 12.5px var(--f-texte); }
+  .engrenage.heros-eng svg { width: 18px; height: 18px; }
+  .mt-boss { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .mt-boss li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+  .mt-boss li:first-child { border-top: 0; padding-top: 0; }
+  .mt-boss li > b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 system-ui, sans-serif; background: #3fa45b; color: #0f1a12; margin-top: 1px; }
+  .mt-boss li.enfui > b { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 2px var(--muted); }
+  .mt-boss li div { flex: 1; min-width: 0; } .mt-boss li div > span { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+  .mt-boss li small { display: block; font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .mt-boss li em { flex: none; font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .mt-boss li em.dif { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); color: var(--text); }
+  .mt-effet { margin: 0 0 10px; font-size: 13px; line-height: 1.4; } .mt-effet b { color: var(--gold); font-weight: 700; }
+  .mt-adresse { overflow-wrap: anywhere; color: var(--text); }
+  .mt-carte .mt-aide + .mt-effet { margin-top: 8px; } .mt-effet .pst { margin: 0 4px 0 0; vertical-align: -3px; }
+  .mt .reg { margin-bottom: 0; }
   .pause-note { display: block; width: 100%; min-height: 40px; margin-top: 14px; padding: 10px; border-radius: 12px; border: 1px dashed var(--line);
     background: transparent; color: var(--muted); font: 13px var(--f-texte); cursor: pointer; }
   .chip.d { background: #1f2a3a; color: #9fc2ef; }
@@ -8239,7 +8269,9 @@ function ouvrirGrimoire(nom) {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-tab]')) grimEdit = null;
-  const g = e.target.closest('[data-grimoire]'); if (g) { e.preventDefault(); ouvrirGrimoire(); return; }
+  const g = e.target.closest('[data-grimoire]'); if (g) { e.preventDefault(); ouvrirGrimoire();
+    if (g.dataset.grimMes && state && state.mesQuetes) { grimEdit = {}; render(); window.scrollTo(0, 0); } // Réglages → « Mettre une quête en pause » : Mes quêtes, avec la date de reprise
+    return; }
   if (e.target.closest('[data-grim-edit]')) { grimEdit = {}; render(); window.scrollTo(0, 0); return; }
   if (e.target.closest('[data-grim-retour]')) { grimEdit = null; render(); window.scrollTo(0, 0); return; }
   if (e.target.closest('[data-jx-plus]')) { jxpPlus = !jxpPlus; render(); return; }
@@ -9205,7 +9237,7 @@ function render() {
     ${aVenirHTML(s)}
     ${epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
     <div class="list">${epiques.map(carteEpique).join('')}</div>` : ''}
-    ${enPause.length ? `<button class="pause-note" data-tab="profil" data-mode="reglages" data-reg-ouvre="pause">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} · gérer dans les réglages ⚙️</button>` : ''}`}`;
+    ${enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} · gérer dans le Grimoire → Mes quêtes</button>` : ''}`}`;
 
   const CL = classeDe(s), pal = palierDe(s.niveau, CL), prochain = CL.paliers[pal + 1];
   const cl = s.classe || { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
@@ -9230,7 +9262,8 @@ function render() {
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
-  const vueHeros = sousH + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
+  // l'engrenage des Réglages aussi en haut de Héros (ergonome, 09/12 : il n'était qu'en haut de Quêtes et tout en bas de Personnage)
+  const vueHeros = `<div class="heros-tete"><button class="engrenage heros-eng" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}<span>Réglages</span></button></div>${sousH}` + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
     ${parcoursHTML(s)}
     </div>`
     : sousHeros === 'exploits' ? `
@@ -9345,7 +9378,13 @@ function journeeAccomplieAFaire() {
 
 /* ---------- Page Profil ---------- */
 const COULEURS_GRILLE = { 0: '#2a2333', 1: '#6b6175', 2: '#c0614f', 3: '#4fbf7a', 4: '#d4ad3c', 5: '#5b8fd6', 6: '#ffffff', 7: '#4a4057' };
-const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></label>`;
+const sw = (id, on) => `<span class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></span>`;
+/** Ligne d'interrupteur entièrement cliquable (un <label>, 44 px au moins ; ergonome, 09/12) */
+const swLigne = (id, on, texte, sous, sansLigne) => `<label class="${sansLigne ? '' : 'ligne '}sw-ligne"><span>${texte}${sous ? `<small>${sous}</small>` : ''}</span>${sw(id, on)}</label>`;
+/* Confirmation intégrée des Réglages (même style que celle du Congé, à la place des confirm() du téléphone) */
+let regConfirme = '';
+const confReg = (cle, texte, oui, non) => regConfirme !== cle ? '' : `<div class="cg-conf" role="alertdialog" aria-label="Confirmer"><p>${texte}</p><div class="cg-btns">${oui}<button class="btn" data-reg-non="1">${non}</button></div></div>`;
+document.addEventListener('click', e => { if (e.target.closest('[data-reg-non]')) { regConfirme = ''; render(); } });
 
 function joursRestantsSemaine() {
   const out = [], auj = indexJour(state.today);
@@ -9687,7 +9726,7 @@ function vueProfil(s) {
   const rec = p && p.records;
   const grille = !p ? (profilErreur ? `<div class="grid-wrap"><div class="muted" style="font-size:13px">Grille de vie indisponible : ${esc(profilErreur)}</div><button class="btn mini or" data-pr="profil-retry" style="margin-top:8px">Réessayer</button></div>`
       : '<div class="grid-wrap"><div class="muted" style="font-size:13px">Chargement de ta Grille de vie…</div></div>')
-    : !p.grille ? '<div class="grid-wrap"><div class="muted" style="font-size:13px">Renseigne ta date de naissance dans le Sheet (Paramètres) pour afficher ta vie en semaines.</div></div>'
+    : !p.grille ? '<div class="grid-wrap"><div class="muted" style="font-size:13px">Renseigne ta date de naissance dans le tableau (onglet Paramètres) pour afficher ta vie en semaines.</div></div>'
     : `<div class="grid-wrap">
         ${lgVie ? `<div class="grid-info"><span>Semaine <b>${p.semaineVie.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</b> sur 4 160</span><span><b>${(p.semaineVie / 41.6).toFixed(1).replace('.', ',')} %</b> de la grille</span></div>
         <canvas id="lifegrid" data-vue="vie" width="${52 * 6}" height="${80 * 6}"></canvas>`
@@ -9709,10 +9748,11 @@ function vueProfil(s) {
   const evos = CL.paliers.map((e, i) => `<div class="evo ${s.niveau >= e.n ? '' : 'lock'} ${i === pal ? 'ici' : ''}">
       <div class="lv">${s.niveau >= e.n ? '✦' : '🔒'}<br>Niv ${e.n}</div><div><b>${esc(e.titre)}${i === pal ? ' · aujourd\'hui' : ''}</b><span>${esc(e.desc)}</span></div></div>`).join('');
 
-  // Réglages
+  // Réglages (réorganisés le 09/12/2026 après l'audit de l'ergonome, validé par Théo) : 6 sections
+  // 1 Salle du maître (1er héros) · 2 Mes absences · 3 Rappels · 4 Apparence et confort · 5 Aide · 6 Mon compte et mes données (replié)
   const themeActuel = (THEMES.find(t => t.id === themeChoisi()) || {}).nom || '';
-  const regTheme = !apparenceOuverte ? `<button class="reg reg-lien" data-apparence="1"><span>🎨</span><div><b>Apparence de l'app</b><small>Thème : ${esc(themeActuel)} · toucher pour changer</small></div></button>`
-    : `<div class="reg"><h3 data-apparence="1" style="cursor:pointer">🎨 Apparence de l'app <small class="muted" style="font-weight:400">▴ replier</small></h3>
+  const regTheme = !apparenceOuverte ? `<button class="reg reg-lien" data-apparence="1"><span>🎨</span><div><b>Thème de l'app</b><small>${esc(themeActuel)} · toucher pour changer</small></div><i>▾</i></button>`
+    : `<div class="reg"><h3 data-apparence="1" style="cursor:pointer">🎨 Thème de l'app <small class="muted" style="font-weight:400">▴ replier</small></h3>
       <div class="aide">Choisis ton thème, sur ce téléphone. Le Carnet suit le même.</div>
       <div class="themes">${themesVisibles().map(t => { const V = Object.assign({ bg: '#081117', card: '#112029', gold: '#d39a5c', text: '#eaf3f6', 'f-titre': "'IM Fell English SC', Georgia, serif" }, t.v);
         return `<button class="theme ${themeChoisi() === t.id ? 'on' : ''}" data-theme="${t.id}" style="background:${V.bg};color:${V.text}">
@@ -9723,11 +9763,15 @@ function vueProfil(s) {
   const enCours = vac.find(v => v.enCours);
   const regVac = regPlie('vac', '🏖️', 'Vacances', enCours ? '<b>En cours</b> · toucher pour gérer' : vac.length ? `${vac.length > 1 ? vac.length + ' départs prévus' : 'Départ le ' + dateCourte(vac[0].debut)} · toucher pour gérer` : 'Aucun raté, PV figés · toucher pour planifier', `<div class="reg"><h3>🏖️ Vacances</h3>
       <div class="aide">Aucun raté, PV figés, séries gelées. Planifie-les à l'avance : le départ et le retour se font tout seuls.</div>
-      ${vac.map(v => `<div class="ligne"><span>${v.enCours ? '<b>En cours</b> · ' : ''}du ${dateCourte(v.debut)} ${v.fin ? 'au ' + dateCourte(v.fin) : '(sans date de retour)'}</span>
-        <button class="btn mini" data-pr="vac-del" data-i="${v.index}">${v.enCours ? 'Je suis rentré' : 'Supprimer'}</button></div>`).join('')}
+      ${vac.map(v => { const cle = 'vac-del|' + v.index;
+        const conf = confReg(cle, v.enCours ? 'Fin des vacances : le suivi reprend dès aujourd\'hui.' : `Supprimer les vacances du ${dateCourte(v.debut)} ?`,
+          `<button class="btn or" data-pr="vac-del" data-i="${v.index}" data-ok="1">${v.enCours ? 'Oui, je suis rentré' : 'Oui, supprimer'}</button>`, 'Non, garder');
+        return `<div class="ligne"><span>${v.enCours ? '<b>En cours</b> · ' : ''}du ${dateCourte(v.debut)} ${v.fin ? 'au ' + dateCourte(v.fin) : '(sans date de retour)'}</span>
+        ${conf ? '' : `<button class="btn mini" data-pr="vac-del" data-i="${v.index}">${v.enCours ? 'Je suis rentré' : 'Supprimer'}</button>`}</div>${conf}`; }).join('')}
       <div class="form"><label>Départ<input type="date" id="vacDeb" min="${s.today}"></label><label>Retour (inclus)<input type="date" id="vacFin" min="${s.today}"></label></div>
       <button class="btn or plein" data-pr="vac-add">Planifier ces vacances</button>
-      ${enCours ? '' : '<button class="btn plein" data-pr="vac-now">Partir dès aujourd\'hui (sans date de retour)</button>'}
+      ${enCours ? '' : confReg('vac-now', 'Vacances dès aujourd\'hui, sans date de retour : plus aucun raté ni perte de PV, séries gelées. Tu reviens d\'un bouton.',
+        '<button class="btn or" data-pr="vac-now" data-ok="1">Oui, je pars</button>', 'Non, pas encore') || '<button class="btn plein" data-pr="vac-now">Partir dès aujourd\'hui (sans date de retour)</button>'}
     </div>`);
   const routines = s.habitudes.filter(h => h.type === 'Routine' && !h.enPause);
   if (!routines.some(h => h.nom === decQuete)) decQuete = routines.length ? routines[0].nom : '';
@@ -9737,18 +9781,17 @@ function vueProfil(s) {
   const deOpts = hq ? jr.filter(d => prevu(hq, d) && !pris.includes(d) && !(hq.jour.fait && d === s.today)) : [];
   const aOpts = hq ? jr.filter(d => !prevu(hq, d) && !pris.includes(d)) : [];
   const nomJour = d => (d === s.today ? 'aujourd\'hui' : JOURS_LONGS[indexJour(d)]) + ' ' + versDate(d).getDate();
+  // Une seule façon de mettre une quête en pause (ergonome, 09/12) : le Grimoire → Mes quêtes, avec une date de reprise
   const nbPause = s.habitudes.filter(h => h.enPause).length;
-  const regPause = regPlie('pause', '⏸️', 'Quêtes en pause', nbPause ? `<b>${nbPause} en pause</b> · toucher pour gérer` : 'Aucune · blessure, période chargée…', `<div class="reg"><h3>⏸️ Quêtes en pause</h3>
-      <div class="aide">Blessure, période chargée, saison : la quête disparaît de l'app, aucun raté, série gelée. Elle reprend d'un tap.</div>
-      <button class="lien grim-lien" data-grimoire="1">Pour changer tes quêtes : Quêtes → Grimoire ›</button>
-      ${s.habitudes.map(h => `<div class="ligne"><span>${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}${h.enPause ? ` <span class="muted">· en pause depuis le ${dateCourte(((R.pauses || []).find(x => x.nom === h.nom) || {}).depuis || s.today)}</span>` : ''}</span>
-        <button class="btn mini ${h.enPause ? 'or' : ''}" data-pr="pause" data-q="${esc(h.nom)}">${h.enPause ? 'Reprendre' : 'Pause'}</button></div>`).join('')}
-    </div>`);
+  const regPause = `<button class="reg reg-lien" data-grimoire="1" data-grim-mes="1"><span>⏸️</span><div><b>Mettre une quête en pause</b><small>${nbPause ? `<b>${nbPause} en pause</b> · ` : ''}Dans le Grimoire → Mes quêtes, avec une date de reprise</small></div><i>›</i></button>`;
   const voy = R.voyages || [];
   const regVoyage = regPlie('voy', '✈️', 'Voyage', voy.length ? `<b>${voy.length > 1 ? voy.length + ' voyages prévus' : 'Du ' + dateCourte(voy[0].debut) + ' au ' + dateCourte(voy[0].fin)}</b> · toucher pour gérer` : 'Mettre en pause certaines quêtes seulement', `<div class="reg"><h3>✈️ Voyage</h3>
-      <div class="aide">Plutôt que le mode vacances : tu choisis les quêtes à mettre en pause pendant le voyage (sans raté, séries gelées), les autres continuent et tu gardes le combat avec ta Compagnie. Ajoute des quêtes de voyage dans le Sheet (annexes avec « Disponible dès le » et une échéance).</div>
-      ${voy.map(v => `<div class="ligne"><span>du ${dateCourte(v.debut)} au ${dateCourte(v.fin)} · en pause : ${v.quetes.map(esc).join(', ')}</span>
-        <button class="btn mini" data-pr="voy-del" data-de="${v.debut}" data-a="${v.fin}">Annuler</button></div>`).join('')}
+      <div class="aide">Plutôt que les vacances : tu choisis les quêtes à mettre en pause pendant le voyage (sans raté, séries gelées), les autres continuent et tu gardes le combat avec ta Compagnie. Pour des quêtes de voyage, ajoute des quêtes annexes dans le tableau, avec « Disponible dès le » et une échéance.</div>
+      ${voy.map(v => { const cle = 'voy-del|' + v.debut + '|' + v.fin;
+        const conf = confReg(cle, `Annuler le voyage du ${dateCourte(v.debut)} au ${dateCourte(v.fin)} ? Ses quêtes reprennent comme d'habitude.`,
+          `<button class="btn or" data-pr="voy-del" data-de="${v.debut}" data-a="${v.fin}" data-ok="1">Oui, annuler le voyage</button>`, 'Non, le garder');
+        return `<div class="ligne"><span>du ${dateCourte(v.debut)} au ${dateCourte(v.fin)} · en pause : ${v.quetes.map(esc).join(', ')}</span>
+        ${conf ? '' : `<button class="btn mini" data-pr="voy-del" data-de="${v.debut}" data-a="${v.fin}">Annuler</button>`}</div>${conf}`; }).join('')}
       <div class="form"><label>Départ<input type="date" id="voyDeb" min="${s.today}"></label><label>Retour (inclus)<input type="date" id="voyFin" min="${s.today}"></label></div>
       <div class="voy-q">${s.habitudes.map(h => `<label><input type="checkbox" value="${esc(h.nom)}"> ${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</label>`).join('')}</div>
       <button class="btn or plein" data-pr="voy-add">Mettre ces quêtes en pause pendant le voyage</button>
@@ -9756,36 +9799,37 @@ function vueProfil(s) {
   const nbDec = (R.decalages || []).length;
   const regDec = regPlie('dec', '↔️', 'Décaler une séance', nbDec ? `<b>${nbDec} séance${nbDec > 1 ? 's' : ''} décalée${nbDec > 1 ? 's' : ''}</b> cette semaine` : 'Déplacer une séance de cette semaine, sans raté', `<div class="reg"><h3>↔️ Décaler une séance</h3>
       <div class="aide">Pas de course mercredi, tu la fais jeudi : déplacement pour cette semaine seulement, sans raté et sans toucher au planning habituel.</div>
-      ${(R.decalages || []).map(x => `<div class="ligne"><span>${esc(nomVu(s.habitudes.find(h => h.nom === x.nom) || x))} · ${nomJour(x.de)} → ${nomJour(x.a)}</span>
-        <button class="btn mini" data-pr="dec-del" data-q="${esc(x.nom)}" data-de="${x.de}" data-a="${x.a}">Annuler</button></div>`).join('')}
+      ${(R.decalages || []).map(x => { const nomQ = esc(nomVu(s.habitudes.find(h => h.nom === x.nom) || x)), cle = 'dec-del|' + x.nom + '|' + x.de + '|' + x.a;
+        const conf = confReg(cle, `Annuler ce décalage ? « ${nomQ} » revient ${nomJour(x.de)}.`,
+          `<button class="btn or" data-pr="dec-del" data-q="${esc(x.nom)}" data-de="${x.de}" data-a="${x.a}" data-ok="1">Oui, annuler</button>`, 'Non, garder');
+        return `<div class="ligne"><span>${nomQ} · ${nomJour(x.de)} → ${nomJour(x.a)}</span>
+        ${conf ? '' : `<button class="btn mini" data-pr="dec-del" data-q="${esc(x.nom)}" data-de="${x.de}" data-a="${x.a}">Annuler</button>`}</div>${conf}`; }).join('')}
       ${routines.length ? `<div class="form" style="grid-template-columns:1fr">
         <label>Quête<select id="decQ">${routines.map(h => `<option value="${esc(h.nom)}" ${h.nom === decQuete ? 'selected' : ''}>${esc(nomVu(h))}</option>`).join('')}</select></label></div>
       <div class="form"><label>Séance prévue le<select id="decDe">${deOpts.map(d => `<option value="${d}">${nomJour(d)}</option>`).join('') || '<option value="">plus rien cette semaine</option>'}</select></label>
         <label>Déplacée au<select id="decA">${aOpts.map(d => `<option value="${d}">${nomJour(d)}</option>`).join('') || '<option value="">aucun jour libre</option>'}</select></label></div>
       <button class="btn or plein" data-pr="dec-add" ${deOpts.length && aOpts.length ? '' : 'disabled'}>Décaler la séance</button>` : '<div class="muted" style="font-size:12px">Aucune routine active.</div>'}
     </div>`);
-  const regCle = distant ? `<div class="reg"><h3>🔑 Ma clé de héros</h3>
-      <div class="aide">Enregistrée sur ce téléphone : ${cleHeros ? esc(cleHeros.slice(0, 4)) + '••••-••••' : 'aucune'}. Si le Sheet dit « clé inconnue », retape-la ici.</div>
-      <button class="btn plein" data-pr="cle-mod">Modifier ma clé</button></div>` : '';
   const rp = R.rappel || { actif: true, heure: 20, dimanche: true, quotidien: true };
   const rpQuot = rp.quotidien !== false; // absent (ancien moteur) = chaque soir
   const rpAide = rpQuot && rp.dimanche ? 'Chaque soir, un e-mail seulement s\'il te reste des quêtes. Le dimanche, ton bilan de la semaine en plus.'
     : rpQuot ? 'Chaque soir, un e-mail seulement s\'il te reste des quêtes.'
     : rp.dimanche ? 'Un seul e-mail par semaine : ton bilan, le dimanche soir.'
     : 'Aucun e-mail ne partira : active au moins une des deux options.';
-  const regRap = `<div class="reg"><h3>🔔 Rappel du soir ${sw('rapOn', rp.actif)}</h3>
+  const regRap = `<div class="reg"><h3>🔔 Rappel du soir par e-mail</h3>
       <div class="aide">${rpAide}</div>
+      ${swLigne('rapOn', rp.actif, 'Recevoir les rappels')}
       <div class="ligne"><span>Heure d'envoi</span><select id="rapH" ${rp.actif ? '' : 'disabled'}>${Array.from({ length: 17 }, (_, i) => i + 7).map(h => `<option value="${h}" ${h === rp.heure ? 'selected' : ''}>${h} h</option>`).join('')}</select></div>
-      <div class="ligne"><span>Chaque soir s'il reste des quêtes</span>${sw('rapQuot', rpQuot)}</div>
-      <div class="ligne"><span>Bilan de la semaine le dimanche</span>${sw('rapDim', rp.dimanche)}</div>
+      ${swLigne('rapQuot', rpQuot, 'Chaque soir s\'il reste des quêtes')}
+      ${swLigne('rapDim', rp.dimanche, 'Bilan de la semaine le dimanche')}
       <button class="btn plein" data-pr="rap-test">Envoyer un e-mail de test</button>
     </div>`;
   // Mode de jeu (Détendu / Normal / Héroïque) supprimé (Théo, 01/12/2026, 23 h) : tout le monde joue pareil ; la difficulté se règle quête par quête (Grimoire)
+  // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
   const regConf = `<div class="reg"><h3>✨ Confort</h3>
-      <div class="ligne"><span>Animations (niveau, évolution, bonus)</span>${sw('cfAnim', cf.animations)}</div>
-      <div class="ligne"><span>Vibrations <button class="lien" data-test-vib="1" style="margin-left:6px">Tester</button></span>${sw('cfVib', cf.vibrations)}</div>
-      ${s.sheetUrl ? `<a class="btn plein" style="display:block;text-align:center;text-decoration:none" href="${esc(s.sheetUrl)}" target="_blank">📊 Ouvrir le Sheet (quêtes, règles, Codex)</a>` : ''}
+      ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
+      <div class="ligne sw-duo">${swLigne('cfVib', cf.vibrations, 'Vibrations', '', 'span')}<button class="btn mini vib-test" data-test-vib="1">📳 Tester</button></div>
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -9793,17 +9837,31 @@ function vueProfil(s) {
   const pst = c => `<span class="pst ${esc(c || 'orange')}" aria-hidden="true">${SYM[c] || '!'}</span>`;
   const dCourte = d => d ? dateCourte(d).replace(/\.$/, '').replace(/^1 /, '1<sup>er</sup> ') : '';
   const etatMt = { vert: 'Tout tourne seul', orange: 'À surveiller', rouge: 'À regarder' };
-  const regSuivi = !SV ? '' : `<button class="reg reg-lien mt-entree" data-tab="profil" data-mode="maitre"><span>🛡️</span><div><b>Salle du maître</b><small class="mt-etat">${pst(SV.global)}<span>${etatMt[SV.global] || 'À surveiller'} · boss, saisons, bugs, difficulté</span></small></div><i>›</i></button>`;
+  const regSuivi = !SV ? '' : `<button class="reg reg-lien mt-entree" data-tab="profil" data-mode="maitre"><span>🛡️</span><div><b>Salle du maître</b><small class="mt-etat">${pst(SV.global)}<span>${etatMt[SV.global] || 'À surveiller'} · derniers boss, force, congés, saisons, bugs, sauvegarde</span></small></div><i>›</i></button>`;
   const sv = R.sauvegarde || {};
   const ilYaJ = sv.derniere ? ecartJours(sv.derniere, s.today) : null;
   const svVieille = ilYaJ !== null && ilYaJ > 8;
-  const regSauv = regPlie('sauv', '💾', 'Sauvegarde', `${svVieille ? '⚠️ ' : ''}Dernière copie : <b>${sv.derniere ? (ilYaJ === 0 ? 'aujourd\'hui' : ilYaJ === 1 ? 'hier' : `il y a ${ilYaJ} j`) : 'aucune'}</b> · exporter, sauvegarder`, `<div class="reg"><h3>💾 Sauvegarde</h3>
-      <div class="aide">Chaque dimanche à 3 h, une copie complète du Sheet part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</div>
-      <div class="ligne"><span>Dernière copie</span><b>${sv.derniere ? (ilYaJ === 0 ? 'aujourd\'hui' : ilYaJ === 1 ? 'hier' : `${dateCourte(sv.derniere).replace(/\.$/, '')} (il y a ${ilYaJ} j)`) : 'aucune pour l\'instant'}</b></div>
-      ${ilYaJ !== null && ilYaJ > 8 ? '<div class="aide" style="color:var(--pv)">⚠️ Plus d\'une semaine sans copie : la sauvegarde automatique n\'est peut-être pas installée.</div>' : ''}
+  const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
+      <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
+      <p class="mt-effet">${svVieille ? '⚠️ ' : ''}Dernière copie : <b>${sv.derniere ? (ilYaJ === 0 ? 'aujourd\'hui' : ilYaJ === 1 ? 'hier' : `${dCourte(sv.derniere)} (il y a ${ilYaJ} j)`) : 'aucune pour l\'instant'}</b></p>
+      ${svVieille ? '<p class="mt-aide" style="color:var(--pv)">⚠️ Plus d\'une semaine sans copie : la sauvegarde automatique n\'est peut-être pas installée.</p>' : ''}
       <button class="btn plein" data-pr="sauver">💾 Sauvegarder maintenant</button>
-      <button class="btn plein" data-pr="exporter" style="margin-top:8px">📥 Exporter mes données (fichier sur ce téléphone)</button>
-      ${sv.dossier ? `<a class="lien" href="${esc(sv.dossier)}" target="_blank">📁 Ouvrir le dossier des sauvegardes</a>` : ''}
+      ${sv.dossier ? `<a class="btn plein reg-bouton" href="${esc(sv.dossier)}" target="_blank" rel="noopener">📁 Ouvrir le dossier des sauvegardes</a>` : ''}
+    </div>`;
+  // Versions : l'information sans le code interne (« 2026-12-09-conge » → « du 9 déc. »)
+  const duJourV = v => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v || '')); return m ? ` · du ${dateCourte(m[1])}` : ''; };
+  const RG = s.reglages || {};
+  const versions = `<div class="version"><b>La Compagnie de l'Aube</b>
+      <span>App <b>v${NUMERO_APP}</b>${duJourV(VERSION_APP)}</span>
+      <span>Moteur ${RG.numeroMoteur ? `<b>v${esc(RG.numeroMoteur)}</b>${duJourV(RG.versionMoteur)}` : 'ancien'}</span>
+      <span>Carnet <b>v${NUMERO_CARNET}</b>${duJourV(VERSION_CARNET)}</span>
+      ${lireAttente().length ? `<span>${lireAttente().length} saisie(s) en attente d'envoi</span>` : ''}</div>`;
+  const regCompte = regPlie('compte', '👤', 'Mon compte et mes données', 'Exporter, ouvrir le tableau, ma clé, versions', `<div class="reg"><h3>👤 Mon compte et mes données</h3>
+      <div class="aide">Tes données restent dans ton tableau Google. Tu peux en garder une copie sur ce téléphone.</div>
+      <button class="btn plein" data-pr="exporter">📥 Exporter mes données (fichier sur ce téléphone)</button>
+      ${s.sheetUrl ? `<a class="btn plein reg-bouton" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">📊 Ouvrir le tableau (quêtes, règles, Codex)</a>` : ''}
+      ${distant ? `<div class="ligne" style="margin-top:10px"><span>🔑 Ma clé de héros<br><small class="muted">Enregistrée ici : ${cleHeros ? esc(cleHeros.slice(0, 4)) + '••••-••••' : 'aucune'}. Si l'app te dit « clé inconnue », retape-la.</small></span><button class="btn mini" data-pr="cle-mod">Modifier</button></div>` : ''}
+      ${versions}
     </div>`);
 
   if (modeProfil === 'journal') return `
@@ -9812,11 +9870,22 @@ function vueProfil(s) {
     ${vueJournal(s)}<div style="height:20px"></div>`;
   if (modeProfil === 'maitre' && SV) {
     const g = SV.global === 'rouge' ? 'rouge' : SV.global === 'vert' ? 'vert' : 'orange';
-    const tuile = (c, lab, val, unite, sous, plus) => `<div class="mt-tuile ${esc(c)}"><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div>${plus || ''}</div>`;
+    const tuile = (c, lab, val, unite, sous, plus, large) => `<div class="mt-tuile ${esc(c)}"${large ? ' style="grid-column:1/-1"' : ''}><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div>${plus || ''}</div>`;
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
     // jauge « prête à X % » d'une saison à venir + ses points à déplier (moteur : preparation.criteres ; aucun nom de boss)
     const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep ${esc(P.pastille || '')}"><summary aria-label="Voir les ${P.total} points"><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} faits</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul><p class="mt-prep-aide">Rien ne s'arrête si un point reste à faire : la saison d'avant continue en attendant.</p></details>`;
+    // Derniers boss (moteur : suivi.bossRecents, boss déjà terminés seulement) : vaincu ou enfui, jour de chute, cran de difficulté
+    const nomCran = c => ((SV.crans || []).find(x => x.cran === Number(c)) || {}).nom || 'Normal';
+    const BR = Array.isArray(SV.bossRecents) ? SV.bossRecents.slice(0, 8) : null;
+    const derniers = !BR ? '' : `<div class="mt-carte"><h3>Derniers boss</h3>${!BR.length ? '<p class="mt-aide">Aucun boss terminé pour l\'instant.</p>' : `<ul class="mt-boss">${BR.map(b => {
+      const quand = b.type === 'mois' ? `boss du mois de ${versDate(b.debut).toLocaleDateString('fr-FR', { month: 'long' })}` : `semaine du ${dCourte(b.debut)}`;
+      const issue = b.issue === 'vaincu' ? `vaincu ${b.type === 'mois' ? 'au ' + esc(b.jour || '') : esc(b.jour || '')}`.trim() : `enfui${b.pvMax ? ` avec ${Math.round(100 * (b.pvReste || 0) / b.pvMax)}&nbsp;% de ses PV` : ''}`;
+      return `<li class="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}"><b aria-label="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}">${b.issue === 'vaincu' ? '✓' : '↩'}</b><div><span>${esc(b.nom)}</span><small>${quand} · ${issue}</small></div><em class="${Number(b.difficulte) ? 'dif' : ''}">${esc(nomCran(b.difficulte))}</em></li>`; }).join('')}</ul>`}</div>`;
+    // Date d'effet de la force choisie : le prochain boss de la semaine (lundi) et le prochain boss du mois (le 1er) ; jamais le combat en cours
+    const lundiSuiv = isoPlus(s.today, 7 - indexJour(s.today)), dt = versDate(s.today), premierSuiv = isoLocal(new Date(dt.getFullYear(), dt.getMonth() + 1, 1));
+    const effet = `Dès le <b>${JOURS_LONGS[indexJour(lundiSuiv)]} ${dCourte(lundiSuiv)}</b> · boss du mois : <b>${dCourte(premierSuiv)}</b>`;
+    const depuis = SV.difficulte.le ? `Réglé sur ${esc(SV.difficulte.nom)} depuis le ${dCourte(SV.difficulte.le)}.` : `${esc(SV.difficulte.nom)} : le réglage d'origine.`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="mt">
@@ -9825,35 +9894,43 @@ function vueProfil(s) {
         <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
           <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).') : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
       </div>
-      <div class="mt-tuiles">
-        ${tuile(SV.boss.pastille, 'Boss prêts', SV.boss.semaines, 'sem.', SV.boss.jusqua ? `jusqu'au ${dCourte(SV.boss.jusqua)} · ${SV.boss.mois} boss du mois` : `${SV.boss.mois} boss du mois`)}
-        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '')}
-        ${tuile(SV.nuit.pastille, 'Nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore fait')}
-        ${tuile(SV.mail.pastille, 'Rapport', SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.actif ? 'e-mail seulement s\'il y a du nouveau' : 'demande à Claude')}
-      </div>
-      <div class="mt-carte">
-        <h3>Les saisons</h3>
-        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.preparation ? String(x.texte).split(' · ')[0] : x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
-      </div>
+      ${derniers}
       <div class="mt-carte">
         <h3>Force des prochains boss</h3>
-        <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map((x, k) => `<button class="${x.cran === cran ? 'on' : ''}${k <= idx ? ' rempli' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"><i></i><span>${esc(x.nom)}</span></button>`).join('')}</div>
+        <p class="mt-effet">${effet}</p>
+        <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map(x => `<button class="${x.cran === cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"><i></i><span>${esc(x.nom)}</span></button>`).join('')}</div>
         <p class="mt-choix"><b>${esc(SV.difficulte.nom)}</b>${cran ? ` : ${cran > 0 ? '+' : '−'}${Math.abs(cran) * 10} % de PV dès le prochain boss` : ' : la force calculée seule chaque lundi sur vos quêtes'}.</p>
-        <p class="mt-aide">Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
+        <p class="mt-aide">${depuis} Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
       </div>
+      ${regCongeHTML(s)}
+      <div class="mt-carte">
+        <h3>Les saisons</h3>
+        <p class="mt-effet">${pst(SV.boss.pastille)} Boss prêts pour <b>${SV.boss.semaines} semaine${SV.boss.semaines > 1 ? 's' : ''}</b>${SV.boss.jusqua ? ` (jusqu'au ${dCourte(SV.boss.jusqua)})` : ''} · ${SV.boss.mois} boss du mois</p>
+        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.preparation ? String(x.texte).split(' · ')[0] : x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
+      </div>
+      <div class="mt-tuiles">
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '')}
+        ${tuile(SV.mail.pastille, 'Rapport par e-mail', SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.actif ? `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}` : 'aucune adresse : demande à Claude')}
+        ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite', '', true)}
+      </div>
+      ${regSauv}
       <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
     </div>`;
   }
-  if (modeProfil === 'reglages') return `
+  if (modeProfil === 'reglages') {
+    const sec = (ic, titre, sous) => `<div class="reg-sec"><h2>${ic} ${titre}</h2>${sous ? `<span>${sous}</span>` : ''}</div>`;
+    const maitre = SV ? regSuivi : regCongeHTML(s); // ancien moteur sans suivi : les congés restent joignables
+    return `
     <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
     <div class="section"><h2>⚙️ Réglages</h2></div>
-    ${regSuivi}${regCongeHTML(s)}${regTheme}<button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du Rodage : XP, boss, coffres, chemin</small></div><i>›</i></button><button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button>${regRap}${regConf}
-    <div class="reg-rares">${regVac}${regVoyage}${regPause}${regDec}${regSauv}</div>${regCle}
-    <div class="version"><b>La Compagnie de l'Aube</b>
-      <span>App <b>v${NUMERO_APP}</b> · ${VERSION_APP}</span>
-      <span>Moteur ${(s.reglages && s.reglages.numeroMoteur) ? `<b>v${esc(s.reglages.numeroMoteur)}</b> · ` : ''}${esc((s.reglages && s.reglages.versionMoteur) || 'ancien')}</span>
-      <span>Carnet <b>v${NUMERO_CARNET}</b> · ${VERSION_CARNET}</span>
-      ${lireAttente().length ? `<span>${lireAttente().length} saisie(s) en attente</span>` : ''}</div>`;
+    ${maitre ? sec('🛡️', 'Salle du maître', 'toi seul') + maitre : ''}
+    ${sec('🏖️', 'Mes absences')}${regVac}${regVoyage}${regDec}${regPause}
+    ${sec('🔔', 'Rappels')}${regRap}
+    ${sec('🎨', 'Apparence et confort')}${regTheme}${regConf}
+    ${sec('📜', 'Aide')}<button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button><button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button>
+    ${sec('👤', 'Mon compte et mes données')}${regCompte}
+    <div style="height:16px"></div>`;
+  }
   return `
     <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
     <div class="id-card">
@@ -10682,14 +10759,14 @@ function actionProfil(b) {
     const deb = document.getElementById('vacDeb').value, fin = document.getElementById('vacFin').value;
     if (!deb || !fin) { toast('Choisis une date de départ et de retour'); return; }
     regler('planifierVacances', deb, fin).then(ok => ok && toast('Vacances planifiées 🏖️'));
-  } else if (a === 'vac-now') {
-    if (confirm('Mode vacances dès aujourd\'hui : plus aucun raté ni perte de PV, séries gelées. Activer ?')) regler('toggleVacances');
+  } else if (a === 'vac-now') { // confirmation intégrée (ergonome, 09/12), plus de confirm() du téléphone
+    if (!b.dataset.ok) { regConfirme = 'vac-now'; render(); return; }
+    regConfirme = ''; regler('toggleVacances');
   } else if (a === 'vac-del') {
     const v = (state.reglages.vacances || []).find(x => String(x.index) === b.dataset.i);
-    if (v && confirm(v.enCours ? 'Fin des vacances : le suivi reprend dès aujourd\'hui.' : 'Supprimer ces vacances ?')) regler('supprimerVacances', Number(b.dataset.i));
-  } else if (a === 'pause') {
-    const h = state.habitudes.find(x => x.nom === b.dataset.q);
-    if (h && confirm(h.enPause ? `Reprendre « ${h.nom} » dès aujourd'hui ?` : `Mettre « ${h.nom} » en pause ? Plus de raté ni de rappel, série gelée.`)) regler('basculerPause', h.nom);
+    if (!v) return;
+    if (!b.dataset.ok) { regConfirme = 'vac-del|' + b.dataset.i; render(); return; }
+    regConfirme = ''; regler('supprimerVacances', Number(b.dataset.i));
   } else if (a === 'voy-add') {
     const deb = document.getElementById('voyDeb').value, fin = document.getElementById('voyFin').value;
     const noms = [...document.querySelectorAll('.voy-q input:checked')].map(x => x.value);
@@ -10697,12 +10774,14 @@ function actionProfil(b) {
     if (!noms.length) { toast('Coche les quêtes à mettre en pause'); return; }
     toast('✈️ Voyage planifié'); regler('planifierVoyage', deb, fin, noms);
   } else if (a === 'voy-del') {
-    regler('annulerVoyage', b.dataset.de, b.dataset.a);
+    if (!b.dataset.ok) { regConfirme = 'voy-del|' + b.dataset.de + '|' + b.dataset.a; render(); return; }
+    regConfirme = ''; regler('annulerVoyage', b.dataset.de, b.dataset.a).then(ok => ok && toast('✈️ Voyage annulé'));
   } else if (a === 'dec-add') {
     const de = document.getElementById('decDe').value, aa = document.getElementById('decA').value;
     if (de && aa) { toast('Séance décalée ↔️'); regler('decalerSeance', decQuete, de, aa); }
   } else if (a === 'dec-del') {
-    regler('annulerDecalage', b.dataset.q, b.dataset.de, b.dataset.a);
+    if (!b.dataset.ok) { regConfirme = 'dec-del|' + b.dataset.q + '|' + b.dataset.de + '|' + b.dataset.a; render(); return; }
+    regConfirme = ''; regler('annulerDecalage', b.dataset.q, b.dataset.de, b.dataset.a).then(ok => ok && toast('↔️ Décalage annulé'));
   } else if (a === 'rap-test') {
     toast('E-mail de test en cours d\'envoi 📬'); regler('testerRappel');
   } else if (a === 'devise') {
@@ -10719,8 +10798,8 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
-  if (id === 'cfAnim' || id === 'cfVib') {
-    regler('reglerConfort', { animations: document.getElementById('cfAnim').checked, vibrations: document.getElementById('cfVib').checked });
+  if (id === 'cfCalme' || id === 'cfVib') { // mode calme allumé = aucune animation
+    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: document.getElementById('cfVib').checked });
   }
 });
 
