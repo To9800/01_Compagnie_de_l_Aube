@@ -96,7 +96,8 @@ window.demo = (() => {
         ['semaine', 'Le Basilic de la Malbouffe', -16, 'vaincu', 'vendredi', 0], ['semaine', 'Le Spectre du « Demain »', -23, 'enfui', '', 0],
         ['semaine', 'Le Troll des Nuits Blanches', -30, 'vaincu', 'dimanche', -1], ['semaine', 'Le Golem de la Flemme', -37, 'vaincu', 'jeudi', 0]]
         .map(([type, nom, k, issue, jour, dif]) => ({ type, nom, debut: ilYa(-k), fin: ilYa(-k - (type === 'mois' ? 29 : 6)), issue, victoire: issue === 'vaincu' ? ilYa(-k - 4) : '', jour,
-          pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force: null, difficulte: dif })) };
+          pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force: null, difficulte: dif })),
+      formeEnCours: { force: 0.92, taux: 0.81 } }; // aperçu : force du boss en cours calée sur la forme (moteur : fixe.forme, à partir du 14/12)
   }
   function etat() {
     // la 3e héroïne (#trois, #troisjanvier) a ses propres chiffres : niveau 2, l'Apprentie (DA, 08/12 : l'arène montrait ceux de Theron)

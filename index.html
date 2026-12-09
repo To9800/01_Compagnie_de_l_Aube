@@ -5801,7 +5801,7 @@ function effetTalent(s, t) {
   }[t.carac];
   const v = T.valeurs[n - 1], e = encouragementApp(s);
   return {
-    Force: `les jours de coup spécial, ta 1re quête frappe le boss +${pctT(v)} (dans la limite de ×1,2 pour tous tes bonus du jour ensemble)`,
+    Force: `les jours de coup spécial, ta 1re quête frappe le boss +${pctT(v)} (hors plafond : jusqu'à ×1,3 avec tes autres bonus)`,
     Endurance: v >= 1 ? `Épuisé, ton XP n'est plus freinée (×1)` : `Épuisé, ton XP vaut ×${virT(v)} au lieu de ×${virT((s && s.malusSansTalent) || 0.85)}`,
     'Agilité': `tes ratés soignent le boss ${pctT(v)} de moins`,
     Intelligence: `+${v} à ton d20 du jour (bonus total plafonné à +5 ; pas le jet de sauvegarde)`,
@@ -5871,9 +5871,10 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant ne prend pas ce renfort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
+        '📈 <b>Le boss apprend aussi votre forme</b> : sa force suit la part de vos quêtes du jour <b>vraiment faites</b> sur les 4 dernières semaines. Une victoire rapide le renforce un peu, une défaite l\'affaiblit. Si le boss du mois s\'enfuit, le suivant arrive un peu affaibli (×0,95). ' + (String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre pour le boss de la semaine, dès janvier 2027 pour le boss du mois.' : String(s.today || '') < '2027-01-01' ? 'Boss de la semaine : déjà ; boss du mois : dès janvier 2027.' : ''),
         '<b style="color:var(--gold)">★</b> Les étoiles d\'un boss montrent son <b>rang</b> : il en gagne une à chaque retour, sans devenir plus fort. Dans la salle des trophées, chaque ★ est une victoire de plus contre lui.',
         '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>En général, 6 chacun par semaine (5 avec l\'express).</small> Chaque annexe compte, contre le boss du mois aussi.'
-          + ' <b>Bonus plafonnés</b> : les bonus du jour (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ensemble ne dépassent jamais ×1,2, en XP comme en dégâts (seule la Brèche d\'un coup contré s\'y ajoute : +25 %) ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l\'XP de base. Une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.',
+          + ' <b>Bonus plafonnés</b> : les bonus du jour (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ensemble ne dépassent jamais ×1,2, en XP comme en dégâts (seuls s\'y ajoutent la Brèche d\'un coup contré, +25 %, et ton talent Coup puissant, jusqu\'à ×1,3 au total) ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l\'XP de base. Une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
@@ -5898,7 +5899,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
     get p() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
       return ['Chaque caractéristique cache un talent : il s\'éveille à <b>12</b> (I), grandit à <b>15</b> (II), culmine à <b>18</b> (III).',
-        l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % (dans la limite de ×1,2 pour tous tes bonus du jour ensemble)'), l('Endurance', 'Épuisé, ton XP vaut ×0,90 / 0,95 / 1'),
+        l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % (hors plafond : jusqu'à ×1,3 avec tes autres bonus)'), l('Endurance', 'Épuisé, ton XP vaut ×0,90 / 0,95 / 1'),
         l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
         l('Charisme', 'ton encouragement donne 15 / 20 / 25 XP à ton compagnon et 5 / 10 / 15 XP à toi'),
@@ -8156,7 +8157,7 @@ function ouvrirFormQuete(nom, vue) {
     const opt = (v, cur, lib) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lib)}</option>`;
     corps = `<h3>${q ? (ICONES[q.carac] || '⭐') + ' ' + esc(q.sous || q.nom) : '+ Nouvelle quête'}</h3>
       ${q ? '' : `<p class="mq-aide">Une nouvelle quête : choisis son niveau selon ce qu'elle te demande. Elle rejoint ton aventure <span id="mqQuand">${lundiTxt(L[0])}</span>.</p>`}
-      ${q && q.carnet ? '<p class="mq-aide">📖 Reliée à ton Carnet.</p><p class="mq-carnet" id="mqCarnet" hidden>⚠ Ton Carnet garde ses jours de séance jusqu\'en janvier. Change les jours ici seulement si tu fais tes séances ces jours-là.</p>' : ''}
+      ${q && q.carnet && s.carnet !== false ? '<p class="mq-aide">📖 Reliée à ton Carnet.</p><p class="mq-carnet" id="mqCarnet" hidden>⚠ Ton Carnet garde ses jours de séance jusqu\'en janvier. Change les jours ici seulement si tu fais tes séances ces jours-là.</p>' : ''}
       <label class="mq-l">Nom affiché<input type="text" id="mqNom" maxlength="60" value="${esc(q ? q.sous || q.nom : '')}" placeholder="Ex. Lire 20 pages"></label>
       <div class="mq-l">Objectif<div class="mq-obj"><input type="number" id="mqCible" min="0" step="any" inputmode="decimal" value="${Number(x.cible) > 0 ? x.cible : ''}" placeholder="30">
         <select id="mqUnite">${opt('', x.unite || '', '—')}${UNITES_Q.map(u => opt(u, x.unite || '', u)).join('')}</select></div></div>
@@ -9877,11 +9878,15 @@ function vueProfil(s) {
     const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep ${esc(P.pastille || '')}"><summary aria-label="Voir les ${P.total} points"><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} faits</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul><p class="mt-prep-aide">Rien ne s'arrête si un point reste à faire : la saison d'avant continue en attendant.</p></details>`;
     // Derniers boss (moteur : suivi.bossRecents, boss déjà terminés seulement) : vaincu ou enfui, jour de chute, cran de difficulté
     const nomCran = c => ((SV.crans || []).find(x => x.cran === Number(c)) || {}).nom || 'Normal';
+    const virg = x => String(Math.round(Number(x) * 100) / 100).replace('.', ',');
     const BR = Array.isArray(SV.bossRecents) ? SV.bossRecents.slice(0, 8) : null;
     const derniers = !BR ? '' : `<div class="mt-carte"><h3>Derniers boss</h3>${!BR.length ? '<p class="mt-aide">Aucun boss terminé pour l\'instant.</p>' : `<ul class="mt-boss">${BR.map(b => {
       const quand = b.type === 'mois' ? `boss du mois de ${versDate(b.debut).toLocaleDateString('fr-FR', { month: 'long' })}` : `semaine du ${dCourte(b.debut)}`;
       const issue = b.issue === 'vaincu' ? `vaincu ${b.type === 'mois' ? 'au ' + esc(b.jour || '') : esc(b.jour || '')}`.trim() : `enfui${b.pvMax ? ` avec ${Math.round(100 * (b.pvReste || 0) / b.pvMax)}&nbsp;% de ses PV` : ''}`;
-      return `<li class="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}"><b aria-label="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}">${b.issue === 'vaincu' ? '✓' : '↩'}</b><div><span>${esc(b.nom)}</span><small>${quand} · ${issue}</small></div><em class="${Number(b.difficulte) ? 'dif' : ''}">${esc(nomCran(b.difficulte))}</em></li>`; }).join('')}</ul>`}</div>`;
+      return `<li class="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}"><b aria-label="${b.issue === 'vaincu' ? 'vaincu' : 'enfui'}">${b.issue === 'vaincu' ? '✓' : '↩'}</b><div><span>${esc(b.nom)}</span><small>${quand} · ${issue}${b.force != null && isFinite(b.force) ? ` · force ${virg(b.force)}` : ''}</small></div><em class="${Number(b.difficulte) ? 'dif' : ''}">${esc(nomCran(b.difficulte))}</em></li>`; }).join('')}</ul>`}</div>`;
+    // Force du boss en cours, calée sur la forme de la Compagnie (moteur : fixe.forme.force ; lue dans le suivi ou l'état du boss quand le moteur l'envoie)
+    const FC = (SV.formeEnCours && SV.formeEnCours.force != null) ? SV.formeEnCours : (s.boss && s.boss.forme && s.boss.forme.force != null ? s.boss.forme : null);
+    const formeHTML = !FC || !isFinite(FC.force) ? '' : `<p class="mt-aide mt-forme">Force calée sur votre forme : <b>${virg(FC.force)}</b>${FC.taux != null && isFinite(FC.taux) ? ` (vous réussissez ${Math.round(100 * FC.taux)}&nbsp;% de vos quêtes du jour sur 4 semaines)` : ''}. Plus de 1 : il est plus fort que la normale ; moins de 1 : plus faible.</p>`;
     // Date d'effet de la force choisie : le prochain boss de la semaine (lundi) et le prochain boss du mois (le 1er) ; jamais le combat en cours
     const lundiSuiv = isoPlus(s.today, 7 - indexJour(s.today)), dt = versDate(s.today), premierSuiv = isoLocal(new Date(dt.getFullYear(), dt.getMonth() + 1, 1));
     const effet = `Dès le <b>${JOURS_LONGS[indexJour(lundiSuiv)]} ${dCourte(lundiSuiv)}</b> · boss du mois : <b>${dCourte(premierSuiv)}</b>`;
@@ -9894,7 +9899,7 @@ function vueProfil(s) {
         <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
           <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).') : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
       </div>
-      ${derniers}
+      ${derniers}${formeHTML}
       <div class="mt-carte">
         <h3>Force des prochains boss</h3>
         <p class="mt-effet">${effet}</p>
