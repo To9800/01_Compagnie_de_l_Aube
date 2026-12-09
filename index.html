@@ -879,6 +879,14 @@
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
   .tr-plaque { text-align: center; margin-top: 5px; min-width: 0; } .tr-plaque b { display: block; font-size: 10.5px; color: var(--gold); line-height: 1.2; } .tr-plaque small { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.2; }
   .tr-niche.mois { border-color: #8a6a22; }
+  .ec-p.rv-ombre { display: grid; place-items: center; font: 800 22px var(--f-titre); color: var(--muted); }
+  .ph-inter { padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: 14px; } .ph-inter b { font: 700 16px var(--f-titre); color: var(--gold); } .ph-inter p { margin: 6px 0 4px; font-size: 14px; line-height: 1.4; } .ph-inter small { color: var(--muted); font-size: 12.5px; }
+  .tr-etoiles { display: flex; gap: 1px; justify-content: center; margin-top: 3px; font: 700 13px/1 var(--f-corps, sans-serif); color: var(--gold); letter-spacing: 0; }
+  .tr-etoiles i { font-style: normal; text-shadow: 0 0 4px rgba(255,200,90,.55); }
+  .tr-etoiles i.neuve { display: inline-block; animation: trEtoile 3.2s ease-in-out infinite; }
+  @keyframes trEtoile { 0%, 70%, 100% { transform: scale(1) rotate(0); opacity: .85; } 80% { transform: scale(1.35) rotate(18deg); opacity: 1; } }
+  body.calme .tr-etoiles i.neuve { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .tr-etoiles i.neuve { animation: none; } }
   #recapOv { position: fixed; inset: 0; z-index: 75; display: none; background: radial-gradient(circle at 50% 30%, #2e2240, #0c0912 75%); color: var(--text); padding: 54px 24px 30px; text-align: center; }
   #recapOv.on { display: block; }
   .rc-barres { position: absolute; top: 14px; left: 14px; right: 54px; display: flex; gap: 4px; } .rc-barres i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
@@ -4853,7 +4861,7 @@ function blocArmurerie() {
   const orn = ornementsDe(s) || {};
   // on ne montre que ce que tu possèdes et ce qui se gagne cette saison ; le reste est résumé en une ligne
   const souv = new Set(A.souvenirsRodage || []); // objets du Rodage : montrés dans « Souvenirs », pas cadenassés dans la Garde-robe
-  const visible = x => cosmPossede(x.id) || (!souv.has(x.id) && x.saison !== 'reserve' && (x.saison || 'pre') === A.saison.id);
+  const visible = x => cosmPossede(x.id) || (!souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible), caches = tout.filter(x => !visible(x) && !souv.has(x.id)).length;
   const objets = slot => liste.filter(x => x.slot === slot);
   const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
@@ -4873,7 +4881,7 @@ function blocArmurerie() {
     return `<div class="orn-t ${eq ? 'eq' : ''} ${ok ? '' : 'lock'}"><button class="orn-b" data-orn="${E[0]}|${eq ? '' : o.id}" ${ok ? '' : 'data-lock="1"'} aria-label="${esc(o.nom)}"><span class="orn-ic">${miniOrnement(o)}</span><b>${esc(o.nom)}</b>${ok ? '' : '<i class="cad">🔒</i>'}</button>
       ${ok ? `<button class="orn-q info" data-orn-info="${o.id}" aria-label="À propos de cet objet">i</button>` : `<button class="orn-q" data-orn-info="${o.id}" aria-label="Comment le gagner">?</button>`}</div>`; }).join('');
   const prix = ((s.catalogueCosm || {}).prix) || {};
-  const marchand = true ? `<div class="marchand" id="marchand">${liste.filter(x => x.butin && !cosmPossede(x.id) && (x.saison || 'pre') === A.saison.id).sort((a, b) => (a.prix || prix[a.rarete] || 0) - (b.prix || prix[b.rarete] || 0)).map(x =>
+  const marchand = true ? `<div class="marchand" id="marchand">${liste.filter(x => x.butin && !cosmPossede(x.id) && deSaison(x, A.saison.id, s)).sort((a, b) => (a.prix || prix[a.rarete] || 0) - (b.prix || prix[b.rarete] || 0)).map(x =>
     `<div class="mar-l r-${x.rarete}"><span class="orn-ic">${apercuCosm(x)}</span><div><b>${esc(x.nom)}</b><small>${RARETE_NOM[x.rarete]}</small></div><button class="btn mini ${A.eclats >= (x.prix || prix[x.rarete] || 0) ? 'or' : ''}" data-acheter="${x.id}">✦ ${x.prix || prix[x.rarete] || '?'}</button></div>`).join('') || '<p class="muted">Tu as déjà tout !</p>'}</div>` : '';
   return `<div id="armurerie"><div class="section"><h2>Garde-robe</h2><button class="lien-regles" data-regles="garde">📖 Comment ça marche ?</button></div>
     <div class="gr-onglets">${onglets}${cachees ? `<button class="gr-b gr-plus" data-gr-tout="1" aria-label="Voir les ${cachees} autres emplacements">＋ ${cachees} autre${cachees > 1 ? 's' : ''}</button>` : grTout ? '<button class="gr-b gr-plus" data-gr-tout="0">− Moins</button>' : ''}</div>
@@ -4882,7 +4890,7 @@ function blocArmurerie() {
     ${caches ? `<p class="muted" style="font-size:12px;margin:-4px 2px 10px">✦ + ${caches} objets à découvrir dans les saisons à venir</p>` : ''}
     ${blocSouvenirs(s)}
     <div class="section"><h2>Marchand</h2><span>✦ ${A.eclats} éclats</span></div>
-    ${(() => { const reste = liste.filter(x => !cosmPossede(x.id) && (x.saison || 'pre') === A.saison.id), achat = reste.filter(x => x.butin).length, chemin = reste.length - achat;
+    ${(() => { const reste = liste.filter(x => !cosmPossede(x.id) && deSaison(x, A.saison.id, s)), achat = reste.filter(x => x.butin).length, chemin = reste.length - achat;
       return reste.length ? `<p class="mar-reste">Encore <b>${reste.length}</b> objet${reste.length > 1 ? 's' : ''} à gagner cette saison : <b>${achat}</b> ici ou dans les coffres${chemin ? `, <b>${chemin}</b> seulement sur le chemin` : ''}.</p>` : '<p class="mar-reste">✓ Tu as tous les objets de la saison.</p>'; })()}
     ${marchand}
     ${A.saison.id === 'pre' ? apercuSaison1() : ''}</div>`;
@@ -4948,8 +4956,8 @@ function plateauHTML(s) {
   for (let k = 0; k < pts.length - 1; k++) { const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
     d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0]} ${p2[1]}`; }
   // paysage : bandes de terrain le long du chemin
-  const s1 = S.id === 's1';
-  const zones = s1 ? [['#22404e'], ['#2a4c5c'], ['#4a6a80'], ['#2a2246'], ['#3a2a1e']] : [['#2e5a34', '#3c6e3e'], ['#24482c', '#2f5a36'], ['#2e4a3c', '#33523f'], ['#4a4458', '#5a5468'], ['#3a2a3e', '#4a3448']];
+  const s1 = S.id !== 'pre';
+  const zones = (window.ZONES_SAISON || {})[S.id] || (s1 ? [['#22404e'], ['#2a4c5c'], ['#4a6a80'], ['#2a2246'], ['#3a2a1e']] : [['#2e5a34', '#3c6e3e'], ['#24482c', '#2f5a36'], ['#2e4a3c', '#33523f'], ['#4a4458', '#5a5468'], ['#3a2a3e', '#4a3448']]);
   const bande = H / zones.length;
   const sol = zones.map((z, k) => `<rect x="0" y="${k * bande}" width="${PL_W}" height="${bande + 2}" fill="${z[0]}"/>`).join('');
   const deco = [];
@@ -5161,7 +5169,7 @@ function lisieres(proj, cam, N, D, W) {
 let routeCam = 0, routeEl = null;
 function ouvrirRoute() {
   const s = state; if (!s || !s.armurerie || !s.armurerie.saison) return;
-  const S = s.armurerie.saison, D = DECORS_ROUTE[S.id] || DECORS_ROUTE.pre, E = etapesParcours(s), N = S.paliers;
+  const S = s.armurerie.saison, D = decorSaison(S.id), E = etapesParcours(s), N = S.paliers;
   const moiZ = Math.min(N, S.palier + (S.cout ? S.dansPalier / S.cout : 0)), comp = (s.compagnons || [])[0];
   const clComp = comp ? classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }) : null;
   const lui = comp && comp.palierSaison != null ? { z: Math.min(N, Number(comp.palierSaison) || 0), svg: orner(clComp.dessin(palierDe(Number(comp.niveau) || 1, clComp), 'rvc', lookDe(comp.look)), ornCompagnon(comp), 'rvc'), nom: nomCompagnon(comp), coul: '#3a6ad8' } : null;
@@ -5279,9 +5287,9 @@ document.addEventListener('click', e => { // le compteur d'éclats ouvre la bout
 function contenuCoffre(type, s) {
   const A = s.armurerie, sa = A.saison.id, a = {}; (A.possede || []).forEach(id => { a[id] = 1; });
   const w = POIDS_COF[type] || POIDS_COF.rare, tot = w.reduce((x, y) => x + y, 0);
-  const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && (x.saison || 'pre') === sa);
-  const regles = sa === 's1' || (sa === 'pre' && String(s.today || '') >= COFFRES_S1_RODAGE);
-  const existe = rar => cosmListe(s).some(x => x.butin && !x.horsCoffre && x.rarete === rar && (x.saison || 'pre') === sa);
+  const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && deSaison(x, sa, s));
+  const regles = reglesCoffre(sa, s.today);
+  const existe = rar => cosmListe(s).some(x => x.butin && !x.horsCoffre && x.rarete === rar && deSaison(x, sa, s));
   if (type === 'legendaire' && regles && dispo('legendaire').length) return [{ r: 'legendaire', pct: 100, liste: dispo('legendaire'), existe: true, regles, monte: false }]; // gardien : 100 % légendaire tant qu'il en reste
   return RARETES_COF.map((r, k) => ({ r, pct: Math.round(w[k] / tot * 100), liste: dispo(r), existe: existe(r), regles, monte: regles && k < 2 && RARETES_COF.slice(k + 1, 3).some(r2 => dispo(r2).length) })).filter(x => x.pct > 0);
 }
@@ -5318,16 +5326,30 @@ function recompHTML(s, P, S, E, fini, ancien) {
     return `<button class="rec rec-b" data-parcours="1">${L.map((e, k) => `<span class="rec-c ${k ? '' : 'ici'}">${k ? '' : `<span class="rec-med" style="--p:${p.toFixed(3)}">`}<span class="rec-i">${vignetteEtape(e, k ? 26 : 32)}</span>${k ? '' : '</span>'}<small>${k ? esc(NOM_COURT[(e.r || {}).item] || e.nom).split(' ').slice(0, 2).join(' ') : xpFr(reste) + ' XP'}</small></span>`).join('<i class="rec-fl">›</i>')}</button>`; }
   return `<button class="rec rec-c" data-parcours="1"><span class="rec-i">${vignetteEtape(P, 28)}</span><span class="rec-t"><span>${esc(P.nom)} <em>t'attend dans</em> <strong>${xpFr(reste)} XP</strong></span><span class="rec-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span></span>${chev}</button>`;
 }
+const nomCourtSaison = S => S.id === 'pre' ? 'Rodage' : String(S.nom || 'Saison').split('·')[0].trim();
+const finSaisonTexte = S => S && S.fin && S.fin < '2090' ? `${esc(nomCourtSaison(S))} jusqu'au ${dateCourte(S.fin)}` : '';
+/* Saison sans chemin (intermède d'été) : pas de paliers ; les boss donnent des coffres d'objets déjà connus */
+function parcoursSansChemin(s) {
+  const A = s.armurerie, S = A.saison, coffres = (A.coffres || []).length, suiv = S.suivante && S.suivante.debut;
+  return `<section class="parcours ph ph-sans">
+    <div class="ph-inter"><b>${esc(S.nom || 'Intermède')}</b>
+      <p>Pas de chemin cette fois : chaque boss vaincu donne un <b>coffre</b> d'objets du Rodage et de la Saison 1 que tu n'as pas encore, sinon des éclats.</p>
+      ${suiv ? `<small>La suite de l'aventure commence le ${dateCourte(suiv)}.</small>` : ''}</div>
+    ${coffres ? `<button class="btn ph-geste" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
+    <div class="ph-actions"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
+  </section>`;
+}
 function parcoursHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   const S = A.saison, N = S.paliers, E = etapesParcours(s), P = E[S.palier] || null, fini = S.palier >= N, coffres = (A.coffres || []).length;
+  if (!N) return parcoursSansChemin(s);
   const titre = S.id === 'pre' ? 'Le chemin du Rodage' : 'Le chemin de la saison';
   const pct = fini ? 1 : (S.palier + S.dansPalier / S.cout) / N;
   const X = n => 26 + n / N * 290, Y = x => 96 + 5 * Math.sin(x / 38);
   let d = ''; for (let x = 26; x <= 316; x += 5) d += (d ? ' L' : 'M') + x + ' ' + Y(x).toFixed(1);
   const xm = fini ? 300 : X(S.palier + S.dansPalier / S.cout); // chemin fini : le héros se tient devant la porte du château (critique)
   // le soleil : à moitié sous les collines au départ, haut et rayonnant au dernier palier
-  const D0 = DECORS_ROUTE[S.id] || DECORS_ROUTE.pre, sy = 60 - 10 * pct, sx = (D0.astre2D && D0.astre2D.x) || 240, rayons = fini || pct > .5;
+  const D0 = decorSaison(S.id), sy = 60 - 10 * pct, sx = (D0.astre2D && D0.astre2D.x) || 240, rayons = fini || pct > .5;
   const dense = N > 20; // à 50 paliers : losanges pour les seuls gros lots, un point pour les coffres épiques, rien pour le reste (la grille dépliée détaille)
   const marques = E.map(e => { const x = X(e.n), y = Y(x);
     if (e.gros) return `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)} l5.5 8 l-5.5 8 l-5.5 -8z" class="ph-gros ${e.fait ? 'fait' : ''}"/>`;
@@ -5335,7 +5357,7 @@ function parcoursHTML(s) {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.type === 'coffre' ? (dense ? 3.6 : 5.5) : 4}" class="ph-pt ${e.type} ${e.fait ? 'fait' : ''}"/>`; }).join('');
   const comp = (s.compagnons || [])[0], xa = comp && comp.palierSaison != null ? X(Math.min(N, comp.palierSaison)) : null;
   // Panorama illustré (25/11, Théo : « la piste 2D c'est une horreur ») : le même monde que la route 3D (DECORS_ROUTE de la saison), vu de côté
-  const D = DECORS_ROUTE[S.id] || DECORS_ROUTE.pre, Fo = D.foret || { pres: '#1e4a2a', pres2: '#2e6a32', loin: '#5a6a8a' }, M3 = D.monts3 || ['#6a6a9a', '#4a5282', '#2e4a5a'];
+  const D = decorSaison(S.id), Fo = D.foret || { pres: '#1e4a2a', pres2: '#2e6a32', loin: '#5a6a8a' }, M3 = D.monts3 || ['#6a6a9a', '#4a5282', '#2e4a5a'];
   const ciel = D.ciel || ['#1a2350', '#5a4a8a', '#f0a070'], col = D.collines || [D.sol ? D.sol[0] : '#3a7a3e', '#2e6a34'];
   const crete = (y0, amp, pas, seed) => { let p = `M0 128 L0 ${y0}`; for (let x = 0; x <= 360; x += pas) p += ` L${x} ${(y0 - amp * (.35 + hashPl(x / pas + seed) * .65)).toFixed(1)}`; return p + ' L360 128Z'; };
   const rangee = (y, h, c, seed, rond) => { let a = '', b = ''; for (let x = -6; x <= 366; x += 9) { const hh = h * (.7 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5;
@@ -5391,7 +5413,7 @@ function parcoursHTML(s) {
       ${!parcoursTout && !fin.fait && !suite.includes(fin) ? `<button class="ph-final" data-etape="${fin.n}"><span class="ph-v">${vignetteEtape(fin, 36)}</span><span><small>Au bout du chemin · palier ${fin.n}</small><b>${esc(fin.nom)}</b></span></button>` : ''}
       ${choisi === fin && !fin.fait && !parcoursTout && iC < 0 ? detailEtape(choisi, s) : ''}
       ${parcoursTout ? `<ol class="ph-liste">${restants.map(rang).join('')}</ol>` : ''}
-      ${allieParcours(s) || S.id === 'pre' ? `<div class="ph-pied">${allieParcours(s) ? `<span>${allieParcours(s)}</span>` : ''}${S.id === 'pre' ? '<span>Rodage jusqu\'au 31 déc.</span>' : ''}</div>` : ''}</div>` : '';
+      ${allieParcours(s) || finSaisonTexte(S) ? `<div class="ph-pied">${allieParcours(s) ? `<span>${allieParcours(s)}</span>` : ''}${finSaisonTexte(S) ? `<span>${finSaisonTexte(S)}</span>` : ''}</div>` : ''}</div>` : '';
   return `<section class="parcours ph ${parcoursOuvert ? 'ouvert' : ''}">
     <div class="ph-pano">${pano}${routeAllumee() ? '<button class="ph-3d" data-route="1" aria-label="Voir le chemin en 3D"><span aria-hidden="true">⛰️</span> 3D</button>' : ''}</div>
     <div class="rec-boite${fini ? '' : ' avec-grim'}">${recompHTML(s, P, S, E, fini, () => `<button class="ph-ligne ph-proch${fini ? ' fini' : ''}" data-parcours="1" aria-expanded="${parcoursOuvert}">${fini ? '<span class="ph-lt"><b>Chemin terminé, bravo !</b></span>' : `<span class="ph-v ph-mini">${vignetteEtape(P, 30)}</span><span class="ph-lt"><small>Prochaine récompense · palier ${P.n}</small><b>${esc(P.nom)}</b>
@@ -5442,22 +5464,29 @@ document.addEventListener('click', e => {
   const r = CH[n] || { eclats: 20 }, box = document.getElementById('info-case');
   if (box) { box.innerHTML = `<b>Palier ${n}</b> · ${esc(recompenseTexte(r))}${r.item2 ? ' + ' + esc((cosmItem(r.item2) || {}).nom || '') : ''} · ${n <= S.palier ? '✓ gagné' : `encore ${Math.max(1, Math.ceil((n - S.palier) * S.cout - S.dansPalier)).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP`}`; box.classList.add('on'); }
 });
-/* --- Salle des trophées : un mur de pierre, une niche par boss vaincu (bronze = semaine, or = mois). Toucher = revoir la victoire --- */
+/* --- Salle des trophées : un mur de pierre, une niche PAR BOSS (bronze = semaine, or = mois). Chaque nouvelle victoire contre le même boss
+   remplace le trophée et ajoute une étoile (Théo, 09/12 : boss de la S1 qui reviennent, Revenants, boss du Rodage de l'intermède). Toucher = revoir la dernière victoire --- */
+function tropheesGroupes(T) { // T : plus récent d'abord (moteur) → un trophée par boss, à la place de sa dernière victoire
+  const vus = {}, L = [];
+  (T || []).forEach(t => { const k = t.visuel || t.nom; if (vus[k]) { vus[k].victoires++; return; } vus[k] = Object.assign({}, t, { victoires: 1 }); L.push(vus[k]); });
+  return L;
+}
+const etoilesTr = n => n <= 1 ? '' : `<span class="tr-etoiles" aria-label="${n} victoires">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
 function salleTrophees(s) {
-  const T = s.trophees || [];
+  const T = tropheesGroupes(s.trophees), V = (s.trophees || []).length;
   const mois = T.filter(t => t.type === 'mois').length;
-  const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}">
-      <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>
+  const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}${t.victoires > 1 ? ` (vaincu ${t.victoires} fois)` : ''}">
+      <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires)}
       <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} · ${dateCourte(t.date)}</small></div></button>`
     : `<div class="tr-niche vide"><div class="tr-boss">?</div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
   const vides = Math.max(3 - (T.length % 3 || 3) + (T.length ? 0 : 0), T.length ? (3 - T.length % 3) % 3 : 3);
-  return `<div class="section"><h2>Salle des trophées</h2><span>${T.length} boss vaincu${T.length > 1 ? 's' : ''}${mois ? ` · dont ${mois} du mois` : ''}</span></div>
+  return `<div class="section"><h2>Salle des trophées</h2><span>${T.length} boss vaincu${T.length > 1 ? 's' : ''}${mois ? ` · dont ${mois} du mois` : ''}${V > T.length ? ` · ${V} victoires` : ''}</span></div>
     <div class="trophees">${T.map(niche).join('')}${Array.from({ length: vides }, () => niche(null)).join('')}</div>
-    ${T.length ? '<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.</p>' : ''}`;
+    ${T.length ? `<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.${V > T.length ? ' Chaque nouvelle victoire contre le même boss lui ajoute une étoile.' : ''}</p>` : ''}`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-trophee]'); if (!t || !state) return;
-  const x = (state.trophees || [])[Number(t.dataset.trophee)]; if (!x) return;
+  const x = tropheesGroupes(state.trophees)[Number(t.dataset.trophee)]; if (!x) return;
   bossVaincu({ nom: x.nom, visuel: x.visuel, type: x.type, xp: x.xp, trophee: x.trophee }, true);
 });
 /* ---------- Livret de règles de l'Aventure : des pages illustrées, simples, avec des schémas ---------- */
@@ -5765,10 +5794,16 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🎲 <b>Jet de sauvegarde</b> : à chaque raté, ton dé de sauvegarde est lancé automatiquement : touche-le dans « Ratées » pour découvrir le résultat.',
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { return rgSchema('saisons'); },
-    get p() { const s1 = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}).id === 's1'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
-      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
-        s1 ? 'La ' + esc(((state.armurerie || {}).saison || {}).nom || 'Saison 1') + ' court jusqu\'au 30 juin.' : 'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.']
-        .concat(s1 ? [] : ['<b>⚠ Ouvre tes coffres et dépense tes éclats avant le 31 décembre : ils disparaissent avec le Rodage.</b>']); } }
+    get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
+      const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
+      if (sa === 'pre') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+        'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.', '<b>⚠ Ouvre tes coffres et dépense tes éclats avant le 31 décembre : ils disparaissent avec le Rodage.</b>'];
+      if (sa === 's1') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+        'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
+      if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
+      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la Saison 1 reviennent, <b>une étoile de plus</b>, même force. Chaque victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
+      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes dons restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+        'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? ' court jusqu\'au ' + dateCourte(S.fin) + '.' : '.')]; } }
 ];
 /* Bestiaire du familier (Théo, 25/11) : ses 5 formes, dessinées si atteintes, en ombre sinon (avec la série qui les débloque) */
 function bestiaireFamilier() {
@@ -5823,6 +5858,13 @@ function apercuSaison1() {
 /* Même tirage que le moteur (Armurerie.js, tirerCoffre_) : l'objet s'affiche tout de suite, le moteur l'enregistre en arrière-plan */
 const POIDS_COF = { commun: [70, 25, 5, 0], rare: [20, 55, 22, 3], epique: [0, 30, 60, 10], legendaire: [0, 0, 30, 70] };
 const DOUBLON_COF = { commun: 10, rare: 25, epique: 60, legendaire: 150 }, RARETES_COF = ['commun', 'rare', 'epique', 'legendaire'];
+/* App générique pour toutes les saisons (Théo, 09/12 : intermède, Revenants, Saison 2, Saison 3…) :
+   objets que les coffres d'une saison peuvent donner (le moteur envoie armurerie.objetsDe ; sinon la saison elle-même), règles des coffres (= Armurerie.js reglesCoffreS1_). */
+const OBJETS_DE_APP = { intermede: ['pre', 's1'], rev: ['pre', 's1'] };
+const objetsDeSaison = (sa, s) => ((((s || (typeof state !== 'undefined' && state) || {}).armurerie || {}).objetsDe || {})[sa]) || OBJETS_DE_APP[sa] || [sa || 'pre'];
+const deSaison = (x, sa, s) => objetsDeSaison(sa, s).includes(x.saison || 'pre');
+const reglesCoffre = (sa, jour) => (!!sa && sa !== 'pre') || (sa === 'pre' && String(jour || '') >= COFFRES_S1_RODAGE);
+const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
 const COFFRES_S1_RODAGE = '2026-12-01'; // règles de la Saison 1 aussi pour les coffres du Rodage ouverts à partir de ce jour (= Armurerie.js COFFRES_S1_RODAGE_)
 function hashCof(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function tirerCoffreLocal(c, s) {
@@ -5832,10 +5874,10 @@ function tirerCoffreLocal(c, s) {
   const w = POIDS_COF[type] || POIDS_COF.rare, tot = w.reduce((x, y) => x + y, 0);
   let r = hashCof(graine + '|r') % tot, k = 0; while (r >= w[k]) { r -= w[k]; k++; }
   const rarete = RARETES_COF[k], sa = c.saison || 'pre';
-  const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && (x.saison || 'pre') === sa);
+  const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && deSaison(x, sa, s));
   let pool = dispo(rarete);
   // Saison 1 (et Rodage dès le 01/12) : coffre légendaire = un légendaire s'il en reste ; rareté épuisée → un cran au-dessus, jusqu'à épique (comme le moteur)
-  const regles = sa === 's1' || (sa === 'pre' && String(s.today || '') >= COFFRES_S1_RODAGE);
+  const regles = reglesCoffre(sa, s.today);
   if (regles) {
     if (type === 'legendaire') { const L = dispo('legendaire'); if (L.length) pool = L; }
     for (let j = k; !pool.length && j < 2; j++) pool = dispo(RARETES_COF[j + 1]);
@@ -5845,10 +5887,10 @@ function tirerCoffreLocal(c, s) {
 }
 /** Pourquoi des éclats : au Rodage, la rareté tirée est complète ; en Saison 1, il ne reste rien de cette rareté ni au-dessus (jusqu'à épique) */
 function texteEclatsCoffre(o) {
-  if (!(o.regles || o.saison === 's1') || !o.rarete) return 'Tu as déjà tous les objets de cette rareté';
+  if (!(o.regles || (o.saison && o.saison !== 'pre')) || !o.rarete) return 'Tu as déjà tous les objets de cette rareté';
   const k = RARETES_COF.indexOf(o.rarete), noms = { commun: 'communs', rare: 'rares', epique: 'épiques', legendaire: 'légendaires' };
   const r = (k >= 2 ? [o.rarete] : RARETES_COF.slice(k, 3)).map(x => noms[x]);
-  return 'Tu as déjà tous les objets ' + (r.length > 1 ? r.slice(0, -1).join(', ') + ' et ' + r[r.length - 1] : r[0]) + (o.saison === 'pre' ? ' du Rodage' : ' de la Saison');
+  return 'Tu as déjà tous les objets ' + (r.length > 1 ? r.slice(0, -1).join(', ') + ' et ' + r[r.length - 1] : r[0]) + (o.saison === 'pre' ? ' du Rodage' : objetsDeSaison(o.saison).length > 1 ? ' que ces coffres peuvent donner' : ' de la Saison');
 }
 let coffreRevele = null;
 const coffresEnVol = {}; // coffres ouverts sur le téléphone, pas encore confirmés par le moteur
@@ -6336,7 +6378,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
-  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1,
+  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
@@ -8385,6 +8427,7 @@ function vueCombat(s) {
     ${B.semaine || B.mois ? carteBoss(B.semaine, s) + carteBoss(B.mois, s)
       : '<div class="empty">Aucun boss en ce moment : le prochain arrive bientôt.</div>'}
     ${carteEcho(s)}
+    ${carteRevanche(s)}
     ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2><span>cette semaine</span></div>
     <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
@@ -8392,6 +8435,20 @@ function vueCombat(s) {
 /* ===== Échos du Rodage (Théo, 24/11 ; branchés le 25/11, premier Écho en février 2027) =====
  * La semaine de l'Écho : vote entre 3 anciens boss (du lundi au jeudi) ; le week-end : petit combat de 48 h en plus du boss de la semaine ;
  * vaincu = 60 éclats chacun. État envoyé par le moteur : s.echo = { debut, fin, enCours, impose, candidats, votes, monVote, decision, boss }. */
+/* Revanche de l'été (moteur : boss.revanche, du 12 au 24/07/2027) : un boss qui vous a échappé revient le lundi 26/07 ; vote de chacun (décision de Théo, 09/12) */
+function carteRevanche(s) {
+  const V = s.boss && s.boss.revanche; if (!V || !(V.candidats || []).length) return '';
+  const mon = (V.votes || {})[s.heros], lui = Object.keys(V.votes || {}).filter(h => h !== s.heros).map(h => V.votes[h]);
+  const vis = n => ((s.trophees || []).find(t => t.nom === n) || {}).visuel || '';
+  const port = n => vis(n) && typeof bossSvg === 'function' ? `<span class="ec-p">${bossSvg(vis(n), 'rv' + hashCof(n))}</span>` : '<span class="ec-p rv-ombre" aria-hidden="true">?</span>';
+  if (V.choix) return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche</b><span>lundi ${dateCourte(V.lundi)}</span></div>
+    <div class="ec-b">${port(V.choix)}<div><b>${esc(V.choix)}</b> revient pour la revanche, ${dateLongueCourte(V.lundi)}.</div></div></div>`;
+  return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche de l'été</b><span>vote jusqu'au ${dateCourte(V.jusquau)}</span></div>
+    <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi)}</b>. Lequel voulez-vous affronter de nouveau ?</p>
+    <div class="ec-choix">${V.candidats.map(n => `<button class="ec-c ${mon === n ? 'on' : ''}" data-revanche-vote="${esc(n)}" aria-pressed="${mon === n}">${port(n)}<b>${esc(n)}</b>${lui.includes(n) ? '<i class="ec-lui">ton compagnon</i>' : ''}</button>`).join('')}</div>
+    <p class="muted ec-n">${mon ? 'Ton vote est noté. ' : ''}Le plus voté revient ; à égalité, celui qui s'est enfui le plus récemment.</p></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-revanche-vote]'); if (!b) return; regler('voterRevanche', b.dataset.revancheVote).then(ok => ok && toast('⚔️ Ton vote pour la revanche est noté')); });
 function carteEcho(s) {
   const E = s.echo; if (!E || !E.candidats) return '';
   const quand = `samedi ${dateCourte(E.debut)} et dimanche ${dateCourte(E.fin)}`;
@@ -9726,6 +9783,7 @@ const EFFETS_REGLAGE = {
   renommerQuete: (n, ancien, nouveau) => { [...n.habitudes, ...n.annexes].forEach(x => { if (x.nom === ancien) x.nom = nouveau; }); },
   choisirTitre: (n, id) => { if (n.titres) n.titres.choisi = id || ''; },
   encourager: n => { if (n.camp) n.camp.encourage = true; },
+  voterRevanche: (n, k) => { const V = n.boss && n.boss.revanche; if (V) V.votes = Object.assign({}, V.votes, { [n.heros]: k }); },
   voterEcho: (n, k) => { const E = n.echo; if (!E) return; E.monVote = k; E.votes = Object.assign({}, E.votes, { [n.heros]: k }); },
   voterMJ: (n, i) => { const m = n.mj; if (!m) return; m.monVote = i; m.votes = Object.assign({}, m.votes, { [n.heros]: i });
     const autres = Object.keys(m.votes).filter(k => k !== n.heros); if (autres.length && m.votes[autres[0]] === i) { m.decision = i; m.parMJ = false; } },
