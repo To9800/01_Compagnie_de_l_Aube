@@ -464,7 +464,7 @@ window.demo = (() => {
       const M = r.boss.mois; // compté au boss du mois seulement si ce boss a commencé avant son congé
       if (CG.du > debutMois) { // règle B (Théo, 09/12) : le lundi du départ, le boss du mois perd une fois la part de PV de Kael (jamais sous dégâts faits + 10 %)
         M.combattants = [r.heros, 'Kael']; const avant = M.pvMax, faits = M.pvMax - M.pv; M.pvMax = Math.min(avant, Math.max(Math.round(avant * 0.8), Math.round(faits + avant * 0.1))); M.pv = Math.max(0, M.pvMax - faits);
-        if (r.camp) r.camp.fil.unshift({ date: CG.du, texte: '🏕️ ' + M.nom + ' s\'affaiblit : Kael est en congé (' + avant + ' → ' + M.pvMax + ' PV, les coups déjà portés comptent).' }); }
+        if (r.camp) r.camp.fil.unshift({ date: CG.du, texte: '🏕️ ' + M.nom + ' s\'affaiblit : Kael est en congé (' + avant.toLocaleString('fr-FR') + ' → ' + M.pvMax.toLocaleString('fr-FR') + ' PV, les coups déjà portés comptent).' }); }
       else { M.combattants = [r.heros]; if (M.degats) M.degats = { [r.heros]: M.degats[r.heros] || 0 }; if (M.coups) M.coups = M.coups.filter(c => c.heros === r.heros); }
       if (M.projection) M.projection.heros = 1; // la projection ne compte que les héros présents
     }
