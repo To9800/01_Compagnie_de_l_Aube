@@ -138,18 +138,26 @@
   .cg-conf { margin: 0 0 10px; padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--card)); }
   .cg-conf p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; } .cg-btns { display: flex; gap: 8px; flex-wrap: wrap; } .cg-btns .btn { flex: 1 1 140px; min-height: 44px; }
   .list .comp.conge-carte { border: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent) !important; } .conge-carte .cg-av { position: relative; }
-  .conge-carte .cg-av svg { opacity: .55; filter: saturate(.4); } .conge-carte .cg-feu { position: absolute; right: -4px; bottom: -2px; font-size: 22px; animation: cgFeu 2.4s ease-in-out infinite; }
+  .conge-carte .cg-av > svg:not(.feu-v) { opacity: .55; filter: saturate(.4); } .conge-carte .cg-feu { position: absolute; right: -6px; bottom: -2px; line-height: 0; } .conge-carte .cg-feu svg.feu-v, .a3 .cfa-col.cg .cg-feu svg.feu-v { width: 22px !important; height: 20px !important; }
+  .conge-carte.part .cg-av > svg:not(.feu-v) { opacity: .8; filter: saturate(.7); }
   .solo-arene { margin-top: 6px; }
-  .conge-accueil { text-align: center; } .conge-accueil p { font-size: 14px; line-height: 1.5; max-width: 34em; margin: 0 auto 6px; }
-  .conge-accueil .cga-nom { color: var(--gold); } .conge-accueil .cga-nom b { display: inline; font-size: inherit; }
-  .conge-accueil .cga-retour { color: var(--text); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
-  .conge-accueil .cga-pied { font-size: 11px; opacity: .7; margin-top: 10px; }
-  .cga-scene { position: relative; width: 150px; margin: 0 auto 4px; } .cga-scene svg { width: 130px; height: auto; display: block; margin: 0 auto; animation: cgRespire 4s ease-in-out infinite; transform-origin: 50% 100%; }
-  .cga-feu { position: absolute; left: 42px; bottom: 2px; font-size: 32px; line-height: 1; animation: cgFeu 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
-  @keyframes cgFeu { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.12) translateY(-2px); opacity: 1; } }
+  /* Accueil du héros en congé (DA, 09/12) : préfixé .conge-accueil, sinon .choix p / span / svg l'écrasent */
+  .choix.conge-accueil { text-align: center; } .choix.conge-accueil p { font-size: 14px; line-height: 1.5; max-width: 34em; margin: 0 auto 6px; }
+  .conge-accueil .cga-nom { color: var(--gold); } .conge-accueil .cga-nom b { display: inline; font-size: inherit; } .choix.conge-accueil p b { display: inline; font-family: inherit; font-size: inherit; color: var(--text); }
+  .choix.conge-accueil .cga-retour { color: var(--text); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+  .choix.conge-accueil .cga-pied { font-size: 11px; opacity: .7; margin-top: 10px; }
+  .conge-accueil .cga-scene { position: relative; width: 200px; margin: 0 auto 4px; }
+  .conge-accueil .cga-scene::before { content: ''; position: absolute; left: -24px; right: -24px; bottom: -6px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, #2e6a32cc, transparent); }
+  .conge-accueil .cga-scene > svg.cga-h { position: relative; width: 130px; height: auto; display: block; margin: 0 auto; animation: cgRespire 4s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(-4px 0 8px rgba(255,154,58,.35)); }
+  .conge-accueil .cga-feu { position: absolute; left: 14px; bottom: 4px; line-height: 0; } .conge-accueil .cga-feu svg { width: 52px; height: 46px; }
   @keyframes cgRespire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
-  body.calme .cga-scene svg, body.calme .cga-feu, body.calme .cg-feu { animation: none !important; }
-  @media (prefers-reduced-motion: reduce) { .cga-scene svg, .cga-feu, .cg-feu { animation: none !important; } }
+  /* Feu de camp vectoriel (DA, 09/12) : flammes qui s'étirent (ancrées en bas), deux braises qui montent ; transform et opacity seulement */
+  .feu-v .fl { transform-box: view-box; transform-origin: 22px 35px; animation: feuFl 1.2s ease-in-out infinite alternate; }
+  .feu-v .br { animation: feuBr 2s linear infinite; } .feu-v .br2 { animation-delay: 1s; }
+  @keyframes feuFl { from { transform: scaleY(1); } to { transform: scaleY(1.15); } }
+  @keyframes feuBr { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+  body.calme .conge-accueil .cga-scene > svg.cga-h, body.calme .feu-v .fl, body.calme .feu-v .br { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .conge-accueil .cga-scene > svg.cga-h, .feu-v .fl, .feu-v .br { animation: none !important; } }
   /* Fuite d'un boss : regard en arrière (0,7 s), il file au loin dans la brume (1,2 s), le texte arrive ; coupé en mode calme */
   #fuiteOv { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
     padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 40%, #282c46, #08090f 70%); color: var(--text); }
@@ -2305,6 +2313,7 @@ body.calme .maj-ban { animation: none; transition: none; } @media (prefers-reduc
   border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--card)); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 16%, var(--card)), var(--panel)); color: var(--text); font: 600 13px var(--f-texte, system-ui); }
 .rappel-cof span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rappel-cof b { color: var(--gold); }
 .rappel-cof em { font-style: normal; flex: none; font-size: 11px; font-weight: 800; color: #2a1a06; background: var(--gold); border-radius: 8px; padding: 1px 6px; }
+.rappel-cof.conge-prevu { cursor: default; font-size: 13.5px; } .rappel-cof.conge-prevu span { white-space: normal; }
 .rappel-camp + .rappel-camp, .rappel-cof + .rappel-camp { margin-top: 6px; } .rappel-camp em { background: none; color: var(--gold); font-size: 16px; padding: 0 2px; }
 .rappel-cof.dernier { border-color: #ff9f43; animation: cofPulse 2.4s ease-in-out infinite; } .rappel-cof.dernier b { color: #ffb366; }
 @keyframes cofPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,159,67,0); } 50% { box-shadow: 0 0 14px 1px rgba(255,159,67,.45); } }
@@ -2725,6 +2734,7 @@ body.calme .cfu *, body.calme .cfu *::after { animation: none !important; transi
 .cfa.a3 .a3-face > .cfa-col, .cfa.a3 .a3-face > .cfa-col:first-child { grid-column: auto; } .a3.podium .cfa-col.cote { padding-top: 22px; }
 .a3 .dl-niche { height: 84px; } .a3.podium .cfa-col.centre .dl-niche { height: 100px; box-shadow: inset 0 0 0 2px var(--c), 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
 .a3 .dl-niche svg { width: 98px; top: -5px; } .a3.podium .cfa-col.centre .dl-niche svg { width: 116px; top: -6px; }
+.a3 .cfa-col.cg .dl-niche { position: relative; overflow: visible; } .a3 .cfa-col.cg .dl-niche > svg:not(.feu-v) { opacity: .55; filter: saturate(.4); } .a3 .cfa-col.cg .cg-feu { position: absolute; right: 2px; bottom: 2px; line-height: 0; z-index: 2; } .a3 .cfa-col.cg .cg-feu svg { width: 22px; top: 0; } .a3 .cfa-col.cg .cfa-cl, .a3 .cfa-col.cg .dl-noms b { color: var(--muted) !important; }
 .a3 .dl-couronne.a3 { left: 50%; top: 0; animation: a3Pose .7s cubic-bezier(.3,1.5,.5,1) .2s both, a3Flotte 4.5s ease-in-out .9s infinite; } .a3 .dl-couronne.a3 svg { width: 38px; height: 29px; } .cfa.a3.podium .a3-face { padding-top: 28px; } .a3 .cfa-col .cfa-cl { font-size: 10.5px; } .a3 .cfu-q { flex-direction: column; align-items: center; row-gap: 2px; }
 .cfu .dl-niche.c .h-tete, .cfu .dl-niche.c .orn-suit-tete { animation-delay: -4.1s; } .cfu .dl-niche.c .h-paup ellipse { animation-delay: -3.3s; } .cfu .dl-niche.c .h-arme { animation-delay: -2.6s; }
 .a3 .dl-niche.res, html .a3 .dl-niche.res { cursor: default; box-shadow: none !important; border: 1.5px dashed color-mix(in srgb, var(--gold) 60%, transparent); display: grid; place-items: end center; padding-bottom: 8px;
@@ -4294,8 +4304,13 @@ function annonceMiseAJour(s) {
  * Chaque rappel disparaît dès que c'est fait ; un appui ouvre le camp (onglet Compagnie). */
 function bandeauRappels(s) {
   const C = s.camp, P = C && C.pacte, m = s.mj;
-  if (!(s.compagnons || []).length || horsCamp(s)) return ''; // en solo, l'onglet Compagnie n'existe pas ; apprentie : ni pacte ni vote (08/12)
-  const pacte = C && !P && (C.modeles || []).length ? '<b>Pacte de la semaine</b> : à proposer'
+  // congé décidé pour ce héros, pas encore commencé (09/12) : il le sait dès ses Quêtes
+  const prevu = s.congePrevu && s.congePrevu.du ? `<div class="rappel-cof conge-prevu" role="status"><span>🏕️ À partir du <b>${esc(lundiLong(s.congePrevu.du))}</b>, tu seras en congé de la Compagnie : tout est gardé.</span></div>` : '';
+  if ((!(s.compagnons || []).length && !soloConge(s)) || horsCamp(s)) return prevu; // seul sans congé : pas d'onglet Compagnie ; en solo (compagnons en congé) : pacte et vote restent ; apprentie : ni pacte ni vote (08/12)
+  return prevu + bandeauRappelsCamp(s, C, P, m);
+}
+function bandeauRappelsCamp(s, C, P, m) {
+  const pacte = C && !P && (C.modeles || []).length ? (soloConge(s) ? '<b>Pacte de la semaine</b> : à choisir' : '<b>Pacte de la semaine</b> : à proposer')
     : P && !P.accepte && P.par !== s.heros ? '<b>Un pacte t\'attend</b> : scelle-le' : '';
   const vote = m && m.pret && m.monVote == null && m.decision == null ? `<b>Chapitre ${esc(String(m.numero || ''))}</b> : choisis la suite` : '';
   const E = s.echo;
@@ -5829,11 +5844,16 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
-  { get t() { return (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return rgSchema('deux'); },
-    get p() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length; return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
+  { get t() { return soloConge(state) ? 'En solo' : (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return soloConge(state) ? '' : rgSchema('deux'); },
+    get p() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length;
+      const conge = '🏕️ Si un compagnon arrête de jouer, le 1er héros peut le mettre en <b>congé</b> dans les Réglages : il garde tout, revient d\'un bouton, le changement se fait au lundi suivant.';
+      if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul.',
+        '<b>Étourdi</b> : la veille d\'un coup spécial, fais 3 quêtes ou 200 XP ; son coup échoue.',
+        '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP ; la <b>Saga</b> continue, c\'est toi qui choisis. <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les PV des boss comptent ces jours pour moitié.', conge];
+      return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>, et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
       '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; la <b>Saga</b> se vote ; un <b>encouragement</b> donne 10 XP à ton compagnon (plus avec le talent Meneur).',
-      '<b>Échos du Rodage</b>, dès février : un week-end par mois, un ancien boss revient 48 h ; vaincu, 60 éclats chacun. <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les PV des boss comptent ces jours pour moitié.'].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga et les Échos, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes, Lien d\'armes et Avent commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4).'] : []); } },
+      '<b>Échos du Rodage</b>, dès février : un week-end par mois, un ancien boss revient 48 h ; vaincu, 60 éclats chacun. <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les PV des boss comptent ces jours pour moitié.'].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga et les Échos, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes, Lien d\'armes et Avent commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4).'] : []).concat([conge]); } },
   { t: 'La garde-robe', get s() { return rgSchema('garde'); },
     p: ['Jusqu\'à 13 emplacements, de la cape au sceau. Un cadenas : pas encore gagné, le « ? » dit comment l\'obtenir.',
       'Les petits ornements (familier de poche, sol, emblème, lueur) se gagnent tout seuls avec ton niveau, tes séries et tes titres.',
@@ -5886,6 +5906,12 @@ function livretReduit() { try { return localStorage.getItem('livretReduit') === 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-livret-reduire]')) { try { localStorage.setItem('livretReduit', '1'); } catch (err) {} render(); toast('Livret réduit : touche « 📜 Règles » à côté du titre du chemin', 'info'); }
 });
+/* Livret en solo (compagnons en congé, ergonome 09/12) : plus de « vous » ni de « ton compagnon d'armes » */
+const VOUS_SOLO = [[/Toute l'XP de vos quêtes/g, 'Toute l\'XP de tes quêtes'], [/Vos coups/g, 'Tes coups'], [/vos coups/g, 'tes coups'], [/s'il vous échappe/g, 's\'il t\'échappe'],
+  [/Vos quêtes du jour/g, 'Tes quêtes du jour'], [/vous dit/g, 'te dit'], [/à votre rythme/g, 'à ton rythme'], [/il vous manque/g, 'il te manque'],
+  [/Toi et ton compagnon d'armes avancez au même pas, même avec des quêtes différentes\./g, 'Les héros en congé gardent leur place sur le chemin ; le tien avance avec tes quêtes.'],
+  [/ pour chacun/g, ''], [/Ton compagnon d'armes voit ce que tu portes\./g, 'Les héros de la Compagnie voient ce que tu portes.']];
+const vousSolo = t => VOUS_SOLO.reduce((x, [r, v]) => x.replace(r, v), String(t));
 function ouvrirRegles(page) {
   pageRegles = Math.min(Math.max(Number(page) || 0, 0), REGLES_PAGES.length - 1);
   let ov = document.getElementById('reglesOv');
@@ -5896,7 +5922,7 @@ function ouvrirRegles(page) {
   // livret lu jusqu'au bout : il se range tout seul en « 📜 Règles » à côté du titre du plateau (place gagnée sur petit écran)
   if (pageRegles === n - 1 && !livretReduit()) { try { localStorage.setItem('livretReduit', '1'); livretRangeAuRetour = true; } catch (e) {} }
   ov.innerHTML = `<div class="rg-livre${deja ? ' deja' : ''}"><button class="rc-x" data-regles-fin="1" aria-label="Fermer">✕</button>
-    <div class="rg-num">Livret de l'Aventure · ${pageRegles + 1} / ${n}</div><h2>${P.t}</h2>${P.s}<ul>${P.p.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="rg-num">Livret de l'Aventure · ${pageRegles + 1} / ${n}</div><h2>${P.t}</h2>${P.s}<ul>${(soloConge(state) ? P.p.map(vousSolo) : P.p).map(x => `<li>${x}</li>`).join('')}</ul>
     <div class="rg-nav"><button class="btn mini" data-regles-page="${pageRegles - 1}" ${pageRegles ? '' : 'disabled'}>‹ Précédent</button>
       <span class="rg-points">${REGLES_PAGES.map((_, k) => `<i class="${k === pageRegles ? 'on' : ''}"></i>`).join('')}</span>
       ${pageRegles < n - 1 ? `<button class="btn mini or" data-regles-page="${pageRegles + 1}">Suivant ›</button>` : '<button class="btn mini or" data-regles-fin="1">Compris !</button>'}</div></div>`;
@@ -6757,18 +6783,19 @@ function barreVie(c, cls) {
 /** Barre des dégâts à 2 couleurs + légende Toi / ton compagnon d'armes */
 function barreCoups(c, s) {
   s = s || state || {};
+  const cg = n => (s.conges || []).some(x => x.nom === n) ? ' · en congé' : ''; // combattant parti en congé pendant ce boss (09/12) : ses coups restent
   // À trois ou plus, ou apprentie (08/12) : une part par héros, dans la couleur de sa classe (comme l'arène) ; à deux, la barre d'avant
   if ((c.autres || []).length > 1 || estApprentie(s)) {
     const cls = n => couleurClasseDe(n, s);
     const parts = (estApprentie(s) && !c.dMoi ? [] : [{ nom: s.heros, d: c.dMoi, coul: cls(s.heros), toi: true }]).concat((c.autres || []).map(a => Object.assign({ coul: cls(a.nom) }, a)));
     const tot = parts.reduce((t, p) => t + p.d, 0) || 1;
     return `<div class="bk-split" aria-hidden="true">${parts.map(p => `<i style="width:${p.d / tot * 100}%;background:${p.coul}"></i>`).join('')}</div>
-    <div class="bk-leg n">${parts.map(p => `<span><i style="background:${p.coul}"></i>${p.toi ? 'Toi' : esc(nomCompagnon(p.nom))} <b>${nbF(p.d)}</b></span>`).join('')}</div>`;
+    <div class="bk-leg n">${parts.map(p => `<span><i style="background:${p.coul}"></i>${p.toi ? 'Toi' : esc(nomCompagnon(p.nom)) + cg(p.nom)} <b>${nbF(p.d)}</b></span>`).join('')}</div>`;
   }
-  if (!(c.autres || []).length) return `<div class="bk-split" aria-hidden="true"><i style="width:100%;background:var(--moi)"></i></div>
+  if (!(c.autres || []).length) return `${soloConge(s) ? '' : '<div class="bk-split" aria-hidden="true"><i style="width:100%;background:var(--moi)"></i></div>'}
     <div class="bk-leg"><span><i style="background:var(--moi)"></i>Toi <b>${nbF(c.dMoi)}</b></span><span class="muted">${soloConge(s) ? 'en solo' : ''}</span></div>`; // seul dans ce combat (congé, 09/12)
   return `<div class="bk-split" aria-hidden="true"><i style="width:${c.pMoi}%;background:var(--moi)"></i><i style="width:${100 - c.pMoi}%;background:var(--allie)"></i></div>
-    <div class="bk-leg"><span><i style="background:var(--moi)"></i>Toi <b>${nbF(c.dMoi)}</b></span><span><b>${nbF(c.dLui)}</b> ${esc(nomCompagnon(c.autres[0].nom || ((s || state || {}).compagnons || [])[0], true))}<i style="background:var(--allie)"></i></span></div>`;
+    <div class="bk-leg"><span><i style="background:var(--moi)"></i>Toi <b>${nbF(c.dMoi)}</b></span><span><b>${nbF(c.dLui)}</b> ${esc(nomCompagnon(c.autres[0].nom || ((s || state || {}).compagnons || [])[0], true))}${cg(c.autres[0].nom)}<i style="background:var(--allie)"></i></span></div>`;
 }
 const bkEtats = (b, vaincu) => `${b.statut === 'En cours' && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}${b.enhardi && !vaincu ? (b.regulateur ? (b.enhardi === 'fuite' ? '<span class="bk-et">😈 rancunier</span>' : '') : `<span class="bk-et">🩹 Blessé −5 %${b.enhardi === 'fuite' ? ' · 😈 rancunier' : ''}</span>`) : ''}`; // nouvelles règles (01/12) : l'effet est dit par regulateur.raison, jamais un chiffre inventé
 /** Fuite : le boss garde des PV à la fin de sa période */
@@ -6946,7 +6973,10 @@ const seulAuCombat = (b, s) => soloConge(s) && !!b && Object.keys(b.degats || {}
 const TU_SEUL = [[/À votre rythme/g, 'À ton rythme'], [/continuez&nbsp;!/g, 'continue&nbsp;!'], [/Revenez /g, 'Reviens '], [/vos dernières semaines/g, 'tes dernières semaines'], [/Vos coups/g, 'Tes coups'], [/vos coups/g, 'tes coups'],
   [/à vous !/g, 'à toi !'], [/Vos ratés/g, 'Tes ratés'], [/vos ratés/g, 'tes ratés'], [/de vos vacances/g, 'de tes vacances'], [/si vous jouez aux fêtes/g, 'si tu joues aux fêtes'],
   [/vous attendent de pied ferme\. Il faudra vos annexes/g, 't\'attendent de pied ferme. Il faudra tes annexes']];
-const tuSeul = (h, b, s) => seulAuCombat(b, s) ? TU_SEUL.reduce((t, [r, v]) => t.replace(r, v), h) : h;
+/* En solo, même dans un combat commencé à deux (boss du mois) : plus de « chacun » faux (maître du jeu, 09/12) */
+const CHACUN_SOLO = [[/\+20 XP chacun/g, '+20 XP'], [/Une quête de chacun de vous le brise/g, 'Une de tes quêtes le brise'], [/Abattez-le/g, 'Abats-le'],
+  [/À votre rythme/g, 'À ton rythme'], [/continuez&nbsp;!/g, 'continue&nbsp;!'], [/à vous !/g, 'à toi !']]; // la projection ne compte que les héros présents
+const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, [r, v]) => x.replace(r, v), h) : h; return soloConge(s) ? CHACUN_SOLO.reduce((x, [r, v]) => x.replace(r, v), t) : t; };
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
@@ -8006,12 +8036,12 @@ function vueGrimoire(s) {
   const parDate = {}; (M.quetes || []).forEach(q => (q.prevus || []).forEach(p => { if (p.effet) parDate[p.effet] = (parDate[p.effet] || 0) + 1; }));
   const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
-  const regles = ['Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1&nbsp;500&nbsp;XP</b> pour chacun.',
+  const regles = ['Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1&nbsp;500&nbsp;XP</b>' + (soloConge(s) ? '.' : ' pour chacun.'),
     `Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP. Le niveau se règle quête par quête, ici (+${pct}&nbsp;% sur tes favorites).`
       + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : ' : ''}au-delà de ton rythme, 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre' + sfxExpress(s) + '. <small>' + (plafActif(s) ? 'En général, 6 chacun par semaine (5 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small>'];
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>' + (plafActif(s) ? 'En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).' : 'En général, 4' + (soloConge(s) ? '' : ' chacun') + ' par semaine (3 avec l\'express).') + (soloConge(s) ? ' Tu joues seul : les boss sont calculés pour toi seul.' : '') + '</small>'];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
@@ -9539,16 +9569,21 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
  * Égalité : pas de couronne ni de podium (comme le duel). Bilan du lundi au mercredi : ni couronne ni podium (décision de Théo).
  * Héroïne en réserve : niche en pointillés, 0 XP, hors de tout calcul (pur affichage ; seul le 1er héros la reçoit du moteur). */
 const nomA3 = n => { const l = String(n).replace(/<[^>]*>|&[a-z]+;/g, 'x').length; return `<b${l > 10 ? ' class="tres-long"' : l > 8 ? ' class="long"' : ''}>${n}</b>`; };
-function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouronne) {
+function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouronne, conges) {
   const K = cfuDonnees(s, moi, autres[0] || moi);
+  // seul en jeu (compagnons en congé, DA 09/12) : le héros au centre, surélevé, sans couronne ; les compagnons en congé à ses côtés, effacés
+  const cg = autres.length ? [] : (conges || []).slice(0, 2).map(c => Object.assign({}, c, { conge: true, niveau: c.niveau || 1 })), seulC = cg.length > 0;
   const actifs = [moi].concat(autres).slice(0, 3), res = reserve.slice(0, Math.max(0, 3 - actifs.length)).map(r => ({ nom: r.nom, reserve: true, xpSemaine: 0, creation: r.creation, apercu: r.apercu }));
   const xp = c => Number(c.xpSemaine) || 0, rang = c => c.reserve ? 9 : 1 + actifs.filter(o => xp(o) > xp(c)).length;
   const tri = actifs.slice().sort((x, y) => xp(y) - xp(x)).concat(res);
-  const meneurs = actifs.filter(c => rang(c) === 1 && xp(c) > 0), podium = !sansCouronne && meneurs.length === 1;
-  const ordre = podium ? [tri[1], tri[0], tri[2]] : [moi].concat(autres, res).slice(0, 3); // gauche, centre, droite
+  const meneurs = actifs.filter(c => rang(c) === 1 && xp(c) > 0), podium = !sansCouronne && meneurs.length === 1 && !seulC;
+  const ordre = seulC ? [cg[0], moi].concat(cg.slice(1)) : podium ? [tri[1], tri[0], tri[2]] : [moi].concat(autres, res).slice(0, 3); // gauche, centre, droite
+  const joueurs = ordre.filter(c => c && !c.conge); // barres : seulement ceux qui jouent
   const coul = c => c.reserve ? 'var(--troisieme)' : couleurClasse(c.classe);
   const pos = ['g', 'c', 'd'];
-  const col = (c, i) => { const centre = podium && i === 1, cls = (centre ? 'centre' : 'cote') + ' ' + pos[i];
+  const col = (c, i) => { const centre = (podium || seulC) && i === 1, cls = (centre ? 'centre' : 'cote') + ' ' + pos[i];
+    if (c.conge) return `<div class="cfa-col ${cls} cg" style="--c:var(--muted)"><div class="dl-niche ${pos[i]} cg-niche" aria-label="${esc(nomCompagnon(c))}, en congé">${K.dessin(c, 'a3' + pos[i])}<span class="cg-feu">${feuSvg(22)}</span></div>
+      <div class="dl-noms">${nomA3(K.prenom(c))}</div><small class="cfa-cl">en congé${c.au ? ' · revient le ' + esc(dateCourte(c.au)) : ''}</small></div>`;
     if (c.reserve) return `<div class="cfa-col ${cls} res" style="--c:var(--troisieme)"><div class="dl-niche res" aria-label="${esc(c.nom)}, en réserve">${SIL_AUBE}</div>
       <div class="dl-noms">${nomA3(esc(String(c.nom).split(' ')[0]))}</div><small class="cfa-cl">${!c.apercu && c.creation ? (c.creation.etat === 'pret' ? '✅ personnage prêt' : 'création ' + Math.max(1, c.creation.etape || 1) + '/8') : 'arrive bientôt'}</small><div class="cfu-q"><em><b>0</b> XP</em></div></div>`;
     return `<div class="cfa-col ${cls}" style="--c:${coul(c)}">
@@ -9559,22 +9594,22 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
       <div class="cfu-q">${K.pips(c, total)}<em>${K.quetes(c, total)} auj.</em></div>
     </div>`; };
   const couronne = podium ? K.couronne.replace('class="dl-couronne', 'class="dl-couronne a3') : '';
-  const barre3 = (titre, val) => { const v = ordre.map(val), t = v.reduce((a, b) => a + b, 0);
-    return `<div class="dl-bar a3"><div class="dl-t">${titre}</div><div class="a3-v">${ordre.map((c, i) => `<span style="--c:${coul(c)}"><b class="${c.reserve ? 'vide' : v[i] ? '' : 'zero'}">${c.reserve ? '—' : nbFr(v[i])}</b></span>`).join('')}</div>
-      <div class="dl-l">${t ? ordre.map((c, i) => v[i] ? `<i style="width:${v[i] / t * 100}%;background:${coul(c)}"></i>` : '').join('') : '<i class="vide"></i>'}</div></div>`; };
+  const barre3 = (titre, val) => { const v = joueurs.map(val), t = v.reduce((a, b) => a + b, 0);
+    return `<div class="dl-bar a3${seulC ? ' seul' : ''}"><div class="dl-t">${titre}</div><div class="a3-v">${joueurs.map((c, i) => `<span style="--c:${coul(c)}"><b class="${c.reserve ? 'vide' : v[i] ? '' : 'zero'}">${c.reserve ? '—' : nbFr(v[i])}</b></span>`).join('')}</div>
+      <div class="dl-l">${t ? joueurs.map((c, i) => v[i] ? `<i style="width:${v[i] / t * 100}%;background:${coul(c)}"></i>` : '').join('') : '<i class="vide"></i>'}</div></div>`; };
   // phrase de la couronne : du point de vue de celui qui regarde
   const devant = actifs.filter(o => xp(o) > xp(moi)).sort((x, y) => xp(x) - xp(y))[0];
   const second = tri.filter(c => !c.reserve)[1];
   const ecart = !podium ? '' : rang(moi) === 1 && meneurs.length === 1 && second ? `${esc(nomCompagnon(second))} est à <b>${nbFr(xp(moi) - xp(second))} XP</b> de la couronne`
     : devant ? (rang(devant) === 1 ? `Plus que <b>${nbFr(xp(devant) - xp(moi))} XP</b> pour prendre la couronne` : `Plus que <b>${nbFr(xp(devant) - xp(moi) + 1)} XP</b> pour passer ${esc(nomCompagnon(devant))}`) : '';
-  return `<div class="duel cfu cfa a3 ${podium ? 'podium' : 'plat'}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
+  return `<div class="duel cfu cfa a3 ${podium || seulC ? 'podium' : 'plat'}${seulC ? ' solo' : ''}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
     <div class="dl-face a3-face">${ordre.map(col).join('')}${couronne}</div>
-    <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
+    <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve && !c.conge).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
     ${res.filter(r => !r.apercu && r.creation && r.creation.etat === 'pret').map(r => `<details class="rc-det a3-choix"><summary>Voir les choix de ${esc(String(r.nom).split(' ')[0])}</summary>${choixReserve(r)}</details>`).join('')}
     ${barre3('XP de cette semaine', c => xp(c))}
     ${ecart ? `<div class="dl-ecart">${ecart}</div>` : ''}
     ${K.bossOk ? barre3('Dégâts ' + esc(aLaBoss(K.B.nomStade || K.B.nom)), c => c.reserve ? 0 : K.dg(c.nom)) : ''}
-    <div class="cfu-tot"><span><b>${nbFr(xpComp)} XP</b> gagnés ensemble cette semaine</span><small>${mot}</small></div>
+    <div class="cfu-tot"><span><b>${nbFr(xpComp)} XP</b> ${seulC ? 'gagnés' : 'gagnés ensemble'} cette semaine</span><small>${mot}</small></div>
   </div>`;
 }
 /* ===== Feuille « Ton titre » ouverte depuis la plaque (Enlumineur, 19/11/2026) : réutilise choisirTitre (data-titre) et reglerDevise (data-pr="devise") ===== */
@@ -9618,7 +9653,8 @@ function vueCompagnie(s, faits, total) {
   const tous = [moi].concat(autres);
   const xpComp = tous.reduce((t, c) => t + (Number(c.xpSemaine) || 0), 0);
   const actifs = tous.filter(c => c.faitsAujourdhui > 0).length;
-  const mot = actifs === tous.length ? 'Toute la Compagnie a déjà agi aujourd\'hui. L\'Aube se lève sur vous.'
+  const mot = !autres.length && soloConge(s) ? (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part aujourd\'hui : le camp tient grâce à toi.' : 'Le camp t\'attend : à toi de jouer !') // seul en jeu (09/12)
+    : actifs === tous.length ? 'Toute la Compagnie a déjà agi aujourd\'hui. L\'Aube se lève sur vous.'
     : actifs === 0 ? 'Personne n\'a encore agi aujourd\'hui : montre l\'exemple.'
     : (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part. Un mot d\'encouragement à ton compagnon ?' : (autres.length > 1 ? 'Un compagnon est déjà en route. À toi de jouer !' : 'Ton compagnon est déjà en route. À toi de jouer !'));
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
@@ -9628,8 +9664,9 @@ function vueCompagnie(s, faits, total) {
     ${haut}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
       : autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
-    ${!autres.length && soloConge(s) ? `<div class="list solo-arene">${carte(moi)}</div>` : ''}
-    ${(s.conges || []).length ? `<div class="list" style="margin-top:10px">${s.conges.map(carteConge).join('')}</div>` : ''}
+    ${!autres.length && soloConge(s) && (s.conges || []).length ? compagnieArene3(s, moi, [], [], total, xpComp, mot, true, s.conges) : ''}
+    ${(s.conges || []).length && (autres.length || !soloConge(s)) ? `<div class="list" style="margin-top:10px">${s.conges.map(carteConge).join('')}</div>` : ''}
+    ${(s.congesPrevus || []).length ? `<div class="list" style="margin-top:10px">${s.congesPrevus.map(c => carteConge(Object.assign({ part: true }, c))).join('')}</div>` : ''}
     ${autres.length > 2 ? `<div class="list">${autres.slice(2).map(carte).join('')}</div>` : ''}
     ${(r => r.length ? `<div class="list" style="margin-top:10px">${r.map(carteReserve).join('')}</div>` : '')((s.reserveHeros || []).filter(r => !r.apercu).slice(Math.max(0, 2 - autres.length)))}
     ${carteApprentie(s, 'camp')}
@@ -10112,21 +10149,31 @@ const finPhrase = d => /\.$/.test(d) ? d : d + '.';
  * Seul le 1er héros règle les congés (Réglages, `congeHeros`). Le héros en congé ne voit que son accueil (`enConge`). */
 const soloConge = s => !!(s && s.solo);
 const lundiLong = d => d ? 'lundi ' + versDate(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'lundi prochain';
-/** Carte « en congé » dans l'onglet Compagnie : son héros, un peu effacé, et quand il revient. */
+/** Feu de camp vectoriel (DA, 09/12) : lueur, 4 pierres, 2 bûches croisées, 3 flammes en goutte, 2 braises ; animé (coupé en mode calme). */
+const feuSvg = w => `<svg class="feu-v" width="${w}" height="${Math.round(w * 46 / 52)}" viewBox="0 0 44 40" aria-hidden="true">
+  <ellipse cx="22" cy="34" rx="20" ry="6" fill="#ffe08a" opacity=".3"/>
+  ${[[8, 35], [15, 37.5], [29, 37.5], [36, 35]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="#a8a2b4" stroke="#4a4458" stroke-width="1"/>`).join('')}
+  <rect x="9" y="31" width="26" height="5" rx="2.5" fill="#5a3a1e" stroke="#2e1d0e" stroke-width="1.2" transform="rotate(18 22 33.5)"/>
+  <rect x="9" y="31" width="26" height="5" rx="2.5" fill="#5a3a1e" stroke="#2e1d0e" stroke-width="1.2" transform="rotate(-18 22 33.5)"/>
+  <g class="fl"><path d="M22 5C27.5 14 31 19.5 31 25.5A9 9 0 0 1 13 25.5C13 19.5 16.5 14 22 5Z" fill="#e0552a" stroke="#8a2e12" stroke-width="1"/>
+  <path d="M22 13C25.5 19 27.5 23 27.5 27A5.5 5.5 0 0 1 16.5 27C16.5 23 18.5 19 22 13Z" fill="#ff9a3a"/>
+  <path d="M22 20C24 23.5 25 26 25 28.5A3 3 0 0 1 19 28.5C19 26 20 23.5 22 20Z" fill="#f2c94c"/></g>
+  <circle class="br" cx="17" cy="15" r="1.2" fill="#ffe08a"/><circle class="br br2" cx="27" cy="12" r="1.2" fill="#ffe08a"/></svg>`;
+/** Carte « en congé » (ou congé à venir : c.part) dans l'onglet Compagnie : son héros, un peu effacé, et quand il part ou revient. */
 const carteConge = c => { const cl = classeDe({ classe: { nom: c.classe } });
-  return `<div class="comp conge-carte"><div class="comp-av cg-av">${cl.dessin(palierDe(1, cl), 'cg' + esc(c.nom).replace(/\W/g, ''), lookDe(c.look))}<span class="cg-feu" aria-hidden="true">🏕</span></div>
-    <div class="comp-txt"><b>${esc(nomCompagnon(c))}</b><span class="tt">en congé${c.du ? ' depuis le ' + esc(dateCourte(c.du)) : ''}</span>
-    <span>${c.au ? `Revient le ${esc(lundiLong(c.au))}, au prochain boss.` : 'Son héros garde tout et l\'attend. Hors des boss, du pacte, des votes et du bilan.'}</span></div></div>`; };
+  return `<div class="comp conge-carte${c.part ? ' part' : ''}"><div class="comp-av cg-av">${cl.dessin(palierDe(1, cl), 'cg' + esc(c.nom).replace(/\W/g, ''), lookDe(c.look))}<span class="cg-feu">${feuSvg(22)}</span></div>
+    <div class="comp-txt"><b>${esc(nomCompagnon(c))}</b><span class="tt">${c.part ? `en congé à partir du ${esc(lundiLong(c.du))}` : `en congé${c.du ? ' depuis le ' + esc(dateCourte(c.du)) : ''}`}</span>
+    <span>${c.part ? 'Son héros garde tout. Les boss suivants se calculeront sans ce compagnon ; le boss du mois en cours perdra sa part de PV le lundi de son départ.' : c.au ? `Revient le ${esc(lundiLong(c.au))}, au prochain boss.` : 'Son héros garde tout et attend son retour. Hors des prochains boss, du pacte, des votes et du bilan.'}</span></div></div>`; };
 /** Accueil d'un héros en congé : son héros l'attend, aucune action (le moteur refuse tout le reste). */
 function vueConge(s) {
   dernierHtml = '';
   try { document.body.classList.toggle('calme', localStorage.getItem('calme') === '1'); } catch (e) {}
   const cl = classeDe({ classe: { nom: s.classe } }), C = s.conge || {}, hote = nomCompagnon(s.hote || '', true);
   document.getElementById('app').innerHTML = `<div class="choix conge-accueil">
-    <div class="cga-scene" aria-hidden="true"><span class="cga-feu">🔥</span>${cl.dessin(palierDe(Number(s.niveau) || 1, cl), 'cga', lookDe(s.look))}</div>
+    <div class="cga-scene" aria-hidden="true">${cl.dessin(palierDe(Number(s.niveau) || 1, cl), 'cga', lookDe(s.look)).replace('<svg', '<svg class="cga-h"')}<span class="cga-feu">${feuSvg(52)}</span></div>
     <h1>Tu es en congé de la Compagnie</h1>
     <p class="cga-nom"><b>${esc(s.heros)}</b>${s.titre ? ' · ' + esc(s.titre) : ''} · niveau ${Number(s.niveau) || 1}</p>
-    <p>Ton héros t'attend au camp : niveau, objets, trophées et historique, tout est gardé.</p>
+    <p>${C.du ? `En congé depuis le <b>${esc(lundiLong(C.du))}</b>. ` : ''}Ton héros t'attend au camp : niveau, objets, trophées et historique, tout est gardé.</p>
     <p>Pendant ton congé, rien ne bouge pour toi : aucun raté, aucun PV perdu, tes séries sont gelées. La Compagnie continue sa route.</p>
     <p class="cga-retour">${C.au ? `🌅 Retour prévu le <b>${esc(lundiLong(C.au))}</b> : tu reprendras au prochain boss.` : `🌅 Pour revenir, demande à ${esc(hote)} : un toucher dans ses Réglages, et tu reprends au prochain boss.`}</p>
     <p class="cga-pied">App v${NUMERO_APP} · moteur v${esc(s.numeroMoteur || '?')}</p></div>`;
@@ -10147,15 +10194,15 @@ function regCongeHTML(s) {
       : `<button class="btn mini" data-conge="${k}" data-conge-actif="1" data-conge-direct="1">Annuler le retour</button>`;
     const conf = congeConfirme === c.nom + '|1' ? `<div class="cg-conf" role="alertdialog" aria-label="Confirmer le congé de ${p}">
         <p><b>${p} part en congé le ${esc(lundiLong(c.prochain))}</b>, au prochain boss.</p>
-        <p>Son héros garde tout : niveau, objets, historique, trophées. Pendant le congé, il ne compte plus dans les boss, le pacte, les votes ni le bilan : les boss suivants se calculent pour les héros présents${CH.filter(x => x.etat === 'present').length === 1 ? ' (tu joueras seul)' : ''}. Les boss déjà commencés finissent avec lui.</p>
-        <div class="cg-btns"><button class="btn or" data-conge-oui="${k}" data-conge-actif="1">Oui, mettre en congé</button><button class="btn" data-conge-non="1">Annuler</button></div></div>`
+        <p>Son héros garde tout : niveau, objets, historique, trophées. Pendant le congé, ce compagnon ne compte plus dans les boss, le pacte, les votes ni le bilan : les boss suivants se calculent pour les héros présents${CH.filter(x => x.etat === 'present').length === 1 ? ' (tu joueras seul)' : ''}. Le boss du mois en cours perdra la part de PV de ${p} le lundi de son départ.</p>
+        <div class="cg-btns"><button class="btn or" data-conge-oui="${k}" data-conge-actif="1">Oui, en congé</button><button class="btn" data-conge-non="1">Non, garder ${p}</button></div></div>`
       : congeConfirme === c.nom + '|0' ? `<div class="cg-conf" role="alertdialog" aria-label="Confirmer le retour de ${p}">
-        <p><b>${p} revient le ${esc(lundiLong(c.prochain))}</b>, au prochain boss : les boss suivants se calculeront avec lui.</p>
-        <div class="cg-btns"><button class="btn or" data-conge-oui="${k}" data-conge-actif="0">Oui, le faire revenir</button><button class="btn" data-conge-non="1">Annuler</button></div></div>` : '';
+        <p><b>${p} revient le ${esc(lundiLong(c.prochain))}</b>, au prochain boss : les boss suivants se calculeront avec ce compagnon.</p>
+        <div class="cg-btns"><button class="btn or" data-conge-oui="${k}" data-conge-actif="0">Oui, faire revenir ${p}</button><button class="btn" data-conge-non="1">Non, ne rien changer</button></div></div>` : '';
     return `<div class="cg-l"><div><b>${p}</b><small>${etat}</small></div>${conf ? '' : bouton}</div>${conf}`;
   };
-  return regPlie('conge', '🏕', 'Congés de la Compagnie', resume, `<div class="reg"><h3>🏕 Congés de la Compagnie</h3>
-      <div class="aide">Si un compagnon arrête de jouer, mets-le en congé : il garde tout et revient d'un bouton. Le changement se fait au prochain boss (le lundi), jamais en plein combat.</div>
+  return regPlie('conge', '🏕️', 'Congés de la Compagnie', resume, `<div class="reg"><h3>🏕️ Congés de la Compagnie</h3>
+      <div class="aide">Si un compagnon arrête de jouer, mets-le en congé : son héros garde tout et revient d'un bouton. Le changement se fait au prochain boss (le lundi), jamais en plein combat.</div>
       ${CH.map(ligne).join('')}</div>`);
 }
 document.addEventListener('click', e => {
@@ -10164,8 +10211,9 @@ document.addEventListener('click', e => {
   const nom = b.dataset.conge || b.dataset.congeOui, actif = b.dataset.congeActif === '1';
   if (b.dataset.conge && !b.dataset.congeDirect) { congeConfirme = nom + '|' + (actif ? '1' : '0'); render(); return; }
   congeConfirme = '';
-  regler('congeHeros', { nom, actif }).then(ok => ok && toast(actif ? (b.dataset.congeDirect ? '🏕 Retour annulé : ' + nomCompagnon(nom) + ' reste en congé.' : '🏕 ' + nomCompagnon(nom) + ' part en congé au prochain boss.')
-    : (b.dataset.congeDirect ? '🏕 Congé annulé : ' + nomCompagnon(nom) + ' reste dans la Compagnie.' : '🌅 ' + nomCompagnon(nom) + ' revient au prochain boss.'), 'ok'));
+  const quand = (((state && state.congeHeros) || []).find(c => c.nom === nom) || {}).prochain; // message éphémère avec la date (ergonome, 09/12)
+  regler('congeHeros', { nom, actif }).then(ok => ok && toast(actif ? (b.dataset.congeDirect ? '🏕️ Retour annulé : ' + nomCompagnon(nom) + ' reste en congé.' : '🏕️ ' + nomCompagnon(nom) + ' part en congé le ' + lundiLong(quand) + '.')
+    : (b.dataset.congeDirect ? '🏕️ Congé annulé : ' + nomCompagnon(nom) + ' reste dans la Compagnie.' : '🌅 ' + nomCompagnon(nom) + ' revient le ' + lundiLong(quand) + '.'), 'ok'));
 });
 let apprentieCompris = false; const apprentieVue = () => { if (apprentieCompris) return true; try { return !!localStorage.getItem('apprentieCompris|' + herosActif); } catch (e) { return false; } };
 function carteApprentie(s, ou) {
