@@ -1841,18 +1841,18 @@
   .mt-frise li div { flex: 1; min-width: 0; } .mt-frise b { display: block; font-size: 14px; } .mt-frise span { font-size: 12px; color: var(--muted); }
   .mt-frise em { flex: none; font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .mt-frise li.en-cours em { border-color: var(--gold); color: var(--gold); }
-  .mt-frise li:has(.mt-prep) { flex-wrap: wrap; }
-  details.mt-prep { flex: 0 0 calc(100% - 28px); margin: 2px 0 0 28px; padding: 0; background: none; border: 0; border-radius: 0; min-width: 0; }
+  .mt-frise li:has(.mt-prep) { flex-wrap: wrap; row-gap: 0; }
+  details.mt-prep { flex: 0 0 calc(100% - 28px); margin: -6px 0 0 28px; padding: 0; background: none; border: 0; border-radius: 0; min-width: 0; }
   details.mt-prep summary { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; cursor: pointer; list-style: none; font: inherit; text-transform: none; letter-spacing: 0; }
   details.mt-prep summary::-webkit-details-marker { display: none; }
   details.mt-prep summary::after { content: '▾'; color: var(--muted); font-size: 13px; } details.mt-prep[open] summary::after { content: '▴'; }
-  .mt-frise .mt-barre { flex: 1; min-width: 60px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; display: block; }
+  .mt-frise .mt-barre { flex: 1; min-width: 60px; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: block; }
   .mt-frise .mt-barre i { display: block; height: 100%; width: var(--p); background: var(--gold); border-radius: inherit; }
   .mt-frise .mt-prep small { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .mt-frise .mt-prep ul { list-style: none; margin: 0 0 2px; padding: 0; font-size: 12px; line-height: 1.35; }
   .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
-  .mt-frise .mt-prep li b { flex: none; display: inline; width: 14px; text-align: center; font-size: 12px; }
-  .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--pv, #e86f4e); }
+  .mt-frise .mt-prep li b { flex: none; display: inline; width: 14px; text-align: left; font-size: 12px; }
+  .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--muted); }
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
@@ -5899,6 +5899,8 @@ const reglesCoffre = (sa, jour) => (!!sa && sa !== 'pre') || (sa === 'pre' && St
 const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
 const COFFRES_S1_RODAGE = '2026-12-01'; // règles de la Saison 1 aussi pour les coffres du Rodage ouverts à partir de ce jour (= Armurerie.js COFFRES_S1_RODAGE_)
 function hashCof(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+// cran le plus haut où un coffre peut monter : épique (2) jusqu'à la Saison 1, légendaire (3) à partir de la Saison 2 (Théo, 09/12 ; = Armurerie.js hautCoffre_)
+const hautCoffre = sa => /^s(?:[2-9]|\d{2,})$/.test(sa || '') ? 3 : 2;
 function tirerCoffreLocal(c, s) {
   const a = {}; ((s.armurerie || {}).possede || []).forEach(id => { a[id] = 1; });
   const graine = s.heros + '|' + c.source; let type = c.type;
@@ -5908,11 +5910,11 @@ function tirerCoffreLocal(c, s) {
   const rarete = RARETES_COF[k], sa = c.saison || 'pre';
   const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && deSaison(x, sa, s));
   let pool = dispo(rarete);
-  // Saison 1 (et Rodage dès le 01/12) : coffre légendaire = un légendaire s'il en reste ; rareté épuisée → un cran au-dessus, jusqu'à épique (comme le moteur)
+  // Saison 1 (et Rodage dès le 01/12) : coffre légendaire = un légendaire s'il en reste ; rareté épuisée → un cran au-dessus, jusqu'à épique (légendaire dès la Saison 2) (comme le moteur)
   const regles = reglesCoffre(sa, s.today);
   if (regles) {
     if (type === 'legendaire') { const L = dispo('legendaire'); if (L.length) pool = L; }
-    for (let j = k; !pool.length && j < 2; j++) pool = dispo(RARETES_COF[j + 1]);
+    for (let j = k; !pool.length && j < hautCoffre(sa); j++) pool = dispo(RARETES_COF[j + 1]);
   }
   if (!pool.length) return { item: '', eclats: DOUBLON_COF[rarete] * 2, rarete, saison: sa, regles };
   return { item: pool[hashCof(graine + '|i') % pool.length].id, eclats: 0 };
@@ -5921,7 +5923,7 @@ function tirerCoffreLocal(c, s) {
 function texteEclatsCoffre(o) {
   if (!(o.regles || (o.saison && o.saison !== 'pre')) || !o.rarete) return 'Tu as déjà tous les objets de cette rareté';
   const k = RARETES_COF.indexOf(o.rarete), noms = { commun: 'communs', rare: 'rares', epique: 'épiques', legendaire: 'légendaires' };
-  const r = (k >= 2 ? [o.rarete] : RARETES_COF.slice(k, 3)).map(x => noms[x]);
+  const h = hautCoffre(o.saison), r = (k >= h ? [o.rarete] : RARETES_COF.slice(k, h + 1)).map(x => noms[x]);
   return 'Tu as déjà tous les objets ' + (r.length > 1 ? r.slice(0, -1).join(', ') + ' et ' + r[r.length - 1] : r[0]) + (o.saison === 'pre' ? ' du Rodage' : objetsDeSaison(o.saison).length > 1 ? ' que ces coffres peuvent donner' : ' de la Saison');
 }
 let coffreRevele = null;
@@ -9710,7 +9712,7 @@ function vueProfil(s) {
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
     // jauge « prête à X % » d'une saison à venir + ses points à déplier (moteur : preparation.criteres ; aucun nom de boss)
-    const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep"><summary><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} points</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '✕'}</b>${esc(c.label)}</li>`).join('')}</ul></details>`;
+    const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep"><summary><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} points</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul></details>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="mt">
@@ -9727,7 +9729,7 @@ function vueProfil(s) {
       </div>
       <div class="mt-carte">
         <h3>Les saisons</h3>
-        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
+        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.preparation ? String(x.texte).split(' · ')[0] : x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
       </div>
       <div class="mt-carte">
         <h3>Force des prochains boss</h3>
