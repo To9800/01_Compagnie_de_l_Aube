@@ -52,7 +52,7 @@ window.demo = (() => {
   let pacteDemo = null, voteDemo = null;
   // #trois (08/12) : la Compagnie à trois, la 3e héroïne (Lyra) APPRENTIE jusqu'au 31/12 (comme le moteur : hors camp, pacte, votes, boss)
   // #troisjanvier : la même Compagnie après le 01/01, Lyra n'est plus apprentie (Lien d'armes, votes, pacte et boss à trois)
-  const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || trois(), enRodage = () => location.hash === '#trois',
+  const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || location.hash === '#solo' || trois(), enRodage = () => location.hash === '#trois',
     lyraMoi = () => trois() && herosActif === 'Lyra', estLyra = () => enRodage() && herosActif === 'Lyra';
   const LYRA = { nom: 'Lyra', classe: 'Apprentie', get apprenti() { return enRodage(); }, look: '', niveau: 2, titre: "l'Apprentie", palierSaison: 0, pv: 92, faitsAujourdhui: 1, quetesDuJour: 2, xpSemaine: 310 };
   const moiDemo = () => lyraMoi() ? 'Lyra' : herosActif === 'Kael' ? 'Kael' : 'Theron Corvane', autreDemo = () => moiDemo() === 'Kael' ? 'Theron Corvane' : 'Kael';
@@ -431,5 +431,52 @@ window.demo = (() => {
     demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !('jets' in r)) r.jets = jets(r).filter(j => !vus[j.id]); return r; }; });
   const mv = demo.marquerVu; // « Compris » : 'jet|date|quête'
   demo.marquerVu = cle => { const m = /^jet\|(.+)$/.exec(String(cle || '')); if (!m) return mv(cle); vus[m[1]] = true; return { cle, le: demo.getState().today }; };
+})();
+/* Congé d'un compagnon (moteur 6.65, Théo 09/12 : « je joue seul ») : même forme que le moteur (etat_, congesPourApp_, accueilConge_).
+ * #duo : les Réglages de Theron montrent « Congés de la Compagnie » (Kael présent) ; #solo : Kael est en congé, Theron joue seul ;
+ * #conge : l'accueil de Kael pendant son congé (sa clé n'ouvre que ça). Le bouton de l'aperçu suit les mêmes états que le moteur. */
+(() => {
+  const n = new Date(), j = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const lun = k => j(new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7 + k)), prochain = lun(7);
+  const KAEL = { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e' };
+  const CG = { etat: location.hash === '#solo' ? 'conge' : 'present', du: location.hash === '#solo' ? lun(-14) : '', au: '' };
+  const solo = () => location.hash === '#solo';
+  const herosDe = r => r && r.habitudes && r.heros;
+  const enSolo = r => {
+    r.compagnie = (r.compagnie || []).filter(c => c.nom !== 'Kael'); r.compagnons = (r.compagnons || []).filter(c => c.nom !== 'Kael');
+    r.conges = [Object.assign({}, KAEL, { du: CG.du, au: CG.au })]; r.solo = true; r.lienArmes = null;
+    if (r.camp) {
+      const P = { zero_rate: 'Zéro raté cette semaine', chaque_jour: 'Valider au moins une quête chaque jour (vacances exceptées)', annexes: 'Au moins 3 quêtes annexes' };
+      r.camp.solo = true; r.camp.modeles = r.camp.modeles.map(m => Object.assign({}, m, { texte: P[m.id] || m.texte }));
+      r.camp.aujourdhui = r.camp.aujourdhui.filter(c => c.nom !== 'Kael'); r.camp.fil = [{ date: CG.du, texte: '🏕 Kael part en congé : il garde tout, et les boss suivants se calculent pour les héros présents.' }];
+      if (r.camp.pacte && !r.camp.pacte.accepte) Object.assign(r.camp.pacte, { accepte: true, scelleLe: r.today, seul: true, ok: true, detail: 'en bonne voie' }); // en solo, le pacte est scellé aussitôt
+      const R = r.camp.recap; R.heros = R.heros.filter(h => h.nom !== 'Kael');
+      const B = R.bilan; B.heros = B.heros.filter(h => h.nom !== 'Kael'); B.lignes = ['Pacte tenu : +150 XP'];
+      B.mot = 'Le boss est tombé. Tu as tenu la route seul : on recommence cette semaine.';
+      Object.assign(B.commun, { faites: 12, prevues: 15, pct: 80, lien: 0, lienSur: 0, xpEnsemble: 2140, pacte: { texte: 'Au moins 3 quêtes annexes', tenu: true, xp: 150 } });
+    }
+    if (r.mj && r.mj.pret && r.mj.monVote != null) r.mj.decision = r.mj.monVote; // seul votant : son vote décide tout de suite
+    if (r.boss) { // le boss de la semaine (commencé sans Kael) est calibré pour un ; celui du mois, commencé avant son congé, le garde (comme le moteur)
+      const S = r.boss.semaine; S.combattants = [r.heros]; S.degats = { [r.heros]: S.degats[r.heros] || 0 }; S.coups = S.coups.filter(c => c.heros === r.heros);
+      S.pvMax = 1600; S.pv = Math.max(0, 1600 - S.degats[r.heros]); if (S.projection) S.projection.heros = 1;
+      r.boss.mois.combattants = [r.heros, 'Kael'];
+    }
+    return r;
+  };
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () {
+      if (location.hash === '#conge' && k === 'getState') return { enConge: true, heros: 'Kael', classe: 'Voleur assassin', look: KAEL.look, niveau: 9, titre: "l'Aventurier", conge: { du: lun(-14), au: '' }, today: j(n), numeroMoteur: '6.65', hote: 'Theron Corvane' };
+      const r = f.apply(this, arguments); if (!herosDe(r)) return r;
+      if (r.heros === 'Theron Corvane' && (location.hash === '#duo' || solo())) r.congeHeros = [{ nom: 'Kael', classe: 'Voleur assassin', etat: CG.etat, du: CG.du, au: CG.au, prochain, apprenti: false }];
+      else r.congeHeros = null;
+      r.conges = r.conges || [];
+      return solo() ? enSolo(r) : r; }; });
+  // même règle que congeHeros du moteur : effet au prochain boss (lundi), jamais en plein combat
+  demo.congeHeros = function (o) {
+    const actif = !!(o && o.actif);
+    if (actif) { if (CG.etat === 'revient') Object.assign(CG, { etat: 'conge', au: '' }); else if (CG.etat === 'present') Object.assign(CG, { etat: 'part', du: prochain }); else throw new Error('Congé : Kael est déjà en congé.'); }
+    else if (CG.etat === 'part') Object.assign(CG, { etat: 'present', du: '' }); else if (CG.etat === 'conge') Object.assign(CG, { etat: 'revient', au: prochain }); else throw new Error('Congé : Kael n\'est pas en congé.');
+    return demo.getState(); };
+  const enc = demo.encourager; demo.encourager = function () { if (solo()) throw new Error('On ne peut encourager personne aujourd\'hui : tes compagnons sont en congé.'); return enc.apply(this, arguments); };
 })();
 window.dispatchEvent(new Event('demo-pret'));
