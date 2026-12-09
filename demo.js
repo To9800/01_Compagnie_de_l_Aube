@@ -189,7 +189,7 @@ window.demo = (() => {
     renommerQuete(a, n) { if (habs.concat(annexes).some(q => q.nom === n)) throw new Error('Une quête porte déjà ce nom'); const q = habs.concat(annexes).find(x => x.nom === a); q.nom = n; return etat(); },
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
-    voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) V.votes = Object.assign({}, V.votes, { [e.heros]: k }); return e; }, // aperçu : la carte n'existe que si on l'a injectée
+    voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
     reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Très facile et Très difficile.'); difDemo = Number(c); return etat(); },
     lancerD20(o) {
       if (!d20Demo) {

@@ -5822,7 +5822,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
       if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
       if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force (pas de boss du mois). Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
-      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et ta <b>Cape du Vétéran</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes <b>dons</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? ' court jusqu\'au ' + dateCourte(S.fin) + '.' : '.')]; } }
 ];
 /* Bestiaire du familier (Théo, 25/11) : ses 5 formes, dessinées si atteintes, en ombre sinon (avec la série qui les débloque) */
@@ -6365,7 +6365,7 @@ const erreursEnvoi = [], erreursVues = new Set();
 let erreursTimer = null;
 /* Saisons livrées par le moteur (09/12/2026, « l'app doit tourner seule ») : l'état liste les saisons sorties ({ id, v }) ;
  * l'app télécharge celles qu'elle n'a pas (ou dont le code a changé), les garde sur le téléphone (hors connexion) et se recharge une fois.
- * Le petit chargeur en bas de page les exécute à chaque ouverture, juste après ce script (comme l'ancien <script src="saison1.js">). */
+ * Le petit chargeur en bas de page les exécute à chaque ouverture, juste après ce script (à la place de l'ancienne balise qui chargeait le fichier de la saison). */
 let saisonsEnCours = false;
 function verifierSaisons(liste) {
   if (saisonsEnCours || !API_URL || !Array.isArray(liste)) return;
@@ -8460,7 +8460,7 @@ function vueCombat(s) {
 const revancheEnHaut = s => { const V = s.boss && s.boss.revanche; return !!(V && !V.choix && (V.candidats || []).length && !(V.votes || {})[s.heros]); }; // ergonome : pas encore voté = en haut de Combat
 function carteRevanche(s) {
   const V = s.boss && s.boss.revanche; if (!V || !(V.candidats || []).length) return '';
-  const mon = (V.votes || {})[s.heros], lui = Object.keys(V.votes || {}).filter(h => h !== s.heros).map(h => V.votes[h]);
+  const mon = V.monVote || (V.votes || {})[s.heros], lui = Object.keys(V.votes || {}).filter(h => h !== s.heros).map(h => V.votes[h]);
   const vis = n => (V.visuels || {})[n] || ((s.trophees || []).find(t => t.nom === n) || {}).visuel || (/dragon/i.test(n) ? 'dragon' : /mimique/i.test(n) ? 'mimique' : /archid/i.test(n) ? 'archidemon' : '');
   const port = n => vis(n) && typeof bossSvg === 'function' ? `<span class="ec-p" aria-hidden="true">${bossSvg(vis(n), 'rv' + hashCof(n))}</span>` : '<span class="ec-p rv-ombre" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 8 C18 8 12 18 13 28 C8 32 8 44 14 50 L46 50 C52 44 52 32 47 28 C48 18 42 8 30 8Z" fill="#0d0b12" stroke="#2a2433" stroke-width="1"/><circle cx="24" cy="27" r="2.2" fill="#8a7aa8"/><circle cx="36" cy="27" r="2.2" fill="#8a7aa8"/></svg></span>';
   if (V.choix) return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche</b><span>lundi ${dateCourte(V.lundi)}</span></div>
@@ -9805,7 +9805,7 @@ const EFFETS_REGLAGE = {
   renommerQuete: (n, ancien, nouveau) => { [...n.habitudes, ...n.annexes].forEach(x => { if (x.nom === ancien) x.nom = nouveau; }); },
   choisirTitre: (n, id) => { if (n.titres) n.titres.choisi = id || ''; },
   encourager: n => { if (n.camp) n.camp.encourage = true; },
-  voterRevanche: (n, k) => { const V = n.boss && n.boss.revanche; if (V) V.votes = Object.assign({}, V.votes, { [n.heros]: k }); },
+  voterRevanche: (n, k) => { const V = n.boss && n.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [n.heros]: k }); V.monVote = k; } },
   voterEcho: (n, k) => { const E = n.echo; if (!E) return; E.monVote = k; E.votes = Object.assign({}, E.votes, { [n.heros]: k }); },
   voterMJ: (n, i) => { const m = n.mj; if (!m) return; m.monVote = i; m.votes = Object.assign({}, m.votes, { [n.heros]: i });
     const autres = Object.keys(m.votes).filter(k => k !== n.heros); if (autres.length && m.votes[autres[0]] === i) { m.decision = i; m.parMJ = false; } },
@@ -9859,7 +9859,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer|Express)/.test(m);
+    const refus = /^(OCCUPE|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté' : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
