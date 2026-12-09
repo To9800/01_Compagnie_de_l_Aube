@@ -6685,7 +6685,7 @@ document.addEventListener('click', e => {
 const etoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); return n <= 5 ? '★'.repeat(n) : '★×' + n; };
 const ETOILES_AIDE = '★ = son rang : une de plus à chaque retour, même force';
 const ligneEtoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); if (!n) return '';
-  return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang, une de plus à chaque retour, même force">${etoiles(n)}</span><small aria-hidden="true">+1 à chaque retour</small></span>`; };
+  return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang, une de plus à chaque retour, même force">${etoiles(n)}</span><small aria-hidden="true">rang · +1 à chaque retour</small></span>`; };
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
 const estMage = s => /magicien/i.test(String(((s || state).classe || {}).nom || ''));
 /** À trois ou plus (avocat, 08/12) : chacun dans la couleur de sa classe, soi compris (comme l'arène) ; à deux : moi / allié comme avant. */
