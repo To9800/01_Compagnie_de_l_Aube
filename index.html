@@ -1841,6 +1841,18 @@
   .mt-frise li div { flex: 1; min-width: 0; } .mt-frise b { display: block; font-size: 14px; } .mt-frise span { font-size: 12px; color: var(--muted); }
   .mt-frise em { flex: none; font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .mt-frise li.en-cours em { border-color: var(--gold); color: var(--gold); }
+  .mt-frise li:has(.mt-prep) { flex-wrap: wrap; }
+  details.mt-prep { flex: 0 0 calc(100% - 28px); margin: 2px 0 0 28px; padding: 0; background: none; border: 0; border-radius: 0; min-width: 0; }
+  details.mt-prep summary { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0; cursor: pointer; list-style: none; font: inherit; text-transform: none; letter-spacing: 0; }
+  details.mt-prep summary::-webkit-details-marker { display: none; }
+  details.mt-prep summary::after { content: '▾'; color: var(--muted); font-size: 13px; } details.mt-prep[open] summary::after { content: '▴'; }
+  .mt-frise .mt-barre { flex: 1; min-width: 60px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; display: block; }
+  .mt-frise .mt-barre i { display: block; height: 100%; width: var(--p); background: var(--gold); border-radius: inherit; }
+  .mt-frise .mt-prep small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .mt-frise .mt-prep ul { list-style: none; margin: 0 0 2px; padding: 0; font-size: 12px; line-height: 1.35; }
+  .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
+  .mt-frise .mt-prep li b { flex: none; display: inline; width: 14px; text-align: center; font-size: 12px; }
+  .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--pv, #e86f4e); }
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
@@ -9697,6 +9709,8 @@ function vueProfil(s) {
     const tuile = (c, lab, val, unite, sous, plus) => `<div class="mt-tuile ${esc(c)}"><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div>${plus || ''}</div>`;
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
+    // jauge « prête à X % » d'une saison à venir + ses points à déplier (moteur : preparation.criteres ; aucun nom de boss)
+    const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep"><summary><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} points</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '✕'}</b>${esc(c.label)}</li>`).join('')}</ul></details>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="mt">
@@ -9713,7 +9727,7 @@ function vueProfil(s) {
       </div>
       <div class="mt-carte">
         <h3>Les saisons</h3>
-        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.texte)}</em></li>`).join('')}</ol>
+        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
       </div>
       <div class="mt-carte">
         <h3>Force des prochains boss</h3>

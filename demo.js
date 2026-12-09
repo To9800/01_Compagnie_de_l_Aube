@@ -86,7 +86,8 @@ window.demo = (() => {
     return { global: 'orange', boss: { pastille: 'vert', semaines: 29, mois: 6, jusqua: '2027-07-04' },
       saisons: [{ nom: 'Le Rodage', debut: '2026-11-02', fin: '2026-12-31', prete: true, enCours: true, pastille: 'vert', texte: 'en cours' },
         { nom: 'Saison 1', debut: '2027-01-01', fin: '2027-06-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
-        { nom: 'Saison 2', debut: '', fin: '', prete: false, enCours: false, pastille: 'gris', texte: 'plus tard' }], // aperçu public : rien du calendrier à venir (gardien, 09/12)
+        { nom: 'Saison 2', debut: '', fin: '', prete: false, enCours: false, pastille: 'gris', texte: 'prête à 55 % · 4 points à faire',
+          preparation: { pct: 55, faits: 5, total: 9, pastille: 'orange', jours: null, criteres: [['Boss écrits', 1], ['Pouvoirs des boss réglés', 1], ['Chaque boss a sa fiche', 1], ['Objets à gagner', 1], ['Chemin des paliers', 1], ['Dessins prêts', 0], ['Livraison programmée', 0], ['Date fixée', 0], ['Place dans le Bestiaire du Sheet', 0]].map(([label, ok], i) => ({ cle: 'c' + i, label, court: label, ok: !!ok })) } }], // aperçu public : rien du calendrier à venir (gardien, 09/12)
       saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' }, liste: [{ quand: today + ' 08:40', source: 'app', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }, { quand: today + ' 09:12', source: 'serveur', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }] },
       nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '' },
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: '' }, crans: CRANS_D, notes: [] };
