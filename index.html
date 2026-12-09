@@ -5395,7 +5395,14 @@ function parcoursHTML(s) {
   const D = decorSaison(S.id), Fo = D.foret || { pres: '#1e4a2a', pres2: '#2e6a32', loin: '#5a6a8a' }, M3 = D.monts3 || ['#6a6a9a', '#4a5282', '#2e4a5a'];
   const ciel = D.ciel || ['#1a2350', '#5a4a8a', '#f0a070'], col = D.collines || [D.sol ? D.sol[0] : '#3a7a3e', '#2e6a34'];
   const crete = (y0, amp, pas, seed) => { let p = `M0 128 L0 ${y0}`; for (let x = 0; x <= 360; x += pas) p += ` L${x} ${(y0 - amp * (.35 + hashPl(x / pas + seed) * .65)).toFixed(1)}`; return p + ' L360 128Z'; };
-  const rangee = (y, h, c, seed, rond) => { let a = '', b = ''; for (let x = -6; x <= 366; x += 9) { const hh = h * (.7 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5;
+  // Point d'extension de la saison : foret.forme2D = 'palmier' → palmiers (tronc courbe + palmes) au lieu des sapins
+  const palmiers2D = (y, h, c, seed) => { let t = '', p = ''; for (let x = -6; x <= 366; x += 9) { if (hashPl(x + seed * 5) < .35) continue;
+      const hh = h * (.85 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5, cx = xx + hh * .14, cy = y - hh;
+      t += `M${xx.toFixed(1)} ${y} Q${(xx + hh * .22).toFixed(1)} ${(y - hh * .5).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`;
+      for (const g of [-170, -128, -52, -10]) { const r = g * Math.PI / 180, l = hh * .55, ex = cx + Math.cos(r) * l, ey = cy + Math.sin(r) * l * .4 + l * .38, mx = cx + Math.cos(r) * l * .5, my = cy + Math.sin(r) * l * .5 - l * .14;
+        p += `M${cx.toFixed(1)} ${cy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}Q${mx.toFixed(1)} ${(my + l * .22).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}Z`; } }
+    return `<path d="${t}" fill="none" stroke="${melangeHex(c, '#5a3a1e', .55)}" stroke-width="${Math.max(1, h / 11).toFixed(1)}" stroke-linecap="round"/><path d="${p}" fill="${c}"/>`; };
+  const rangee = (y, h, c, seed, rond) => { if (Fo.forme2D === 'palmier') return palmiers2D(y, h, c, seed); let a = '', b = ''; for (let x = -6; x <= 366; x += 9) { const hh = h * (.7 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5;
       if (rond && hashPl(x + seed * 7) > .6) b += `M${(xx - hh * .4).toFixed(1)} ${(y - hh * .45).toFixed(1)} a${(hh * .4).toFixed(1)} ${(hh * .38).toFixed(1)} 0 1 1 ${(hh * .8).toFixed(1)} 0 a${(hh * .4).toFixed(1)} ${(hh * .38).toFixed(1)} 0 1 1 ${(-hh * .8).toFixed(1)} 0Z`;
       else a += `M${xx.toFixed(1)} ${(y - hh).toFixed(1)} L${(xx + hh * .32).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx + hh * .2).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx + hh * .42).toFixed(1)} ${y} L${(xx - hh * .42).toFixed(1)} ${y} L${(xx - hh * .2).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx - hh * .32).toFixed(1)} ${(y - hh * .45).toFixed(1)}Z`; }
     return `<path d="${a}" fill="${c}"/>${b ? `<path d="${b}" fill="${c}"/>` : ''}`; };
