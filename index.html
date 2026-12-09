@@ -1791,13 +1791,38 @@
   .pst { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; margin-top: 1px; background: #e0952b; color: #1a1208; font: 700 11px/1 system-ui, sans-serif; box-shadow: 0 0 0 2px rgba(0,0,0,.15); }
   .pst.vert { background: #3fa45b; } .pst.rouge { background: #d64545; color: #fff; } .pst.gris { background: #7d7f86; color: #fff; }
   .reg-lien small .pst { margin: 0 3px 0 0; vertical-align: -3px; }
-  .sv-l { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
-  .sv-q { display: block; color: var(--muted); font-size: 12px; }
-  .sv-h { margin: 14px 0 8px; font-size: 13px; }
-  .sv-dif { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  .reg .sv-dif button { min-height: 44px; padding: 4px 2px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer; }
-  .sv-choix { margin-top: 8px; font-size: 13px; }
-  .reg .sv-dif button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); font-weight: 700; }
+  .mt { display: grid; gap: 12px; margin-top: 6px; }
+  .mt-tete { display: flex; gap: 16px; align-items: center; padding: 18px 16px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, var(--mtc) 16%, var(--panel, transparent)), transparent 70%); --mtc: #e0952b; }
+  .mt-tete.vert { --mtc: #3fa45b; } .mt-tete.rouge { --mtc: #d64545; }
+  .mt-tete h2 { margin: 2px 0 4px; font-size: 22px; } .mt-tete p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .mt-sur { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .mt-sceau { position: relative; flex: none; width: 60px; height: 60px; display: grid; place-items: center; }
+  .mt-sceau b { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--mtc); color: #fff; font: 700 24px/1 system-ui, sans-serif; box-shadow: 0 0 0 3px color-mix(in srgb, var(--mtc) 35%, transparent); }
+  .mt-sceau i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mtc); opacity: .45; animation: mtSouffle 3.2s ease-in-out 6; }
+  @keyframes mtSouffle { 0%, 100% { transform: scale(.86); opacity: .5; } 50% { transform: scale(1.06); opacity: .12; } }
+  body.calme .mt-sceau i { animation: none; } @media (prefers-reduced-motion: reduce) { .mt-sceau i { animation: none; } }
+  .mt-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mt-tuile { padding: 12px; border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid #e0952b; background: rgba(255,255,255,.03); min-width: 0; }
+  .mt-tuile.vert { border-top-color: #3fa45b; } .mt-tuile.rouge { border-top-color: #d64545; } .mt-tuile.gris { border-top-color: #7d7f86; }
+  .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
+  .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
+  .mt-sous { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .mt-carte { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+  .mt-carte h3 { margin: 0 0 10px; font-size: 14px; }
+  .mt-frise { list-style: none; margin: 0; padding: 0; position: relative; }
+  .mt-frise li { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 0 0 14px; }
+  .mt-frise li:last-child { padding-bottom: 0; }
+  .mt-frise li:not(:last-child)::before { content: ''; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+  .mt-frise li div { flex: 1; min-width: 0; } .mt-frise b { display: block; font-size: 14px; } .mt-frise span { font-size: 12px; color: var(--muted); }
+  .mt-frise em { flex: none; font-style: normal; font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .mt-frise li.en-cours em { border-color: var(--gold); color: var(--gold); }
+  .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
+  .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
+  .mt-jauge button.rempli i { background: color-mix(in srgb, var(--gold) 70%, transparent); } .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); font-weight: 700; }
+  .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
+  .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
   .reg input[type=date], .reg select, .reg input[type=text] { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
     padding: 7px 8px; font: 13px var(--f-texte); min-width: 0; }
   .reg .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; }
@@ -9544,21 +9569,8 @@ function vueProfil(s) {
   const SV = s.suivi, SYM = { vert: '✓', orange: '!', rouge: '✕', gris: '·' };
   const pst = c => `<span class="pst ${esc(c || 'orange')}" aria-hidden="true">${SYM[c] || '!'}</span>`;
   const dCourte = d => d ? dateCourte(d).replace(/\.$/, '').replace(/^1 /, '1er ') : '';
-  const quoiFaire = c => c === 'rouge' ? '<small class="sv-q">→ Préviens Claude.</small>' : c === 'orange' ? '<small class="sv-q">→ Rien à faire pour l\'instant, à suivre.</small>' : '';
-  const ligneSv = (c, html) => `<div class="sv-l">${pst(c)}<span>${html}${quoiFaire(c)}</span></div>`;
-  const nuitLe = SV && SV.nuit.le ? `${ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit' : 'le ' + dCourte(SV.nuit.le.slice(0, 10))} à ${esc(SV.nuit.le.slice(11, 13).replace(/^0/, ''))} h ${esc(SV.nuit.le.slice(14, 16))}` : '';
-  const regSuivi = !SV ? '' : regPlie('suivi', '🛡️', 'Suivi de la Compagnie', `${pst(SV.global)} ${SV.global === 'vert' ? 'Tout va bien' : SV.global === 'rouge' ? '<b>À regarder</b>' : 'À surveiller'} · boss, saisons, bugs, difficulté`, `<div class="reg"><h3>🛡️ Suivi de la Compagnie</h3>
-      <div class="aide">Visible de toi seul. Aucun nom de boss à venir : seulement s'ils sont prêts.</div>
-      ${ligneSv(SV.boss.pastille, `Boss prêts${SV.boss.jusqua ? ` jusqu'au <b>${dCourte(SV.boss.jusqua)}</b>` : ''} : ${SV.boss.semaines} semaine${SV.boss.semaines > 1 ? 's' : ''} de boss de la semaine et ${SV.boss.mois} boss du mois`)}
-      ${(SV.saisons || []).map(x => ligneSv(x.pastille, `<b>${esc(x.nom)}</b> · ${x.debut ? (x.fin ? `du ${dCourte(x.debut)} au ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'} · ${esc(x.texte)}`)).join('')}
-      ${ligneSv(SV.erreurs.pastille, SV.erreurs.n ? `<b>${SV.erreurs.n} erreur${SV.erreurs.n > 1 ? 's' : ''}</b> ces 7 jours${SV.erreurs.derniere ? ` (la dernière le ${dCourte(SV.erreurs.derniere.quand.slice(0, 10))})` : ''}` : 'Aucune erreur ces 7 jours')}
-      ${ligneSv(SV.nuit.pastille, `Travail automatique de la nuit (boss, coffres) : ${nuitLe ? 'fait ' + nuitLe : 'pas encore fait'}`)}
-      ${ligneSv(SV.mail.pastille, `Rapport des bugs par e-mail : ${SV.mail.actif ? 'activé (seulement s\'il y a du nouveau)' : 'pas encore réglé : demande à Claude'}`)}
-      <h4 class="sv-h">Difficulté des prochains boss</h4>
-      <div class="sv-dif" role="group" aria-label="Difficulté des prochains boss">${(SV.crans || []).map(x => `<button class="${x.cran === SV.difficulte.cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === SV.difficulte.cran}">${esc(x.nom)}</button>`).join('')}</div>
-      <div class="sv-choix">Choisi : <b>${esc(SV.difficulte.nom)}</b>${SV.difficulte.cran ? ', dès le prochain boss' : ''}. Touche un autre cran pour changer.</div>
-      <div class="aide">Chaque cran change les PV du <b>prochain</b> boss de 10 % (semaine et mois), jamais le combat en cours. Ensuite, le boss continue de s'adapter seul à vos victoires. « Normal » : la force calculée chaque lundi sur vos quêtes.</div>
-    </div>`);
+  const etatMt = { vert: 'Tout tourne seul', orange: 'À surveiller', rouge: 'À regarder' };
+  const regSuivi = !SV ? '' : `<button class="reg reg-lien mt-entree" data-tab="profil" data-mode="maitre"><span>🛡️</span><div><b>Salle du maître</b><small>${pst(SV.global)} ${etatMt[SV.global] || 'À surveiller'} · boss, saisons, bugs, difficulté</small></div><i>›</i></button>`;
   const sv = R.sauvegarde || {};
   const ilYaJ = sv.derniere ? ecartJours(sv.derniere, s.today) : null;
   const svVieille = ilYaJ !== null && ilYaJ > 8;
@@ -9575,6 +9587,38 @@ function vueProfil(s) {
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="section"><h2>📖 Journal</h2><span>7 jours glissants</span></div>
     ${vueJournal(s)}<div style="height:20px"></div>`;
+  if (modeProfil === 'maitre' && SV) {
+    const g = SV.global === 'rouge' ? 'rouge' : SV.global === 'vert' ? 'vert' : 'orange';
+    const tuile = (c, lab, val, unite, sous) => `<div class="mt-tuile ${esc(c)}"><div class="mt-lab">${pst(c)}${lab}</div><div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div><div class="mt-sous">${sous}</div></div>`;
+    const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
+    const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
+    return `
+    <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
+    <div class="mt">
+      <div class="mt-tete ${g}">
+        <div class="mt-sceau" aria-hidden="true"><i></i><b>${SYM[g]}</b></div>
+        <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
+          <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).' : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
+      </div>
+      <div class="mt-tuiles">
+        ${tuile(SV.boss.pastille, 'Boss prêts', SV.boss.semaines, 'sem.', SV.boss.jusqua ? `jusqu'au ${dCourte(SV.boss.jusqua)} · ${SV.boss.mois} boss du mois` : `${SV.boss.mois} boss du mois`)}
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours')}
+        ${tuile(SV.nuit.pastille, 'Nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore fait')}
+        ${tuile(SV.mail.pastille, 'Rapport', SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.actif ? 'e-mail seulement s\'il y a du nouveau' : 'demande à Claude')}
+      </div>
+      <div class="mt-carte">
+        <h3>Les saisons</h3>
+        <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.texte)}</em></li>`).join('')}</ol>
+      </div>
+      <div class="mt-carte">
+        <h3>Force des prochains boss</h3>
+        <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map((x, k) => `<button class="${x.cran === cran ? 'on' : ''}${k <= idx ? ' rempli' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"><i></i><span>${esc(x.nom)}</span></button>`).join('')}</div>
+        <p class="mt-choix"><b>${esc(SV.difficulte.nom)}</b>${cran ? ` : ${cran > 0 ? '+' : '−'}${Math.abs(cran) * 10} % de PV dès le prochain boss` : ' : la force calculée seule chaque lundi sur vos quêtes'}.</p>
+        <p class="mt-aide">Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
+      </div>
+      <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
+    </div>`;
+  }
   if (modeProfil === 'reglages') return `
     <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
     <div class="section"><h2>⚙️ Réglages</h2></div>
@@ -10283,7 +10327,7 @@ document.addEventListener('click', e => {
   if (t) {
     const cible = t.dataset.tab;
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
-    if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' ? t.dataset.mode : 'profil';
+    if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' ? t.dataset.mode : 'profil';
     onglet = cible;
     try { localStorage.setItem('onglet', onglet === 'profil' ? ongletPrec : onglet); } catch (err) {}
     render(); window.scrollTo(0, 0);
