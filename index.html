@@ -8457,7 +8457,11 @@ function vueCombat(s) {
  * La semaine de l'Écho : vote entre 3 anciens boss (du lundi au jeudi) ; le week-end : petit combat de 48 h en plus du boss de la semaine ;
  * vaincu = 60 éclats chacun. État envoyé par le moteur : s.echo = { debut, fin, enCours, impose, candidats, votes, monVote, decision, boss }. */
 /* Revanche de l'été (moteur : boss.revanche, du 12 au 24/07/2027) : un boss qui vous a échappé revient le lundi 26/07 ; vote de chacun (décision de Théo, 09/12) */
-const revancheEnHaut = s => { const V = s.boss && s.boss.revanche; return !!(V && !V.choix && (V.candidats || []).length && !(V.votes || {})[s.heros]); }; // ergonome : pas encore voté = en haut de Combat
+// ergonome : pas encore voté = en haut de Combat ; avocat : la place est décidée à l'entrée dans l'onglet (la carte ne saute pas sous le doigt après le vote)
+let revHaut = { onglet: null, v: false };
+const revancheEnHaut = s => { const V = s.boss && s.boss.revanche;
+  if (revHaut.onglet !== onglet) revHaut = { onglet, v: !!(V && !V.choix && (V.candidats || []).length && !(V.monVote || (V.votes || {})[s.heros])) };
+  return revHaut.v && !!(V && !V.choix); };
 function carteRevanche(s) {
   const V = s.boss && s.boss.revanche; if (!V || !(V.candidats || []).length) return '';
   const mon = V.monVote || (V.votes || {})[s.heros], lui = Object.keys(V.votes || {}).filter(h => h !== s.heros).map(h => V.votes[h]);
@@ -8466,7 +8470,7 @@ function carteRevanche(s) {
   if (V.choix) return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche</b><span>lundi ${dateCourte(V.lundi)}</span></div>
     <div class="ec-b">${port(V.choix)}<div><b>${esc(V.choix)}</b> revient pour la revanche, ${dateLongueCourte(V.lundi)}.</div></div></div>`;
   return `<div class="carte-echo"><div class="ec-t"><b>⚔️ La revanche de l'été</b><span>vote jusqu'au ${dateCourte(V.jusquau)}</span></div>
-    <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi).replace(/ (?=\S+$)/, '\u00a0')}</b>. Lequel voulez-vous affronter de nouveau ?</p>
+    <p>Un boss qui vous a échappé revient le <b>${dateLongueCourte(V.lundi).replace(/ (?=\S+$)/, '\u00a0')}</b>. Lequel voulez-vous affronter de nouveau ?</p>
     <div class="ec-choix">${V.candidats.map(n => `<button class="ec-c ${mon === n ? 'on' : ''}" data-revanche-vote="${esc(n)}" aria-pressed="${mon === n}">${port(n)}<b>${esc(n)}</b>${lui.includes(n) ? '<i class="ec-lui">ton compagnon</i>' : ''}</button>`).join('')}</div>
     <p class="muted ec-n">${mon ? 'Ton vote est noté. ' : ''}Le plus voté revient ; à égalité ou sans vote, celui qui s'est enfui le plus récemment.</p></div>`;
 }
@@ -8978,6 +8982,7 @@ function glisserXp() {
   requestAnimationFrame(() => { el.style.width = now.pct + '%'; }); setTimeout(() => el.classList.remove('reflet'), 900);
 }
 function render() {
+  if (onglet !== 'combat') revHaut.onglet = null; // place de la carte de revanche : redécidée à chaque retour dans Combat
   if (!state) return;
   if (state.enReserve) return vueReserve(state); if ((state.reserveHeros || []).length) annonceReserve(state);
   annonceMiseAJour(state);
