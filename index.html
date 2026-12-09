@@ -877,7 +877,7 @@
   .tr-boss { width: 72px; height: 76px; } .tr-boss svg { width: 100%; height: 100%; filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(.95) drop-shadow(0 0 6px rgba(255,190,90,.35)); }
   .tr-niche.mois .tr-boss svg { filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.7)); }
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
-  .tr-plaque { text-align: center; margin-top: 5px; min-width: 0; } .tr-plaque b { display: block; font-size: 10.5px; color: var(--gold); line-height: 1.2; } .tr-plaque small { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.2; }
+  .tr-plaque { text-align: center; margin-top: 5px; min-width: 0; } .tr-plaque b { display: block; font-size: 10.5px; color: var(--gold); line-height: 1.2; } .tr-plaque small { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.2; } .tr-plaque small.tr-v { color: var(--gold); font-weight: 700; }
   .tr-niche.mois { border-color: #8a6a22; }
   .ec-p.rv-ombre { opacity: .7; }
   .camp-ete { display: block; width: calc(100% + 28px); height: auto; margin: -14px -14px 10px; border-radius: 14px 14px 0 0; }
@@ -4969,7 +4969,7 @@ const PL_W = 360, PL_STEP = 44, PL_Y0 = 56;
 function posCase(n) { return [Math.round(PL_W / 2 + 118 * Math.sin(n * 1.15 + 0.4)), PL_Y0 + n * PL_STEP]; }
 function hashPl(n) { return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1; }
 // Nom du chemin et plateau propres à une saison (le fichier de saison peut fournir PLATEAU_SAISON[id] et NOMS_CHEMIN[id])
-function titreChemin(S) { const n = (window.NOMS_CHEMIN || {})[S.id] || { rev: 'Le chemin des Revenants' }[S.id]; if (n) return n; if (S.id === 'pre') return 'Le chemin du Rodage'; if (S.id === 's1') return window.CHEMIN_SAISON || 'Le chemin de la Saison 1'; return S.nom ? 'Le chemin · ' + S.nom : 'Le chemin de la saison'; }
+function titreChemin(S) { const n = (window.NOMS_CHEMIN || {})[S.id] || ({ rev: 'Le chemin des Revenants' }[S.id]) || (/^rev\d+$/.test(S.id || '') ? 'Le chemin des Revenants' : ''); if (n) return n; if (S.id === 'pre') return 'Le chemin du Rodage'; if (S.id === 's1') return window.CHEMIN_SAISON || 'Le chemin de la Saison 1'; return S.nom ? 'Le chemin · ' + S.nom : 'Le chemin de la saison'; }
 function plateauHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   if (window.PLATEAU_SAISON && typeof window.PLATEAU_SAISON[A.saison.id] === 'function') return window.PLATEAU_SAISON[A.saison.id](s);
@@ -5513,18 +5513,18 @@ function tropheesGroupes(T) { // T : plus récent d'abord (moteur) → un troph�
   (T || []).forEach(t => { const k = t.visuel || t.nom; if (vus[k]) { vus[k].victoires++; return; } vus[k] = Object.assign({}, t, { victoires: 1 }); L.push(vus[k]); });
   return L;
 }
-const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></span>' : `<span class="tr-etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''}">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
+const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></span>' : `<span class="tr-etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} : vaincu ${n + 1} fois">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
 function salleTrophees(s) {
   const T = tropheesGroupes(s.trophees), V = (s.trophees || []).length;
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}${t.victoires > 1 ? ` (vaincu ${t.victoires} fois)` : ''}">
       <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires - 1)}
-      <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} ·\u00a0${dateCourte(t.date).replace(' ', '\u00a0')}</small></div></button>`
+      <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} ·\u00a0${dateCourte(t.date).replace(' ', '\u00a0')}</small>${t.victoires > 1 ? `<small class="tr-v">vaincu\u00a0${t.victoires}×</small>` : ''}</div></button>`
     : `<div class="tr-niche vide"><div class="tr-boss">?</div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
   const vides = Math.max(3 - (T.length % 3 || 3) + (T.length ? 0 : 0), T.length ? (3 - T.length % 3) % 3 : 3);
   return `<div class="section"><h2>Salle des trophées</h2><span>${T.length} boss vaincu${T.length > 1 ? 's' : ''}${mois ? ` · dont ${mois} du mois` : ''}${V > T.length ? ` · ${V} victoires` : ''}</span></div>
     <div class="trophees">${T.map(niche).join('')}${Array.from({ length: vides }, () => niche(null)).join('')}</div>
-    ${T.length ? `<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.${V > T.length ? ' Chaque nouvelle victoire contre le même boss lui ajoute une étoile.' : ''}</p>` : ''}`;
+    ${T.length ? `<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.${V > T.length ? ' Ici, les ★ comptent vos victoires : chaque nouvelle victoire contre le même boss lui ajoute une étoile.' : ''}</p>` : ''}`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-trophee]'); if (!t || !state) return;
@@ -5806,6 +5806,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant arrive moins fort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
+        '★ Les étoiles disent combien de fois ce boss est revenu vous défier, pas sa force. Dans la salle des trophées, ses étoiles comptent vos victoires.',
         '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. L\'écran <b>Combat</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>' + (plafActif(s) ? 'En général, 6 chacun par semaine (5 avec l\'express).' : 'En général, 4 chacun par semaine (3 avec l\'express).') + '</small> Chaque annexe compte, contre le boss du mois aussi.' + (plafActif(s) ? ' <b>Bonus plafonnés</b> : tous les bonus d\'une quête ensemble (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ne dépassent jamais ×1,2, en XP comme en dégâts (seule la Brèche d\'un coup contré s\'y ajoute : +25 %) ; une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.' : ''),
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
@@ -5842,10 +5843,17 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.', '<b>⚠ Ouvre tes coffres et dépense tes éclats avant le 31 décembre : ils disparaissent avec le Rodage.</b>'];
       if (sa === 's1') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
-      if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
-      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force (pas de boss du mois). Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
+      if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
+      // saison finie sans suivante (moteur 6.64) : les Revenants de la saison passée ; le nom vient du moteur
+      if (/^rev\d+$/.test(sa)) return ['La <b>' + esc(S.nom || 'Saison des Revenants') + '</b> : la saison passée est finie, la suivante se prépare. Ses boss de la semaine reviennent dans le même ordre, et chaque mois un boss du mois des saisons passées revient aussi : tous avec <b>une étoile de plus</b>, même force. Chaque nouvelle victoire ajoute une étoile à leur trophée.',
+        'Un petit chemin de <b>15 paliers</b> ; ses coffres donnent des objets des saisons passées. Pas de remise à zéro : ton niveau et tes objets restent.', suite].filter(Boolean);
+      // saisons du roulement (moteur 6.64) : le nom vient du moteur
+      if (/^s([4-9]|\d{2,})$/.test(sa)) return ['La <b>' + esc(S.nom || 'saison') + '</b> : les boss de <b>tous les univers</b> déjà traversés reviennent en roulement, chacun une fois avant qu\'un même revienne : même force, <b>une étoile de plus</b> à chaque retour.',
+        'Un chemin de <b>50 paliers</b> d\'objets déjà sortis. Au début de la saison, ton <b>inventaire</b> repart à zéro (coffres, achats, éclats), mais ton <b>familier</b> reste ; ton niveau continue.',
+        'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.', 'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? (' court jusqu\'au ' + dateCourte(S.fin) + '.').replace(/\.\.$/, '.') : '.')];
+      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force ; un boss du mois des saisons passées revient aussi, une étoile de plus. Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
       return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes <b>dons</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
-        'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? ' court jusqu\'au ' + dateCourte(S.fin) + '.' : '.')]; } }
+        'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? (' court jusqu\'au ' + dateCourte(S.fin) + '.').replace(/\.\.$/, '.') : '.')]; } }
 ];
 /* Bestiaire du familier (Théo, 25/11) : ses 5 formes, dessinées si atteintes, en ombre sinon (avec la série qui les débloque) */
 function bestiaireFamilier() {
@@ -5903,10 +5911,17 @@ const DOUBLON_COF = { commun: 10, rare: 25, epique: 60, legendaire: 150 }, RARET
 /* App générique pour toutes les saisons (Théo, 09/12 : intermède, Revenants, Saison 2, Saison 3…) :
    objets que les coffres d'une saison peuvent donner (le moteur envoie armurerie.objetsDe ; sinon la saison elle-même), règles des coffres (= Armurerie.js reglesCoffreS1_). */
 const OBJETS_DE_APP = { intermede: ['pre', 's1'], rev: ['pre', 's1'] };
-const objetsDeSaison = (sa, s) => ((((s || (typeof state !== 'undefined' && state) || {}).armurerie || {}).objetsDe || {})[sa]) || OBJETS_DE_APP[sa] || [sa || 'pre'];
+const objetsDeSaison = (sa, s) => ((((s || (typeof state !== 'undefined' && state) || {}).armurerie || {}).objetsDe || {})[sa]) || OBJETS_DE_APP[sa] || objetsDeSuite(sa) || [sa || 'pre'];
+/* Sans la carte du moteur (armurerie.objetsDe) : Revenants d'une saison N = Rodage + saisons 1 à N ; saisons du roulement = Rodage + saisons 1 à 3 (= Armurerie.js saisonsAvec_) */
+const objetsDeSuite = sa => { const m = /^rev(\d+)$/.exec(sa || ''), n = m ? Number(m[1]) : /^s(?:[4-9]|\d{2,})$/.test(sa || '') ? 3 : 0;
+  return n ? ['pre'].concat(Array.from({ length: n }, (_, i) => 's' + (i + 1))) : null; };
 const deSaison = (x, sa, s) => objetsDeSaison(sa, s).includes(x.saison || 'pre');
 const reglesCoffre = (sa, jour) => (!!sa && sa !== 'pre') || (sa === 'pre' && String(jour || '') >= COFFRES_S1_RODAGE);
-const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
+const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || decorPrecedent(id) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
+/** Revenants d'une saison N (revN) : le monde de la saison N ; saison du roulement N : celui de la dernière saison qui en a un (sinon le Rodage) */
+function decorPrecedent(id) { const m = /^(rev|s)(\d+)$/.exec(String(id || '')); if (!m) return null;
+  for (let k = Number(m[2]) - (m[1] === 's' ? 1 : 0); k >= 1; k--) if (DECORS_ROUTE['s' + k]) return DECORS_ROUTE['s' + k];
+  return null; }
 const COFFRES_S1_RODAGE = '2026-12-01'; // règles de la Saison 1 aussi pour les coffres du Rodage ouverts à partir de ce jour (= Armurerie.js COFFRES_S1_RODAGE_)
 function hashCof(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 // cran le plus haut où un coffre peut monter : épique (2) jusqu'à la Saison 1, légendaire (3) à partir de la Saison 2 (Théo, 09/12 ; = Armurerie.js hautCoffre_)
@@ -6665,7 +6680,12 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-boss-fermer]') || e.target.id === 'bossVue') { const ov = document.getElementById('bossVue'); if (ov) ov.classList.remove('on'); document.body.classList.remove('bloque'); }
 });
 /* ---------- Boss du Crépuscule ---------- */
-const etoiles = r => '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r));
+/** Étoiles d'un boss (Théo, 09/12 : tout boss peut revenir, une étoile de plus à chaque retour, même force, jamais en baisse, sans plafond) :
+ *  des ★ jusqu'à 5, « ★×N » au-delà (la carte ne déborde jamais, 360 px). Sur la carte : le rang (ses retours) ; dans la vitrine : vos victoires (etoilesTr). */
+const etoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); return n <= 5 ? '★'.repeat(n) : '★×' + n; };
+const ETOILES_AIDE = '★ = nombre de fois qu\'il est revenu vous défier';
+const ligneEtoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); if (!n) return '';
+  return `<span class="bf-rang" title="${ETOILES_AIDE}"><span class="et" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : nombre de fois qu'il est revenu vous défier">${etoiles(n)}</span><small aria-hidden="true">= ses retours pour vous défier</small></span>`; };
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
 const estMage = s => /magicien/i.test(String(((s || state).classe || {}).nom || ''));
 /** À trois ou plus (avocat, 08/12) : chacun dans la couleur de sa classe, soi compris (comme l'arène) ; à deux : moi / allié comme avant. */
@@ -6762,7 +6782,7 @@ const css = `
 .bf-id > b { display: block; font: 800 clamp(15px, 4.7vw, 19px)/1.12 var(--f-recit); color: #ff9b8a; text-shadow: 0 2px 6px rgba(0,0,0,.6); text-wrap: balance; overflow-wrap: normal; hyphens: none; }
 .boss-card.mois .bf-id > b { color: #d9bdff; }
 .bf-rang { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12px; color: var(--muted); margin-top: 2px; } .bf-rang .et { color: var(--gold); letter-spacing: .08em; }
-.bf-rang .urg { color: #ff8b8b; font-weight: 700; }
+.bf-rang .urg { color: #ff8b8b; font-weight: 700; } .bf-rang { align-items: baseline; } .bf-rang small { font-size: 11px; }
 .bf-corps { padding: 0 12px; }
 .bf-dit { display: block; width: 100%; position: relative; margin: 4px 0 0; text-align: left; padding: 6px 10px; border-radius: 11px; border: 1px solid rgba(255,155,138,.22); background: color-mix(in srgb, var(--bg) 80%, #000);
   color: #ffd5cc; font: italic 12.5px/1.35 var(--f-lecture, var(--f-recit)); cursor: pointer; }
@@ -6964,11 +6984,10 @@ window.carteBoss = function (b, s) {
   if (!b) return '';
   const mois = b.type === 'mois', vaincu = b.statut === 'Vaincu', enfui = b.statut === 'Enfui', c = bossChiffres(b, s), enCours = b.statut === 'En cours';
   const aura = BOSS_AURA[b.visuel] || '255,120,90';
-  const sousInutile = mois ? `<span>jusqu'au ${dateCourte(b.fin)}</span>` : `<span class="et">${etoiles(b.rang)}</span><span>rang ${b.rang}${false && b.stade > 1 ? ' · stade ' + (ROMAIN[b.stade] || b.stade) : ''}</span>`;
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
       <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
-      <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
+      <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang)}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
   const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;

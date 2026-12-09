@@ -261,7 +261,8 @@ window.demo = (() => {
       { date: auj, heros: lui, quete: 'Course à pied', type: 'coup', valeur: 268, faible: false, resiste: false, lien: true },
       { date: plus(0), heros: lui, quete: 'Sommeil', type: 'riposte', valeur: 180 },
       { date: plus(0), heros: moi, quete: 'Anglais', type: 'coup', valeur: 205, faible: false, resiste: true, armure: 0.5 }];
-    const semaine = { coups, type: 'semaine', nom: 'La Liche du Scroll', rang: 1, faible: 'Intelligence', resiste: 'Sagesse', debut: plus(0), fin: plus(6),
+    // rang 7 (Théo, 09/12 : un boss qui revient a une étoile de plus, sans plafond) : l'aperçu montre « ★×7 » ; le boss du mois a 2 étoiles (champ etoiles, moteur 6.64)
+    const semaine = { coups, type: 'semaine', nom: 'La Liche du Scroll', rang: 7, faible: 'Intelligence', resiste: 'Sagesse', debut: plus(0), fin: plus(6),
       pvMax: 3200, pv: 1420, riposte: 180, degats: { [moi]: 1030, [lui]: 930 }, statut: 'En cours', vaincuLe: '', xp: 600, visuel: 'liche',
       incarne: 'Le défilement sans fin', description: 'Elle se nourrit des minutes perdues à faire défiler l\'écran.', conseil: 'Pose le téléphone, ouvre un livre.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Liche du Scroll', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null,
@@ -273,7 +274,7 @@ window.demo = (() => {
       projection: auj === plus(0) ? { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: 2, samedi: 1, dimanche: 0 }, annexesAvecExpress: null, heros: 2, base: 'rythme', fiable: false, gardeFou: true }
         : { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: auj <= plus(4) ? 2 : null, samedi: auj <= plus(5) ? 1 : null, dimanche: 0 }, annexesAvecExpress: { vendredi: null, samedi: null, dimanche: null }, heros: 2, base: 'mixte', fiable: true, gardeFou: false } };
     const m1 = jIso(new Date(n.getFullYear(), n.getMonth(), 1)), mFin = jIso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
-    const mois = { coups: coups.slice(0, 2), type: 'mois', nom: 'La Procrastination', rang: 0, faible: 'Endurance', resiste: 'Charisme', debut: m1, fin: mFin,
+    const mois = { coups: coups.slice(0, 2), type: 'mois', nom: 'La Procrastination', rang: 0, etoiles: 2, faible: 'Endurance', resiste: 'Charisme', debut: m1, fin: mFin,
       pvMax: 14000, pv: 9800, riposte: 540, degats: { [moi]: 2300, [lui]: 1900 }, statut: 'En cours', vaincuLe: '', xp: 2000, visuel: 'procrastination',
       incarne: 'Le « je le ferai demain »', description: 'Plus on la repousse, plus elle grandit.', conseil: 'Commence par cinq minutes.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Procrastination', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null, coupDemain: null,
