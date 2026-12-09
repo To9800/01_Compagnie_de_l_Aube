@@ -263,7 +263,7 @@ body.focus .hud{position:sticky;top:0;z-index:6;background:linear-gradient(160de
 /* Conversation */
 .conv .chat{max-height:none}
 .bub .tools{white-space:normal;display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.bub .tools button{font-size:.8rem;padding:6px 10px;min-height:36px}
+.bub .tools button{font-size:.8rem;padding:6px 12px;min-height:44px;min-width:44px}
 .bub .frtr{display:block;margin-top:6px;color:var(--muted);font-style:italic;font-size:.92rem}
 .flou{filter:blur(5px);cursor:pointer;user-select:none}
 .corr{justify-self:end;max-width:88%;background:var(--ok-soft);border:1px solid rgba(107,190,121,.35);border-radius:12px;padding:8px 10px;font-size:.92rem;display:grid;gap:4px}
@@ -276,7 +276,7 @@ body.focus .hud{position:sticky;top:0;z-index:6;background:linear-gradient(160de
 .cv-opt{position:relative}.cv-opt summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:10px;font-size:1.1rem}
 .cv-opt summary::-webkit-details-marker{display:none}
 .cv-optbox{position:absolute;right:0;top:46px;z-index:8;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;display:grid;gap:10px;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.cv-optbox label{display:flex;gap:10px;align-items:center;font-weight:500;min-height:36px}.cv-optbox input{width:22px;height:22px}
+.cv-optbox label{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}.cv-optbox input{width:22px;height:22px}
 .composer textarea{min-height:48px}
 .pistes{display:grid;gap:6px}
 .piste{text-align:left;border:1px dashed var(--en);background:var(--en-soft);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
@@ -287,6 +287,14 @@ body.focus .hud{position:sticky;top:0;z-index:6;background:linear-gradient(160de
 /* Ergonomie (rapport de l'Ergonome) : cibles tactiles d'au moins 40 px ; à 360 px, « Fondations » ne touche plus le bord de sa tuile */
 .tab{min-height:40px}
 details.parcours>summary{min-height:40px;padding:8px 0;box-sizing:border-box}
+/* Zones de toucher ≥ 44 px (ergonome 09/12) : ▶ du bilan, « Liste », réglages */
+[data-ce]{min-width:44px;min-height:44px}
+details.liste>summary,.set-plie>summary{min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+#setCompte>summary{list-style:none;justify-content:space-between}#setCompte>summary::-webkit-details-marker{display:none}
+#setCompte>summary::after{content:"›";font-size:1.4rem;color:var(--muted);transition:transform .2s}#setCompte[open]>summary::after{transform:rotate(90deg)}
+#setCompte[open]>summary{margin-bottom:10px}
+.set-auto{margin:0;padding:4px 0}
+.set-case{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}.set-case input{width:22px;height:22px;margin:0;flex:none}
 #dcOk,#dcNo,#recOk,#nwAdd{min-height:40px}
 /* =====================================================================
    ENLUMINEUR · Carnet de quêtes (proposition du 19/11/2026)
@@ -643,6 +651,7 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
 .aj-tag{display:flex;justify-content:space-between;gap:8px;font:800 .72rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
 .aj-min{color:var(--muted);letter-spacing:.04em;text-transform:none;font-weight:700}
 .aj-act{display:grid;gap:6px;margin-top:4px;justify-items:stretch}
+.aj-grande:not(.aj-fait){cursor:pointer}
 .aj-act .btn.big{min-height:44px;font-size:.98rem;padding-top:6px;padding-bottom:6px}.aj-grande{gap:4px;padding:10px 12px 8px 14px}.aj-date{margin-top:2px!important}
 .aj-petite .aj-act .btn.big{min-height:46px;font-size:.95rem}
 .aj-petite .btn.primary{background:transparent!important;color:var(--c)!important;border:1.5px solid var(--c)!important;box-shadow:none!important}
@@ -676,7 +685,7 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
 .rd.plein .rd-o{background:var(--gold);border-color:var(--gold)} .rd.glisse .rd-o{border-color:var(--gold);border-style:dashed} .rd.rate .rd-o{border-color:var(--bad);border-style:dashed} .rd.repos .rd-o{border:0;width:8px;height:8px;margin:13px 0;background:var(--line2)}
 .rd.auj .rd-o,.rd.ajd .rd-o{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent)} .rd.ajd b{color:var(--gold)}
 .rd-p{display:flex;gap:4px;min-height:10px}.rd-p i{width:10px;height:10px;border-radius:50%;border:2px solid transparent;box-sizing:border-box}
-.rd-leg{display:flex;gap:12px;justify-content:center;margin-top:8px}.rd-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.rd-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px}.rd-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .pg{border-left:4px solid var(--c);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.card.pg>.kicker{width:auto!important;white-space:normal;overflow-wrap:anywhere}.pg-segs i{min-width:0}.pg h2{margin:0}.pg p{margin:0;line-height:1.45}.pg .kicker{color:var(--c)}
 .pg-segs{display:flex;gap:3px}.pg-segs i{flex:1;height:12px;border-radius:3px;background:linear-gradient(90deg,var(--c) calc(var(--f)*100%),color-mix(in srgb,var(--fg) 10%,transparent) 0)}
 .pg-jeu{display:grid;justify-items:start;gap:2px}.pg-jeu .lien{justify-self:start;text-decoration:none;color:var(--fg)}
@@ -1011,6 +1020,7 @@ function mondayOf(iso){const d=new Date(iso+"T12:00:00");const k=(d.getDay()+6)%
 const jourMois = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 const jourLong = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
 const frDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+const finPhrase = s => /\.$/.test(s)?s:s+"."; // « janv. » ne prend pas de 2e point (ergonome 09/12)
 
 function defaultState(){
   return {v:2, ttsRate:0.85, micLang:"en-GB",
@@ -1135,9 +1145,13 @@ function chargerServeur(){
       if(brut){
         const srvS=migrate(brut);
         // modifications faites sur le téléphone sans être envoyées (hors connexion, ou pendant le chargement) : fusion
-        remplacerState(nonSync()?fusionCarnet(srvS,state):srvS); state._base=brut._maj||0;
+        // gardien (09/12) : une copie de la Compagnie plus ancienne que celle du téléphone (_base) est fusionnée, jamais posée par-dessus
+        const vieux=(brut._maj||0)<(state._base||0), fus=nonSync()||vieux;
+        remplacerState(fus?fusionCarnet(srvS,state):srvS); state._base=brut._maj||0;
         try{localStorage.setItem("quetes-state",JSON.stringify(state))}catch(e){}
-        renderAll(); setSync(nonSync()?"Fusion avec la copie du téléphone…":"Sauvegardé dans la Compagnie"); setTimeout(evaluerNiveaux,3000);
+        charge=true; // avant le dessin : l'écran ne se croit plus « en chargement » (gardien 09/12)
+        if(vieux)try{localStorage.setItem("quetes-nonSync","1")}catch(e){}
+        renderAll(); setSync(fus?"Fusion avec la copie du téléphone…":"Sauvegardé dans la Compagnie"); setTimeout(evaluerNiveaux,3000);
       }
       charge=true;
       if(!brut||nonSync()) save();
@@ -1491,7 +1505,7 @@ function enteteAnglais(){
   return `<div class="card aj aj-grande en-tete" style="--c:var(--en)"><span class="kicker aj-tag"><span>Anglais · séance du jour</span><span class="aj-min">≈ 20 min</span></span>
     <h2>${auj?"Séance du jour faite ✓":"Ta séance d'anglais"}</h2>
     <ol class="en-etapes">${etapes.map(x=>`<li>${x}</li>`).join("")}</ol>
-    <div class="aj-act"><button class="btn primary big en" id="enGo">${auj?"Encore une séance":"Commencer"}</button><button class="lien" id="enCourt">Pas le temps : 5 min de mots</button></div>
+    <div class="aj-act"><button class="btn primary big en" id="enGo">${auj?"Encore une séance":"Commencer"}</button><button class="lien" id="enCourt">Pas le temps : 5 min de cartes (ne valide pas la quête)</button></div>
     <p class="small" style="margin:2px 0 0">🎙 Parle à voix haute, même avec des fautes.</p><p class="small muted" style="margin:0">${fait} / ${E.goal} séances · ${minM} min d'oral ce mois-ci</p></div>`;
 }
 /* Onglet Anglais (Théo, 25/11 : « c'est brouillon… il faut que pour l'utilisateur ce soit nickel » ; tous les objectifs gardés, parler en premier) :
@@ -2099,6 +2113,7 @@ const finConvScroll=()=>requestAnimationFrame(()=>{($("#cvWait")||$("#micC")||$(
 async function convTour(){
   const C=ses; if(!C||C.kind!=="conv"||C.wait) return;
   if(!sample){C.err=sampleErr("absent");return renderEn()}
+  if(navigator.onLine===false){C.err="📴 Pas de réseau : Claude ne peut pas te répondre. Ta phrase est gardée : touche « Réessayer » quand le réseau revient.";return renderEn()} // ergonome 09/12
   C.wait=true; C.err=null; renderEn(); finConvScroll();
   try{
     const r=await sample.json(convMessages(),{modelTier:"quick",maxTokens:1000});
@@ -2209,7 +2224,7 @@ function renderConvFin(p){
     <span class="kicker">Bilan de la conversation</span>
     <h2>${esc(scenOf(C.scen).nom)}</h2>
     <div class="row" style="justify-content:center"><span class="pill ok">+${C.m.xp} XP</span><span class="pill neutral">${nU} réplique${nU>1?"s":""}</span>
-      <span class="pill ${C.compte?"ok":"warn"}">${C.compte?"Quête Anglais validée":`Pas comptée (il fallait ${CONV_QUETE} répliques et ${CONV_MOTS} mots)`}</span></div>
+      <span class="pill ${C.compte?"ok":"warn"}">${C.compte&&enPauseLe(todayISO())?`Séance faite (quête Anglais en pause, reprise le ${frDate(repriseEn(todayISO()))})`:C.compte?"Quête Anglais validée":`Pas comptée (il fallait ${CONV_QUETE} répliques et ${CONV_MOTS} mots)`}</span></div>
   </div>
   ${C.recapWait?'<div class="card"><p class="muted">Claude prépare ton bilan…</p><div class="bar"><i class="indet"></i></div></div>':""}
   ${C.recapErr?`<p class="err small">Bilan indisponible : ${esc(C.recapErr)}</p>`:""}
@@ -2225,7 +2240,7 @@ function renderConvFin(p){
 }
 
 /* ---------- Briques communes ---------- */
-function glossaryHTML(list){return `<details><summary>Liste (${(list||[]).length})</summary><div class="hist small" style="margin-top:8px">${(list||[]).map((g,i)=>`<div><b>${esc(g.en)}</b><span class="muted" style="flex:1">${esc(g.fr)}</span><button class="btn sm" data-add="${i}">+ révisions</button></div>`).join("")}</div></details>`}
+function glossaryHTML(list){return `<details class="liste"><summary>Liste (${(list||[]).length})</summary><div class="hist small" style="margin-top:8px">${(list||[]).map((g,i)=>`<div><b>${esc(g.en)}</b><span class="muted" style="flex:1">${esc(g.fr)}</span><button class="btn sm" data-add="${i}">+ révisions</button></div>`).join("")}</div></details>`}
 function bindAdd(root,list){root.querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>{const g=list[+x.dataset.add];addWord(g.en,g.fr,g.ex,g.lvl);x.textContent="ajouté";x.disabled=true})}
 /* Comparaison tolérante (Carnet 2.3) : ce que la dictée écrit autrement sans que ce soit une faute ne compte plus faux.
    Les deux textes passent par la même mise en forme : nombres en lettres (20 = twenty), formes courtes dépliées (I'm = I am,
@@ -2320,6 +2335,11 @@ try{const v=JSON.parse(localStorage.getItem("quetes-vacances")||"[]");VACANCES=A
 /* Pauses du plan (bouton « Décaler le plan ») : {debut, fin} en semaines entières */
 const pausesPlan=()=>Array.isArray(state.run.pauses)?state.run.pauses:[];
 function semaineVacances(mon){let n=0;const L=[...VACANCES,...pausesPlan()];for(let d=0;d<7;d++){const x=addDays(mon,d);if(L.some(v=>v.debut&&x>=v.debut&&(!v.fin||x<=v.fin)))n++}return n>=4}
+/* Anglais en pause (ergonome 09/12) : comme la course, il suit les vacances de la Compagnie et le plan décalé ;
+   et décision de Théo du 09/12 : course, renfo et anglais reprennent le lundi 04/01/2027 (avant : rien de prévu, rien de « raté »). */
+const REPRISE_EN="2027-01-04", DEBUT_PAUSE_EN="2026-12-07";
+function enPauseLe(d){if(d>=DEBUT_PAUSE_EN&&d<REPRISE_EN)return true;const L=[...VACANCES,...pausesPlan()];return L.some(v=>v.debut&&d>=v.debut&&(!v.fin||d<=v.fin))}
+function repriseEn(d){let x=d;for(let i=0;i<120&&enPauseLe(x);i++)x=addDays(x,1);return x}
 /* Pause en cours ou à venir posée avec « Décaler le plan » (la dernière qui finit après aujourd'hui) */
 function pausePlanActive(){const t=todayISO();return pausesPlan().filter(p=>p.fin>=t).sort((a,b)=>a.fin<b.fin?1:-1)[0]||null}
 /* Met le plan en pause jusqu'au lundi « reprise » : la semaine en cours est sautée si aucune séance n'y est cochée */
@@ -2358,7 +2378,7 @@ function decalerHTML(){const pp=pausePlanActive(), W=weeksPlan();
 const seancesPlan=()=>Object.keys(state.run.logs||{}).length+Object.keys(state.str.logs||{}).length+Object.keys(state.run.bilans||{}).length;
 function archiverPlan(debut,weeks){
   const r=state.run, st=state.str, lun=mondayOf(todayISO());
-  if(seancesPlan()||r.start!==debut) r.archives=(r.archives||[]).concat([{debut:r.start,fin:addDays(lun,-1),logs:r.logs||{},bilans:r.bilans||{},facteur:r.facteur||1,strLogs:st.logs||{}}]).slice(-5);
+  if(seancesPlan()||r.start!==debut) r.archives=(r.archives||[]).concat([{debut:r.start,fin:addDays(lun,-1),logs:r.logs||{},bilans:r.bilans||{},facteur:r.facteur||1,strLogs:st.logs||{}}]);
   r.start=debut; if(weeks) r.weeks=weeks; r.logs={}; r.bilans={}; r.allege={}; r.facteur=1; r.pauses=[]; r.supprimes={}; r.planT=Date.now();
   st.logs={}; st.supprimes={};
 }
@@ -2460,7 +2480,7 @@ function mapSVG(W){
   return `<svg class="map" viewBox="0 0 340 ${H}" role="img" aria-label="Carte du voyage : ${done.filter(Boolean).length} étapes sur ${nodes.length}">
     <path class="route" d="${d(pos)}"/>${walkedTo>0?`<path class="walked" d="${d(pos.slice(0,walkedTo))}"/>`:""}${labels}${dots}${me}</svg>`;
 }
-let openLog=null;
+let openLog=null, effortCorr=null; // effortCorr : séance dont on corrige l'effort ressenti (ergonome 09/12)
 /* ---------- Course et Renfo en accueil + portes (Théo, 25/11 : « même travail que l'anglais ») ----------
    On garde le rendu d'origine (gestes, montre, lecteur) et on le RANGE : chaque bloc reçoit une vue ; l'accueil montre l'essentiel et des portes. */
 let runVue="", strVue="";
@@ -2531,15 +2551,16 @@ function renderRun(){
       return `<div class="sess ${s.date===todayISO()?"today":""}${manque?" manque":""}">
       <button class="check ${l?"on":""}" data-log="${s.key}" aria-label="${l?"Faite":"Marquer comme faite"}">✓</button>
       <div class="detail"><span class="tag">${DAYS[s.dow]} · ${esc(court)}${rat}</span>${corps?`<div><b>${esc(corps)}</b></div>`:""}${foeLine(s,w)}<div class="small muted">${esc(x.p)}</div>
-        ${l?`<div class="small">Fait le ${frDate(l.date)}${l.auto?` · ⌚ ${l.km?l.km.toFixed(1).replace(".",",")+" km":""}${l.allure?" à "+mmss(l.allure)+"/km":""}${l.fc?" · "+l.fc+" bpm":""}`:""}${l.rpe?` · effort ${effortMot(l.rpe)}`:""}${l.note?` · ${esc(l.note)}`:""}</div>${l.auto&&!l.rpe?`<span class="small muted">Comment c'était ?</span><div style="--c:var(--run)">${effortBtns("data-rpe",null).replace(/data-rpe="/g,`data-rpe="${s.key}" data-v="`)}</div>`:""}${l.story?`<p class="small story">${esc(l.story)}</p>`:`<div><button class="btn sm" data-story="${s.key}">Raconter la séance en légende</button></div>`}`:""}
-        ${openLog===s.key?`<div class="grid2" style="margin-top:8px;--c:var(--run)"><label>Date<input type="date" id="ld" value="${todayISO()}"></label><span class="small" style="grid-column:1/-1">Comment c'était ?</span><div style="grid-column:1/-1">${effortBtns("data-lr",null)}</div><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
+        ${l?`<div class="small">Fait le ${frDate(l.date)}${l.auto?` · ⌚ ${l.km?l.km.toFixed(1).replace(".",",")+" km":""}${l.allure?" à "+mmss(l.allure)+"/km":""}${l.fc?" · "+l.fc+" bpm":""}`:""}${l.rpe?` · effort ${effortMot(l.rpe)}`:""}${l.note?` · ${esc(l.note)}`:""}${l.rpe&&effortCorr!==s.key?` · <button class="lien" data-corr-effort="${s.key}">corriger l'effort</button>`:""}</div>${l.auto&&!l.rpe||effortCorr===s.key?`<span class="small muted">Comment c'était ?</span><div style="--c:var(--run)">${effortBtns("data-rpe",l.rpe||null).replace(/data-rpe="/g,`data-rpe="${s.key}" data-v="`)}</div>`:""}${l.story?`<p class="small story">${esc(l.story)}</p>`:`<div><button class="btn sm" data-story="${s.key}">Raconter la séance en légende</button></div>`}`:""}
+        ${openLog===s.key?`<div class="grid2" style="margin-top:8px;--c:var(--run)"><label>Date<input type="date" id="ld" value="${todayISO()}" min="${addDays(todayISO(),-6)}" max="${todayISO()}"></label><span class="small" style="grid-column:1/-1">Comment c'était ?</span><div style="grid-column:1/-1">${effortBtns("data-lr",null)}</div><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
       </div></div>`}).join("")}
   </details>`}).join("")}`;
   p.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{const k=b.dataset.log;if(state.run.logs[k]){if(!confirm(DECOCHER))return;decocher(state.run,k);save();renderAll()}else{openLog=k;renderRun()}});
   p.querySelectorAll("[data-gostr]").forEach(b=>b.onclick=()=>setTab("str"));
   bindDecaler(); bindHisto();
   $("#goWeek")&&($("#goWeek").onclick=()=>document.getElementById("curweek")?.scrollIntoView({block:"start",behavior:"smooth"}));
-  p.querySelectorAll("[data-rpe]").forEach(b=>b.onclick=()=>{const l=state.run.logs[b.dataset.rpe];if(l){l.rpe=+b.dataset.v;save();renderRun()}});
+  p.querySelectorAll("[data-rpe]").forEach(b=>b.onclick=()=>{const l=state.run.logs[b.dataset.rpe];if(l){l.rpe=+b.dataset.v;effortCorr=null;save();renderRun()}});
+  p.querySelectorAll("[data-corr-effort]").forEach(b=>b.onclick=()=>{effortCorr=effortCorr===b.dataset.corrEffort?null:b.dataset.corrEffort;renderRun()});
   p.querySelectorAll("[data-story]").forEach(b=>b.onclick=async()=>{
     const k=b.dataset.story, l=state.run.logs[k]; let ss=null, ww=null;
     W.forEach(w=>w.s.forEach(s=>{if(s.key===k){ss=s;ww=w}}));
@@ -2554,7 +2575,8 @@ Intègre les vrais détails de sa note (temps, météo, sensations) dans le réc
     }catch(e){b.disabled=false;b.textContent="Raconter la séance en légende";toast(sampleErr(e.code))}
   });
   let lr=null;p.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{lr=+b.dataset.lr;p.querySelectorAll("[data-lr]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  if(openLog&&$("#lok")){$("#lok").onclick=()=>{state.run.logs[openLog]={date:$("#ld").value||todayISO(),rpe:lr,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
+  if(openLog&&$("#lok")){$("#lok").onclick=()=>{const dl=$("#ld").value, dOk=dl&&dl<=todayISO()&&dl>=addDays(todayISO(),-6)?dl:todayISO(); // gardien 09/12 : ni dans le futur, ni plus d'une semaine en arrière
+    state.run.logs[openLog]={date:dOk,rpe:lr,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
   rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.matches("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
     [["plan","🗺","Plan et voyage",`${W.length} semaines, boss, décaler`],["allures","⏱","Mes allures","Tes vitesses par séance"],["montre","⌚","Montre et bilans","Sorties reçues, bilans"]], enteteCourse(), "Course");
   const ent=p.querySelector("[data-entete-run]");
@@ -2731,7 +2753,7 @@ function strProgram(abs,i){
   });
   return {phase,seance:lettre,blocs,light:!!adj.light,list:blocs.flatMap(b=>b.exos.map(x=>x.id)).filter((v,j,a)=>a.indexOf(v)===j)};
 }
-const DECOCHER="Décocher cette séance ? Elle reste comptée dans la Compagnie (quête validée, XP gagnée) : si c'était une erreur, demande à Claude de l'effacer du Journal.";
+const DECOCHER="Décocher cette séance ? Elle reste validée dans la Compagnie. Si c'était une erreur : dans la Compagnie, ouvre Réglages → Journal (les 7 derniers jours) et touche « ✗ Ratée » sur la quête de ce jour-là.";
 const doseTxt=x=>x.s?`${x.s} s`:`${x.r} rép.${EX[x.id]&&EX[x.id].sides?" par jambe":""}`;
 /* ---------- Quêtes épiques (reprises de La Compagnie de l'Aube) ---------- */
 const EPICS={
@@ -2744,8 +2766,8 @@ window.majEpiques=L=>{if(!Array.isArray(L))return;try{localStorage.setItem("quet
 try{window.majEpiques(JSON.parse(localStorage.getItem("quetes-epiques")||"null"))}catch(e){}
 function epicDone(k){const e=EPICS[k];return k==="en"?state.en.sessions.filter(s=>s.date>=e.start&&s.date<=e.end).length:Object.values(state.run.logs).filter(l=>l.date>=e.start&&l.date<=e.end).length}
 function epicHTML(e,done){
-  const tot=daysBetween(e.start,e.end), el=Math.min(tot,Math.max(0,daysBetween(e.start,todayISO())));
-  const ps=Math.min(100,done/e.goal*100), pt=el/tot*100, late=done<e.goal*pt/100-1;
+  const tot=Math.max(1,daysBetween(e.start,e.end)), el=Math.min(tot,Math.max(0,daysBetween(e.start,todayISO()))); // jamais ÷ 0 (gardien 09/12)
+  const ps=Math.min(100,done/Math.max(1,e.goal)*100), pt=el/tot*100, late=done<e.goal*pt/100-1;
   return `<div class="epic"><div class="row" style="justify-content:space-between"><b>Objectif · ${esc(e.name)}</b><span class="small mono">${done} / ${e.goal} ${e.unit}</span></div>
     <div class="gauge" title="Séances faites"><i class="g-done" style="width:${ps}%"></i></div><div class="gauge thin" title="Temps écoulé"><i class="g-time" style="width:${pt}%"></i></div>
     <span class="small ${late?"muted":"okc"}">${done>=e.goal?"Quête accomplie !":late?`Il te faut ~${Math.ceil((e.goal-done)/Math.max(1,(tot-el)/7)*10)/10} ${e.unit} par semaine pour y arriver`.replace(".",","):"Dans les temps"} · échéance ${frDate(e.end)}</span></div>`;
@@ -3003,7 +3025,7 @@ function bilanCourseHTML(){const B=state.run.bilans||{};const k=Object.keys(B).m
 function montreHTML(){
   return `<h2>Montre Garmin (intervals.icu)</h2>
   <p class="small muted">${montre?.ok?`Connectée à intervals.icu (${esc(montre.athlete||"")}). Les séances partent sur ta montre et tes sorties reviennent toutes seules.`:"Relie ton compte intervals.icu pour envoyer les séances sur ta montre et récupérer tes sorties."}</p>
-  <div class="grid2"><label>Identifiant d'athlète<input id="miId" placeholder="i123456" autocomplete="off"></label><label>Clé API<input id="miKey" type="password" placeholder="${montre?.ok?"déjà enregistrée":"colle ta clé"}" autocomplete="off"></label></div>
+  <div class="grid2"><label>Ton numéro intervals.icu (commence par i)<input id="miId" placeholder="i123456" autocomplete="off"></label><label>Ta clé intervals.icu (Réglages → Developer)<input id="miKey" type="password" placeholder="${montre?.ok?"déjà enregistrée":"colle ta clé"}" autocomplete="off"></label></div>
   <div class="row"><button class="btn sm" id="miSave">Enregistrer et tester</button>${montre?.ok?'<button class="btn sm" id="miPush">Renvoyer les séances</button><button class="btn sm" id="miSync">Récupérer mes sorties</button>':""}</div><p class="small" id="miMsg"></p>`}
 function bindMontre(){
   $("#miSave")&&($("#miSave").onclick=async e=>{const id=$("#miId").value.trim(),key=$("#miKey").value.trim();if(!id||!key){$("#miMsg").textContent="Les deux champs sont nécessaires.";return}
@@ -3016,53 +3038,58 @@ function bindMontre(){
 /* ======================================================================
    RÉGLAGES
    ====================================================================== */
+let setSale=false, setCompteOuvert=false; // setSale : un champ des réglages modifié pas encore enregistré
+addEventListener("beforeunload",e=>{if(setSale){e.preventDefault();e.returnValue=""}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&setSale){const a=document.activeElement;if(a&&a.closest&&a.closest("#p-set"))a.blur()}}); // le blur déclenche l'enregistrement
 function renderSet(){
   const D=state.run.days, opt=v=>DAYS.map((d,i)=>`<option value="${i}" ${i===v?"selected":""}>${d}${i===STR_DAY?" (renfo)":""}</option>`).join("");
   $("#p-set").innerHTML=`
   <div class="row" style="justify-content:space-between"><button class="btn sm" id="setBack">← Retour</button><h2>Réglages</h2></div>
-
-  <div class="card" id="acct">${acctHTML()}</div>
-  <div class="card" id="montre">${montreHTML()}</div>
-  <div class="card"><h2>Course</h2>
+  <p class="small muted set-auto" id="svm" role="status">Chaque changement s'enregistre tout seul.</p>
+  <div class="card" id="setCourse"><h2>Course</h2>
     <div class="grid2">
       <label>Objectif 10 km (minutes:secondes, ex. 42:00)<input id="sg" value="${esc(state.run.goal)}"></label>
       <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}"></label>
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
       <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option ${+state.run.weeks===n?"selected":""}>${n}</option>`).join("")}</select></label>
-      <label>Jour de la séance de qualité<select id="dq">${opt(D.q)}</select></label>
-      <label>Jour du seuil / endurance<select id="ds">${opt(D.s)}</select></label>
+      <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
+      <label>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
       <label>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
     </div>
     <p class="small muted">Conseillé : lundi facile, mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.</p>
   </div>
-  <div class="card"><h2>Anglais</h2>
+  <div class="card" id="setEn"><h2>Anglais</h2>
     <div class="grid2">
       ${Object.entries(MODULES).map(([k,m])=>`<label>Unité ${m.name}<select id="su-${k}">${m.units.map((u,i)=>`<option value="${i}" ${i===state.en.mods[k].unit?"selected":""}>${i+1}. ${esc(u[0])}</option>`).join("")}</select></label>`).join("")}
-      <label>Vitesse des mots en révision<select id="st">${[0.75,0.85,1].map(r=>`<option ${Number(state.ttsRate)===r?"selected":""}>${r}</option>`).join("")}</select></label>
-      <label>Micro intégré : anglais reconnu<select id="sml">${[["en-GB","Britannique (en-GB)"],["en-US","Américain (en-US)"]].map(([v,t])=>`<option value="${v}" ${state.micLang===v?"selected":""}>${t}</option>`).join("")}</select></label>
+      <label>Vitesse de la voix en révision<select id="st">${[[0.75,"Lente (0,75)"],[0.85,"Un peu lente (0,85)"],[1,"Normale (1)"]].map(([r,l])=>`<option value="${r}" ${Number(state.ttsRate)===r?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Accent reconnu par le micro<select id="sml">${[["en-GB","Britannique (en-GB)"],["en-US","Américain (en-US)"]].map(([v,t])=>`<option value="${v}" ${state.micLang===v?"selected":""}>${t}</option>`).join("")}</select></label>
     </div>
     <p class="small muted">${hasSR()?"Ton navigateur reconnaît la voix : le gros bouton micro violet écrit directement en anglais, sans toucher au clavier. Si ta phrase est mal reconnue, essaie l'autre accent.":"Ce navigateur n'a pas de reconnaissance vocale intégrée : utilise le micro de ton clavier, réglé en anglais (voir ci-dessous)."}</p>
-    <details><summary>Mettre le micro du clavier en anglais (au cas où)</summary><div class="small" style="margin-top:8px;display:grid;gap:6px">
+    <details class="set-plie"><summary>Mettre le micro du clavier en anglais (au cas où)</summary><div class="small" style="margin-top:8px;display:grid;gap:6px">
       <p><b>Android (Gboard)</b> : Paramètres Gboard → Langues → Ajouter un clavier → English (UK). Ensuite, appui long sur la barre d'espace (ou la touche 🌐) pour passer en anglais : la dictée du micro suit la langue affichée sur la barre d'espace.</p>
       <p><b>iPhone</b> : Réglages → Général → Clavier → Claviers → Ajouter un clavier → English (UK). Dans le Carnet, touche 🌐 en bas du clavier pour choisir English, puis le micro : la dictée passe en anglais.</p>
       <p>L'app ne peut pas changer elle-même la langue de ton clavier (le téléphone l'interdit) : c'est pour ça que le micro intégré existe.</p>
     </div></details>
-    <div class="row"><button class="btn sm" id="newl">Recréer la mission du monde actif</button></div>
+    <div class="row"><button class="btn sm" id="newl">Refaire la mission en cours (nouvelle version)</button></div>
   </div>
-  <div class="row"><button class="btn primary" id="sv">Enregistrer</button><span id="svm" class="small muted"></span></div>
+  <div class="card" id="montre">${montreHTML()}</div>
+  <details class="card set-plie" id="setCompte" ${setCompteOuvert?"open":""}><summary><h2 style="margin:0">Compte et IA</h2></summary><div id="acct">${acctHTML()}</div></details>
   <p class="small muted" style="text-align:center;margin:18px 0 6px"><b>Carnet de quêtes</b><br>Version <b>v${NUMERO_CARNET_APP}</b> · ${VERSION_CARNET_APP}${nonSync()?"<br>modifications en attente d'envoi":""}</p>`;
-  $("#sv").onclick=()=>{
+  const enregistrer=()=>{
     const but=$("#sg").value.trim();
-    if(isNaN(toSec(but))){$("#svm").innerHTML='<span class="err">Objectif 10 km illisible : écris-le en minutes:secondes, par exemple 55:00. Rien n\'a été enregistré.</span>';$("#sg").focus();return}
+    if(isNaN(toSec(but))){$("#svm").innerHTML='<span class="err">Objectif 10 km illisible : écris-le en minutes:secondes, par exemple 55:00. Ce changement n\'est pas enregistré.</span>';return}
     const debut=mondayOf($("#ss").value||state.run.start), duree=+$("#sw").value;
     if(debut!==state.run.start||duree!==+state.run.weeks){ // début ou durée changés : les semaines du plan changent, l'ancien est archivé (comme « Recommencer »)
-      if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#svm").textContent="Rien n'a été enregistré.";return}
+      if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
     state.run.goal=but;state.run.ref=$("#sr").value.trim();
     state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value};
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
-    state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;save();renderAll();$("#svm").textContent="Enregistré";
+    state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent="✓ Enregistré";
   };
+  /* Ergonome 09/12 : plus de bouton « Enregistrer » oublié en bas de page : chaque changement s'enregistre (texte : en quittant le champ) */
+  $("#p-set").querySelectorAll("#setCourse input,#setCourse select,#setEn select").forEach(el=>{el.onchange=enregistrer;el.oninput=()=>{setSale=true}});
+  $("#setCompte").ontoggle=e=>{setCompteOuvert=e.target.open};
   $("#newl").onclick=()=>{state.en.mods[state.en.active].pack=null;save();$("#svm").textContent="Une nouvelle mission sera créée au prochain lancement."};
   $("#setBack").onclick=()=>setTab(lastTab);
   bindAcct(); bindMontre();
@@ -3073,12 +3100,11 @@ let acct=null, acctMsg="";
 const ERRS={OPENAI_REFUSE:"Clé OpenAI refusée : vérifie-la (platform.openai.com → API keys).",OPENAI_CREDIT:"Crédit OpenAI épuisé : recharge-le sur platform.openai.com (Billing).",GEMINI_REFUSE:"Clé Gemini refusée : vérifie-la (aistudio.google.com → Get API key).",NO_GEMINI:"Aucune clé de transcription enregistrée (OpenAI ou Gemini).",KEY_REFUSED:"Clé refusée par Claude : vérifie-la (elle commence par sk-ant-).",BAD_CODE:"Le code doit faire au moins 8 caractères (lettres et chiffres).",NO_KEY:"Aucune clé API enregistrée.",BAD_TOKEN:"Code d'accès refusé.",LOCKED:"Trop d'essais : réessaie dans 15 minutes."};
 const errTxt=e=>{const m=String((e&&e.message)||e);const k=Object.keys(ERRS).find(x=>m.includes(x));return k?ERRS[k]:"Erreur : "+m.replace(/^Error:\s*/,"").slice(0,160)};
 function acctHTML(){
-  if(!acct) return '<h2>Compte et IA</h2><p class="muted">Chargement…</p>';
+  if(!acct) return '<p class="muted">Chargement…</p>';
   const co=acct.cout||{};
-  return `<h2>Compte et IA</h2>
-  <div class="gap"><b>Ce mois-ci</b><span class="small">${co.appels?`${co.appels} demande${co.appels>1?"s":""} à Claude · environ ${(co.usd||0).toLocaleString("fr-FR",{maximumFractionDigits:2,minimumFractionDigits:2})} $`:"Aucune demande à Claude pour l'instant"}${co.transcriptions?` · ${co.transcriptions} phrase${co.transcriptions>1?"s":""} transcrite${co.transcriptions>1?"s":""} par OpenAI`:""}</span>
-    <span class="small muted">Estimation d'après les prix publics (Haiku 0,10 $ / Sonnet 2 $ par million de mots-jetons lus). Le montant exact est sur ta console Anthropic.</span></div>
-  <div class="gap"><b>Clé API Claude</b>
+  return `<div class="gap"><b>Ce mois-ci</b><span class="small">${co.appels?`${co.appels} demande${co.appels>1?"s":""} à Claude · environ ${(co.usd||0).toLocaleString("fr-FR",{maximumFractionDigits:2,minimumFractionDigits:2})} $`:"Aucune demande à Claude pour l'instant"}${co.transcriptions?` · ${co.transcriptions} phrase${co.transcriptions>1?"s":""} transcrite${co.transcriptions>1?"s":""} par OpenAI`:""}</span>
+    <span class="small muted">Estimation d'après les prix publics de Claude. Le montant exact est sur ta console Anthropic.</span></div>
+  <div class="gap"><b>Clé Claude (pour créer les missions)</b>
     <span class="small ${acct.hasKey?"okc2":"badc2"}">${acct.hasKey?"Enregistrée (se termine par …"+esc(acct.keyEnd)+")":"Aucune clé : les missions ne peuvent pas être créées."}</span>
     <input id="akey" type="password" autocomplete="off" placeholder="${acct.hasKey?"Remplacer par une nouvelle clé":"Colle ta clé (sk-ant-…)"}">
     <div class="row"><button class="btn sm" id="akeySave">Enregistrer la clé</button><button class="btn sm" id="atest" ${acct.hasKey?"":"disabled"}>Tester Claude</button></div></div>
@@ -3092,10 +3118,10 @@ function acctHTML(){
     <p class="small muted">Ta voix est enregistrée puis transcrite par Google (2 à 4 s après la fin de ta phrase), bien plus fidèlement. Clé gratuite : sur aistudio.google.com, connecte-toi avec ton compte Google, puis « Get API key » → « Create API key », et colle-la ici.</p>
     <input id="gkey" type="password" autocomplete="off" placeholder="${acct.hasGemini?"Remplacer par une nouvelle clé":"Colle ta clé Gemini (AIza…)"}">
     <div class="row"><button class="btn sm" id="gkeySave">Enregistrer la clé</button></div>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="gprec" style="width:auto" ${state.micPrecis?"checked":""} ${acct.hasGemini||acct.hasOpenai?"":"disabled"}>Utiliser le micro précis</label></div>
+    <label class="set-case"><input type="checkbox" id="gprec" ${state.micPrecis?"checked":""} ${acct.hasGemini||acct.hasOpenai?"":"disabled"}>Utiliser le micro précis</label></div>
   <label>Création des missions<select id="amode">
-    <option value="fast" ${acct.mission==="fast"?"selected":""}>Rapide (Haiku, environ 15 s, conseillé)</option>
-    <option value="quality" ${acct.mission==="quality"?"selected":""}>Soignée (Sonnet, 30 à 60 s)</option></select></label>
+    <option value="fast" ${acct.mission==="fast"?"selected":""}>Rapide (environ 15 s, conseillé)</option>
+    <option value="quality" ${acct.mission==="quality"?"selected":""}>Soignée (30 à 60 s)</option></select></label>
   <p class="small muted">En mode Soignée, si Claude met trop de temps, l'app repasse toute seule en Rapide pour cette mission. Les corrections et le boss sont toujours en Rapide.</p>
   ${acctMsg?`<p class="small" id="amsg">${acctMsg}</p>`:""}`;
 }
@@ -3128,14 +3154,15 @@ const SCEN_PRO=["labo","congres","cafe","visio"];
 const dowOf=d=>daysBetween(mondayOf(d),d);
 const LETTRES=["L","M","M","J","V","S","D"];
 let enchainer=null, retourAuj=false, ouvertCourse=null;
-function sautes(){try{return JSON.parse(localStorage.getItem("carnet-sautes")||"{}")||{}}catch(e){return {}}}
+/* Une séance sautée ne vaut que pour la semaine où on l'a sautée (gardien 09/12 : après « Recommencer le plan », les mêmes clés revenaient déjà sautées) */
+function sautes(){let S={};try{S=JSON.parse(localStorage.getItem("carnet-sautes")||"{}")||{}}catch(e){}const lun=mondayOf(todayISO()),o={};for(const k in S)if(S[k]>=lun)o[k]=S[k];return o}
 function sauter(k){const S=sautes();S[k]=todayISO();try{localStorage.setItem("carnet-sautes",JSON.stringify(S))}catch(e){}}
 /* Ce qui est prévu un jour donné : [{k:'run'|'str'|'en', key, date, fait, ...}] */
 function prevusDu(d){
   const out=[];
   weeksPlan().forEach(w=>w.s.forEach(s=>{if(s.date===d)out.push({k:"run",key:"run|"+s.key,date:d,s,w,fait:!!state.run.logs[s.key]})}));
   strWeeks().forEach(x=>{if(x.date===d)out.push({k:"str",key:"str|"+x.key,date:d,x,fait:!!state.str.logs[x.key]})});
-  if(EN_JOURS.includes(dowOf(d)))out.push({k:"en",key:"en|"+d,date:d,fait:state.en.sessions.some(x=>x.date===d)});
+  if(EN_JOURS.includes(dowOf(d))&&!enPauseLe(d))out.push({k:"en",key:"en|"+d,date:d,fait:state.en.sessions.some(x=>x.date===d)});
   return out;
 }
 /* Anglais rattrapé : une séance faite un autre jour de la même « période » (jusqu'au prochain jour d'anglais) compte */
@@ -3161,6 +3188,8 @@ function detailIt(it){
   if(it.k==="run"){const x=texteRun(it.s);return {tag:"Course",t:x.t,p:x.p,min:x.min}}
   if(it.k==="str"){const c=it.x;return {tag:"Renfo",t:`Renfo ${c.seance} · ${c.phase}${c.light?" (allégé)":""}`,p:`${c.blocs.length} blocs en circuit, guidé à la voix. Matériel : haltères, élastique, une marche.`,min:tlMinutes(c)}}
   const q=srsQueue().length, conv=prochainEstConv();
+  if(estFait(it)){const x=state.en.sessions.filter(s=>s.date>=it.date&&s.date<=todayISO()).pop(); // ergonome 09/12 : une séance faite montre ce qui a été fait, pas la suivante
+    if(x)return {tag:"Anglais",t:x.mod==="conv"&&x.scen?`Conversation : ${scenOf(x.scen).nom}`:x.mod==="conv"?"Conversation":`Mission : ${MODULES[x.mod]?.units?.[x.unit]?.[0]||MODULES[x.mod]?.name||"révisions"}`,p:"",min:Number(x.min)||20}}
   return {tag:"Anglais",t:conv?`Conversation : ${scenOf(prochainScen()).nom}`:`Mission : ${modUnit("travail")[0]}`,
     p:`${q?`D'abord ${q} carte${q>1?"s":""} de vocabulaire (~${Math.max(2,Math.round(q/3))} min), puis `:""}${conv?"une vraie discussion à voix haute avec Claude":"écoute, parole et le boss du chapitre"}.`,min:20};
 }
@@ -3181,6 +3210,8 @@ function commencer(it,court){
   ouvertCourse=ouvertCourse===it.key?null:it.key;retourAuj=false;renderAuj();
 }
 function marquer(it,rpe){
+  /* ergonome 09/12 : une carte restée ouverte depuis hier ne coche jamais la séance d'hier avec la date d'aujourd'hui */
+  if(it.date&&it.date<todayISO()&&!aRattraper(false).some(x=>x.key===it.key)){ouvertCourse=null;toast("La journée a changé : l'écran est remis à jour.");renderAll();return}
   if(it.k==="run"){state.run.logs[it.s.key]={date:todayISO(),rpe:rpe||null,note:"",at:Date.now()};ouvertCourse=null;sfx("ok");toast("Étape franchie ! Elle compte dans la Compagnie")}
   else if(it.k==="str"){state.str.logs[it.x.key]={date:todayISO(),rpe:null,min:tlMinutes(it.x),at:Date.now()};sfx("ok");toast("Séance forgée ! Elle compte dans la Compagnie")}
   save();renderAll();
@@ -3193,14 +3224,14 @@ function rondsSemaine(){
     const manque=P.filter(x=>!estFait(x)), etat=!P.length?"repos":n===P.length?"plein":d<t?(manque.every(x=>encore.has(x.key))?"glisse":"rate"):d===t?"auj":"prevu";
     return `<div class="rd ${etat}${d===t?" ajd":""}" aria-label="${DAYS[i]} : ${!P.length?"repos":n+" sur "+P.length}"><span class="rd-o">${n===P.length&&P.length?"✓":""}</span><span class="rd-p">${P.map(x=>`<i style="${estFait(x)?"background":"border-color"}:${COUL[x.k]}"></i>`).join("")}</span><b>${L}</b></div>`}).join("");
   return `<div class="card rds"><div class="row" style="justify-content:space-between"><span class="kicker">Ta semaine</span><span class="small mono">${fait} / ${tot} séances</span></div><div class="rd-l">${j}</div>
-    <div class="rd-leg small muted"><span><i style="border:1.5px dashed var(--gold);box-sizing:border-box"></i>à rattraper</span><span><i style="background:var(--run)"></i>course</span><span><i style="background:var(--str)"></i>renfo</span><span><i style="background:var(--en)"></i>anglais</span></div></div>`;
+    <div class="rd-leg small muted"><span><i style="border:1.5px dashed var(--gold);box-sizing:border-box"></i>à rattraper</span><span><i style="border:1.5px dashed var(--bad);box-sizing:border-box"></i>raté</span><span><i style="background:var(--run)"></i>course</span><span><i style="background:var(--str)"></i>renfo</span><span><i style="background:var(--en)"></i>anglais</span></div></div>`;
 }
 let menuOuvert=null;
 /* « Aussi aujourd'hui » : une ligne compacte (~56 px), un bouton, le reste dans « ⋯ » (ergonome 25/11 : tout doit tenir à 360 × 640) */
 function ligneIt(it,glisse){
   const D=detailIt(it), f=estFait(it), m=menuOuvert===it.key, rpe=it.k==="run"&&ouvertCourse===it.key;
   const bouton=f?'<span class="pill ok">✓</span>':it.k==="run"?`<button class="btn sm aj-b" data-faite>${rpe?"Fermer":"C'est fait"}</button>`:`<button class="btn sm aj-b" data-go-auj>Commencer</button>`;
-  const menu=[it.k==="str"&&!f?'<button class="lien" data-deja>Déjà faite</button>':"",it.k==="en"&&!f?'<button class="lien" data-court>Version 5 min (cartes)</button>':"",glisse&&!f?`<button class="lien" data-sauter="${esc(it.key)}">La sauter</button>`:""].filter(Boolean).join("");
+  const menu=[it.k==="str"&&!f?'<button class="lien" data-deja>Déjà faite</button>':"",it.k==="en"&&!f?'<button class="lien" data-court>Pas le temps : 5 min de cartes (ne valide pas la quête)</button>':"",glisse&&!f?`<button class="lien" data-sauter="${esc(it.key)}">La sauter</button>`:"",f&&it.k!=="en"&&it.date===todayISO()?'<button class="lien" data-annuler-fait>Annuler : pas faite</button>':""].filter(Boolean).join("");
   return `<div class="card aj aj-ligne ${f?"aj-fait":""}" data-it="${esc(it.key)}" style="--c:${COUL[it.k]}">
     <div class="aj-l"><span class="aj-lt"><b>${esc(D.t)}</b><small>${D.tag} · ${D.min} min${it.date!==todayISO()?` · prévue ${jourLong(it.date)}`:""}</small></span>${bouton}${menu?`<button class="aj-plus" data-menu aria-label="Autres choix" aria-expanded="${m}">⋯</button>`:""}</div>
     ${m&&menu?`<div class="aj-menu">${menu}</div>`:""}
@@ -3213,7 +3244,7 @@ function carteIt(it,grande,glisse){
     :it.k==="run"?(ouvertCourse===it.key?`<div class="aj-rpe"><span class="small">Comment c'était ?</span><div class="row">${[["Facile",3],["Moyen",5],["Dur",7],["Très dur",9]].map(([l,v])=>`<button class="btn sm" data-rpe-auj="${v}">${l}</button>`).join("")}</div><button class="btn sm" data-annuler-auj>Annuler</button></div>`
         :`<button class="btn primary big run" data-faite>C'est fait</button>${montre?.ok?'<p class="small muted">Ta montre la cochera toute seule après la sortie.</p>':""}`)
     :it.k==="str"?`<button class="btn primary big str" data-go-auj>Commencer (guidé)</button><button class="lien" data-deja>Déjà faite</button>`
-    :`<button class="btn primary big en" data-go-auj>Commencer</button><button class="lien" data-court>Pas le temps : version 5 min (cartes)</button>`;
+    :`<button class="btn primary big en" data-go-auj>Commencer</button><button class="lien" data-court>Pas le temps : 5 min de cartes (ne valide pas la quête)</button>`;
   const sauter=glisse&&!f?`<button class="lien" data-sauter="${esc(it.key)}">La sauter</button>`:"";
   return `<div class="card aj ${grande?"aj-grande":"aj-petite"} ${f?"aj-fait":""}" data-it="${esc(it.key)}" style="--c:${COUL[it.k]}">
     <span class="kicker aj-tag"><span>${D.tag}${it.date!==todayISO()?` · prévue ${jourLong(it.date)}`:""}</span><span class="aj-min">≈ ${D.min} min</span></span>
@@ -3238,13 +3269,18 @@ function renderAuj(){
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
   let prochain="";
   if(!A.length&&!R.length){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
+  const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
+  ${finPlan?`<div class="card aj aj-fin" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>Plan terminé : bravo !</h2><p>Tes ${WP.length} semaines sont faites. Quand tu veux, repars pour un nouveau plan.</p><div class="aj-act"><button class="btn primary big run" data-fin-plan>Recommencer un plan de 12 semaines</button></div></div>`:""}
   ${principal?carteIt(principal,true):`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
   ${bilanSemaine()}
   ${rondsSemaine()}`;
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
+  p.querySelector("[data-fin-plan]")&&(p.querySelector("[data-fin-plan]").onclick=async()=>{
+    archiverPlan(mondayOf(t),12);save();renderAll();toast("🔄 Nouveau plan : semaine 1 cette semaine");
+    if(montre?.ok){try{await envoyerSeances(true)}catch(e){}}});
   const trouve=k=>A.concat(R).find(x=>x.key===k);
   p.querySelectorAll("[data-it]").forEach(c=>{const it=trouve(c.dataset.it);if(!it)return;
     c.querySelector("[data-go-auj]")&&(c.querySelector("[data-go-auj]").onclick=()=>commencer(it));
@@ -3254,6 +3290,9 @@ function renderAuj(){
     c.querySelector("[data-menu]")&&(c.querySelector("[data-menu]").onclick=()=>{menuOuvert=menuOuvert===it.key?null:it.key;renderAuj()});
     c.querySelector("[data-sauter]")&&(c.querySelector("[data-sauter]").onclick=()=>{sauter(it.key);menuOuvert=null;toast("Séance sautée : on continue la semaine sans elle.");renderAuj()});
     c.querySelector("[data-annuler-auj]")&&(c.querySelector("[data-annuler-auj]").onclick=()=>{ouvertCourse=null;renderAuj()});
+    c.querySelector("[data-annuler-fait]")&&(c.querySelector("[data-annuler-fait]").onclick=()=>{if(!confirm(DECOCHER))return;
+      if(it.k==="run")decocher(state.run,it.s.key);else if(it.k==="str")decocher(state.str,it.x.key);menuOuvert=null;save();renderAll()});
+    if(c.classList.contains("aj-grande"))c.onclick=e=>{if(e.target.closest("button,a,input,select,summary,label"))return;const b=c.querySelector("[data-go-auj],[data-faite]");b&&b.click()}; // ergonome 09/12 : toute la grande carte se touche
     c.querySelectorAll("[data-rpe-auj]").forEach(b=>b.onclick=()=>marquer(it,+b.dataset.rpeAuj))});
 }
 /* ---------- Le boss de la quête du jour (25/11, idée validée par Théo) : il encaisse le coup quand la séance est validée
@@ -3282,10 +3321,11 @@ function bilanSemaine(){
   const m=(f,p_)=>f<p_?` class="aj-manque"`:"";
   const lignes=[`<span${m(rf,rp)}>Course ${rf}/${rp}</span>${aN?` · allure facile ${mmss(aN)}/km${aA?` (${aN<aA?"−":"+"}${Math.round(Math.abs(aN-aA))} s)`:""}`:""}`,`<span${m(sf,sp)}>Renfo ${sf}/${sp}</span>`,`<span${m(ef,ep)}>Anglais ${ef}/${ep}</span>${minEn?` · ${minEn} min`:""}`];
   const suite=[];for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
-  const mot=totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
+  const pauseS=semaineVacances(mon)||[0,1,2,3,4,5,6].filter(i=>enPauseLe(addDays(mon,i))).length>=4;
+  const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
   return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
     <p>${lignes.join("<br>")}</p>${mot?`<p class="aj-mot">${mot}</p>`:""}
-    ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">La semaine prochaine</p><div class="aj-suite">${suite.join("")}</div>`:""}
+    ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">${dw===0?"Cette semaine":"La semaine prochaine"}</p><div class="aj-suite">${suite.join("")}</div>`:""}
     ${dw===0?`<button class="lien" data-bilan-vu="${mon}">Compris, je ferme</button>`:""}</div>`;
 }
 /* ---------- Ma progression : un bloc par activité, un seul dessin, une phrase ---------- */
@@ -3298,7 +3338,7 @@ function renderProg(){
   const allure=faciles.length?mmss(faciles.reduce((a,b)=>a+b,0)/faciles.length):"";
   const strF=S.filter(x=>state.str.logs[x.key]).length, strP=S.filter(x=>x.date<=t).length;
   const E=EPICS.en, enF=epicDone("en"), mois=t.slice(0,7), enMois=state.en.sessions.filter(x=>x.date.slice(0,7)===mois), minMois=enMois.reduce((a,x)=>a+(Number(x.min)||0),0);
-  const tot=daysBetween(E.start,E.end), el=Math.min(tot,Math.max(0,daysBetween(E.start,t))), dansLesTemps=enF>=E.goal*el/tot-1;
+  const tot=Math.max(1,daysBetween(E.start,E.end)), el=Math.min(tot,Math.max(0,daysBetween(E.start,t))), dansLesTemps=enF>=E.goal*el/tot-1;
   const ph=(f,p_)=>f>=p_?"à l'heure ✓":`${p_-f} en retard`;
   p.innerHTML=`
   <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
@@ -3307,7 +3347,7 @@ function renderProg(){
     <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runPrevues-runFaites-duresRatees>0?` · ${runPrevues-runFaites-duresRatees} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")}`:"Aucune sortie prévue pour l'instant."}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
   <div class="card pg" style="--c:var(--str)"><span class="kicker">Renfo · la forge</span>
     <h2>${strF} séance${strF>1?"s":""} sur ${S.length}</h2>${segs(S.length,i=>state.str.logs[S[i].key]?1:0)}
-    <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:"Première séance le "+frDate(S[0]?.date||t)+"."}</p></div>
+    <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:finPhrase("Première séance le "+frDate(S[0]?.date||t))}</p></div>
   <div class="card pg" style="--c:var(--en)"><span class="kicker">Anglais · ${esc(E.name)}</span>
     <h2>${enF} séance${enF>1?"s":""} sur ${E.goal}</h2>${segs(15,i=>(enF-i*3)/3)}
     <p>${dansLesTemps?"Dans les temps ✓":"Un peu en retard : 3 séances par semaine suffisent pour rattraper"} · ce mois-ci : ${enMois.length} séance${enMois.length>1?"s":""}${minMois?`, ${minMois} min`:""}.</p></div>
@@ -3341,6 +3381,11 @@ $("#gear").onclick=()=>setTab(tab==="set"?lastTab:"set");
 function renderAll(){if(retourAuj&&!ses&&!pl){retourAuj=false;enchainer=null;if(tab!=="auj")setTab("auj")}renderAuj();renderProg();renderPlus();renderQuestEn();renderQuestRun();renderQuestStr();if(!ses)renderEn();renderRun();if(!pl)renderStr();if(!document.querySelector("#p-set :focus"))renderSet()} // réglages : pas redessinés pendant qu'on tape (sinon la saisie s'effaçait)
 renderAll();
 setTab("auj"); // on ouvre toujours sur « Aujourd'hui »
+/* Changement de jour sans recharger (ergonome 09/12) : l'app restée ouverte passe d'elle-même au nouveau jour */
+let jourVu=todayISO();
+const verifJour=()=>{if(todayISO()!==jourVu){jourVu=todayISO();ouvertCourse=null;menuOuvert=null;renderAll()}};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")verifJour()});
+setInterval(verifJour,60000);
 addEventListener("load",()=>{try{renderAuj()}catch(e){}}); // le boss du jour est dessiné par l'enlumineur (2e script)
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 </script>
