@@ -1788,14 +1788,16 @@
   .reg .aide { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
   .reg .ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .reg .ligne:first-of-type { border-top: 0; }
-  .pst { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: #e0952b; box-shadow: 0 0 0 2px rgba(0,0,0,.15); }
-  .pst.vert { background: #3fa45b; } .pst.rouge { background: #d64545; }
-  .reg-lien small .pst { margin: 0 2px 0 0; vertical-align: -1px; }
+  .pst { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; margin-top: 1px; background: #e0952b; color: #1a1208; font: 700 11px/1 system-ui, sans-serif; box-shadow: 0 0 0 2px rgba(0,0,0,.15); }
+  .pst.vert { background: #3fa45b; } .pst.rouge { background: #d64545; color: #fff; } .pst.gris { background: #7d7f86; color: #fff; }
+  .reg-lien small .pst { margin: 0 3px 0 0; vertical-align: -3px; }
   .sv-l { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+  .sv-q { display: block; color: var(--muted); font-size: 12px; }
   .sv-h { margin: 14px 0 8px; font-size: 13px; }
   .sv-dif { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  .sv-dif button { min-height: 44px; padding: 4px 2px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer; }
-  .sv-dif button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); font-weight: 700; }
+  .reg .sv-dif button { min-height: 44px; padding: 4px 2px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer; }
+  .sv-choix { margin-top: 8px; font-size: 13px; }
+  .reg .sv-dif button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); font-weight: 700; }
   .reg input[type=date], .reg select, .reg input[type=text] { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
     padding: 7px 8px; font: 13px var(--f-texte); min-width: 0; }
   .reg .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 6px; }
@@ -6086,7 +6088,7 @@ document.addEventListener('click', e => { // Réglages : savoir tout de suite si
 });
 document.addEventListener('click', e => { // Suivi de la Compagnie : difficulté des prochains boss (1er héros seulement)
   const b = e.target.closest('[data-dif]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
-  regler('reglerDifficulteBoss', Number(b.dataset.dif)).then(ok => { if (ok) toast('⚔ Prochains boss : ' + b.textContent.trim() + '.'); });
+  regler('reglerDifficulteBoss', Number(b.dataset.dif)); // la ligne « Choisi : … » sous les boutons confirme (ergonome : un toast cachait les crans)
 });
 onglet = 'quetes'; // le joueur (20/11) : à chaque ouverture, on arrive sur l'onglet Quêtes
 if (onglet === 'profil') onglet = 'heros';
@@ -9539,18 +9541,23 @@ function vueProfil(s) {
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
-  const SV = s.suivi, pst = c => `<span class="pst ${esc(c || 'orange')}" aria-hidden="true"></span>`;
-  const dCourte = d => d ? dateCourte(d).replace(/\.$/, '') : '';
+  const SV = s.suivi, SYM = { vert: '✓', orange: '!', rouge: '✕', gris: '·' };
+  const pst = c => `<span class="pst ${esc(c || 'orange')}" aria-hidden="true">${SYM[c] || '!'}</span>`;
+  const dCourte = d => d ? dateCourte(d).replace(/\.$/, '').replace(/^1 /, '1er ') : '';
+  const quoiFaire = c => c === 'rouge' ? '<small class="sv-q">→ Préviens Claude.</small>' : c === 'orange' ? '<small class="sv-q">→ Rien à faire pour l\'instant, à suivre.</small>' : '';
+  const ligneSv = (c, html) => `<div class="sv-l">${pst(c)}<span>${html}${quoiFaire(c)}</span></div>`;
+  const nuitLe = SV && SV.nuit.le ? `${ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit' : 'le ' + dCourte(SV.nuit.le.slice(0, 10))} à ${esc(SV.nuit.le.slice(11, 13).replace(/^0/, ''))} h ${esc(SV.nuit.le.slice(14, 16))}` : '';
   const regSuivi = !SV ? '' : regPlie('suivi', '🛡️', 'Suivi de la Compagnie', `${pst(SV.global)} ${SV.global === 'vert' ? 'Tout va bien' : SV.global === 'rouge' ? '<b>À regarder</b>' : 'À surveiller'} · boss, saisons, bugs, difficulté`, `<div class="reg"><h3>🛡️ Suivi de la Compagnie</h3>
       <div class="aide">Visible de toi seul. Aucun nom de boss à venir : seulement s'ils sont prêts.</div>
-      <div class="sv-l">${pst(SV.boss.pastille)}<span>Boss prêts pour <b>${SV.boss.semaines} semaine${SV.boss.semaines > 1 ? 's' : ''}</b>${SV.boss.jusqua ? ` (jusqu'au ${dCourte(SV.boss.jusqua)})` : ''} · ${SV.boss.mois} boss du mois</span></div>
-      ${(SV.saisons || []).map(x => `<div class="sv-l">${pst(x.pastille)}<span><b>${esc(x.nom)}</b> · ${x.debut ? (x.fin ? `du ${dCourte(x.debut)} au ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'} · ${esc(x.texte)}</span></div>`).join('')}
-      <div class="sv-l">${pst(SV.erreurs.pastille)}<span>${SV.erreurs.n ? `<b>${SV.erreurs.n} erreur${SV.erreurs.n > 1 ? 's' : ''}</b> ces 7 jours${SV.erreurs.derniere ? ` (dernière : ${esc(SV.erreurs.derniere.action || '?')}, ${dCourte(SV.erreurs.derniere.quand.slice(0, 10))})` : ''}` : 'Aucune erreur ces 7 jours'}</span></div>
-      <div class="sv-l">${pst(SV.nuit.pastille)}<span>Préparation de nuit : ${SV.nuit.le ? `${ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit' : dCourte(SV.nuit.le.slice(0, 10))} à ${esc(SV.nuit.le.slice(11, 16))}` : 'pas encore vue'}</span></div>
-      <div class="sv-l">${pst(SV.mail.pastille)}<span>Rapport des bugs par e-mail : ${SV.mail.actif ? 'activé (seulement s\'il y a du nouveau)' : 'aucune adresse (propriété EMAIL_RAPPEL)'}</span></div>
+      ${ligneSv(SV.boss.pastille, `Boss prêts${SV.boss.jusqua ? ` jusqu'au <b>${dCourte(SV.boss.jusqua)}</b>` : ''} : ${SV.boss.semaines} semaine${SV.boss.semaines > 1 ? 's' : ''} de boss de la semaine et ${SV.boss.mois} boss du mois`)}
+      ${(SV.saisons || []).map(x => ligneSv(x.pastille, `<b>${esc(x.nom)}</b> · ${x.debut ? (x.fin ? `du ${dCourte(x.debut)} au ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'} · ${esc(x.texte)}`)).join('')}
+      ${ligneSv(SV.erreurs.pastille, SV.erreurs.n ? `<b>${SV.erreurs.n} erreur${SV.erreurs.n > 1 ? 's' : ''}</b> ces 7 jours${SV.erreurs.derniere ? ` (la dernière le ${dCourte(SV.erreurs.derniere.quand.slice(0, 10))})` : ''}` : 'Aucune erreur ces 7 jours')}
+      ${ligneSv(SV.nuit.pastille, `Travail automatique de la nuit (boss, coffres) : ${nuitLe ? 'fait ' + nuitLe : 'pas encore fait'}`)}
+      ${ligneSv(SV.mail.pastille, `Rapport des bugs par e-mail : ${SV.mail.actif ? 'activé (seulement s\'il y a du nouveau)' : 'pas encore réglé : demande à Claude'}`)}
       <h4 class="sv-h">Difficulté des prochains boss</h4>
       <div class="sv-dif" role="group" aria-label="Difficulté des prochains boss">${(SV.crans || []).map(x => `<button class="${x.cran === SV.difficulte.cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === SV.difficulte.cran}">${esc(x.nom)}</button>`).join('')}</div>
-      <div class="aide">S'applique au <b>prochain</b> boss (semaine et mois), jamais au combat en cours. « Normal » : la force calculée seule chaque lundi sur vos quêtes. Un cran = 10 % de PV.</div>
+      <div class="sv-choix">Choisi : <b>${esc(SV.difficulte.nom)}</b>${SV.difficulte.cran ? ', dès le prochain boss' : ''}. Touche un autre cran pour changer.</div>
+      <div class="aide">Chaque cran change les PV du <b>prochain</b> boss de 10 % (semaine et mois), jamais le combat en cours. Ensuite, le boss continue de s'adapter seul à vos victoires. « Normal » : la force calculée chaque lundi sur vos quêtes.</div>
     </div>`);
   const sv = R.sauvegarde || {};
   const ilYaJ = sv.derniere ? ecartJours(sv.derniere, s.today) : null;

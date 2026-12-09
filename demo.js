@@ -86,10 +86,8 @@ window.demo = (() => {
     return { global: 'orange', boss: { pastille: 'vert', semaines: 29, mois: 6, jusqua: '2027-07-04' },
       saisons: [{ nom: 'Le Rodage', debut: '2026-11-02', fin: '2026-12-31', prete: true, enCours: true, pastille: 'vert', texte: 'en cours' },
         { nom: 'Saison 1', debut: '2027-01-01', fin: '2027-06-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
-        { nom: 'Intermède d\'été', debut: '2027-07-05', fin: '2027-08-01', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' },
-        { nom: 'Saison 2', debut: '2027-08-02', fin: '', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' },
-        { nom: 'Saison 3', debut: '', fin: '', prete: false, enCours: false, pastille: 'orange', texte: 'en préparation' }],
-      saisonsPastille: 'orange', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: 'getState' } },
+        { nom: 'Saison 2', debut: '', fin: '', prete: false, enCours: false, pastille: 'gris', texte: 'plus tard' }], // aperçu public : rien du calendrier à venir (gardien, 09/12)
+      saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' } },
       nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '' },
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: '' }, crans: CRANS_D, notes: [] };
   }
