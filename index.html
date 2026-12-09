@@ -1810,6 +1810,7 @@
   .mt-tuile.vert { --c: #3fa45b; } .mt-tuile.rouge { --c: #d64545; background: color-mix(in srgb, #d64545 11%, transparent); } .mt-tuile.gris { --c: #7d7f86; } .mt-tuile.orange { background: color-mix(in srgb, #ee7a2a 9%, transparent); }
   .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
+  .reg-lien small.mt-etat { display: flex; gap: 6px; align-items: flex-start; } .reg-lien small.mt-etat .pst { margin: 1px 0 0; vertical-align: 0; }
   .mt-sous { font-size: 12px; color: var(--muted); line-height: 1.35; }
   .mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit; white-space: nowrap; cursor: pointer; }
   .mt-carte { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
@@ -9590,7 +9591,7 @@ function vueProfil(s) {
   const pst = c => `<span class="pst ${esc(c || 'orange')}" aria-hidden="true">${SYM[c] || '!'}</span>`;
   const dCourte = d => d ? dateCourte(d).replace(/\.$/, '').replace(/^1 /, '1<sup>er</sup> ') : '';
   const etatMt = { vert: 'Tout tourne seul', orange: 'À surveiller', rouge: 'À regarder' };
-  const regSuivi = !SV ? '' : `<button class="reg reg-lien mt-entree" data-tab="profil" data-mode="maitre"><span>🛡️</span><div><b>Salle du maître</b><small>${pst(SV.global)} ${etatMt[SV.global] || 'À surveiller'} · boss, saisons, bugs, difficulté</small></div><i>›</i></button>`;
+  const regSuivi = !SV ? '' : `<button class="reg reg-lien mt-entree" data-tab="profil" data-mode="maitre"><span>🛡️</span><div><b>Salle du maître</b><small class="mt-etat">${pst(SV.global)}<span>${etatMt[SV.global] || 'À surveiller'} · boss, saisons, bugs, difficulté</span></small></div><i>›</i></button>`;
   const sv = R.sauvegarde || {};
   const ilYaJ = sv.derniere ? ecartJours(sv.derniere, s.today) : null;
   const svVieille = ilYaJ !== null && ilYaJ > 8;
