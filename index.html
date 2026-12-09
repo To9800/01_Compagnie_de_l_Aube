@@ -1811,7 +1811,7 @@
   .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
   .mt-sous { font-size: 12px; color: var(--muted); line-height: 1.35; }
-  .mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font: 600 13px/1.2 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
+  .mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit; white-space: nowrap; cursor: pointer; }
   .mt-carte { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
   .mt-carte h3 { margin: 0 0 10px; font-size: 16px; }
   .mt sup { font-size: .7em; vertical-align: .35em; line-height: 0; }
@@ -9618,7 +9618,7 @@ function vueProfil(s) {
       <div class="mt-tete ${g}">
         <div class="mt-sceau" aria-hidden="true"><i></i><b>${SYM[g]}</b></div>
         <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
-          <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).' : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
+          <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).') : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
       </div>
       <div class="mt-tuiles">
         ${tuile(SV.boss.pastille, 'Boss prêts', SV.boss.semaines, 'sem.', SV.boss.jusqua ? `jusqu'au ${dCourte(SV.boss.jusqua)} · ${SV.boss.mois} boss du mois` : `${SV.boss.mois} boss du mois`)}
