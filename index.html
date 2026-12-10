@@ -1242,6 +1242,7 @@
   .coup { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .coup:last-child { border-bottom: 0; }
   .coup .qui { font-weight: 700; width: 64px; flex: none; overflow: hidden; text-overflow: ellipsis; }
+  .coups-leg { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } /* légende des signes du Journal des coups (10/12) */
   .coup .quoi { flex: 1; min-width: 0; } .coup .quoi small { display: block; color: var(--muted); font-size: 11.5px; }
   .coup .val { font-weight: 800; color: #ff8b7a; font-variant-numeric: tabular-nums; }
   .coup.riposte .val { color: #8fd6a0; } .coup.riposte .quoi { color: var(--muted); }
@@ -8653,6 +8654,14 @@ function calendrierHTML(s) {
     <div class="cal-l"><i class="f1"></i>1 <i class="f2"></i>2 <i class="f3"></i>3 <i class="f4"></i>4+ quêtes · <i class="ra"></i>raté · <i class="va"></i>vacances</div></div>`;
 }
 
+/** Légende du Journal des coups (Théo, 10/12 : « pourquoi il y a des murs à côté de nos quêtes ? ») : seulement les signes présents cette semaine */
+function legendeCoups(coups, B) {
+  const R = (B && B.regles) || {}, x = v => String(v).replace('.', ','), L = [];
+  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''} : frappe plus fort`);
+  if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ×${x(R.resiste || 0.8)}`);
+  if (coups.some(c => c.armure && c.type !== 'riposte')) L.push('🛡 armure du lundi-mardi : coup réduit');
+  return L.length ? `<p class="coups-leg">${L.join('<br>')}</p>` : '';
+}
 function vueCombat(s) {
   const B = s.boss || {};
   const coups = (B.semaine && B.semaine.coups) || [];
@@ -8672,7 +8681,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2><span>cette semaine</span></div>
-    <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}
+    <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B)}` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
 }
 /* ===== Échos du Rodage (Théo, 24/11 ; branchés le 25/11, premier Écho en février 2027) =====
@@ -9345,7 +9354,7 @@ function render() {
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
   // l'engrenage des Réglages aussi en haut de Héros (ergonome, 09/12 : il n'était qu'en haut de Quêtes et tout en bas de Personnage)
-  const vueHeros = `<div class="heros-tete"><button class="engrenage heros-eng" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}<span>Réglages</span></button></div>${sousH}` + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
+  const vueHeros = `${sousH}` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
     ${parcoursHTML(s)}
     </div>`
     : sousHeros === 'exploits' ? `
@@ -9912,9 +9921,9 @@ function vueProfil(s) {
   // Mode de jeu (Détendu / Normal / Héroïque) supprimé (Théo, 01/12/2026, 23 h) : tout le monde joue pareil ; la difficulté se règle quête par quête (Grimoire)
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
+  // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas » ; l'iPhone ne vibre pas depuis une page web) : le choix déjà enregistré est gardé tel quel
   const regConf = `<div class="reg"><h3>✨ Confort</h3>
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
-      <div class="ligne sw-duo">${swLigne('cfVib', cf.vibrations, 'Vibrations', '', 'span')}<button class="btn mini vib-test" data-test-vib="1">📳 Tester</button></div>
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -10025,12 +10034,12 @@ function vueProfil(s) {
     return `
     <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
     <div class="section"><h2>Réglages</h2></div>
+    <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis journal, livret, thème ; confort et compte en bas -->
     ${maitre ? `<div class="reg-seul">${maitre}</div>` : ''}
+    ${sec('📖', 'Au quotidien')}<button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>${regTheme}
     ${sec('🏖️', 'Mes absences')}${regVac}${regVoyage}${regDec}${regPause}
     ${sec('🔔', 'Rappels')}${regRap}
-    ${sec('🎨', 'Apparence et confort')}${regTheme}${regConf}
-    ${sec('📜', 'Aide')}<button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button><button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button>
-    <div class="reg-seul">${regCompte}</div>
+    ${sec('✨', 'Confort et compte')}${regConf}<div class="reg-seul">${regCompte}</div>
     <div style="height:16px"></div>`;
   }
   return `
@@ -10902,8 +10911,8 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
-  if (id === 'cfCalme' || id === 'cfVib') { // mode calme allumé = aucune animation
-    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: document.getElementById('cfVib').checked });
+  if (id === 'cfCalme') { // mode calme allumé = aucune animation
+    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: confort().vibrations });
   }
 });
 
