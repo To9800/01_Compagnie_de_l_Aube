@@ -6146,7 +6146,7 @@ function ouvrirUnCoffre() {
     if (!A2.coffres.some(x => x.source === c.source)) A2.coffres.unshift(c);
     if (o.item) A2.possede = A2.possede.filter(id => id !== o.item); else A2.eclats = Math.max(0, A2.eclats - (o.eclats || 0));
     state = n; if (!document.getElementById('coffreOv').classList.contains('on')) render();
-    toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Coffre non ouvert : le registre est en panne, ton coffre t\'attend' : '📴 Coffre non ouvert : il t\'attend, réessaie avec du réseau') : 'Coffre non ouvert : ' + (e.message || String(e)), 'info');
+    toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : coffre non ouvert, il t\'attend' : '📴 Coffre non ouvert : il t\'attend, réessaie avec du réseau') : 'Coffre non ouvert : ' + (e.message || String(e)), 'info');
   });
   coffreRevele = (direct) => {
     coffreRevele = null;
@@ -6376,8 +6376,8 @@ const delaiAppel = fn => LENTS.has(fn) ? 90000 : 45000;
 /* Panne du registre (10/12/2026) : Google renvoie sa page d'erreur au lieu de répondre (moteur planté).
    Ce n'est pas le réseau du héros : on le dit, et les saisies restent gardées sur le téléphone comme hors connexion. */
 let registrePanne = false;
-const RE_PLANTAGE = /(Reference|Syntax|Type|Range|Internal)Error\b[\s\S]{0,300}?\(line \d+, file[^)]{0,60}\)?/;
-const libHL = () => registrePanne ? '⚠️ Le registre de la Compagnie est en panne (ce n\'est pas ton réseau)' : '📴 Hors connexion';
+const RE_PLANTAGE = /(?:\w+Error|Exception)\b[\s\S]{0,300}?\(line \d+, file[^)]{0,60}\)?/;
+const libHL = () => registrePanne ? '⚠️ Registre en panne' : '📴 Hors connexion'; // version courte : le bandeau dit le reste
 const suiteHL = () => registrePanne ? 'dès qu\'il sera réparé' : 'au retour du réseau';
 async function appelDistant(fn, args) {
   if (!cleHeros && fn !== 'verifierCle') { if (!cleRefusee) { cleRefusee = true; setTimeout(() => ecranCle(), 0); } throw new Error('Clé de héros manquante'); }
@@ -6391,6 +6391,7 @@ async function appelDistant(fn, args) {
         r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, cle: cleHeros, av: NUMERO_APP }), signal: ctrl ? ctrl.signal : undefined });
         brut = await r.text();
       } catch (e) {
+        registrePanne = false; // aucune réponse du tout : là, c'est bien le réseau (avocat 10/12)
         if (e && e.name === 'AbortError') { const x = new Error('Pas de connexion au registre de la Compagnie (aucune réponse après ' + Math.round(delaiAppel(fn) / 1000) + ' s)'); x.delai = true; throw x; }
         throw e;
       } finally { if (minuteur) clearTimeout(minuteur); }
@@ -6501,6 +6502,9 @@ function envoyerAttente(silencieux) {
 window.addEventListener('online', () => { if (state) render(); envoyerAttente(); });
 window.addEventListener('offline', () => { if (state) render(); });
 setInterval(() => { if (lireAttente().length && navigator.onLine !== false) envoyerAttente(true); }, 30000);
+// Registre en panne sans saisie en attente : on reprend des nouvelles toutes les minutes pour effacer le bandeau dès la réparation
+setInterval(() => { if (registrePanne && state && !lireAttente().length && !document.hidden && navigator.onLine !== false && typeof envoisEnCours !== 'undefined' && envoisEnCours === 0)
+  api('getState').then(st => { if (st && envoisEnCours === 0) { state = avecAttente(st); render(); } }).catch(() => {}); }, 60000);
 /** Fiche gardée d'un jour précédent, ouverte sans réseau : on la remet au jour d'aujourd'hui (estimation). */
 function passerAuJour(s) {
   const t = isoLocal();
@@ -6521,8 +6525,8 @@ function bandeauHorsLigne(s) {
   const n = lireAttente().length, off = navigator.onLine === false;
   if (!n && !off && !registrePanne && !s.estime) return '';
   if (!n && !off && !registrePanne && s.estime) return `<div class="horsligne nouveau-jour">☀ <b>Nouveau jour</b> · tu peux déjà valider tes quêtes, les chiffres exacts arrivent dans quelques secondes.</div>`;
-  return `<div class="horsligne">${off ? '📴 <b>Hors connexion</b>' : registrePanne ? '⚠️ <b>Le registre de la Compagnie est en panne</b> (ce n\'est pas ton réseau, on s\'en occupe)' : '📶 <b>En ligne</b>'}${n ? ` · ⏳ ${n} saisie${n > 1 ? 's' : ''} en attente d'envoi` : ' · tes saisies seront gardées sur le téléphone'}${s.estime ? `<br><span>Fiche estimée depuis ta dernière connexion : les chiffres exacts arrivent ${registrePanne ? 'dès que le registre sera réparé' : 'avec le réseau'}.</span>` : ''}
-    ${n && !off ? '<button class="btn mini or" data-envoyer="1">Envoyer maintenant</button>' : ''}</div>`;
+  return `<div class="horsligne">${off ? '📴 <b>Hors connexion</b>' : registrePanne ? '⚠️ <b>Le registre de la Compagnie est en panne</b> (ce n\'est pas ton réseau)' : '📶 <b>En ligne</b>'}${n ? ` · ⏳ ${n} saisie${n > 1 ? 's' : ''} en attente d'envoi` : ' · tes saisies seront gardées sur le téléphone'}${s.estime ? `<br><span>Fiche estimée depuis ta dernière connexion : les chiffres exacts arrivent ${registrePanne ? 'dès que le registre sera réparé' : 'avec le réseau'}.</span>` : ''}
+    ${n && !off && !registrePanne ? '<button class="btn mini or" data-envoyer="1">Envoyer maintenant</button>' : ''}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-envoyer]')) envoyerAttente(); });
 
@@ -10178,7 +10182,7 @@ async function regler(fn, ...args) {
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
     const refus = /^(OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer|Express)/.test(m);
-    toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Le registre de la Compagnie est en panne : ce réglage attendra qu\'il soit réparé' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
+    toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : ce réglage n\'est pas passé, réessaie plus tard' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
   }
@@ -10983,7 +10987,7 @@ document.addEventListener('visibilitychange', () => {
   if (!state || !premierEtatRecu || !(enLigne || distant)) return;
   const nouveauJour = state.today && state.today < isoLocal();
   if (nouveauJour) { state = passerAuJour(state); render(); }
-  if ((nouveauJour || Date.now() - cacheLe > 10 * 60000) && envoisEnCours === 0 && navigator.onLine !== false) {
+  if ((nouveauJour || registrePanne || Date.now() - cacheLe > 10 * 60000) && envoisEnCours === 0 && navigator.onLine !== false) {
     apiFond('getState').then(st => { if (envoisEnCours === 0 && st) { state = avecAttente(st); render(); celebrer(st.nouveauxBonus); } }).catch(() => {});
     if (onglet === 'profil' && modeProfil === 'journal') chargerJournal(true);
   }
