@@ -1900,7 +1900,7 @@
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
   .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
   .mt-jauge button:has(.mt-cran-j) { grid-template-rows: auto 1fr auto; } .mt-jauge .mt-cran-j { align-self: end; }
-  .mt-jauge .mt-cran-j { font-size: 11px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; } .mt-jauge .mt-cran-j.enfui { color: var(--muted); }
+  .mt-jauge .mt-cran-j { font-size: 11px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; } .mt-jauge .mt-cran-j.enfui { color: var(--pv, #e86f4e); } .mt-jauge button.on .mt-cran-j { color: var(--gold); }
   .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); -webkit-text-stroke: .35px currentColor; } /* faux gras : même largeur, la rangée ne saute plus (DA, 10/12) */
   .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
   .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
@@ -1973,7 +1973,7 @@
   .eq-zones span { border-top: 2px solid var(--z); padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
   .eq-verdict { margin: 0 0 6px; font-size: 14px; line-height: 1.4; } .eq-verdict b { color: var(--gold); }
   .mt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
-  .mt-mailtest { white-space: normal; }
+  .mt-mailtest { white-space: normal; min-height: 44px; margin-inline: -6px; width: calc(100% + 12px); --c: var(--line); }
   .mt-suite { margin-top: 10px; }
   .mt-carte > .mt-barre { display: block; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 10px; } .mt-carte > .mt-barre i { display: block; height: 100%; width: var(--p); background: var(--gold); border-radius: inherit; }
   .mt-ligne .mt-copier { width: auto; margin-top: 0; min-height: 44px; padding: 8px 14px; }
@@ -10061,7 +10061,7 @@ function vueProfil(s) {
     const menageHTML = !TB ? '' : `<div class="mt-carte"><h3>Ménage du tableau</h3>
       <p class="mt-effet">Tableau rempli à <b>${pctT10 < 1 ? 'moins de 1' : Math.round(pctT10)}&nbsp;%</b> de la limite de Google</p>
       <i class="mt-barre" style="--p:${pctT10}%"><i></i></i>
-      <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans « Erreurs de l'app »${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans « Archives des erreurs »` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet « Archives des erreurs » : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
+      <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans «&nbsp;Erreurs de l'app&nbsp;»${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans «&nbsp;Archives des erreurs&nbsp;»` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet «&nbsp;Archives des erreurs&nbsp;» : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
       <button class="btn plein" data-pr="ranger">🗄️ Ranger les erreurs traitées</button></div>`;
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
@@ -10085,7 +10085,7 @@ function vueProfil(s) {
         <h3>Régler la force des prochains boss</h3>
         <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map(x => { const e = jourCran(x.cran);
           return `<button class="${x.cran === cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"${e ? ` aria-label="${esc(x.nom)} : ce boss-ci ${e.enfui ? 's\'enfuirait' : e.deja ? 'serait déjà vaincu' : 'tomberait ' + e.long}"` : ''}><i></i><span>${esc(x.nom)}</span>${e ? `<small class="mt-cran-j${e.enfui ? ' enfui' : ''}" aria-hidden="true">${e.court}</small>` : ''}</button>`; }).join('')}</div>
-        ${PC ? '<p class="mt-aide">Sous chaque cran : le jour où le boss de cette semaine serait tombé avec ce cran (prévision au même rythme ; le cran ne change que les prochains boss).</p>' : ''}
+        ${PC ? '<p class="mt-aide">Sous chaque cran : le jour où le boss de cette semaine serait tombé avec lui. Le cran ne change que les prochains boss.</p>' : ''}
         <p class="mt-choix"><b>${esc(SV.difficulte.nom)}</b>${cran ? ` : ${cran > 0 ? '+' : '−'}${((SV.crans || []).find(x => x.cran === cran) || {}).pct ?? Math.abs(cran) * 4}&nbsp;% de PV dès le prochain boss` : ' : la force calculée seule chaque lundi sur vos quêtes'}.</p>
         <p class="mt-effet">${effet}</p>
         <p class="mt-aide">${depuis}Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
@@ -10956,12 +10956,14 @@ function actionProfil(b) {
   if (a === 'exporter') { exporterDonnees(); return; }
   if (a === 'ranger') { // Ménage du tableau (Théo, 10/12) : erreurs traitées → « Archives des erreurs »
     b.disabled = true; b.textContent = '🗄️ Rangement…';
-    regler('nettoyerTableau').then(ok => { if (!ok) return; const n = ((state && state.nettoyage) || {}).rangees || 0; toast(n ? `🗄️ ${n} erreur${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} dans « Archives des erreurs »` : '🗄️ Rien à ranger : le tableau est déjà propre'); });
+    regler('nettoyerTableau').then(ok => { if (!ok) return; const n = ((state && state.nettoyage) || {}).rangees || 0; toast(n ? `🗄️ ${n} ligne${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} dans «&nbsp;Archives des erreurs&nbsp;»`.replace(/&nbsp;/g, '\u00a0') : '🗄️ Rien à ranger : le tableau est déjà propre', 'ok'); })
+      .finally(() => { dernierHtml = ''; render(); }); // le bouton reprend son texte même si l'état n'a pas changé (ergonome, 10/12)
     return;
   }
   if (a === 'mailtest') { // Théo, 10/12 : « savoir si le rapport par mail fonctionne »
     b.disabled = true; b.textContent = '✉️ Envoi…';
-    regler('mailTestSuivi').then(ok => { if (ok) toast(`✉️ Mail de test envoyé à ${((state && state.mailTest) || {}).a || 'ton adresse'} : regarde ta boîte (et les indésirables)`); });
+    regler('mailTestSuivi').then(ok => { if (ok) toast(`✉️ Mail de test envoyé à ${((state && state.mailTest) || {}).a || 'ton adresse'} : regarde ta boîte (et les indésirables)`, 'ok'); })
+      .finally(() => { dernierHtml = ''; render(); });
     return;
   }
   if (a === 'sauver') {

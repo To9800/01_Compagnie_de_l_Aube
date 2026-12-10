@@ -98,7 +98,7 @@ window.demo = (() => {
         .map(([type, nom, k, issue, jour, dif, visuel, force]) => ({ type, nom, visuel, debut: ilYa(-k), fin: ilYa(-k - (type === 'mois' ? 29 : 6)), issue, victoire: issue === 'vaincu' ? ilYa(-k - 4) : '', jour,
           pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force, difficulte: dif })),
       formeEnCours: { force: 0.92, taux: 0.81 },
-      tableau: { cellules: 412000, limite: 1e7, pct: 4.1, journal: 2100, erreurs: 38, archivees: tableauRange }, // moteur 6.70 : ménage du tableau
+      tableau: { cellules: 412000, limite: 1e7, pct: 4.1, journal: 2100, erreurs: 38 - tableauRange, archivees: tableauRange }, // moteur 6.70 : ménage du tableau
       roulementFin: { nom: 'Saison 22', fin: '2038-01-17', n: 19 } }; // aperçu : force du boss en cours calée sur la forme (moteur : fixe.forme, à partir du 14/12)
   }
   function etat() {
