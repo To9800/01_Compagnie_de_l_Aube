@@ -323,6 +323,7 @@ window.demo = (() => {
     props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false }, niveau: { de: 12, deNom: 'Normal', vers: 10, versNom: 'Normal' } },
       { quete: 'La Course des Éclaireurs', sous: '', sens: 'niveau', niveau: { de: 18, deNom: 'Dur', vers: 14, versNom: 'Exigeant' } }], vu: null, noms: {},
     // niveau de chaque quête (Théo, 01/12, 23 h : barème sur 25) ; la Langue Ancienne a un DD non standard (« Normal · 12/25 »)
+    ddA: { 'Taverne de la Compagnie': 6, 'Déchiffrer un grimoire': 8, 'L\'Alchimie des fourneaux': 5, 'Pèlerinage aux Anciens': 15 },
     dd: { 'La Course des Éclaireurs': 18, 'Maîtrise de la Langue Ancienne': 12, 'Le Couvre-feu du Mage': 6, 'Forger l\'armure': 14 },
     histo: [{ id: 'pdemo0', le: plus(-3), quete: 'Forger l\'armure', champ: 'pause', avant: '', apres: '', effet: plus(-3), statut: 'appliqué', origine: 'app', applique: plus(-3) }] };
   // Rangs des quêtes (Théo, 01/12/2026 ; moteur 6.44) : une quête Aguerri, une Chevronné, une Novice, la quête commune sans rang
@@ -353,7 +354,13 @@ window.demo = (() => {
       if (r && r.habitudes && r.heros && r.classe && !r.mesQuetes) {
         r.habitudes.forEach(h => { const P = MQ.pauses[h.nom]; if (P && P.debut <= auj) { h.enPause = true; h.aFaire = false; } if (MQ.noms[h.nom]) h.sous = MQ.noms[h.nom]; h.galon = galon(h.nom);
           const c = MQ.cibles[h.nom]; if (c && c[0]) { h.cible = c[0]; h.unite = c[1]; } });
-        r.mesQuetes = mesQuetes(r); }
+        r.mesQuetes = mesQuetes(r);
+        // annexes et épiques modifiables (10/12) : copiées une fois de l'aperçu, puis modifiées ici
+        if (!MQ.ed) MQ.ed = { annexes: (r.annexes || []).filter(a => !a.entrainement).map(a => ({ nom: a.nom, sous: a.sous || '', categorie: a.categorie || 'Perso', carac: a.carac, carac2: a.carac2 || '', dd: MQ.ddA[a.nom] || 10,
+            repetable: a.repetable !== false, frequence: a.repetable === false ? 'Non' : 'Oui', echeance: a.echeance || '', fois: a.fois || 0, statut: 'Disponible', modifiable: true, commune: false, speciale: false })),
+          epiques: (r.objectifs || []).map(o => ({ nom: o.nom, sous: o.sous || '', categorie: o.categorie || 'Perso', habitude: o.habitude, debut: o.debut, echeance: o.echeance, visees: o.visees, recompense: o.recompense, faites: o.faites, statut: 'Dans les temps', modifiable: true })) };
+        r.mesQuetes.edition = { annexes: MQ.ed.annexes.map(a => Object.assign({}, a)), epiques: MQ.ed.epiques.map(e => Object.assign({}, e)),
+          liables: r.habitudes.map(h => h.nom).concat(MQ.ed.annexes.map(a => a.nom)), epiqueBornes: { dureeMin: 28, dureeMax: 366, seancesMin: 2, enCoursMax: 6, gelFin: 30 } }; }
       return r; }; });
   demo.planifierQuete = chg => {
     chg = chg || {}; const c = chg.champs || {}, L = [l1, l2], e = L[Number(chg.effet) || 0];
@@ -372,6 +379,27 @@ window.demo = (() => {
     else throw new Error('Choisis ajouter, modifier, pause ou reprendre.');
     return demo.getState();
   };
+  const ecartJ = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  const xpEp = (deb, ech, n, dd, pl) => { const m = Math.min(12, Math.max(1, ecartJ(deb, ech) / 30.44)), d = Math.min(22, Math.max(6, dd || 10));
+    let x = Math.min(3000, Math.max(250, Math.round(250 * m * ((d + 15) / 30) * (0.5 + 0.5 * Math.min(1, n / m)) / 50) * 50)); if (pl) x = Math.min(x, Math.round(pl.xp * Math.min(1, n / pl.visees) / 50) * 50); return x; };
+  demo.modifierAnnexe = chg => { demo.getState(); const c = chg.champs || {}, A = MQ.ed.annexes;
+    if (chg.action === 'ajouter') { if (!c.nom) throw new Error('Donne un nom à ta quête'); if (A.some(a => a.nom.toLowerCase() === c.nom.toLowerCase())) throw new Error('Une quête porte déjà ce nom');
+      A.push({ nom: c.nom, sous: '', categorie: c.categorie || 'Perso', carac: c.carac, carac2: c.carac2 || '', dd: c.dd || 10, repetable: c.repetable !== false, frequence: c.repetable === false ? 'Non' : 'Oui', echeance: c.echeance || '', fois: 0, statut: 'Disponible', modifiable: true, commune: false, speciale: false });
+    } else { const a = A.find(x => x.nom === chg.quete); if (!a) throw new Error('Quête introuvable');
+      if (chg.action === 'retirer') { if (MQ.ed.epiques.some(e => e.habitude === a.nom)) throw new Error('Elle compte pour une quête épique : change ou abandonne d\'abord l\'épique'); MQ.ed.annexes = A.filter(x => x !== a); }
+      else { Object.assign(a, c); if ('repetable' in c) a.frequence = c.repetable ? 'Oui' : 'Non'; } }
+    return demo.getState(); };
+  demo.modifierEpique = chg => { demo.getState(); const c = chg.champs || {}, P = MQ.ed.epiques;
+    const ddL = n => { const x = MQ.ed.annexes.find(y => y.nom === n); return MQ.dd[n] || (x && x.dd) || 10; };
+    if (chg.action === 'ajouter') { if (!c.nom) throw new Error('Donne un nom à ta quête épique'); if (c.debut < auj) throw new Error('Une nouvelle quête épique commence aujourd\'hui ou plus tard');
+      const j = ecartJ(c.debut, c.echeance); if (j < 28 || j > 366) throw new Error('Une quête épique dure de 28 jours à un an');
+      P.push({ nom: c.nom, sous: '', categorie: 'Perso', habitude: c.habitude, debut: c.debut, echeance: c.echeance, visees: c.visees, recompense: xpEp(c.debut, c.echeance, c.visees, ddL(c.habitude)), faites: 0, statut: c.debut > auj ? 'À venir' : 'Dans les temps', modifiable: true });
+    } else { const e = P.find(x => x.nom === chg.quete); if (!e) throw new Error('Quête épique introuvable');
+      if (chg.action === 'abandonner') MQ.ed.epiques = P.filter(x => x !== e);
+      else { if (c.visees <= e.faites) throw new Error('Tu as déjà ' + e.faites + ' séances : vise au moins ' + (e.faites + 1));
+        const pl = { xp: e.recompense, visees: e.visees }; Object.assign(e, c); const j = ecartJ(e.debut, e.echeance); if (j < 28 || j > 366) throw new Error('Une quête épique dure de 28 jours à un an');
+        e.recompense = xpEp(e.debut, e.echeance, e.visees, ddL(e.habitude), pl); } }
+    return demo.getState(); };
   demo.annulerChangement = i => { const n = MQ.prevus.length + MQ.ajouts.length; MQ.prevus = MQ.prevus.filter(p => p.id !== i); MQ.ajouts = MQ.ajouts.filter(a => a.id !== i);
     if (n === MQ.prevus.length + MQ.ajouts.length) throw new Error('Changement introuvable.'); MQ.histo.forEach(h => { if (h.id === i) h.statut = 'annulé'; }); return demo.getState(); };
   demo.repondreProposition = (q, oui) => { const p = MQ.props.find(x => x.quete === q); if (!p) throw new Error('Aucune proposition pour cette quête.');

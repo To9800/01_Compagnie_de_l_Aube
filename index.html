@@ -3010,6 +3010,8 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-liste { display: grid; gap: 8px; margin-bottom: 10px; }
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause .ge-b { opacity: .8; }
 .ge-l { display: flex; align-items: stretch; } .ge-l .ge-b { flex: 1; min-width: 0; }
+.ge-jauge { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+#sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: #d64545; color: #d64545; font-weight: 700; }
 .ge-p { flex: none; align-self: center; min-height: 44px; min-width: 44px; margin-right: 10px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; }
 .ge-p.rep { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); color: var(--gold); }
 .ge-aide-pause { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--gold) 50%, var(--line)); font-size: 13px; line-height: 1.45; } .ge-aide-pause b { color: var(--gold); }
@@ -6595,7 +6597,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+  planifierQuete: 1, modifierAnnexe: 1, modifierEpique: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -8231,8 +8233,149 @@ function vueEditeurQuetes(s) {
     ${pause.length ? `<div class="section"><h2>En pause</h2><span>pas de raté, série gelée</span></div><div class="ge-liste">${pause.map(q => ligneQuete(s, q)).join('')}</div>` : ''}
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
+    ${blocAnnexesEpiques(s)}
     ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small></li>`).join('')}</ul></details>` : ''}
   </div>`;
+}
+
+/* ----- Annexes et quêtes épiques modifiables (Théo, 10/12/2026 : « personne ne va aller sur le Google Sheet ») ----- */
+/** Prime d'une quête épique : même barème que le moteur (xpEpique_, maître du jeu 10/12) ; plafond = la prime ne peut que baisser. */
+function xpEpiqueQ(debut, echeance, visees, dd, plafond) {
+  const jours = debut && echeance ? Math.round((versDate(echeance) - versDate(debut)) / 864e5) : 0;
+  const mois = Math.min(12, Math.max(1, jours / 30.44)), n = Math.max(1, Math.floor(Number(visees) || 0)), d = Math.min(22, Math.max(6, Number(dd) || 10));
+  let xp = Math.min(3000, Math.max(250, Math.round(250 * mois * ((d + 15) / 30) * (0.5 + 0.5 * Math.min(1, n / mois)) / 50) * 50));
+  if (plafond && plafond.xp > 0 && plafond.visees > 0) xp = Math.min(xp, Math.round(plafond.xp * Math.min(1, n / plafond.visees) / 50) * 50);
+  return xp;
+}
+const ddLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return q ? ddQ(q) : a ? Number(a.dd) || 10 : 10; };
+const nomLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return (q && q.sous) || (a && a.sous) || nom; };
+function blocAnnexesEpiques(s) {
+  const E = (s.mesQuetes || {}).edition; if (!E) return '';
+  const an = E.annexes || [], ep = E.epiques || [];
+  const ligneA = a => `<div class="ge-q"><div class="ge-l"><button class="ge-b" data-ed-an="${esc(a.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[a.carac] || '📜'}</span>
+    <span class="ge-t"><b>${esc(a.sous || a.nom)}</b><small>${esc([ddTxt(Number(a.dd) || 10), a.frequence === 'Oui' ? 'répétable' : a.frequence === 'Non' ? 'une seule fois' : a.frequence === 'Mensuel' ? 'une fois par mois' : a.frequence === 'Fin de mois' ? 'bilan du mois' : '', a.echeance ? 'avant le ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small>
+    ${a.commune ? '<small class="ge-commune">Quête commune : elle se règle à deux, dans le Sheet</small>' : a.speciale ? '<small class="ge-commune">Quête spéciale : elle se règle dans le Sheet</small>' : ''}</span></button></div></div>`;
+  const ligneE = e => { const pct = e.visees > 0 ? Math.min(100, Math.round(100 * e.faites / e.visees)) : 0;
+    return `<div class="ge-q"><div class="ge-l"><button class="ge-b" data-ed-ep="${esc(e.nom)}"><span class="ge-ic" aria-hidden="true">🏔</span>
+    <span class="ge-t"><b>${esc(e.sous || e.nom)}</b><small>${esc([`${e.faites}/${e.visees} séances`, e.statut === 'À venir' && e.debut ? 'commence le ' + dateCourte(e.debut) : e.echeance ? 'fin le ' + dateCourte(e.echeance) : '', `${xpFr(e.recompense)} XP à la clé`].filter(Boolean).join(' · '))}</small>
+    <span class="ge-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>${e.statut && e.statut !== 'À venir' ? `<small class="ge-rang">${esc(e.statut)}</small>` : ''}</span></button></div></div>`; };
+  const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
+  return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
+    <div class="ge-liste">${an.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
+    <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>
+    <div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
+    <div class="ge-liste">${ep.map(ligneE).join('') || '<div class="empty">Aucune quête épique pour l\'instant.</div>'}</div>
+    <button class="btn contour plein" data-ed-ep="" ${nbE >= maxE ? 'disabled' : ''}>+ Nouvelle quête épique</button>
+    ${nbE >= maxE ? `<p class="muted ge-note">${maxE} quêtes épiques en cours : termines-en ou abandonnes-en une avant d'en lancer une nouvelle.</p>` : ''}`;
+}
+let edForm = null; // { type: 'an' | 'ep', nom | null, confirmer: bool }
+function ouvrirFormAnnexe(nom) {
+  const s = state, E = (s.mesQuetes || {}).edition; if (!E) return;
+  const a = nom ? (E.annexes || []).find(x => x.nom === nom) : null; if (nom && !a) return;
+  edForm = { type: 'an', nom: nom || null };
+  const el = document.getElementById('sheetPal'), opt = (v, cur, lib) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lib)}</option>`;
+  const x = a || { sous: '', categorie: 'Perso', carac: '', carac2: '', dd: 10, repetable: true, echeance: '' }, dd0 = Number(x.dd) || 10;
+  let corps;
+  if (a && !a.modifiable) corps = `<h3>${ICONES[a.carac] || '📜'} ${esc(a.sous || a.nom)}</h3>
+      <p class="mq-aide">${a.commune ? 'Quête commune avec ton compagnon d\'armes : elle se règle à deux, dans le Sheet.' : 'Quête spéciale (bilan du mois, palier ou date d\'ouverture) : elle se règle dans le Sheet.'}</p>
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  else corps = `<h3>${a ? (ICONES[a.carac] || '📜') + ' ' + esc(a.sous || a.nom) : '+ Nouvelle quête annexe'}</h3>
+      <p class="mq-aide">Une annexe se fait quand tu veux, en plus de tes quêtes du jour : elle rapporte de l'XP et frappe le boss.${a ? '' : ' Elle est disponible tout de suite.'}</p>
+      <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>
+      <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="anCarac">${a ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
+        <label class="mq-l">2ᵉ caractéristique (facultatif)<select id="anCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
+      <div class="mq-l mq-niv">Niveau
+        <div class="mq-nivs" role="group" aria-label="Niveau de la quête">${NIVEAUX_Q.map(([n, d]) => `<button type="button" class="mq-n ${niveauQ(dd0) === n ? 'on' : ''}" data-an-niv="${d}" aria-pressed="${niveauQ(dd0) === n}">${n}</button>`).join('')}</div>
+        <div class="mq-fin"><button type="button" class="mq-pm" data-an-dd="-1" aria-label="Un cran plus facile">−</button><b id="anDdTxt">${ddTxt(dd0)}</b><button type="button" class="mq-pm" data-an-dd="1" aria-label="Un cran plus dur">+</button></div>
+        <input type="hidden" id="anDd" value="${dd0}"><small class="mq-sous" id="anXp"></small></div>
+      <div class="mq-2"><label class="mq-l">Combien de fois ?<select id="anRep">${opt('1', x.repetable ? '1' : '0', 'Autant que je veux')}${opt('0', x.repetable ? '1' : '0', 'Une seule fois')}</select></label>
+        <label class="mq-l">Catégorie<select id="anCat">${opt('Perso', x.categorie, 'Perso')}${opt('Pro', x.categorie, 'Pro')}</select></label></div>
+      <label class="mq-l">À faire avant le (facultatif)<input type="date" id="anEch" value="${esc(x.echeance || '')}" min="${esc(s.today)}"></label>
+      <button class="btn or mq-ok" data-an-ok="1">${a ? 'Enregistrer' : 'Ajouter l\'annexe'}</button>
+      ${a ? '<button class="btn mq-ok ed-suppr" data-an-retirer="1">Retirer cette annexe</button>' : ''}
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  el.innerHTML = corps; el.scrollTop = 0; el.classList.add('mq'); el.dataset.q = nom || '';
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+  majFormAnnexe();
+}
+function majFormAnnexe() {
+  const d = Number((document.getElementById('anDd') || {}).value) || 10, t = document.getElementById('anDdTxt'), x = document.getElementById('anXp');
+  if (t) t.textContent = ddTxt(d);
+  document.querySelectorAll('#sheetPal [data-an-niv]').forEach(b => { const on = niveauQ(d) === niveauQ(Number(b.dataset.anNiv)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const c = (document.getElementById('anCarac') || {}).value || '';
+  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 15 * (c && favQ(state, c) ? 1.1 : 1))} XP</b>${c && favQ(state, c) ? ' (favorite ★)' : ''}, et autant de coups sur le boss.`;
+}
+function validerFormAnnexe(retirer) {
+  const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, a = nom ? (E.annexes || []).find(x => x.nom === nom) : null;
+  if (retirer) {
+    if (!edForm.confirmer) { edForm.confirmer = true; const b = document.querySelector('#sheetPal [data-an-retirer]'); if (b) { b.textContent = 'Oui, retirer « ' + (a.sous || a.nom) + ' »'; b.classList.add('rouge'); } return; }
+    fermerMenu(); regler('modifierAnnexe', { action: 'retirer', quete: nom, champs: {} }).then(ok => ok && toast('Annexe retirée. Ce qu\'elle t\'a rapporté reste acquis.', 'info')); return;
+  }
+  const v = id => (document.getElementById(id) || {}).value || '';
+  const titre = v('anNom').replace(/\s+/g, ' ').trim();
+  if (!titre) { toast('Donne un nom à ta quête', 'info'); return; }
+  if (!v('anCarac')) { toast('Choisis une caractéristique', 'info'); return; }
+  const champs = { carac: v('anCarac'), carac2: v('anCarac2') === v('anCarac') ? '' : v('anCarac2'), dd: Number(v('anDd')) || 10, repetable: v('anRep') === '1', categorie: v('anCat') || 'Perso', echeance: v('anEch') };
+  if (champs.dd < 5) champs.dd = 5;
+  if (a) { if (titre !== (a.sous || a.nom)) champs.sous = titre; } else champs.nom = titre;
+  fermerMenu();
+  regler('modifierAnnexe', { action: a ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => ok && toast(a ? 'C\'est noté ! ✏️' : '📜 Nouvelle annexe : à toi de jouer !'));
+}
+function ouvrirFormEpique(nom) {
+  const s = state, E = (s.mesQuetes || {}).edition; if (!E) return;
+  const e = nom ? (E.epiques || []).find(x => x.nom === nom) : null; if (nom && !e) return;
+  edForm = { type: 'ep', nom: nom || null };
+  const B = E.epiqueBornes || { dureeMin: 28, dureeMax: 366, seancesMin: 2, gelFin: 30 }, el = document.getElementById('sheetPal');
+  const opt = (v, cur, lib) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lib)}</option>`;
+  const fini = e && /^(Accompli|Échou)/.test(e.statut || ''), commencee = e && e.debut && e.debut <= s.today;
+  const gele = commencee && e.echeance && Math.round((versDate(e.echeance) - versDate(s.today)) / 864e5) < B.gelFin;
+  const x = e || { sous: '', categorie: 'Perso', habitude: '', debut: s.today, echeance: isoPlus(s.today, 90), visees: 30 };
+  let corps;
+  if (e && (!e.modifiable || fini)) corps = `<h3>🏔 ${esc(e.sous || e.nom)}</h3>
+      <p class="mq-aide">${fini ? `Quête épique terminée (${esc(e.statut)}) : elle ne se modifie plus.` : 'Quête épique commune : elle se règle à deux, dans le Sheet.'}</p>
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  else corps = `<h3>${e ? '🏔 ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>
+      <p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l'épique avance. Au bout, une grosse prime d'XP.</p>
+      ${gele ? `<p class="mq-carnet">🔒 Les ${B.gelFin} derniers jours, une quête épique ne se modifie plus : tu peux seulement l'abandonner.</p>` : ''}
+      <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
+      <label class="mq-l">Quelle quête la fait avancer ?<select id="epHab" ${gele ? 'disabled' : ''}>${e ? '' : opt('', '', 'Choisis…')}${(E.liables || []).map(n => opt(n, x.habitude, nomLieeQ(s, n))).join('')}</select></label>
+      <div class="mq-2"><label class="mq-l">Début<input type="date" id="epDeb" value="${esc(x.debut)}" min="${esc(e ? '' : s.today)}" ${commencee || gele ? 'disabled' : ''}></label>
+        <label class="mq-l">Échéance<input type="date" id="epEch" value="${esc(x.echeance)}" ${gele ? 'disabled' : ''}></label></div>
+      <label class="mq-l">Nombre de séances visées<input type="number" id="epVis" min="${e ? Math.max(B.seancesMin, (e.faites || 0) + 1) : B.seancesMin}" inputmode="numeric" value="${Number(x.visees) || ''}" ${gele ? 'disabled' : ''}></label>
+      <p class="mq-calc" id="epCalc"></p>
+      ${gele ? '' : `<button class="btn or mq-ok" data-ep-ok="1">${e ? 'Enregistrer' : 'Lancer la quête épique'}</button>`}
+      ${e ? '<button class="btn mq-ok ed-suppr" data-ep-abandon="1">Abandonner cette quête épique</button>' : ''}
+      <button class="cancel" data-pal-close="1">Fermer</button>`;
+  el.innerHTML = corps; el.scrollTop = 0; el.classList.add('mq'); el.dataset.q = nom || '';
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+  majFormEpique();
+}
+function majFormEpique() {
+  const c = document.getElementById('epCalc'), s = state, E = s && (s.mesQuetes || {}).edition; if (!c || !E || !edForm) return;
+  const e = edForm.nom ? (E.epiques || []).find(x => x.nom === edForm.nom) : null;
+  const v = id => (document.getElementById(id) || {}).value || '', deb = v('epDeb'), ech = v('epEch'), n = Number(v('epVis')) || 0, hab = v('epHab');
+  if (!deb || !ech || !n || !hab) { c.innerHTML = 'Choisis la quête, les dates et le nombre de séances : la prime se calcule toute seule.'; return; }
+  const jours = Math.round((versDate(ech) - versDate(deb)) / 864e5), B = E.epiqueBornes || { dureeMin: 28, dureeMax: 366 };
+  if (jours < B.dureeMin || jours > B.dureeMax) { c.innerHTML = `⚠ Une quête épique dure de ${B.dureeMin} jours à un an (là : ${jours} jours).`; return; }
+  const xp = xpEpiqueQ(deb, ech, n, ddLieeQ(s, hab), e && e.recompense > 0 ? { xp: e.recompense, visees: e.visees } : null);
+  const parSem = Math.round(n / (jours / 7) * 10) / 10;
+  c.innerHTML = `Prime à la fin : <b>${xpFr(xp)} XP</b> (calculée selon la durée, le niveau de la quête et la régularité). Rythme : ${String(parSem).replace('.', ',')} séance${parSem >= 2 ? 's' : ''} par semaine.`
+    + (e && e.recompense > 0 && xp < e.recompense ? ` <br>Elle baisse de ${xpFr(e.recompense - xp)} XP : une prime ne remonte jamais.` : '');
+}
+function validerFormEpique(abandon) {
+  const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, e = nom ? (E.epiques || []).find(x => x.nom === nom) : null;
+  if (abandon) {
+    if (!edForm.confirmer) { edForm.confirmer = true; const b = document.querySelector('#sheetPal [data-ep-abandon]'); if (b) { b.textContent = 'Oui, abandonner (pas de prime)'; b.classList.add('rouge'); } return; }
+    fermerMenu(); regler('modifierEpique', { action: 'abandonner', quete: nom, champs: {} }).then(ok => ok && toast('Quête épique abandonnée. Tes séances restent acquises.', 'info')); return;
+  }
+  const v = id => (document.getElementById(id) || {}).value || '', titre = v('epNom').replace(/\s+/g, ' ').trim();
+  if (!titre) { toast('Donne un nom à ta quête épique', 'info'); return; }
+  if (!v('epHab')) { toast('Choisis la quête qui la fait avancer', 'info'); return; }
+  const champs = { habitude: v('epHab'), echeance: v('epEch'), visees: Number(v('epVis')) || 0 };
+  if (!e || !(e.debut <= s.today)) champs.debut = v('epDeb');
+  if (e) { if (titre !== (e.sous || e.nom)) champs.sous = titre; } else champs.nom = titre;
+  fermerMenu();
+  regler('modifierEpique', { action: e ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => ok && toast(e ? 'C\'est noté ! ✏️' : '🏔 Quête épique lancée : en route !'));
 }
 
 /* ----- Formulaire en feuille du bas ----- */
@@ -8369,10 +8512,10 @@ async function validerFormQuete() {
   fermerMenu();
   if (await regler('planifierQuete', chg)) toast(seulNom ? 'C\'est noté ! Le nouveau nom s\'affiche déjà.' : 'C\'est noté ! Ça commence ' + lundiTxt(lundi) + '.');
 }
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { if (e.target.id === 'mqTous') cocherRythme(); majCalcQuete(); } });
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { if (e.target.id === 'mqTous') cocherRythme(); majCalcQuete(); majFormEpique(); } });
 document.addEventListener('focusin', e => { if (e.target.id === 'mqTous' && e.target.closest('#sheetPal.mq')) { cocherRythme(); majCalcQuete(); } });
 function cocherRythme() { const r = document.querySelector('#sheetPal input[name="mqType"][value="Rythme"]'); if (r) r.checked = true; }
-document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) majCalcQuete(); });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { majCalcQuete(); majFormEpique(); if (document.getElementById('anXp')) majFormAnnexe(); } });
 /** Ouvre le Grimoire (depuis l'Aventure, le Profil, l'annonce) ; avec un nom : l'éditeur, puis le formulaire de cette quête */
 function ouvrirGrimoire(nom) {
   fermerMenu(); const ov = document.getElementById('bossVue'); if (ov && ov.classList.contains('on')) { vuReglesSiAnnonce(); ov.classList.remove('on'); document.body.classList.remove('bloque'); }
@@ -8393,6 +8536,8 @@ document.addEventListener('click', e => {
   const gq = e.target.closest('[data-grim-q]'); if (gq) { ouvrirFormQuete(gq.dataset.grimQ); return; }
   const gp = e.target.closest('[data-grim-pause]'); if (gp) { ouvrirFormQuete(gp.dataset.grimPause, 'pause'); return; }
   if (e.target.closest('[data-grim-ajout]')) { ouvrirFormQuete(null); return; }
+  const ea = e.target.closest('[data-ed-an]'); if (ea && !ea.closest('#sheetPal')) { ouvrirFormAnnexe(ea.dataset.edAn || null); return; }
+  const ee = e.target.closest('[data-ed-ep]'); if (ee && !ee.closest('#sheetPal')) { ouvrirFormEpique(ee.dataset.edEp || null); return; }
   const an = e.target.closest('[data-grim-annul]'); if (an) { regler('annulerChangement', an.dataset.grimAnnul).then(ok => ok && toast('Changement annulé', 'info')); return; }
   const pr = e.target.closest('[data-grim-prop]');
   if (pr) { const oui = pr.dataset.oui === 'niveau' ? 'niveau' : pr.dataset.oui === '1', l1 = ((state.mesQuetes || {}).prochainsLundis || [])[0];
@@ -8403,6 +8548,12 @@ document.addEventListener('click', e => {
   const nv = e.target.closest('[data-mq-niv]'), pm = e.target.closest('[data-mq-dd]'), dd = document.getElementById('mqDd');
   if ((nv || pm) && dd) { dd.value = nv ? Number(nv.dataset.mqNiv) : Math.max(DD_MIN_Q, Math.min(DD_MAX_Q, (Number(dd.value) || 10) + Number(pm.dataset.mqDd))); majCalcQuete(); return; }
   if (e.target.closest('[data-mq-ok]')) { validerFormQuete(); return; }
+  const anv = e.target.closest('[data-an-niv]'), anp = e.target.closest('[data-an-dd]'), and = document.getElementById('anDd');
+  if ((anv || anp) && and) { and.value = anv ? Number(anv.dataset.anNiv) : Math.max(5, Math.min(25, (Number(and.value) || 10) + Number(anp.dataset.anDd))); majFormAnnexe(); return; }
+  if (e.target.closest('[data-an-ok]')) { validerFormAnnexe(false); return; }
+  if (e.target.closest('[data-an-retirer]')) { validerFormAnnexe(true); return; }
+  if (e.target.closest('[data-ep-ok]')) { validerFormEpique(false); return; }
+  if (e.target.closest('[data-ep-abandon]')) { validerFormEpique(true); return; }
   if (e.target.closest('[data-mq-vers-pause]')) { ouvrirFormQuete(grimForm.nom, 'pause'); return; }
   if (e.target.closest('[data-mq-retour]')) { ouvrirFormQuete(grimForm.nom); return; }
   if (e.target.closest('[data-mq-reprendre]')) { const nom = grimForm.nom; fermerMenu(); regler('planifierQuete', { action: 'reprendre', quete: nom, effet: 'maintenant', champs: {} }).then(ok => ok && toast('▶ La quête reprend aujourd\'hui ; son XP revient ' + lundiTxt(((state.mesQuetes || {}).prochainsLundis || [])[0] || state.today) + ' (PV et série comptent déjà)')); return; }
