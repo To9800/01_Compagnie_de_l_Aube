@@ -9896,6 +9896,7 @@ function vueProfil(s) {
   const regCompte = regPlie('compte', '👤', 'Mon compte et mes données', 'Exporter, ouvrir le tableau, ma clé, versions', `<div class="reg"><h3>👤 Mon compte et mes données</h3>
       <div class="aide">Tes données restent dans ton tableau Google. Tu peux en garder une copie sur ce téléphone.</div>
       <button class="btn plein" data-pr="exporter">📥 Exporter mes données (fichier sur ce téléphone)</button>
+      ${SV || !(s.reglages && s.reglages.sauvegarde) ? '' : '<button class="btn plein reg-bouton" data-pr="sauver">💾 Sauvegarder le tableau maintenant</button>'}
       ${s.sheetUrl ? `<a class="btn plein reg-bouton" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">📊 Ouvrir le tableau (quêtes, règles, Codex)</a>` : ''}
       ${distant ? `<div class="ligne" style="margin-top:10px"><span>🔑 Ma clé de héros<br><small class="muted">Enregistrée ici : ${cleHeros ? esc(cleHeros.slice(0, 4)) + '••••-••••' : 'aucune'}. Si l'app te dit « clé inconnue », retape-la.</small></span><button class="btn mini" data-pr="cle-mod">Modifier</button></div>` : ''}
       ${versions}
@@ -9927,7 +9928,7 @@ function vueProfil(s) {
     // Force du boss en cours, calée sur la forme de la Compagnie (moteur : fixe.forme.force ; lue dans le suivi ou l'état du boss quand le moteur l'envoie)
     const FC = (SV.formeEnCours && SV.formeEnCours.force != null) ? SV.formeEnCours : (s.boss && s.boss.forme && s.boss.forme.force != null ? s.boss.forme : null);
     // la force ne joue que sur le plancher (minimum de PV) : on ne dit pas « plus fort que la normale » (maître du jeu, 10/12)
-    const formeHTML = !FC || !isFinite(FC.force) ? '' : `<div class="mt-forme"><div class="mt-lab">Force calée sur votre forme · boss de la semaine</div><div class="mt-val">${virg(FC.force)}</div>
+    const formeHTML = !FC || !isFinite(FC.force) ? '' : `<div class="mt-forme"><div class="mt-lab">Force calée sur votre forme · ${FC.type === 'mois' ? 'boss du mois' : 'boss de la semaine'}</div><div class="mt-val">${virg(FC.force)}</div>
       <p class="mt-aide">${FC.taux != null && isFinite(FC.taux) ? `Forme des 4 semaines : ${Math.round(100 * FC.taux)}&nbsp;%, bonus du jour compris. ` : ''}Au-dessus de 1, son minimum de PV monte ; en dessous, il baisse.</p></div>`;
     // Date d'effet de la force choisie : le prochain boss de la semaine (lundi) et le prochain boss du mois (le 1er) ; jamais le combat en cours
     const lundiSuiv = isoPlus(s.today, 7 - indexJour(s.today)), dt = versDate(s.today), premierSuiv = isoLocal(new Date(dt.getFullYear(), dt.getMonth() + 1, 1));
