@@ -79,8 +79,8 @@ window.demo = (() => {
     return Object.keys(stats).map(n => ({ nom: n, xp: stats[n], score: Math.min(20, base[ordre.indexOf(n)] + Math.floor(stats[n] / seuil)) })); };
   const talentsDemo = st => ({ liste: st.map(x => { const n = x.score >= 18 ? 3 : x.score >= 15 ? 2 : x.score >= 12 ? 1 : 0;
     return n ? { carac: x.nom, nom: TALENTS_APP[x.nom].nom, niveau: n, depuis: ilYa(30) } : x.score <= 8 ? { carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom, niveau: 0, defaut: true, depuis: ilYa(30) } : null; }).filter(Boolean), surmontes: [] });
-  let difDemo = 0, difDemoLe = '';
-  const CRANS_D = [{ cran: -2, nom: 'Très facile' }, { cran: -1, nom: 'Facile' }, { cran: 0, nom: 'Normal' }, { cran: 1, nom: 'Difficile' }, { cran: 2, nom: 'Très difficile' }];
+  let difDemo = 0, difDemoLe = '', mailCoupeDemo = false;
+  const CRANS_D = [{ cran: -2, nom: 'Plus facile', pct: 8 }, { cran: -1, nom: 'Un peu plus facile', pct: 4 }, { cran: 0, nom: 'Normal', pct: 0 }, { cran: 1, nom: 'Un peu plus dur', pct: 4 }, { cran: 2, nom: 'Plus dur', pct: 8 }];
   function suiviDemo() {
     const d = CRANS_D.find(x => x.cran === difDemo);
     return { global: 'orange', boss: { pastille: 'vert', semaines: 34, mois: 8, jusqua: '2027-08-01' },
@@ -89,7 +89,7 @@ window.demo = (() => {
         { nom: 'Saison 2', debut: '2027-08-02', fin: '2028-01-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
         { nom: 'Saison 3', debut: '2028-01-31', fin: '', prete: true, enCours: false, pastille: 'vert', texte: 'prête' }], // aperçu public : les dates du vrai calendrier, aucun nom de saison à venir (10/12)
       saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' }, liste: [{ quand: today + ' 08:40', source: 'app', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }, { quand: today + ' 09:12', source: 'serveur', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }] },
-      nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
+      nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: !mailCoupeDemo, coupe: mailCoupeDemo, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: difDemoLe }, crans: CRANS_D, notes: [],
       // Derniers boss terminés (boss du Rodage déjà affrontés, aucun boss à venir) : vaincu ou enfui, jour de chute, cran
       bossRecents: [['semaine', 'La Harpie du Bruit', -9, 'vaincu', 'samedi', 0, 'harpie', 0.96], ['mois', 'La Procrastination', -39, 'vaincu', 'jour 24/30', 0, 'procrastination', null],
@@ -198,7 +198,8 @@ window.demo = (() => {
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
     voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
-    reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Très facile et Très difficile.'); difDemo = Number(c); difDemoLe = today; return etat(); },
+    reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Plus facile et Plus dur.'); difDemo = Number(c); difDemoLe = today; return etat(); },
+    reglerMailSuivi(a) { mailCoupeDemo = !a; return etat(); },
     lancerD20(o) {
       if (!d20Demo) {
         const forcer = /d20=(\d+)/.exec(location.hash), recu = o && Number(o.d1) ? d20Local(state, Number(o.d1), Number(o.d2) || Number(o.d1)).de : 0; // le dé tiré sur le téléphone : pas de faux « autre appareil »
