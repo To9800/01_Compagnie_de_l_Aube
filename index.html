@@ -10011,7 +10011,7 @@ function vueProfil(s) {
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
         ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : 'Activé', '',
           modeMail === 'aucun' ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : !SV.mail.actif ? 'aucune adresse : demande à Claude'
-            : modeMail === 'graves' ? 'un mail seulement si la nuit, les boss ou une saison bloquent'
+            : modeMail === 'graves' ? 'un mail seulement si les boss ou une saison bloquent'
             : `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}`,
           SV.mail.adresse ? `<div class="mt-mailmode" role="group" aria-label="Mails à recevoir">${[['tout', 'Tout'], ['graves', 'Graves'], ['aucun', 'Aucun']].map(([k, t]) => `<button class="${k === modeMail ? 'on' : ''}" data-mail-mode="${k}" aria-pressed="${k === modeMail}">${t}</button>`).join('')}</div>` : '')}
       </div>
