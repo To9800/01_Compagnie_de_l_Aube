@@ -6571,10 +6571,11 @@ function versDate(iso) { const [y, m, d] = iso.split('-').map(Number); return ne
 function ecartJours(a, b) { return Math.round((versDate(b) - versDate(a)) / 864e5); }
 function indexJour(iso) { return (versDate(iso).getDay() + 6) % 7; } // 0 = lundi
 function dateLongue(iso) {
-  const t = versDate(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const t = premier(versDate(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-function dateCourte(iso) { return versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
+const premier = t => String(t).replace(/(^|\s)1 (?=\D)/, '$11er '); // « 1er août », jamais « 1 août » (maître du jeu, 10/12)
+function dateCourte(iso) { return premier(versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })); }
 
 /** Prochaine occurrence d'une habitude, en texte court. */
 function plusJours(iso, n) { const d = versDate(iso); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -6795,8 +6796,8 @@ document.addEventListener('click', e => {
  *  des ★ jusqu'à 5, « ★×N » au-delà (la carte ne déborde jamais, 360 px). Sur la carte : son RANG (rang de départ + 1 à chaque retour) ; dans la vitrine : vos victoires (etoilesTr). */
 const etoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); return n <= 5 ? '★'.repeat(n) : '★×' + n; };
 const ETOILES_AIDE = '★ = son rang : une de plus à chaque retour, même force';
-const ligneEtoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); if (!n) return '';
-  return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang, une de plus à chaque retour, même force">${etoiles(n)}</span><small aria-hidden="true">rang · +1 à chaque retour</small></span>`; };
+const ligneEtoiles = (r, inedit) => { const n = Math.max(0, Math.floor(Number(r) || 0)); if (!n) return '';
+  return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang${inedit ? '' : ', une de plus à chaque retour, même force'}">${etoiles(n)}</span>${inedit ? '' : '<small aria-hidden="true">rang · +1 à chaque retour</small>'}</span>`; };
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
 const estMage = s => /magicien/i.test(String(((s || state).classe || {}).nom || ''));
 /** À trois ou plus (avocat, 08/12) : chacun dans la couleur de sa classe, soi compris (comme l'arène) ; à deux : moi / allié comme avant. */
@@ -6896,7 +6897,7 @@ const css = `
 .bf-id > b { display: block; font: 800 clamp(15px, 4.7vw, 19px)/1.12 var(--f-recit); color: #ff9b8a; text-shadow: 0 2px 6px rgba(0,0,0,.6); text-wrap: balance; overflow-wrap: normal; hyphens: none; }
 .boss-card.mois .bf-id > b { color: #d9bdff; }
 .bf-rang { display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12px; color: var(--muted); margin-top: 2px; } .bf-rang .et { color: var(--gold); letter-spacing: .08em; }
-.bf-rang .urg { color: #ff8b8b; font-weight: 700; } .bf-rang { align-items: baseline; } .bf-rang small { font-size: 11px; color: color-mix(in srgb, var(--muted) 70%, var(--text)); }
+.bf-rang .urg { color: #ff8b8b; font-weight: 700; } .bf-inedit { display: block; font-size: 12px; line-height: 1.3; margin-top: 2px; color: color-mix(in srgb, var(--muted) 60%, var(--text)); font-style: italic; } .bf-rang { align-items: baseline; } .bf-rang small { font-size: 11px; color: color-mix(in srgb, var(--muted) 70%, var(--text)); }
 .bf-rang .et { color: #ffe08a; font-size: 13px; font-weight: 800; letter-spacing: 0; text-shadow: 0 0 4px rgba(255,200,90,.55); font-variant-numeric: tabular-nums; }
 .bf-rang .et.n { padding: 0 6px; border-radius: 9px; background: rgba(242,201,76,.12); border: 1px solid rgba(242,201,76,.35); }
 .bf-corps { padding: 0 12px; }
@@ -7114,7 +7115,7 @@ window.carteBoss = function (b, s) {
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
       <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
-      <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang)}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
+      <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
   const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
@@ -7945,7 +7946,7 @@ function chargerJournalXp() {
   }).catch(() => { if (jxp.heros === h) jxp.etat = jxp.data ? 'copie' : 'ko'; }).then(fin, fin);
 }
 const decFr = v => String(Math.round(Number(v) * 100) / 100).replace('.', ',');
-const jourMois = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const jourMois = iso => premier(versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
 const lundiTxt = iso => 'lundi ' + jourMois(iso);
 const UNITES_Q = ['min', 'pages', 'km', 'fois', 'pas'];
 const CARACS_Q = Object.keys(ICONES);
@@ -8696,7 +8697,7 @@ function carteEcho(s) {
       <span class="muted">${fini ? `+${E.recompense || 60} éclats chacun` : `${nbF(c.pv)} / ${nbF(c.pvMax)} PV · faible à ${esc(c.faible)} · résiste à ${esc(c.resiste)}`}</span></div></div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-echo-vote]'); if (!b) return; regler('voterEcho', b.dataset.echoVote).then(ok => ok && toast('🌫️ Ton vote pour l\'Écho est noté')); });
-function dateLongueCourte(iso) { return versDate(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function dateLongueCourte(iso) { return premier(versDate(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })); }
 function isoPlus(iso, n) { const d = versDate(iso); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 /* ---------- Coups spéciaux des boss (nouvelles règles, à partir du 23/11/2026) ---------- */
 const PHASES_BOSS = { enrage: '🔥 Enragé', abois: '💢 Aux abois' };
@@ -10307,7 +10308,7 @@ const finPhrase = d => /\.$/.test(d) ? d : d + '.';
  * Moteur 6.65 : un héros en congé n'est plus dans `compagnie` ni `compagnons` ; il est dans `conges` ; `solo` = seul en jeu.
  * Seul le 1er héros règle les congés (Réglages, `congeHeros`). Le héros en congé ne voit que son accueil (`enConge`). */
 const soloConge = s => !!(s && s.solo);
-const lundiLong = d => d ? 'lundi ' + versDate(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'lundi prochain';
+const lundiLong = d => d ? 'lundi ' + premier(versDate(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) : 'lundi prochain';
 /** Feu de camp vectoriel (DA, 09/12) : lueur, 4 pierres, 2 bûches croisées, 3 flammes en goutte, 2 braises ; animé (coupé en mode calme). */
 const feuSvg = w => `<svg class="feu-v" width="${w}" height="${Math.round(w * 46 / 52)}" viewBox="0 0 44 40" aria-hidden="true">
   <ellipse cx="22" cy="34" rx="20" ry="6" fill="#ffe08a" opacity=".3"/>
