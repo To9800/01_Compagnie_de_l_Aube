@@ -429,7 +429,7 @@
   .rv-tete b { display: block; font: 700 20px var(--f-titre); color: var(--gold); } .rv-tete span { font-size: 13px; }
   .rv-x { position: absolute; right: 12px; top: max(10px, env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(10,14,30,.7); color: #fff; font-size: 18px; z-index: 2000; }
   .rv-aide { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 0 max(12px, env(safe-area-inset-bottom)); text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; z-index: 2000; background: linear-gradient(transparent, rgba(8,12,24,.75)); pointer-events: none; }
-  .ph-nom { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 700 9px var(--f-texte); font-style: normal; padding: 0 5px; border-radius: 6px; color: #fff; background: #3a6ad8; white-space: nowrap; } .ph-nom.moi { background: #c8902a; color: #1c1206; } .ph-nom { font-size: 11px; padding: 0 5px; line-height: 15px; } /* ergonome : « Toi » lisible, contraste 6,6:1 */ .ph-lui .ph-nom { top: 38%; right: 100%; left: auto; transform: none; margin-right: 1px; z-index: 3; } /* sous ses pieds, sous « Toi » : au-dessus de sa tête, le nom passait derrière « Règles » (Théo, 25/11) */
+  .ph-nom { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 700 9px var(--f-texte); font-style: normal; padding: 0 5px; border-radius: 6px; color: #fff; background: #3a6ad8; white-space: nowrap; } .ph-nom.moi { background: #c8902a; color: #1c1206; } .ph-nom { font-size: 11px; padding: 0 5px; line-height: 15px; } /* ergonome : « Toi » lisible, contraste 6,6:1 */ .ph-lui .ph-nom { top: 38%; right: 100%; left: auto; transform: none; margin-right: 1px; z-index: 3; } .ph-lui.bord .ph-nom { right: auto; left: 100%; margin: 0 0 0 1px; } /* DA (10/12) : près du bord gauche (place du nom comprise), le nom passe à droite (jamais hors de la carte) */ /* sous ses pieds, sous « Toi » : au-dessus de sa tête, le nom passait derrière « Règles » (Théo, 25/11) */
   .ph-lui { z-index: 0; position: absolute; bottom: auto; width: 26px; transform: translateX(-50%); pointer-events: none; } .ph-lui svg { width: 30px; height: 40px; }
   .vit-fam { text-align: center; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); } .vit-fam b { color: var(--gold); font-weight: 600; }
   .vit-fam small { font-size: 12px; } .vit-fam i { display: block; width: 150px; height: 5px; margin: 5px auto 0; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; } .vit-fam em { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
@@ -813,7 +813,7 @@
   @keyframes phSaute { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-50%) translateY(-4px); } }
   .ph-toi svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 3px 2px rgba(0,0,0,.6)); }
   .ph-titre { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
-  .ph-titre b { font: 700 16px var(--f-titre); color: var(--gold); } .ph-titre em { margin-left: auto; font: 700 19px var(--f-titre); font-style: normal; color: var(--text); } .ph-titre small { font-size: 12px; color: var(--text); opacity: .75; }
+  .ph-titre b { font: 700 16px var(--f-titre); color: var(--gold); background: rgba(8,12,24,.62); padding: 2px 8px; border-radius: 8px; color: #ffe08a; text-wrap: balance; line-height: 1.15; } /* DA (10/12) : lisible sur les ciels clairs */ .ph-titre em { margin-left: auto; font: 700 19px var(--f-titre); font-style: normal; color: var(--text); } .ph-titre small { font-size: 12px; color: var(--text); opacity: .75; }
   .ph-regles { position: relative; flex: none; height: 40px; border-radius: 20px; padding: 0 10px 0 8px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); background: color-mix(in srgb, var(--bg) 60%, transparent);
     color: var(--gold); font: 700 12.5px var(--f-texte); cursor: pointer; text-shadow: none; } .ph-regles::after { content: ''; position: absolute; inset: 0 -4px; }
   .ph-titre em { white-space: nowrap; } .ph-regles { padding: 0 8px 0 6px; gap: 3px; } html.th-olympe .ph-titre b { font-size: 14px; } /* gardien : tout tient sur une ligne en Olympe à 360 px */ /* ergonome : zone de toucher 40 px */
@@ -1052,6 +1052,12 @@
   .ouv-lot { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid #8ad0ff; background: rgba(20,40,70,.6); text-align: left; animation: rcIn .8s 2.2s ease-out both; }
   .ouv-lot span svg { width: 44px; height: 32px; } .ouv-lot small { display: block; font-size: 11px; color: #8ad0ff; } .ouv-lot b { font-size: 15px; }
   #ouvertureOv .btn { animation: rcIn .8s 2.6s ease-out both; }
+  /* Ouverture tirée de l'annonce du moteur (intermède, Revenants, roulement sans code de saison) : nuit violette, lune, colline et sol, boss au tiers, tout arrive en moins de 1 s (DA, 10/12) */
+  #ouvertureOv.ouv-annonce { place-items: start center; background: radial-gradient(circle at 76% 12%, #fff3d6 0 14px, rgba(242,201,76,.35) 15px, rgba(242,201,76,0) 70px), radial-gradient(130% 34% at 50% 104%, #120e1c 0 60%, transparent 61%), radial-gradient(90% 26% at 18% 96%, #1e1832 0 60%, transparent 61%), radial-gradient(circle at 50% 30%, #2a2140, #0c0a14 75%); overflow-y: auto; }
+  #ouvertureOv.ouv-annonce .ouv-box { margin-top: 11vh; } #ouvertureOv.ouv-annonce .ouv-sous { color: #f2c94c; } #ouvertureOv.ouv-annonce h1 { color: #fff3d6; text-shadow: 0 0 24px rgba(242,201,76,.55); }
+  #ouvertureOv.ouv-annonce .ouv-boss svg { filter: drop-shadow(5px -5px 10px rgba(255,224,138,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+  #ouvertureOv.ouv-annonce .ouv-box h1 span, #ouvertureOv.ouv-annonce .ouv-boss, #ouvertureOv.ouv-annonce .ouv-heros, #ouvertureOv.ouv-annonce p, #ouvertureOv.ouv-annonce .btn { animation-delay: 0s !important; }
+  body.calme #ouvertureOv, body.calme #ouvertureOv * { animation: none !important; } body.calme .ouv-box h1 span { opacity: 1; } /* DA (10/12) : mode calme = ouverture immobile, tout visible, bouton tout de suite */
   .apercu-s1 { margin: 10px 0; border: 1px solid #3a5a9a; border-radius: 14px; padding: 10px 12px; background: linear-gradient(180deg, #141c30, var(--panel)); }
   .apercu-s1 summary { cursor: pointer; font-weight: 700; color: #8ad0ff; }
   .s1-boss { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 8px; }
@@ -5250,6 +5256,11 @@ const DECORS_ROUTE = {
       <path d="M-26 0 V-30 h7 v5 h4 v-5 h7 V-44 l6 -9 l6 9 V-30 h7 v5 h4 v-5 h7 V0Z" fill="#3a3a5a"/><path d="M-26 0 V-30 h7 v5 h4 v-5 h7 V-44 l6 -9 l6 9 V-30 h7 v5 h4 v-5 h7 V0Z" fill="#000" opacity=".15"/>
       <path d="M0 -53 V-64" stroke="#2a2a3a" stroke-width="1.2"/><path d="M0 -64 L9 -61 L0 -58Z" fill="#e5383b"/><rect x="-3" y="-36" width="6" height="7" rx="3" fill="#ffd36a"/><rect x="-18" y="-22" width="3" height="4" fill="#ffd36a"/><rect x="15" y="-22" width="3" height="4" fill="#ffd36a"/>` }
 };
+/* Saisons du roulement (S4 et suivantes) : un décor neutre à elles (directeur artistique, 10/12 : « nuit violette, cohérente avec l'ouverture »,
+ * jamais celui d'une saison précise) ; un code de saison peut le remplacer (DECORS_ROUTE.roulement). Le paysage du Rodage, repeint de nuit. */
+const ROUTE_ROULEMENT = Object.assign({}, DECORS_ROUTE.pre, { ciel: ['#0c0a14', '#2a2140', '#5a3a6a'], sol: ['#3a3a5a', '#1a1828'], route: ['#b8a07a', '#7a6448'], bord: '#3a2a2a',
+  astre: '#fff3d6', nom: 'Le chemin des légendes', nuages: '#4a3a6a', monts3: ['#4a3a6a', '#32284e', '#1e1a32'], neige: '#d8d0ee', collines: ['#2e2a48', '#241f3a'], paves: '#8a7458',
+  monts: '#1e1a32', foret: { pres: '#1c1a30', pres2: '#2a2644', loin: '#3a3258', forme: 'mixte' } });
 /* Lisières de forêt (Théo, 25/11 : « pas assez de décor à droite et à gauche, pas d'effet waouh ») : des rangées d'arbres continues des deux côtés,
  * du loin vers le près, qui se fondent dans la brume de l'horizon. D.foret = { pres, loin, forme: 'sapin' | 'cypres' | 'mixte' }. */
 const melangeHex = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -5521,7 +5532,7 @@ function parcoursHTML(s) {
       ${rangee(129, 16, melangeHex(Fo.pres, '#000000', .35), 37, true)}${Array.from({ length: 14 }, (_, k) => { const x = 8 + k * 26 + hashPl(k + 5) * 10, y = 112 + hashPl(k + 7) * 8; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.3" fill="${['#f2c94c', '#e86a9a', '#ffffff'][k % 3]}"/>`; }).join('')}
       <g transform="translate(26 ${Y(26).toFixed(1)})"><path d="M0 0 V-14 l9 3.5 l-9 3.5" class="ph-drapeau"/></g>
           </svg>
-    <span class="ph-toi" style="left:${(xm / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xm)) / 128 * 100).toFixed(1)}%">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'phm', s)}<i class="ph-nom moi">Toi</i></span>${routeAllumee() && xa != null ? `<span class="ph-lui" style="left:${((Math.abs(xa - xm) < 14 ? xm - 12 : xa) / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xa)) / 128 * 100).toFixed(1)}%">${orner(classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }).dessin(palierDe(Number(comp.niveau) || 1, classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } })), 'phl', lookDe(comp.look)), ornCompagnon(comp), 'phl')}<i class="ph-nom">${esc(nomCompagnon(comp))}</i></span>` : ''}
+    <span class="ph-toi" style="left:${(xm / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xm)) / 128 * 100).toFixed(1)}%">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'phm', s)}<i class="ph-nom moi">Toi</i></span>${routeAllumee() && xa != null ? `<span class="ph-lui${(Math.abs(xa - xm) < 14 ? xm - 12 : xa) < 40 + String(nomCompagnon(comp)).length * 7 ? ' bord' : ''}" style="left:${((Math.abs(xa - xm) < 14 ? xm - 12 : xa) / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xa)) / 128 * 100).toFixed(1)}%">${orner(classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }).dessin(palierDe(Number(comp.niveau) || 1, classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } })), 'phl', lookDe(comp.look)), ornCompagnon(comp), 'phl')}<i class="ph-nom">${esc(nomCompagnon(comp))}</i></span>` : ''}
     <span class="ph-titre"><b>${titre}</b><button class="ph-regles${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0" aria-label="Livret des règles"><span aria-hidden="true">📜</span> Règles</button><em>${S.palier}<small> / ${N}</small></em></span>`;
   const suite = E.filter(e => !e.fait).slice(0, 6), fin = E[N - 1];
   const carte = e => `<button class="ph-c ${e.proch ? 'proch' : ''} ${e.gros ? 'gros' : ''} ${parcoursEtape === e.n ? 'choisi' : ''}" data-etape="${e.n}" aria-expanded="${parcoursEtape === e.n}"><span class="ph-v ${e.it ? 's-' + e.it.slot : ''}">${vignetteEtape(e, 30)}</span><b>${esc(e.nom)}</b><small>Palier ${e.n}<span> · </span><em>${xpFr(e.reste)} XP</em></small></button>`;
@@ -5903,7 +5914,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
   { get t() { return soloConge(state) ? 'En solo' : (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return soloConge(state) || String((state || {}).today || '') > '2026-12-28' ? '' : rgSchema('deux'); }, // schéma de décembre : jusqu'au 28/12 (fin de la carte de l'Avent)
     get p() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length, j = String(s.today || '');
-      const avent = j <= '2026-12-28', treve = j <= '2027-01-01' ? ' <b>Trêve des fêtes</b> (24/12 → 1er janvier) : les boss qui couvrent ces jours ont moins de PV (ces jours comptent pour moitié).' : '';
+      const avent = j <= '2026-12-28', treve = ' <b>Trêve des fêtes</b>, chaque année du 24 décembre au 1er janvier : les boss qui couvrent ces jours ont moins de PV (ces jours comptent pour moitié).'; // tous les ans (moteur treveB_, calendrier figé du 09/12)
       const conge = '🏕️ Si un compagnon arrête de jouer, le maître de la Compagnie peut le mettre en <b>congé</b> dans ses Réglages : il garde tout, revient d\'un bouton, le changement se fait au lundi suivant.';
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul (un boss du mois commencé à deux perd seulement la part de PV de ton compagnon d\'armes).',
         '<b>Étourdi</b> : la veille d\'un coup spécial, fais 3 quêtes ou 200 XP ; son coup échoue.',
@@ -6018,7 +6029,7 @@ const objetsDeSuite = sa => { const m = /^rev(\d+)$/.exec(sa || ''), n = m ? Num
   return n ? ['pre'].concat(Array.from({ length: n }, (_, i) => 's' + (i + 1))) : null; };
 const deSaison = (x, sa, s) => objetsDeSaison(sa, s).includes(x.saison || 'pre');
 const reglesCoffre = (sa, jour) => (!!sa && sa !== 'pre') || (sa === 'pre' && String(jour || '') >= COFFRES_S1_RODAGE);
-const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || decorPrecedent(id) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
+const decorSaison = id => DECORS_ROUTE[id] || ((id === 'rev' || id === 'intermede') && DECORS_ROUTE.s1) || (/^s([4-9]|\d{2,})$/.test(String(id || '')) && (DECORS_ROUTE.roulement || ROUTE_ROULEMENT)) || decorPrecedent(id) || DECORS_ROUTE.pre; // Revenants et intermède : le monde de la Saison 1
 /** Revenants d'une saison N (revN) : le monde de la saison N ; saison du roulement N : celui de la dernière saison qui en a un (sinon le Rodage) */
 function decorPrecedent(id) { const m = /^(rev|s)(\d+)$/.exec(String(id || '')); if (!m) return null;
   for (let k = Number(m[2]) - (m[1] === 's' ? 1 : 0); k >= 1; k--) if (DECORS_ROUTE['s' + k]) return DECORS_ROUTE['s' + k];
@@ -7418,8 +7429,21 @@ document.addEventListener('click', e => {
 /* ---------- Ouverture d'une saison : une petite cinématique, une fois par téléphone ---------- */
 const OUVERTURES = { pre: { nom: 'Le Rodage', sous: 'Pré-saison · jusqu\'au 31 décembre', lot: 'tete_aube', heros: true,
   texte: 'Ton aventure commence au campement. Un chemin de 15 paliers mène au château de l\'Aube : chaque quête t\'en rapproche, coffres et trésors jalonnent la route.' } };
+/* Changement de saison sans cinématique à lui (intermède, Revenants, saison du roulement quand le code de la Saison 3 n'est pas sur le téléphone) :
+ * le moteur envoie l'annonce les 14 premiers jours (armurerie.saison.annonce) ; elle devient une ouverture, même scène, une fois par téléphone
+ * (clé ouverture|id). Saisons 2 et 3 (type « saison ») : leur propre ouverture, dans leur code ; roulement : saison3/suite.js crée la sienne
+ * avant nous. Jamais deux scènes pour un même changement. Aucun nom écrit ici : titre et lignes viennent du moteur. */
+function ouvertureAnnonce(S) {
+  const A = S && S.annonce; if (!A || A.id !== S.id || OUVERTURES[S.id] || !['intermede', 'revenants', 'roulement'].includes(A.type)) return;
+  const titre = String(A.titre || S.nom || ''), i = titre.indexOf(' · '), lignes = (A.lignes || []).map(String), fin = lignes.find(l => /^Jusqu'au /.test(l));
+  const b = state.boss && state.boss.semaine, visuel = A.type !== 'intermede' && b && b.visuel;
+  OUVERTURES[S.id] = { annonce: true, nom: i > 0 ? titre.slice(i + 3) : titre, heros: !visuel, boss: visuel || '',
+    sous: (i > 0 ? titre.slice(0, i) : A.type === 'intermede' ? 'Pause d\'été' : 'Les boss reviennent') + (fin ? ' · ' + fin.replace(/^Jusqu'au /, 'jusqu\'au ').replace(/\.$/, '') : ''),
+    texte: lignes.filter(l => l !== fin).slice(0, 3).join(' ') };
+}
 function ouvertureSaisonAFaire() {
-  const S = state && state.armurerie && state.armurerie.saison, O = S && OUVERTURES[S.id]; if (!O) return;
+  const S = state && state.armurerie && state.armurerie.saison; try { ouvertureAnnonce(S); } catch (e) {}
+  const O = S && OUVERTURES[S.id]; if (!O) return;
   let vu = false; try { vu = !!localStorage.getItem('ouverture|' + S.id); } catch (e) {} if (vu || ouverturePrevue) return;
   ouverturePrevue = true;
   const essayer = () => {
@@ -7431,15 +7455,18 @@ function ouvertureSaisonAFaire() {
   };
   setTimeout(essayer, 1800);
 }
+/** Titre d'une ouverture venue du moteur : lettres qui apparaissent une à une, mais jamais un mot coupé en deux à 360 px (mot insécable). */
+const titreMots = nom => { let k = 0; return String(nom).split(' ').map(m => '<span style="display:inline-block;white-space:nowrap;opacity:1;animation:none">'
+  + [...m].map(c => `<span style="animation-delay:${(.4 + k++ * .05).toFixed(2)}s">${esc(c)}</span>`).join('') + '</span>').join(' '); };
 let ouverturePrevue = false;
 function ouvrirOuverture(id) {
   const O = OUVERTURES[id]; if (!O) return;
   let ov = document.getElementById('ouvertureOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'ouvertureOv'; document.body.appendChild(ov); }
   const lot = cosmItem(O.lot);
-  ov.className = 'saison-' + id;
+  ov.className = 'saison-' + id + (O.annonce ? ' ouv-annonce' : '');
   ov.innerHTML = `<div class="ouv-ciel">${Array.from({ length: 30 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;animation-delay:${(i % 9) * .3}s"></i>`).join('')}</div>
-    <div class="ouv-box"><div class="ouv-sous">${esc(O.sous)}</div><h1>${esc(O.nom).split('').map((c, i) => `<span style="animation-delay:${.4 + i * .05}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1>
+    <div class="ouv-box"><div class="ouv-sous">${esc(O.sous)}</div><h1>${O.annonce ? titreMots(O.nom) : esc(O.nom).split('').map((c, i) => `<span style="animation-delay:${.4 + i * .05}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1>
       ${O.heros ? `<div class="ouv-heros">${avatar(palierDe(Number(state.niveau) || 1, classeDe(state)), 'ouvh', state)}</div>` : `<div class="ouv-boss">${bossSvg(O.boss, 'ouv')}</div>`}<p>${esc(O.texte)}</p>
       ${lot ? `<div class="ouv-lot"><span>${apercuCosm(lot)}</span><div><small>Le gros lot du dernier palier</small><b>${esc(lot.nom)}</b></div></div>` : ''}
       <button class="btn or" data-ouverture-go="1">Commencer l'aventure</button></div>`;
