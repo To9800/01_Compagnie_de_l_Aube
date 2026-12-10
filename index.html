@@ -180,6 +180,25 @@
   @keyframes fuBrume { from { opacity: .2; transform: translateX(-30px); } to { opacity: .9; transform: none; } }
   @keyframes fuPoussiere { 0% { opacity: .8; transform: none; } 100% { opacity: 0; transform: translate(-26px, -18px) scale(2.2); } }
   @keyframes fuTexte { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* « Rattrapé ! » (Théo, 10/12) : le boss enfui revient de la brume (0,7 s), un éclair doré le touche, il s'effondre ; ≈ 2 s ; coupé en mode calme */
+  #rattrapeOv { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 40%, #3a2f1a, #0b0906 70%); color: var(--text); }
+  #rattrapeOv.on { display: flex; }
+  .ra-scene { position: relative; width: 240px; height: 190px; }
+  .ra-boss { position: absolute; left: 50%; top: 10px; width: 150px; margin-left: -75px; opacity: .45; transform: rotate(14deg) translateY(14px); }
+  .ra-boss svg { width: 100%; height: auto; display: block; }
+  .ra-onde { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0; }
+  .ra-eclair { position: absolute; left: 50%; top: 0; width: 4px; height: 96px; margin-left: -2px; border-radius: 2px; background: linear-gradient(#fff6d8, var(--gold)); opacity: 0; transform-origin: top; }
+  .ra-t { font: 700 22px var(--f-titre); color: var(--gold); margin: 4px 0 0; }
+  .ra-s { margin: 0 0 12px; max-width: 320px; font-size: 14px; color: var(--muted); }
+  #rattrapeOv.anim .ra-boss { animation: raRetour .7s ease-out both, raChute .6s 1.05s ease-in forwards; }
+  #rattrapeOv.anim .ra-eclair { animation: raEclair .35s .75s ease-out both; }
+  #rattrapeOv.anim .ra-onde { animation: raOnde .8s .95s ease-out both; }
+  #rattrapeOv.anim .ra-t, #rattrapeOv.anim .ra-s, #rattrapeOv.anim .ra-ok { opacity: 0; animation: fuTexte .5s 1.5s ease-out forwards; }
+  @keyframes raRetour { from { transform: translate(120px, -14px) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes raChute { 0% { transform: none; opacity: 1; } 30% { transform: translateX(-5px) rotate(-4deg); opacity: 1; } 100% { transform: rotate(14deg) translateY(14px); opacity: .45; } }
+  @keyframes raEclair { 0% { opacity: 0; transform: scaleY(0); } 40% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+  @keyframes raOnde { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
 
   /* sceaux à collectionner : leurs propres couleurs dans tous les thèmes ; partie vivante (rayons du soleil, braise, reflet), coupée en mode calme */
   .sceau:has(.sc-col), html.ygg .sceau:has(.sc-col), html.th-olympe .sceau:has(.sc-col) { filter: none; } /* l'ombre est dans le dessin : rien n'est redessiné à chaque image (avocat) */
@@ -7647,7 +7666,36 @@ function jouerFuite(avant, b) {
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-fuite-ok]')) return; const ov = document.getElementById('fuiteOv'); if (ov) ov.classList.remove('on');
   if (![...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv')].some(el => el.classList.contains('on'))) document.body.classList.remove('bloque');
-  fuitePrevue = false; fuiteAFaire(state); memoBossEnCours(state); }); // une 2e fuite le même jour (semaine + mois) passe ensuite
+  fuitePrevue = false; fuiteAFaire(state); memoBossEnCours(state); rattrapeAFaire(state); }); // une 2e fuite le même jour (semaine + mois) passe ensuite
+/* « Rattrapé ! » (Théo, 10/12) : le boss enfui tombe après coup grâce aux quêtes d'hier (moteur ≥ 6.72 : boss.rattrape = { le, nom, visuel }) ; une fois par téléphone, dans les 2 jours */
+let rattrapePrevu = false;
+function rattrapeAFaire(s) {
+  if (rattrapePrevu || fuitePrevue || !s || !s.boss || !s.today) return;
+  const ty = ['semaine', 'mois'].find(x => { const b = s.boss[x], r = b && b.rattrape; return r && r.nom && r.le && r.le >= isoPlus(s.today, -2) && !lireLS('rattrapeVu|' + x + '|' + b.debut); });
+  if (!ty) return;
+  rattrapePrevu = true;
+  const essayer = () => {
+    const occupe = document.body.classList.contains('bloque') || !!document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov') || [...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv')].some(el => el.classList.contains('on'));
+    if (occupe) { setTimeout(essayer, 1500); return; }
+    const b = state && state.boss && state.boss[ty]; if (!b || !b.rattrape || lireLS('rattrapeVu|' + ty + '|' + b.debut)) { rattrapePrevu = false; return; } // déjà vue (jamais deux fois)
+    ecrireLS('rattrapeVu|' + ty + '|' + b.debut, 1); jouerRattrape(b.rattrape, b);
+  };
+  setTimeout(essayer, 1400);
+}
+function jouerRattrape(r, b) {
+  let ov = document.getElementById('rattrapeOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'rattrapeOv'; ov.setAttribute('role', 'dialog'); document.body.appendChild(ov); }
+  const anime = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ov.className = anime ? 'anim' : '';
+  ov.innerHTML = `<div class="ra-scene" aria-hidden="true"><i class="ra-onde"></i><div class="ra-boss">${r.visuel ? bossSvg(r.visuel, 'rattrape', { nom: r.nom }) : ''}</div><i class="ra-eclair"></i></div>
+    <h3 class="ra-t">⚔ Rattrapé !</h3><p class="ra-s"><b>${esc(r.nom)}</b> n'a pas pu fuir : vos quêtes validées après coup l'ont abattu. ${esc(b.nom)} arrive sans malédiction.</p>
+    <button class="btn or fu-ok ra-ok" data-rattrape-ok="1">Continuer</button>`;
+  ov.classList.add('on'); document.body.classList.add('bloque');
+  if (anime) setTimeout(() => { const f = ov.querySelector('.ra-boss svg'); if (f) f.querySelectorAll('*').forEach(x => x.style.animationPlayState = 'paused'); }, 2200); // le boss est à terre : son dessin s'arrête
+}
+document.addEventListener('click', e => { if (!e.target.closest('[data-rattrape-ok]')) return; const ov = document.getElementById('rattrapeOv'); if (ov) ov.classList.remove('on');
+  if (![...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv')].some(el => el.classList.contains('on'))) document.body.classList.remove('bloque');
+  rattrapePrevu = false; rattrapeAFaire(state); });
 
 document.addEventListener('click', e => { if (e.target.closest('[data-annonce-boss]')) ouvrirAnnonceBoss(); });
 function ouvrirEncouragement() {
@@ -9532,7 +9580,7 @@ function render() {
   annonceMiseAJour(state);
   if (ongletAffiche !== onglet) { ongletAffiche = onglet; document.querySelectorAll('.float').forEach(x => x.remove()); } // un gain ne flotte pas sur l'onglet suivant
   annonceBossAFaire();
-  fuiteAFaire(state); memoBossEnCours(state);
+  fuiteAFaire(state); memoBossEnCours(state); rattrapeAFaire(state);
   annonceAventureAFaire();
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
@@ -9637,7 +9685,7 @@ function render() {
     ${carteExpress(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
-    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>valent ×1,5</span></div>
+    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : 'valent ×1,5')(quotaAnnexes(s))}</span></div>
     <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
