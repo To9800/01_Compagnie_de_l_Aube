@@ -10030,23 +10030,23 @@ function vueProfil(s) {
     if (BS && BS.statut === 'Vaincu' && BS.vaincuLe) { ici = indexJour(BS.vaincuLe); iciTxt = `Le boss de cette semaine est tombé <b>${JOURS_LONGS[ici]}</b>.`; }
     else if (BS && BS.statut === 'En cours' && PJ) {
       ici = PJ.jourChute ? indexJour(PJ.jourChute) : 7; prov = !PJ.fiable;
-      iciTxt = `${prov ? 'Première estimation' : 'À votre rythme'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès demain)' : ''}.`; }
+      iciTxt = `${prov ? 'Première estimation' : 'Au rythme de la Compagnie'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès demain)' : ''}.`; }
     const nZ = z => passes.filter(i => ZONE(i) === z).length;
     const score = juges.length ? juges.reduce((t, x) => t + x.poids, 0) / juges.length : 0;
     const verdict = juges.length < 3 ? (tous.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : 'Pas encore assez de boss terminés pour juger : la jauge se remplit chaque semaine.')
-      : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : vous êtes plus forts qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
-      : score >= 0.45 ? 'Les boss vous <b>résistent souvent</b>. Tu peux <b>baisser d\'un cran</b> juste en dessous.'
+      : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : la Compagnie est plus forte qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
+      : score >= 0.45 ? 'Les boss <b>résistent souvent</b> à la Compagnie. Tu peux <b>baisser d\'un cran</b> juste en dessous.'
       : '<b>Bien réglé</b> : en moyenne, les boss tombent en fin de semaine, c\'est la cible.';
     const colonnes = ['L', 'M', 'M', 'J', 'V', 'S', 'D', '✕'].map((l, i) => { const n = passes.filter(x => x === i).length;
       return `<div class="eq-col ${ZONE(i)}"><div class="eq-case">${n > 3 ? '<i class="eq-pt"></i><i class="eq-pt"></i><i class="eq-pt"></i><b class="eq-plus">+' + (n - 3) + '</b>' : '<i class="eq-pt"></i>'.repeat(n)}${ici === i ? `<b class="eq-ici${prov ? ' prov' : ''}" aria-hidden="true">${prov ? '?' : '★'}</b>` : ''}</div><small>${l}</small></div>`; }).join('');
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
         <p class="eq-verdict">${verdict}</p>
+        ${iciTxt ? `<p class="mt-effet">${iciTxt}</p>` : ''}
         <div class="eq-jauge" role="img" aria-label="Jour de chute des derniers boss de la semaine : ${nZ('facile')} tôt, ${nZ('bien')} entre jeudi et samedi, ${nZ('serre')} le dimanche, ${nZ('dur')} enfuis">${colonnes}</div>
         <div class="eq-zones"><span class="eq-col facile" style="display:block">trop tôt</span><span class="eq-col bien" style="display:block">la cible</span><span class="eq-col serre" style="display:block">serré</span><span class="eq-col dur" style="display:block">enfui</span></div>
-        ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss de la semaine terminés (${nZ('facile')} tôt · ${nZ('bien')} jeu–sam · ${nZ('serre')} dimanche · ${nZ('dur')} enfui${nZ('dur') > 1 ? 's' : ''}).${ici >= 0 ? ' Le rond doré : ' + (BS.statut === 'Vaincu' ? 'cette semaine.' : 'cette semaine, prévision.') : ''}</p>` : ''}
-        ${iciTxt ? `<p class="mt-effet">${iciTxt}</p>` : ''}
-        <p class="mt-aide">Le jeu s'ajuste déjà seul chaque lundi sur vos derniers combats et votre forme ; ton réglage s'ajoute par-dessus : change-le seulement si le verdict tient plusieurs semaines.</p>
+        ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss de la semaine.${ici >= 0 ? (prov ? ' ? : cette semaine, première estimation.' : ' ★ : cette semaine' + (BS.statut === 'Vaincu' ? '.' : ', prévision.')) : ''}</p>` : ''}
+        <p class="mt-aide">Le jeu s'ajuste déjà seul chaque lundi sur les derniers combats et la forme de la Compagnie ; ton réglage s'ajoute par‑dessus : change-le seulement si le verdict tient plusieurs semaines.</p>
       </div>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
