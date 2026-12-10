@@ -1926,7 +1926,6 @@
   .reg .sw-ligne { min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .reg .sw-ligne > span:first-child { flex: 1; min-width: 0; }
   .reg .sw-ligne small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-  .reg .vib-test { min-width: 92px; flex: none; }
   .reg .sw-duo { padding: 0; } .reg .sw-duo .sw-ligne { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
   .reg-sec { margin: 22px 2px 8px; display: flex; align-items: baseline; gap: 8px; }
   .reg-sec h2 { margin: 0; font-size: 15px; letter-spacing: .02em; font-family: var(--f-titre); font-weight: 400; color: var(--gold); }
@@ -6332,12 +6331,7 @@ let onglet = 'quetes';
 let profilErreur = '';
 let profil = null, profilCharge = false, decQuete = '', ongletPrec = 'quetes', modeProfil = 'profil'; // profil : perso, Grille de vie, records, histoire ; reglages : la roue ⚙️
 const confort = () => (state && state.reglages && state.reglages.confort) || { animations: true, vibrations: true };
-function vib(p) { if (p && confort().vibrations && navigator.vibrate) navigator.vibrate(p); }
-document.addEventListener('click', e => { // Réglages : savoir tout de suite si ce téléphone vibre
-  if (!e.target.closest('[data-test-vib]')) return; e.preventDefault();
-  const ok = !!navigator.vibrate && navigator.vibrate([60, 60, 160]);
-  toast(ok ? '📳 Ça a vibré ? Sinon, vérifie le mode économie d\'énergie et les « vibrations au toucher » de ton téléphone.' : '📳 Ce téléphone ou ce navigateur ne permet pas les vibrations.');
-});
+function vib() {} // vibrations retirées partout (Théo, 10/12 : « ça fonctionne pas ») : plus aucune vibration, plus de réglage
 document.addEventListener('click', e => { // Salle du maître : mails à recevoir, Tout / Graves / Aucun (Théo, 10/12)
   const b = e.target.closest('[data-mail-mode]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
   regler('reglerMailSuivi', b.dataset.mailMode);
@@ -9918,10 +9912,9 @@ function vueProfil(s) {
   // Mode de jeu (Détendu / Normal / Héroïque) supprimé (Théo, 01/12/2026, 23 h) : tout le monde joue pareil ; la difficulté se règle quête par quête (Grimoire)
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
-  // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas » ; l'iPhone ne vibre pas depuis une page web) : le choix déjà enregistré est gardé tel quel
+  // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas ») : vib() ne fait plus rien ; le champ enregistré est renvoyé tel quel
   const regConf = `<div class="reg"><h3>✨ Animations</h3>
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
-      ${'vibrate' in navigator ? `<div class="ligne sw-duo">${swLigne('cfVib', cf.vibrations, 'Vibrations', '', 'span')}<button class="btn mini vib-test" data-test-vib="1">📳 Tester</button></div>` : ''}
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -10909,9 +10902,8 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
-  if (id === 'cfCalme' || id === 'cfVib') { // mode calme allumé = aucune animation ; Vibrations seulement si le téléphone sait vibrer (absente sur iPhone, Théo 10/12)
-    const v = document.getElementById('cfVib');
-    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: v ? v.checked : confort().vibrations });
+  if (id === 'cfCalme') { // mode calme allumé = aucune animation
+    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: confort().vibrations });
   }
 });
 
