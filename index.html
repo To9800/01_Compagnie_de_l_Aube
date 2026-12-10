@@ -429,7 +429,7 @@
   .rv-tete b { display: block; font: 700 20px var(--f-titre); color: var(--gold); } .rv-tete span { font-size: 13px; }
   .rv-x { position: absolute; right: 12px; top: max(10px, env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(10,14,30,.7); color: #fff; font-size: 18px; z-index: 2000; }
   .rv-aide { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 22px 0 max(12px, env(safe-area-inset-bottom)); text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 3px #000; z-index: 2000; background: linear-gradient(transparent, rgba(8,12,24,.75)); pointer-events: none; }
-  .ph-nom { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 700 9px var(--f-texte); font-style: normal; padding: 0 5px; border-radius: 6px; color: #fff; background: #3a6ad8; white-space: nowrap; } .ph-nom.moi { background: #c8902a; color: #1c1206; } .ph-nom { font-size: 11px; padding: 0 5px; line-height: 15px; } /* ergonome : « Toi » lisible, contraste 6,6:1 */ .ph-lui .ph-nom { top: 38%; right: 100%; left: auto; transform: none; margin-right: 1px; z-index: 3; } .ph-lui.bord .ph-nom { right: auto; left: 100%; margin: 0 0 0 1px; } /* DA (10/12) : près du bord gauche (place du nom comprise), le nom passe à droite (jamais hors de la carte) */ /* sous ses pieds, sous « Toi » : au-dessus de sa tête, le nom passait derrière « Règles » (Théo, 25/11) */
+  .ph-nom { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font: 700 9px var(--f-texte); font-style: normal; padding: 0 5px; border-radius: 6px; color: #fff; background: #3a6ad8; white-space: nowrap; } .ph-nom.moi { background: #c8902a; color: #1c1206; } .ph-nom { font-size: 11px; padding: 0 5px; line-height: 15px; } /* ergonome : « Toi » lisible, contraste 6,6:1 */ .ph-lui .ph-nom { top: 38%; right: 100%; left: auto; transform: none; margin-right: 1px; z-index: 3; } .ph-lui.bord .ph-nom { right: auto; left: 100%; margin: 0 0 0 1px; } .ph-lui.bord { z-index: 2; } /* DA (10/12) : près du bord gauche (place du nom comprise), le nom passe à droite (jamais hors de la carte) */ /* sous ses pieds, sous « Toi » : au-dessus de sa tête, le nom passait derrière « Règles » (Théo, 25/11) */
   .ph-lui { z-index: 0; position: absolute; bottom: auto; width: 26px; transform: translateX(-50%); pointer-events: none; } .ph-lui svg { width: 30px; height: 40px; }
   .vit-fam { text-align: center; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); } .vit-fam b { color: var(--gold); font-weight: 600; }
   .vit-fam small { font-size: 12px; } .vit-fam i { display: block; width: 150px; height: 5px; margin: 5px auto 0; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; } .vit-fam em { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
@@ -1053,8 +1053,10 @@
   .ouv-lot span svg { width: 44px; height: 32px; } .ouv-lot small { display: block; font-size: 11px; color: #8ad0ff; } .ouv-lot b { font-size: 15px; }
   #ouvertureOv .btn { animation: rcIn .8s 2.6s ease-out both; }
   /* Ouverture tirée de l'annonce du moteur (intermède, Revenants, roulement sans code de saison) : nuit violette, lune, colline et sol, boss au tiers, tout arrive en moins de 1 s (DA, 10/12) */
-  #ouvertureOv.ouv-annonce { place-items: start center; background: radial-gradient(circle at 76% 12%, #fff3d6 0 14px, rgba(242,201,76,.35) 15px, rgba(242,201,76,0) 70px), radial-gradient(130% 34% at 50% 104%, #120e1c 0 60%, transparent 61%), radial-gradient(90% 26% at 18% 96%, #1e1832 0 60%, transparent 61%), radial-gradient(circle at 50% 30%, #2a2140, #0c0a14 75%); overflow-y: auto; }
+  #ouvertureOv.ouv-annonce { place-items: start center; align-content: start; background: radial-gradient(circle at 79% 6%, #fff3d6 0 14px, rgba(242,201,76,.35) 15px, rgba(242,201,76,0) 70px), radial-gradient(130% 34% at 50% 104%, #241c3a 0 60%, transparent 61%), radial-gradient(90% 26% at 18% 96%, #342a52 0 60%, transparent 61%), radial-gradient(circle at 50% 30%, #2a2140, #0c0a14 75%); overflow-y: auto; }
   #ouvertureOv.ouv-annonce .ouv-box { margin-top: 11vh; } #ouvertureOv.ouv-annonce .ouv-sous { color: #f2c94c; } #ouvertureOv.ouv-annonce h1 { color: #fff3d6; text-shadow: 0 0 24px rgba(242,201,76,.55); }
+  #ouvertureOv.ouv-annonce .ouv-sous, #ouvertureOv.ouv-annonce .ouv-box p { text-shadow: 0 0 6px #0c0a14, 0 1px 2px #0c0a14; }
+  #ouvertureOv.ouv-annonce .ouv-heros.duo { width: 230px; display: flex; align-items: flex-end; gap: 8px; } #ouvertureOv.ouv-annonce .ouv-heros.duo > * { flex: 1; }
   #ouvertureOv.ouv-annonce .ouv-boss svg { filter: drop-shadow(5px -5px 10px rgba(255,224,138,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
   #ouvertureOv.ouv-annonce .ouv-box h1 span, #ouvertureOv.ouv-annonce .ouv-boss, #ouvertureOv.ouv-annonce .ouv-heros, #ouvertureOv.ouv-annonce p, #ouvertureOv.ouv-annonce .btn { animation-delay: 0s !important; }
   body.calme #ouvertureOv, body.calme #ouvertureOv * { animation: none !important; } body.calme .ouv-box h1 span { opacity: 1; } /* DA (10/12) : mode calme = ouverture immobile, tout visible, bouton tout de suite */
@@ -5260,7 +5262,7 @@ const DECORS_ROUTE = {
  * jamais celui d'une saison précise) ; un code de saison peut le remplacer (DECORS_ROUTE.roulement). Le paysage du Rodage, repeint de nuit. */
 const ROUTE_ROULEMENT = Object.assign({}, DECORS_ROUTE.pre, { ciel: ['#0c0a14', '#2a2140', '#5a3a6a'], sol: ['#3a3a5a', '#1a1828'], route: ['#b8a07a', '#7a6448'], bord: '#3a2a2a',
   astre: '#fff3d6', nom: 'Le chemin des légendes', nuages: '#4a3a6a', monts3: ['#4a3a6a', '#32284e', '#1e1a32'], neige: '#d8d0ee', collines: ['#2e2a48', '#241f3a'], paves: '#8a7458',
-  monts: '#1e1a32', foret: { pres: '#1c1a30', pres2: '#2a2644', loin: '#3a3258', forme: 'mixte' } });
+  monts: '#1e1a32', foret: { pres: '#1c1a30', pres2: '#2a2644', loin: '#3a3258', forme: 'mixte' }, astre2D: { x: 296 } }); // lune à droite, hors de « Règles » (DA, 10/12)
 /* Lisières de forêt (Théo, 25/11 : « pas assez de décor à droite et à gauche, pas d'effet waouh ») : des rangées d'arbres continues des deux côtés,
  * du loin vers le près, qui se fondent dans la brume de l'horizon. D.foret = { pres, loin, forme: 'sapin' | 'cypres' | 'mixte' }. */
 const melangeHex = (a, b, t) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -7459,6 +7461,15 @@ function ouvertureSaisonAFaire() {
 /** Titre d'une ouverture venue du moteur : lettres qui apparaissent une à une, mais jamais un mot coupé en deux à 360 px (mot insécable). */
 const titreMots = nom => { let k = 0; return String(nom).split(' ').map(m => '<span style="display:inline-block;white-space:nowrap;opacity:1;animation:none">'
   + [...m].map(c => `<span style="animation-delay:${(.4 + k++ * .05).toFixed(2)}s">${esc(c)}</span>`).join('') + '</span>').join(' '); };
+/** Texte d'ouverture : une date jamais coupée (« 30 juillet 2028 »), « 1er » en minuscules même dans un sous-titre en capitales (DA, 10/12). */
+const texteOuv = s => esc(s).replace(/(\d+(?:er)?) (\S+) (\d{4})/g, '$1\u00a0$2\u00a0$3').replace(/\b1er\b/g, '1<span style="text-transform:none">er</span>');
+/** Héros de l'ouverture ; pour une annonce (intermède…), le compagnon d'armes à sa droite, même traitement (comme l'ouverture de la Saison 3). */
+function herosOuverture(O) {
+  const moi = avatar(palierDe(Number(state.niveau) || 1, classeDe(state)), 'ouvh', state); let lui = '';
+  if (O.annonce) try { const c = (state.compagnons || [])[0]; if (c) { const cl = classeDe({ classe: { nom: c.classe && c.classe.nom ? c.classe.nom : c.classe } });
+    lui = `<div>${orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), 'ouvc', lookDe(c.look)), ornCompagnon(c), 'ouvc')}</div>`; } } catch (e) { lui = ''; }
+  return lui ? `<div class="ouv-heros duo"><div>${moi}</div>${lui}</div>` : `<div class="ouv-heros">${moi}</div>`;
+}
 let ouverturePrevue = false;
 function ouvrirOuverture(id) {
   const O = OUVERTURES[id]; if (!O) return;
@@ -7466,9 +7477,10 @@ function ouvrirOuverture(id) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'ouvertureOv'; document.body.appendChild(ov); }
   const lot = cosmItem(O.lot);
   ov.className = 'saison-' + id + (O.annonce ? ' ouv-annonce' : '');
-  ov.innerHTML = `<div class="ouv-ciel">${Array.from({ length: 30 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;animation-delay:${(i % 9) * .3}s"></i>`).join('')}</div>
-    <div class="ouv-box"><div class="ouv-sous">${esc(O.sous)}</div><h1>${O.annonce ? titreMots(O.nom) : esc(O.nom).split('').map((c, i) => `<span style="animation-delay:${.4 + i * .05}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1>
-      ${O.heros ? `<div class="ouv-heros">${avatar(palierDe(Number(state.niveau) || 1, classeDe(state)), 'ouvh', state)}</div>` : `<div class="ouv-boss">${bossSvg(O.boss, 'ouv')}</div>`}<p>${esc(O.texte)}</p>
+  const lune = O.annonce || /^s([4-9]|\d{2,})$/.test(id); // ouvertures de nuit : pas d'étoile devant la lune (DA, 10/12)
+  ov.innerHTML = `<div class="ouv-ciel">${Array.from({ length: 30 }, (_, i) => [(i * 37) % 100, (i * 53) % 100, i]).filter(([x, y]) => !lune || !(x >= 68 && x <= 86 && y <= 22)).map(([x, y, i]) => `<i style="left:${x}%;top:${y}%;animation-delay:${(i % 9) * .3}s"></i>`).join('')}</div>
+    <div class="ouv-box"><div class="ouv-sous">${texteOuv(O.sous)}</div><h1>${O.annonce ? titreMots(O.nom) : esc(O.nom).split('').map((c, i) => `<span style="animation-delay:${.4 + i * .05}s">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1>
+      ${O.heros ? herosOuverture(O) : `<div class="ouv-boss">${bossSvg(O.boss, 'ouv')}</div>`}<p>${texteOuv(O.texte)}</p>
       ${lot ? `<div class="ouv-lot"><span>${apercuCosm(lot)}</span><div><small>Le gros lot du dernier palier</small><b>${esc(lot.nom)}</b></div></div>` : ''}
       <button class="btn or" data-ouverture-go="1">Commencer l'aventure</button></div>`;
   ov.classList.add('on'); document.body.classList.add('bloque');
