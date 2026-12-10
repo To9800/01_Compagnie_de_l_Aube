@@ -1856,7 +1856,7 @@
   .mt-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .mt-tuile { position: relative; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); min-width: 0; --c: #ee7a2a; }
   .mt-tuile::before { content: ''; position: absolute; left: 14px; right: 14px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); }
-  .mt-tuile:has(.sw-ligne) { display: flex; flex-direction: column; } /* l'interrupteur se pose en bas de sa tuile (DA, 10/12) */
+  .mt-tuile:has(.mt-mailmode) { display: flex; flex-direction: column; } /* l'interrupteur se pose en bas de sa tuile (DA, 10/12) */
   .mt-tuile.vert { --c: #3fa45b; } .mt-tuile.rouge { --c: #d64545; background: color-mix(in srgb, #d64545 11%, transparent); } .mt-tuile.gris { --c: #7d7f86; } .mt-tuile.orange { background: color-mix(in srgb, #ee7a2a 9%, transparent); }
   .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
@@ -1891,7 +1891,9 @@
   .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
   .mt-frise .mt-prep li b { flex: none; display: inline-block; width: 16px; text-align: left; font: 700 14px/1.1 system-ui, sans-serif; }
   .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--muted); }
-  .mt-tuile .sw-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; min-height: 44px; font-size: 13px; font-weight: 600; cursor: pointer; } /* interrupteur du rapport par mail (10/12) */
+  .mt-mailmode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: auto; padding-top: 10px; } /* mails à recevoir (10/12) */
+  .mt-mailmode button { min-height: 44px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; letter-spacing: -.01em; cursor: pointer; }
+  .mt-mailmode button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--text); -webkit-text-stroke: .35px currentColor; }
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
@@ -6338,6 +6340,10 @@ document.addEventListener('click', e => { // Réglages : savoir tout de suite si
   const ok = !!navigator.vibrate && navigator.vibrate([60, 60, 160]);
   toast(ok ? '📳 Ça a vibré ? Sinon, vérifie le mode économie d\'énergie et les « vibrations au toucher » de ton téléphone.' : '📳 Ce téléphone ou ce navigateur ne permet pas les vibrations.');
 });
+document.addEventListener('click', e => { // Salle du maître : mails à recevoir, Tout / Graves / Aucun (Théo, 10/12)
+  const b = e.target.closest('[data-mail-mode]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
+  regler('reglerMailSuivi', b.dataset.mailMode);
+});
 document.addEventListener('click', e => { // Suivi de la Compagnie : difficulté des prochains boss (1er héros seulement)
   const b = e.target.closest('[data-dif]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
   regler('reglerDifficulteBoss', Number(b.dataset.dif)); // la ligne « Choisi : … » sous les boutons confirme (ergonome : un toast cachait les crans)
@@ -9954,6 +9960,7 @@ function vueProfil(s) {
     const tuile = (c, lab, val, unite, sous, plus, large) => { const v = `<div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div>`;
       return `<div class="mt-tuile ${esc(c)}${large ? ' mt-large' : ''}"><div class="mt-lab">${pst(c)}${lab}</div>${large && plus ? `<div class="mt-ligne">${v}${plus}</div>` : v}<div class="mt-sous">${sous}</div>${large ? '' : plus || ''}</div>`; };
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
+    const modeMail = SV.mail.mode || (SV.mail.coupe ? 'aucun' : 'tout'); // Tout / Graves / Aucun (Théo, 10/12)
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
     // jauge « prête à X % » d'une saison à venir + ses points à déplier (moteur : preparation.criteres ; aucun nom de boss)
     const prepHTML = P => !P || !(P.criteres || []).length ? '' : `<details class="mt-prep ${esc(P.pastille || '')}"><summary aria-label="Voir les ${P.total} points"><i class="mt-barre" style="--p:${Math.max(0, Math.min(100, +P.pct || 0))}%"><i></i></i><small>${P.faits}/${P.total} faits</small></summary><ul>${P.criteres.map(c => `<li class="${c.ok ? 'ok' : 'non'}"><b role="img" aria-label="${c.ok ? 'fait' : 'à faire'}">${c.ok ? '✓' : '○'}</b>${esc(c.label)}</li>`).join('')}</ul><p class="mt-prep-aide">Rien ne s'arrête si un point reste à faire : la saison d'avant continue en attendant.</p></details>`;
@@ -9982,7 +9989,7 @@ function vueProfil(s) {
       <div class="mt-tete ${g}">
         <div class="mt-sceau" aria-hidden="true"><i></i><b>${SYM[g]}</b></div>
         <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
-          <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).') : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
+          <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : (SV.mail.coupe ? 'Un point bloque : préviens Claude et dis-lui quelle tuile est rouge.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).')) : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
       </div>
       <div class="mt-carte">
         <h3>Force des prochains boss</h3>
@@ -10002,8 +10009,11 @@ function vueProfil(s) {
       <div class="mt-tuiles">
         ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '', true)}
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
-        ${tuile(SV.mail.pastille, 'Rapport par e-mail', SV.mail.coupe ? 'Coupé' : SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.coupe ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : SV.mail.actif ? `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}` : 'aucune adresse : demande à Claude',
-          SV.mail.adresse ? swLigne('mtMail', !SV.mail.coupe, 'Recevoir', '', true) : '')}
+        ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : modeMail === 'graves' ? 'Graves' : 'Activé', '',
+          modeMail === 'aucun' ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : !SV.mail.actif ? 'aucune adresse : demande à Claude'
+            : modeMail === 'graves' ? 'un mail seulement si la nuit, les boss ou une saison bloquent'
+            : `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}`,
+          SV.mail.adresse ? `<div class="mt-mailmode" role="group" aria-label="Mails à recevoir">${[['tout', 'Tout'], ['graves', 'Graves'], ['aucun', 'Aucun']].map(([k, t]) => `<button class="${k === modeMail ? 'on' : ''}" data-mail-mode="${k}" aria-pressed="${k === modeMail}">${t}</button>`).join('')}</div>` : '')}
       </div>
       ${regSauv}
       <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
@@ -10089,7 +10099,7 @@ const EFFETS_REGLAGE = {
   basculerPause: (n, nom) => { const h = n.habitudes.find(x => x.nom === nom); if (h) h.enPause = !h.enPause; },
   reglerConfort: (n, c) => { n.reglages.confort = c; },
   reglerDevise: (n, d) => { n.reglages.devise = d; },
-  reglerMailSuivi: (n, a) => { const m = n.suivi && n.suivi.mail; if (m) Object.assign(m, { coupe: !a, actif: !!a && !!m.adresse, pastille: !a ? 'gris' : m.adresse ? 'vert' : 'orange' }); },
+  reglerMailSuivi: (n, a) => { const m = n.suivi && n.suivi.mail; if (m) Object.assign(m, { mode: a, coupe: a === 'aucun', actif: a !== 'aucun' && !!m.adresse, pastille: a === 'aucun' ? 'gris' : m.adresse ? 'vert' : 'orange' }); },
   reglerDifficulteBoss: (n, c) => { if (n.suivi) { const x = (n.suivi.crans || []).find(y => y.cran === c); if (x) n.suivi.difficulte = Object.assign({}, n.suivi.difficulte, { cran: x.cran, nom: x.nom }); } },
   preparerSort: (n, q) => { n.capacites = Object.assign({}, n.capacites, { sortPrepare: q }); },
   utiliserRestauration: (n, q) => {
@@ -10887,7 +10897,6 @@ function actionProfil(b) {
 document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'decQ') { decQuete = e.target.value; render(); return; }
-  if (id === 'mtMail') { regler('reglerMailSuivi', e.target.checked); return; } // interrupteur du rapport par mail (Théo, 10/12)
   if (id === 'rapOn' || id === 'rapH' || id === 'rapDim' || id === 'rapQuot') {
     regler('reglerRappel', { actif: document.getElementById('rapOn').checked, heure: Number(document.getElementById('rapH').value), dimanche: document.getElementById('rapDim').checked,
       quotidien: document.getElementById('rapQuot').checked });
