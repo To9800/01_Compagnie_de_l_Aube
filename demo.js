@@ -92,11 +92,11 @@ window.demo = (() => {
       nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: true, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: difDemoLe }, crans: CRANS_D, notes: [],
       // Derniers boss terminés (boss du Rodage déjà affrontés, aucun boss à venir) : vaincu ou enfui, jour de chute, cran
-      bossRecents: [['semaine', 'La Harpie du Bruit', -9, 'vaincu', 'samedi', 0], ['mois', 'La Procrastination', -39, 'vaincu', 'jour 24/30', 0],
-        ['semaine', 'Le Basilic de la Malbouffe', -16, 'vaincu', 'vendredi', 0], ['semaine', 'Le Spectre du « Demain »', -23, 'enfui', '', 0],
-        ['semaine', 'Le Troll des Nuits Blanches', -30, 'vaincu', 'dimanche', -1], ['semaine', 'Le Golem de la Flemme', -37, 'vaincu', 'jeudi', 0]]
-        .map(([type, nom, k, issue, jour, dif]) => ({ type, nom, debut: ilYa(-k), fin: ilYa(-k - (type === 'mois' ? 29 : 6)), issue, victoire: issue === 'vaincu' ? ilYa(-k - 4) : '', jour,
-          pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force: null, difficulte: dif })),
+      bossRecents: [['semaine', 'La Harpie du Bruit', -9, 'vaincu', 'samedi', 0, 'harpie', 0.96], ['mois', 'La Procrastination', -39, 'vaincu', 'jour 24/30', 0, 'procrastination', null],
+        ['semaine', 'Le Basilic de la Malbouffe', -16, 'vaincu', 'vendredi', 0, 'basilic', 1.02], ['semaine', 'Le Spectre du « Demain »', -23, 'enfui', '', 0, 'spectre', 0.9],
+        ['semaine', 'Le Troll des Nuits Blanches', -30, 'vaincu', 'dimanche', -1, 'troll', null], ['semaine', 'Le Golem de la Flemme', -37, 'vaincu', 'jeudi', 0, 'golem', null]]
+        .map(([type, nom, k, issue, jour, dif, visuel, force]) => ({ type, nom, visuel, debut: ilYa(-k), fin: ilYa(-k - (type === 'mois' ? 29 : 6)), issue, victoire: issue === 'vaincu' ? ilYa(-k - 4) : '', jour,
+          pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force, difficulte: dif })),
       formeEnCours: { force: 0.92, taux: 0.81 } }; // aperçu : force du boss en cours calée sur la forme (moteur : fixe.forme, à partir du 14/12)
   }
   function etat() {

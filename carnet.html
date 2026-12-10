@@ -290,6 +290,11 @@ details.parcours>summary{min-height:40px;padding:8px 0;box-sizing:border-box}
 /* Zones de toucher ≥ 44 px (ergonome 09/12) : ▶ du bilan, « Liste », réglages */
 [data-ce]{min-width:44px;min-height:44px}
 details.liste>summary,.set-plie>summary{min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+.set-plie>summary{font-family:var(--body);font-size:.9rem;letter-spacing:0;color:var(--metal)} /* DA 10/12 : plus de capitales pour un repli des Réglages */
+.set-err:empty{display:none} .set-err{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,111,78,.6);background:rgba(232,111,78,.1);font-size:.88rem;line-height:1.4}
+.conf-ici{margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--metal);background:var(--metal-soft);text-align:left} .conf-ici p{margin:0 0 8px;font-size:.9rem;line-height:1.45}
+.conf-ici .row{gap:8px;flex-wrap:wrap} .conf-ici .btn{min-height:44px;flex:1 1 120px}
+.aj-pause{margin:2px 0 8px;font-size:.9rem;color:var(--muted,#9aa)}
 #setCompte>summary{list-style:none;justify-content:space-between}#setCompte>summary::-webkit-details-marker{display:none}
 #setCompte>summary::after{content:"›";font-size:1.4rem;color:var(--muted);transition:transform .2s}#setCompte[open]>summary::after{transform:rotate(90deg)}
 #setCompte[open]>summary{margin-bottom:10px}
@@ -341,6 +346,7 @@ html.th-egypte summary{font-size:.8rem;letter-spacing:.03em} html.th-egypte deta
 html.th-egypte .eb-nom{font-size:1rem}
 @media (max-width:520px){html.th-egypte .quests .quest .big{font-size:min(.95rem,3.6vw);letter-spacing:0}}
 html.th-egypte body{background-color:#110b08;background-image:radial-gradient(60% 22% at 0% 0%,rgba(232,150,70,.20),transparent 70%),radial-gradient(1px 1px at 18% 22%,rgba(255,215,154,.5),transparent),radial-gradient(1px 1px at 72% 14%,rgba(255,215,154,.4),transparent),radial-gradient(1.5px 1.5px at 56% 44%,rgba(255,207,125,.5),transparent)} /* DA : la lumière du tombeau, plus de halos vert et violet */
+html.th-olympe body{background-color:#0e1220;background-image:radial-gradient(90% 38% at 50% -6%,#2a3354,transparent 70%),radial-gradient(1px 1px at 72% 14%,rgba(255,243,214,.5),transparent),radial-gradient(1.5px 1.5px at 56% 44%,rgba(255,243,214,.45),transparent)} /* fond Olympe, comme l'app (DA, 10/12) */
 html.ygg, html.ygg *{font-feature-settings:"lnum" 1}              /* gardien : « 12 » et pas « I2 » */
 body{font-family:var(--body)}
 html.ygg h1, html.ygg h2, html.ygg h3, html.ygg .quest .big, html.ygg .cs-big, html.ygg .flash .w{font-weight:400;font-synthesis:none}
@@ -1019,6 +1025,7 @@ function nextMonday(){const d=new Date();const k=(8-d.getDay())%7||7;d.setDate(d
 function mondayOf(iso){const d=new Date(iso+"T12:00:00");const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return isoDate(d)}
 const jourMois = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 const jourLong = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long"});
+const dateLongue = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}); // « lundi 4 janvier »
 const frDate = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
 const finPhrase = s => /\.$/.test(s)?s:s+"."; // « janv. » ne prend pas de 2e point (ergonome 09/12)
 
@@ -2383,6 +2390,26 @@ function archiverPlan(debut,weeks){
   st.logs={}; st.supprimes={};
 }
 function recommencerPlan(){archiverPlan(mondayOf(todayISO()))}
+/* Plan terminé (ergonome 10/12) : le nouveau plan part le lundi où l'on reprend (fin de la pause, le 04/01/2027), sinon le lundi qui vient ;
+   durée prise dans les réglages ; jamais cette semaine (pas de relance immédiate). */
+function lundiNouveauPlan(){const t=todayISO();let d=enPauseLe(t)?repriseEn(t):addDays(mondayOf(t),7);if(dowOf(d)!==0)d=addDays(mondayOf(d),7);return d}
+const dureePlan=()=>[8,10,12].includes(+state.run.weeks)?+state.run.weeks:12;
+function finPlanHTML(nSem){const d=lundiNouveauPlan();
+  return `<div class="card aj aj-fin" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>Plan terminé : bravo !</h2><p>${nSem?`Tes ${nSem} semaines sont faites. `:""}Un nouveau plan de ${dureePlan()} semaines peut partir le ${dateLongue(d)} (durée réglable dans les Réglages).</p><div class="aj-act"><button class="btn primary big run" data-fin-plan="${d}">Nouveau plan dès le ${dateLongue(d)}</button></div></div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fin-plan]");if(!b)return;
+  const d=b.dataset.finPlan||lundiNouveauPlan();archiverPlan(d,dureePlan());save();renderAll();toast("🔄 Nouveau plan : semaine 1 le "+dateLongue(d));
+  if(montre?.ok){try{await envoyerSeances(true)}catch(x){}}});
+/* Confirmation dans la page (ergonome 10/12 : plus de fenêtre confirm() du navigateur pour décocher une séance) */
+function confirmerIci(ancre,texte,oui,libOui){
+  document.querySelectorAll(".conf-ici").forEach(x=>x.remove());
+  const d=document.createElement("div");d.className="conf-ici";d.setAttribute("role","alertdialog");d.setAttribute("aria-label","Confirmer");
+  d.innerHTML=`<p>${esc(texte)}</p><div class="row"><button class="btn sm primary" data-ci-oui>${esc(libOui||"Oui, décocher")}</button><button class="btn sm" data-ci-non>Non, garder</button></div>`;
+  const ici=ancre.closest(".aj-menu,.aj-act,.detail,.card")||ancre.parentNode;
+  if(ici.classList&&(ici.classList.contains("card")||ici.classList.contains("detail")))ici.appendChild(d);else ici.insertAdjacentElement("afterend",d);
+  d.querySelector("[data-ci-non]").onclick=ev=>{ev.stopPropagation();d.remove()};
+  d.querySelector("[data-ci-oui]").onclick=ev=>{ev.stopPropagation();d.remove();oui()};
+  d.querySelector("[data-ci-oui]").focus({preventScroll:true});
+}
 function bindDecaler(){
   $("#recOk")&&($("#recOk").onclick=async()=>{
     if(!confirm("Recommencer le plan de course à la semaine 1, à partir de ce lundi ? L'ancien plan sera archivé."))return;
@@ -2494,7 +2521,7 @@ function rangerVues(p, vue, nomVar, classer, portes, entete, titre){
 function enteteCourse(){
   const t=todayISO(), W=weeksPlan(); let it=null;
   W.forEach(w=>w.s.forEach(s=>{if(!it&&s.date>=t&&!state.run.logs[s.key])it={s,w}}));
-  if(!it)return `<div class="card aj aj-grande" style="--c:var(--run)"><span class="kicker aj-tag"><span>Course</span></span><h2>Plan terminé : bravo !</h2></div>`;
+  if(!it)return finPlanHTML(W.length);
   /* Ergonome (01/12) : « Aujourd'hui · ≈ 50 min » sur une ligne, et la case « C'est fait » ici même (comme sur « Aujourd'hui ») */
   const x=texteRun(it.s), auj=it.s.date===t, cle="run|"+it.s.key;
   const quand=auj?"Aujourd'hui":(jourLong(it.s.date)+" "+jourMois(it.s.date)).replace(/^./,c=>c.toUpperCase());
@@ -2555,7 +2582,7 @@ function renderRun(){
         ${openLog===s.key?`<div class="grid2" style="margin-top:8px;--c:var(--run)"><label>Date<input type="date" id="ld" value="${todayISO()}" min="${addDays(todayISO(),-6)}" max="${todayISO()}"></label><span class="small" style="grid-column:1/-1">Comment c'était ?</span><div style="grid-column:1/-1">${effortBtns("data-lr",null)}</div><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
       </div></div>`}).join("")}
   </details>`}).join("")}`;
-  p.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{const k=b.dataset.log;if(state.run.logs[k]){if(!confirm(DECOCHER))return;decocher(state.run,k);save();renderAll()}else{openLog=k;renderRun()}});
+  p.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{const k=b.dataset.log;if(state.run.logs[k]){confirmerIci(b.parentNode.querySelector(".detail")||b,DECOCHER,()=>{decocher(state.run,k);save();renderAll()})}else{openLog=k;renderRun()}});
   p.querySelectorAll("[data-gostr]").forEach(b=>b.onclick=()=>setTab("str"));
   bindDecaler(); bindHisto();
   $("#goWeek")&&($("#goWeek").onclick=()=>document.getElementById("curweek")?.scrollIntoView({block:"start",behavior:"smooth"}));
@@ -2924,7 +2951,7 @@ function renderStr(){
   $("#sgo")&&($("#sgo").onclick=()=>startPlayer(cur));
   rangerVues(p, strVue, "str", b=>b.querySelector("#sgo,#smark")?"accueil":b.classList.contains("seance-bloc")?"seance":b.classList.contains("forge")||/Progression du renfo|forge du Veilleur/i.test(b.textContent.slice(0,40))?"forge":b.classList.contains("calendrier")?"calendrier":b.classList.contains("manuel")?"manuel":"seance",
     [["seance","🧩","Voir la séance",`Les ${cur.list.length} exercices de ${jour}`],["calendrier","🗓","Calendrier",`Les ${S.length} semaines`],["manuel","📖","Manuel","Tous les exercices"],["forge","🛡","La forge","Armurerie et boss"]], "", "Renfo");
-  $("#smark").onclick=()=>{if(log){if(!confirm(DECOCHER))return;decocher(state.str,cur.key)}else state.str.logs[cur.key]={date:todayISO(),rpe:null,min:tlMinutes(cur),at:Date.now()};save();renderAll()};
+  $("#smark").onclick=e=>{if(log){confirmerIci(e.currentTarget,DECOCHER,()=>{decocher(state.str,cur.key);save();renderAll()});return}state.str.logs[cur.key]={date:todayISO(),rpe:null,min:tlMinutes(cur),at:Date.now()};save();renderAll()};
   observerFigs(p);
 }
 
@@ -3044,14 +3071,14 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function renderSet(){
   const D=state.run.days, opt=v=>DAYS.map((d,i)=>`<option value="${i}" ${i===v?"selected":""}>${d}${i===STR_DAY?" (renfo)":""}</option>`).join("");
   $("#p-set").innerHTML=`
-  <div class="row" style="justify-content:space-between"><button class="btn sm" id="setBack">← Retour</button><h2>Réglages</h2></div>
+  <div class="row" style="justify-content:space-between"><button class="btn sm" id="setBack">‹ Retour</button><h2>Réglages</h2></div>
   <p class="small muted set-auto" id="svm" role="status">Chaque changement s'enregistre tout seul.</p>
   <div class="card" id="setCourse"><h2>Course</h2>
     <div class="grid2">
-      <label>Objectif 10 km (minutes:secondes, ex. 42:00)<input id="sg" value="${esc(state.run.goal)}"></label>
+      <label>Objectif 10 km (minutes:secondes, ex. 42:00)<input id="sg" value="${esc(state.run.goal)}"><span class="set-err" id="sgErr" role="alert"></span></label>
       <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}"></label>
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
-      <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option ${+state.run.weeks===n?"selected":""}>${n}</option>`).join("")}</select></label>
+      <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option value="${n}" ${+state.run.weeks===n?"selected":""}>${n} semaines</option>`).join("")}</select></label>
       <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
       <label>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
       <label>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
@@ -3076,16 +3103,18 @@ function renderSet(){
   <details class="card set-plie" id="setCompte" ${setCompteOuvert?"open":""}><summary><h2 style="margin:0">Compte et IA</h2></summary><div id="acct">${acctHTML()}</div></details>
   <p class="small muted" style="text-align:center;margin:18px 0 6px"><b>Carnet de quêtes</b><br>Version <b>v${NUMERO_CARNET_APP}</b> · ${VERSION_CARNET_APP}${nonSync()?"<br>modifications en attente d'envoi":""}</p>`;
   const enregistrer=()=>{
-    const but=$("#sg").value.trim();
-    if(isNaN(toSec(but))){$("#svm").innerHTML='<span class="err">Objectif 10 km illisible : écris-le en minutes:secondes, par exemple 55:00. Ce changement n\'est pas enregistré.</span>';return}
+    /* ergonome 10/12 : un objectif illisible ne bloque que ce champ ; les autres changements s'enregistrent */
+    const but=$("#sg").value.trim(), butOk=!isNaN(toSec(but));
+    $("#sgErr").textContent=butOk?"":"Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si).";
     const debut=mondayOf($("#ss").value||state.run.start), duree=+$("#sw").value;
     if(debut!==state.run.start||duree!==+state.run.weeks){ // début ou durée changés : les semaines du plan changent, l'ancien est archivé (comme « Recommencer »)
       if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
-    state.run.goal=but;state.run.ref=$("#sr").value.trim();
+    if(butOk)state.run.goal=but;state.run.ref=$("#sr").value.trim();
     state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value};
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
-    state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent="✓ Enregistré";
+    state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
+    if(!butOk){const g=$("#sg"),e=$("#sgErr");if(g)g.value=but;if(e)e.textContent="Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si)."}
   };
   /* Ergonome 09/12 : plus de bouton « Enregistrer » oublié en bas de page : chaque changement s'enregistre (texte : en quittant le champ) */
   $("#p-set").querySelectorAll("#setCourse input,#setCourse select,#setEn select").forEach(el=>{el.onchange=enregistrer;el.oninput=()=>{setSale=true}});
@@ -3271,16 +3300,14 @@ function renderAuj(){
   if(!A.length&&!R.length){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
-  ${finPlan?`<div class="card aj aj-fin" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>Plan terminé : bravo !</h2><p>Tes ${WP.length} semaines sont faites. Quand tu veux, repars pour un nouveau plan.</p><div class="aj-act"><button class="btn primary big run" data-fin-plan>Recommencer un plan de 12 semaines</button></div></div>`:""}
+  ${finPlan?finPlanHTML(WP.length):""}
+  ${enPauseLe(t)?`<p class="aj-pause">⏸ Anglais en pause jusqu'au ${dateLongue(repriseEn(t))}</p>`:""}
   ${principal?carteIt(principal,true):`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
   ${bilanSemaine()}
   ${rondsSemaine()}`;
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
-  p.querySelector("[data-fin-plan]")&&(p.querySelector("[data-fin-plan]").onclick=async()=>{
-    archiverPlan(mondayOf(t),12);save();renderAll();toast("🔄 Nouveau plan : semaine 1 cette semaine");
-    if(montre?.ok){try{await envoyerSeances(true)}catch(e){}}});
   const trouve=k=>A.concat(R).find(x=>x.key===k);
   p.querySelectorAll("[data-it]").forEach(c=>{const it=trouve(c.dataset.it);if(!it)return;
     c.querySelector("[data-go-auj]")&&(c.querySelector("[data-go-auj]").onclick=()=>commencer(it));
@@ -3290,8 +3317,8 @@ function renderAuj(){
     c.querySelector("[data-menu]")&&(c.querySelector("[data-menu]").onclick=()=>{menuOuvert=menuOuvert===it.key?null:it.key;renderAuj()});
     c.querySelector("[data-sauter]")&&(c.querySelector("[data-sauter]").onclick=()=>{sauter(it.key);menuOuvert=null;toast("Séance sautée : on continue la semaine sans elle.");renderAuj()});
     c.querySelector("[data-annuler-auj]")&&(c.querySelector("[data-annuler-auj]").onclick=()=>{ouvertCourse=null;renderAuj()});
-    c.querySelector("[data-annuler-fait]")&&(c.querySelector("[data-annuler-fait]").onclick=()=>{if(!confirm(DECOCHER))return;
-      if(it.k==="run")decocher(state.run,it.s.key);else if(it.k==="str")decocher(state.str,it.x.key);menuOuvert=null;save();renderAll()});
+    c.querySelector("[data-annuler-fait]")&&(c.querySelector("[data-annuler-fait]").onclick=e=>confirmerIci(e.currentTarget,DECOCHER,()=>{
+      if(it.k==="run")decocher(state.run,it.s.key);else if(it.k==="str")decocher(state.str,it.x.key);menuOuvert=null;save();renderAll()}));
     if(c.classList.contains("aj-grande"))c.onclick=e=>{if(e.target.closest("button,a,input,select,summary,label"))return;const b=c.querySelector("[data-go-auj],[data-faite]");b&&b.click()}; // ergonome 09/12 : toute la grande carte se touche
     c.querySelectorAll("[data-rpe-auj]").forEach(b=>b.onclick=()=>marquer(it,+b.dataset.rpeAuj))});
 }
