@@ -1891,7 +1891,7 @@
   .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
   .mt-frise .mt-prep li b { flex: none; display: inline-block; width: 16px; text-align: left; font: 700 14px/1.1 system-ui, sans-serif; }
   .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--muted); }
-  .mt-mailmode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: auto; padding-top: 10px; } /* mails à recevoir (10/12) */
+  .mt-mailmode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: auto -6px 0; padding-top: 10px; } /* mails à recevoir (10/12) */
   .mt-mailmode button { min-height: 44px; padding: 0 2px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; letter-spacing: -.01em; cursor: pointer; }
   .mt-mailmode button.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--text); -webkit-text-stroke: .35px currentColor; }
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
@@ -10009,7 +10009,7 @@ function vueProfil(s) {
       <div class="mt-tuiles">
         ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '', true)}
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
-        ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : modeMail === 'graves' ? 'Graves' : 'Activé', '',
+        ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : 'Activé', '',
           modeMail === 'aucun' ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : !SV.mail.actif ? 'aucune adresse : demande à Claude'
             : modeMail === 'graves' ? 'un mail seulement si la nuit, les boss ou une saison bloquent'
             : `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}`,
