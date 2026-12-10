@@ -184,20 +184,30 @@
   #rattrapeOv { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
     padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); background: radial-gradient(ellipse at 50% 40%, #3a2f1a, #0b0906 70%); color: var(--text); }
   #rattrapeOv.on { display: flex; }
-  .ra-scene { position: relative; width: 240px; height: 190px; }
-  .ra-boss { position: absolute; left: 50%; top: 10px; width: 150px; margin-left: -75px; opacity: .45; transform: rotate(14deg) translateY(14px); }
+  .ra-scene { position: relative; width: 240px; height: 190px; overflow: hidden; -webkit-mask: radial-gradient(ellipse 60% 60% at 50% 50%, #000 70%, transparent); mask: radial-gradient(ellipse 60% 60% at 50% 50%, #000 70%, transparent); }
+  .ra-brume { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: radial-gradient(ellipse 50% 45% at 50% 85%, rgba(170,180,210,.38), transparent); opacity: .5; }
+  .ra-sol { position: absolute; left: 50%; bottom: 6px; width: 180px; height: 34px; margin-left: -90px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,224,138,.45), rgba(242,201,76,.15) 55%, transparent 72%); }
+  .ra-flash { position: absolute; left: 50%; top: 36px; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: radial-gradient(circle, rgba(255,246,216,.95), rgba(255,224,138,.5) 35%, transparent 70%); opacity: 0; }
+  .ra-boss { position: absolute; left: 50%; top: 10px; width: 150px; margin-left: -75px; opacity: .55; transform: translate(10px, 16px) rotate(22deg) scale(.9); }
   .ra-boss svg { width: 100%; height: auto; display: block; }
-  .ra-onde { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0; }
-  .ra-eclair { position: absolute; left: 50%; top: 0; width: 4px; height: 96px; margin-left: -2px; border-radius: 2px; background: linear-gradient(#fff6d8, var(--gold)); opacity: 0; transform-origin: top; }
+  .ra-onde { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 3px solid #ffe08a; opacity: 0; }
+  .ra-eclair { position: absolute; left: 50%; top: -6px; width: 26px; height: 104px; margin-left: -13px; background: linear-gradient(#fff6d8, #ffe08a 45%, #f2c94c); clip-path: polygon(55% 0, 30% 46%, 52% 46%, 22% 100%, 78% 38%, 54% 38%, 80% 0); opacity: 0; transform-origin: top; }
   .ra-t { font: 700 22px var(--f-titre); color: var(--gold); margin: 4px 0 0; }
   .ra-s { margin: 0 0 12px; max-width: 320px; font-size: 14px; color: var(--muted); }
   #rattrapeOv.anim .ra-boss { animation: raRetour .7s ease-out both, raChute .6s 1.05s ease-in forwards; }
   #rattrapeOv.anim .ra-eclair { animation: raEclair .35s .75s ease-out both; }
-  #rattrapeOv.anim .ra-onde { animation: raOnde .8s .95s ease-out both; }
+  #rattrapeOv.anim .ra-onde { animation: raOnde .8s .95s ease-out forwards; }
+  #rattrapeOv.anim .ra-flash { animation: raFlash .45s .85s ease-out forwards; }
+  #rattrapeOv.anim .ra-brume { animation: raBrume 1s ease-out both; }
+  #rattrapeOv.anim .ra-sol { animation: raSol .6s 1.1s ease-out both; }
+  #rattrapeOv.anim .ra-ok { pointer-events: none; }
   #rattrapeOv.anim .ra-t, #rattrapeOv.anim .ra-s, #rattrapeOv.anim .ra-ok { opacity: 0; animation: fuTexte .5s 1.5s ease-out forwards; }
   @keyframes raRetour { from { transform: translate(120px, -14px) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes raChute { 0% { transform: none; opacity: 1; } 30% { transform: translateX(-5px) rotate(-4deg); opacity: 1; } 100% { transform: rotate(14deg) translateY(14px); opacity: .45; } }
+  @keyframes raChute { 0% { transform: none; opacity: 1; } 30% { transform: translateX(-5px) rotate(-4deg); opacity: 1; } 100% { transform: translate(10px, 16px) rotate(22deg) scale(.9); opacity: .55; } }
   @keyframes raEclair { 0% { opacity: 0; transform: scaleY(0); } 40% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+  @keyframes raFlash { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+  @keyframes raBrume { from { opacity: .9; transform: translateX(30px); } to { opacity: .5; transform: none; } }
+  @keyframes raSol { from { opacity: 0; transform: scaleX(.5); } to { opacity: 1; transform: none; } }
   @keyframes raOnde { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
 
   /* sceaux à collectionner : leurs propres couleurs dans tous les thèmes ; partie vivante (rayons du soleil, braise, reflet), coupée en mode calme */
@@ -1758,6 +1768,7 @@
   .float { position: fixed; left: 50%; top: 40%; transform: translate(-50%, 0); z-index: 20;
     font-family: var(--f-titre); font-weight: 800; font-size: 28px; pointer-events: none; white-space: nowrap;
     animation: rise 2.9s ease-out forwards; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 2px 12px rgba(0,0,0,.8); white-space: normal; text-align: center; width: max-content; max-width: 92vw; }
+  body.calme .float, body.calme .float.sur-carte { animation: none !important; } @media (prefers-reduced-motion: reduce) { .float, .float.sur-carte { animation: none !important; } } /* immobile, retirée au bout de 3 s (ergonome 10/12) */
   .float.sur-carte { font-size: 15px; padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.82); border: 1px solid color-mix(in srgb, var(--xp2) 40%, transparent); box-shadow: 0 4px 14px rgba(0,0,0,.45); animation: riseCourt 2.2s ease-out forwards; font-family: var(--f-texte); font-style: normal; font-variant-numeric: tabular-nums; }
   @keyframes riseCourt { 0% { opacity: 0; transform: translate(-100%, 6px) scale(.9); } 7% { opacity: 1; transform: translate(-100%, 0) scale(1); } 75% { opacity: 1; transform: translate(-100%, -5px); } 100% { opacity: 0; transform: translate(-100%, -8px); } }
   @keyframes rise { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.8); }
@@ -7687,11 +7698,11 @@ function jouerRattrape(r, b) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'rattrapeOv'; ov.setAttribute('role', 'dialog'); document.body.appendChild(ov); }
   const anime = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   ov.className = anime ? 'anim' : '';
-  ov.innerHTML = `<div class="ra-scene" aria-hidden="true"><i class="ra-onde"></i><div class="ra-boss">${r.visuel ? bossSvg(r.visuel, 'rattrape', { nom: r.nom }) : ''}</div><i class="ra-eclair"></i></div>
+  ov.innerHTML = `<div class="ra-scene" aria-hidden="true"><i class="ra-brume"></i><i class="ra-onde"></i><i class="ra-sol"></i><div class="ra-boss">${r.visuel ? bossSvg(r.visuel, 'rattrape', { nom: r.nom }) : ''}</div><i class="ra-eclair"></i><i class="ra-flash"></i></div>
     <h3 class="ra-t">⚔ Rattrapé !</h3><p class="ra-s"><b>${esc(r.nom)}</b> n'a pas pu fuir : vos quêtes validées après coup l'ont abattu. ${esc(b.nom)} arrive sans malédiction.</p>
     <button class="btn or fu-ok ra-ok" data-rattrape-ok="1">Continuer</button>`;
   ov.classList.add('on'); document.body.classList.add('bloque');
-  if (anime) setTimeout(() => { const f = ov.querySelector('.ra-boss svg'); if (f) f.querySelectorAll('*').forEach(x => x.style.animationPlayState = 'paused'); }, 2200); // le boss est à terre : son dessin s'arrête
+  if (anime) setTimeout(() => { const ok = ov.querySelector('.ra-ok'); if (ok) ok.style.pointerEvents = 'auto'; /* cliquable seulement une fois visible (DA 10/12) */ const f = ov.querySelector('.ra-boss svg'); if (f) f.querySelectorAll('*').forEach(x => x.style.animationPlayState = 'paused'); }, 2200); // le boss est à terre : son dessin s'arrête
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-rattrape-ok]')) return; const ov = document.getElementById('rattrapeOv'); if (ov) ov.classList.remove('on');
   if (![...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv')].some(el => el.classList.contains('on'))) document.body.classList.remove('bloque');
@@ -9454,16 +9465,17 @@ const dejaPayeeUnique = q => !!q && !q.repetable && !q.entrainement && ((q.jour 
 function quotaHier(s) {
   const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
   if (!s.hierDate || s.hierDate < (J.depuis || '')) return null;
-  const n = (s.annexes || []).concat(s.annexesHier || []).filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0);
+  const Sq = s.quotaAnnexes && s.quotaAnnexes.date === s.today ? Number(s.quotaAnnexes.hier) || 0 : 0;
+  const n = Math.max(Sq, (s.annexes || []).concat(s.annexesHier || []).filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0));
   return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
 function vueHier(s) {
-  const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0)).concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
+  const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
   return `<p class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b> · Un oubli&nbsp;? Valide-le ici : il compte pour hier (XP, PV, boss).</p>
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
-    ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>faites hier ?</span></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
+    ${ann.length ? `<div class="section"><h2>Quêtes annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
 }
 /** Lundi : le boss de la semaine dernière a fui, mais une quête d'hier (dimanche) validée maintenant compte encore contre lui */
@@ -9489,7 +9501,8 @@ const annexeVraie = a => !!a && !a.entrainement && !a.destin && !a.express && !e
 function quotaAnnexes(s) {
   const J = (s && s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
   if (!s || !s.today || s.today < (J.depuis || '')) return null;
-  const n = (s.annexes || []).filter(annexeVraie).reduce((t, a) => t + ((a.jour && a.jour.fait) || 0), 0);
+  const Sq = s.quotaAnnexes && s.quotaAnnexes.date === s.today ? Number(s.quotaAnnexes.auj) || 0 : 0; // moteur ≥ 6.72 : compte aussi une annexe retirée le jour même
+  const n = Math.max(Sq, (s.annexes || []).filter(annexeVraie).reduce((t, a) => t + ((a.jour && a.jour.fait) || 0), 0));
   return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
 function carteAnnexe(a) {
@@ -10617,7 +10630,7 @@ function flotter(texte, couleur, nom, dessus) {
   // La pastille se pose à cheval sur le bord haut de la carte, calée à droite (au-dessus du sceau) : elle ne touche jamais le texte.
   // `dessus` (−N PV au boss) : empilée juste au-dessus de « +N XP », entièrement hors de la carte, pour ne jamais cacher la quête validée.
   const poser = r => { el.style.top = Math.max(64, r.top - 20) + 'px'; el.style.left = (dessus ? r.left + 16 + el.offsetWidth : r.right - 16) + 'px'; }; // critique : bulle du boss à gauche sur le bord haut de la carte validée, +XP à droite
-  const carte = () => nom ? document.querySelector('.card[data-q="' + CSS.escape(nom) + '"]') : null;
+  const carte = () => nom ? document.querySelector('.card[data-q="' + CSS.escape(nom) + '"], .card[data-hq="' + CSS.escape(nom) + '"]') : null; // data-hq : carte de l'onglet « Hier »
   requestAnimationFrame(() => {
     const c = carte(), r = c ? c.getBoundingClientRect() : toucher;
     if (r) el.classList.add('sur-carte');
