@@ -360,7 +360,7 @@ window.demo = (() => {
             repetable: a.repetable !== false, frequence: a.repetable === false ? 'Non' : 'Oui', echeance: a.echeance || '', fois: a.fois || 0, statut: 'Disponible', modifiable: true, commune: false, speciale: false })),
           epiques: (r.objectifs || []).map(o => ({ nom: o.nom, sous: o.sous || '', categorie: o.categorie || 'Perso', habitude: o.habitude, debut: o.debut, echeance: o.echeance, visees: o.visees, recompense: o.recompense, faites: o.faites, statut: 'Dans les temps', modifiable: true })) };
         r.mesQuetes.edition = { annexes: MQ.ed.annexes.map(a => Object.assign({}, a)), epiques: MQ.ed.epiques.map(e => Object.assign({}, e)),
-          liables: r.habitudes.map(h => h.nom).concat(MQ.ed.annexes.map(a => a.nom)), epiqueBornes: { dureeMin: 28, dureeMax: 366, seancesMin: 2, enCoursMax: 6, gelFin: 30 } }; }
+          liables: r.habitudes.map(h => h.nom).concat(MQ.ed.annexes.filter(a => a.frequence !== 'Non').map(a => a.nom)), epiqueBornes: { dureeMin: 28, dureeMax: 366, seancesMin: 2, enCoursMax: 6, gelFin: 30 }, annexesJour: { max: 3, depuis: '2026-12-11', ddMaxApp: 15 } }; }
       return r; }; });
   demo.planifierQuete = chg => {
     chg = chg || {}; const c = chg.champs || {}, L = [l1, l2], e = L[Number(chg.effet) || 0];
@@ -383,7 +383,7 @@ window.demo = (() => {
   const xpEp = (deb, ech, n, dd, pl) => { const m = Math.min(12, Math.max(1, ecartJ(deb, ech) / 30.44)), d = Math.min(22, Math.max(6, dd || 10));
     let x = Math.min(3000, Math.max(250, Math.round(250 * m * ((d + 15) / 30) * (0.5 + 0.5 * Math.min(1, n / m)) / 50) * 50)); if (pl) x = Math.min(x, Math.round(pl.xp * Math.min(1, n / pl.visees) / 50) * 50); return x; };
   demo.modifierAnnexe = chg => { demo.getState(); const c = chg.champs || {}, A = MQ.ed.annexes;
-    if (chg.action === 'ajouter') { if (!c.nom) throw new Error('Donne un nom à ta quête'); if (A.some(a => a.nom.toLowerCase() === c.nom.toLowerCase())) throw new Error('Une quête porte déjà ce nom');
+    if (chg.action === 'ajouter') { if (!c.nom) throw new Error('Donne un nom à ta quête'); if ((c.dd || 10) > 15) throw new Error('Niveau : Exigeant (15/25) au plus pour une annexe'); if (A.some(a => a.nom.toLowerCase() === c.nom.toLowerCase())) throw new Error('Une quête porte déjà ce nom');
       A.push({ nom: c.nom, sous: '', categorie: c.categorie || 'Perso', carac: c.carac, carac2: c.carac2 || '', dd: c.dd || 10, repetable: c.repetable !== false, frequence: c.repetable === false ? 'Non' : 'Oui', echeance: c.echeance || '', fois: 0, statut: 'Disponible', modifiable: true, commune: false, speciale: false });
     } else { const a = A.find(x => x.nom === chg.quete); if (!a) throw new Error('Quête introuvable');
       if (chg.action === 'retirer') { if (MQ.ed.epiques.some(e => e.habitude === a.nom)) throw new Error('Elle compte pour une quête épique : change ou abandonne d\'abord l\'épique'); MQ.ed.annexes = A.filter(x => x !== a); }
