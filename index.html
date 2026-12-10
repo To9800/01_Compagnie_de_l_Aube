@@ -1242,7 +1242,7 @@
   .coup { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .coup:last-child { border-bottom: 0; }
   .coup .qui { font-weight: 700; width: 64px; flex: none; overflow: hidden; text-overflow: ellipsis; }
-  .coups-leg { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } /* légende des signes du Journal des coups (10/12) */
+  .coups-leg { margin: 10px 15px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } /* légende des signes du Journal des coups (10/12) */
   .coup .quoi { flex: 1; min-width: 0; } .coup .quoi small { display: block; color: var(--muted); font-size: 11.5px; }
   .coup .val { font-weight: 800; color: #ff8b7a; font-variant-numeric: tabular-nums; }
   .coup.riposte .val { color: #8fd6a0; } .coup.riposte .quoi { color: var(--muted); }
@@ -1934,9 +1934,6 @@
   .reg-sec span { font-size: 11.5px; color: var(--muted); }
   .reg .reg-bouton { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-top: 10px; text-decoration: none; text-align: center; }
   .reg .cg-conf { margin-top: 8px; }
-  .heros-tete { display: flex; justify-content: flex-end; margin: 10px 0 -6px; }
-  .engrenage.heros-eng { position: static; width: auto; height: 44px; padding: 0 12px; display: inline-flex; gap: 6px; align-items: center; color: var(--text); font: 600 12.5px var(--f-texte); }
-  .engrenage.heros-eng svg { width: 18px; height: 18px; color: var(--gold); }
   .mt-boss { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .mt-boss li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
   .mt-boss li:first-child { border-top: 0; padding-top: 0; }
@@ -9922,7 +9919,7 @@ function vueProfil(s) {
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
   // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas » ; l'iPhone ne vibre pas depuis une page web) : le choix déjà enregistré est gardé tel quel
-  const regConf = `<div class="reg"><h3>✨ Confort</h3>
+  const regConf = `<div class="reg"><h3>✨ Animations</h3>
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
     </div>`;
 
