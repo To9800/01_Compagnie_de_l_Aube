@@ -536,8 +536,8 @@ window.demo = (() => {
   const vide = p => ({ prevue: !!p, fait: 0, rate: 0, repos: 0, auto: false });
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () {
-      if (k === 'saisirHorsLigne') { const L = arguments[0] || [], h = L.filter(x => x && x.hier && x.type === 'saisie'), autres = L.filter(x => !(x && x.hier && x.type === 'saisie'));
-        h.forEach(x => { const v = H[x.quete] || (H[x.quete] = vide(false)); v.fait = 1; v.rate = 0; v.repos = 0; v.auto = false; });
+      if (k === 'saisirHorsLigne') { const L = arguments[0] || [], h = L.filter(x => x && x.hier && (x.type === 'saisie' || x.type === 'undo')), autres = L.filter(x => !(x && x.hier && (x.type === 'saisie' || x.type === 'undo')));
+        h.forEach(x => { const v = H[x.quete] || (H[x.quete] = vide(false)); if (x.type === 'undo') { v.fait = 0; return; } v.fait = 1; v.rate = 0; v.repos = 0; v.auto = false; });
         const r0 = f.call(this, autres); r0.horsLigne = (r0.horsLigne || []).concat(h.map(x => ({ id: x.id, ok: true }))); return decorer(r0); }
       return decorer(f.apply(this, arguments)); }; });
   function decorer(r) {
