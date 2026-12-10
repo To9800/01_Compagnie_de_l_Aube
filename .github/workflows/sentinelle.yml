@@ -1,0 +1,29 @@
+# Sentinelle du registre de la Compagnie : toutes les 2 heures, GitHub ouvre l'adresse du moteur (simple lecture,
+# aucune clé, rien n'est écrit). Si Google renvoie sa page d'erreur ou rien du tout 3 fois de suite, l'exécution
+# échoue et GitHub prévient le propriétaire du dépôt par mail. Dépôt public : aucune minute d'Actions décomptée.
+# L'adresse est la même que dans config.js (déjà publique). Lancement à la main : Actions › Sentinelle › Run workflow.
+name: Sentinelle
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sentinelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Le registre répond-il ?
+        run: |
+          MOTEUR=$(curl -sL --max-time 30 https://raw.githubusercontent.com/${{ github.repository }}/main/config.js | grep -o "https://script.google.com/macros/s/[^']*/exec" | head -1)
+          [ -n "$MOTEUR" ] || { echo "❌ Adresse du moteur introuvable dans config.js"; exit 1; }
+          for essai in 1 2 3; do
+            page=$(curl -sL --max-time 60 "$MOTEUR?action=ping" | sed 's/<script[^>]*>.*<\/script>/ /g; s/<[^>]*>/ /g' | tr -s ' \n' ' ' || true)
+            panne=$(printf '%s' "$page" | grep -oE '[A-Za-z]+(Error|Exception)[^(]{0,300}\(line [0-9]+, file[^)]*\)' | head -1 || true)
+            if [ -z "$panne" ] && printf '%s' "$page" | grep -q 'Compagnie de l'; then echo "✅ Le registre répond (essai $essai)."; exit 0; fi
+            echo "⚠️ Essai $essai : ${panne:-réponse inattendue}"
+            sleep 30
+          done
+          echo "❌ Le registre de la Compagnie ne répond plus : l'app affiche « registre en panne ». Ouvrir une conversation Claude « Perso · Compagnie »."
+          exit 1
