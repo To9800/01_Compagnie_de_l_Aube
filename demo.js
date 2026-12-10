@@ -528,4 +528,29 @@ window.demo = (() => {
     return demo.getState(); };
   const enc = demo.encourager; demo.encourager = function () { if (solo()) throw new Error('On ne peut encourager personne aujourd\'hui : ton compagnon d\'armes est en congé.'); return enc.apply(this, arguments); };
 })();
+/* Onglet « Hier » (moteur 6.71, Théo 10/12) : h.hier / a.hier = { prevue, fait, rate, repos, auto }, r.hierDate, r.annexesHier.
+ * Aperçu : hier, la 1re quête du jour est faite, la 2e ratée seule la nuit (auto), la 3e prévue sans saisie ; une annexe faite. */
+(() => {
+  const H = {}; let init = false;
+  const veille = r => { const d = new Date(r.today + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const vide = p => ({ prevue: !!p, fait: 0, rate: 0, repos: 0, auto: false });
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () {
+      if (k === 'saisirHorsLigne') { const L = arguments[0] || [], h = L.filter(x => x && x.hier && x.type === 'saisie'), autres = L.filter(x => !(x && x.hier && x.type === 'saisie'));
+        h.forEach(x => { const v = H[x.quete] || (H[x.quete] = vide(false)); v.fait = 1; v.rate = 0; v.repos = 0; v.auto = false; });
+        const r0 = f.call(this, autres); r0.horsLigne = (r0.horsLigne || []).concat(h.map(x => ({ id: x.id, ok: true }))); return decorer(r0); }
+      return decorer(f.apply(this, arguments)); }; });
+  function decorer(r) {
+      if (!r || !r.habitudes || !r.heros || !r.today) return r;
+      if (!init) { init = true; const cf = r.habitudes.find(x => x.nom === 'Le Couvre-feu du Mage'), q = r.habitudes.filter(x => !x.enPause && x !== cf);
+        if (q[0]) H[q[0].nom] = Object.assign(vide(true), { fait: 1 });
+        const rt = cf || q[2]; if (rt) H[rt.nom] = Object.assign(vide(true), { rate: 1, auto: true }); // même quête que le jet de sauvegarde d'hier de l'aperçu
+        if (q[1]) H[q[1].nom] = vide(true);
+        const a = (r.annexes || []).find(x => !x.entrainement); if (a) H[a.nom] = Object.assign(vide(false), { fait: 1 }); }
+      r.hierDate = veille(r);
+      r.habitudes.forEach(x => { x.hier = H[x.nom] ? Object.assign({}, H[x.nom]) : null; });
+      (r.annexes || []).forEach(x => { x.hier = H[x.nom] ? Object.assign({}, H[x.nom]) : null; });
+      r.annexesHier = r.annexesHier || [];
+      return r; }
+})();
 window.dispatchEvent(new Event('demo-pret'));

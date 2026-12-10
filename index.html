@@ -3010,6 +3010,15 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-liste { display: grid; gap: 8px; margin-bottom: 10px; }
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause .ge-b { opacity: .8; }
 .ge-l { display: flex; align-items: stretch; } .ge-l .ge-b { flex: 1; min-width: 0; }
+.jour-seg { display: flex; gap: 4px; margin: 18px 0 8px; padding: 4px; border-radius: 12px; background: var(--panel, rgba(255,255,255,.04)); border: 1px solid var(--line); }
+.jour-seg button { position: relative; flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 700 14px var(--f-texte); cursor: pointer; }
+.jour-seg button.on { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.jour-seg i.pastille { position: static; display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 4px; border-radius: 99px; font-style: normal; font-size: 11px; vertical-align: 1px; }
+.hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
+.hier-q { align-items: center; } .hier-q .hier-ok, .jet-q .hier-ok { min-height: 40px; white-space: nowrap; }
+.jet-q .hier-ok { margin-top: 6px; }
+.bandeau-hier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--text); font: 13.5px var(--f-texte); text-align: left; cursor: pointer; min-height: 44px; }
+.bandeau-hier small { color: var(--gold); font-weight: 700; }
 .gains .g.pv-seul { white-space: normal; max-width: 100%; }
 .ge-jauge { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 .ge-q.epic { padding: 0; } .ge-q.epic .ge-ic { font-size: 26px; } .ge-q.epic .ge-t b { font-size: 15.5px; } .ge-ic { width: 28px; text-align: center; }
@@ -9253,6 +9262,8 @@ function phraseJetLance(s, j) {
   return { tete: `🎲 ${nomQueteJet(s, j.quete)} (${quandJet(s, j.date)})`, texte: (j.mode === 'ancien' ? 'Ancienne règle, dé fixé d\'avance. ' : '') + res };
 }
 /** Les quêtes ratées, juste sous les quêtes du jour : une ligne par jet pas encore vu ; dé « ? » à toucher, ou résultat révélé + « Compris ». */
+/** « ✓ Je l'avais faite » sur un raté d'hier posé seul la nuit (encore rattrapable) */
+const boutonHierJet = (s, j, h) => h && j.date === s.hierDate && h.hier && h.hier.rate && h.hier.auto && !h.hier.fait ? ` <button class="btn mini hier-ok" data-hier-ok="${esc(h.nom)}">✓ Je l'avais faite</button>` : '';
 function quetesRateesJets(s) {
   const L = jetsAMontrer(s); if (!L.length) return '';
   const cache = L.some(j => !jetsReveles.has(j.id));
@@ -9260,10 +9271,10 @@ function quetesRateesJets(s) {
     const h = ((s.habitudes) || []).find(x => x.nom === j.quete), ic = `<div class="icon">${ICONES[(h && h.carac) || j.carac] || '⭐'}</div>`, nom = nomQueteJet(s, j.quete);
     if (jetsReveles.has(j.id)) { const p = phraseJetLance(s, j);
       return `<div class="card small rate jet-q jet-vu" data-jet-id="${esc(j.id)}">${ic}<div class="body"><div class="name">${esc(p.tete)}</div>
-        <div class="meta">${esc(p.texte)}</div><button class="btn mini jet-ok" data-jet-vu="${esc(j.id)}">Compris</button></div>
+        <div class="meta">${esc(p.texte)}</div><button class="btn mini jet-ok" data-jet-vu="${esc(j.id)}">Compris</button>${boutonHierJet(s, j, h)}</div>
         <div class="jet-btn jet-fige ${j.res === 'ratee' ? 'rate' : j.res === 'critique' ? 'crit' : ''}" aria-label="Jet de sauvegarde de ${esc(nom)} : ${j.de}">${deSauvegardeSvg(j.de, 'jet-mini')}<small>${j.res === 'ratee' ? 'Raté' : j.res === 'critique' ? '20 !' : 'Réussi'}</small></div></div>`; }
     return `<div class="card small rate jet-q jet-cache" data-jet-id="${esc(j.id)}" data-jet-reveler="${esc(j.id)}" role="button" tabindex="0" aria-label="Voir le jet de sauvegarde de ${esc(nom)}">${ic}<div class="body"><div class="name">${esc(nom)}</div>
-      <div class="meta">Ratée ${esc(quandJet(s, j.date))} · ton dé de sauvegarde est lancé : touche-le pour voir le résultat.</div></div>
+      <div class="meta">Ratée ${esc(quandJet(s, j.date))} · ton dé de sauvegarde est lancé : touche-le pour voir le résultat.</div>${boutonHierJet(s, j, h)}</div>
       <button class="jet-btn" data-jet-reveler="${esc(j.id)}" aria-label="Voir le jet de sauvegarde de ${esc(nom)}">${deSauvegardeSvg('?', 'jet-mini')}<small>Voir</small></button></div>`; }).join('')}</div>`;
 }
 /** Un toucher : le résultat tout de suite (aucun appel réseau). Petite rotation de 0,5 s au plus (mode calme / mouvement réduit : aucune). */
@@ -9349,6 +9360,61 @@ function ouvrirPaliers(nomGroupe) {
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
 const moisNom = ym => { const m = Number(String(ym).slice(5, 7)); return ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][m] || 'ce mois'; };
+/* ---------- Onglet « Hier » (Théo, 10/12/2026) : à côté d'« Aujourd'hui », les quêtes prévues hier (faites ou non) et les annexes,
+ * à valider d'un toucher (même saisie que « ⏪ C'était hier » : XP, PV et coups comptent pour hier ; un raté ou un joker posé seul la nuit est remplacé).
+ * Masquable par chacun (Réglages, en bas), sur ce téléphone. Moteur ≥ 6.71 : h.hier / a.hier = { prevue, fait, rate, repos, auto }, s.hierDate, s.annexesHier. */
+let vueJour = 'auj';
+const cleHier = () => 'ongletHier|' + (herosActif || '');
+const hierVisible = () => { try { return localStorage.getItem(cleHier()) !== '0'; } catch (e) { return true; } };
+const vueJourHier = s => vueJour === 'hier' && !!(s && s.hierDate);
+/** Saisie encore possible pour hier : rien de noté, ou seulement un raté / joker posé seul la nuit */
+const hierRattrapable = H => !H || (!H.fait && (H.auto || (!H.rate && !H.repos)));
+const habsHier = s => (s.habitudes || []).filter(h => h.hier && (h.hier.prevue || h.hier.fait || h.hier.rate || h.hier.repos));
+function enteteJour(s) {
+  if (!s.hierDate || !(hierVisible() || vueJour === 'hier')) { vueJour = 'auj'; return `<div class="section"><h2>Aujourd'hui</h2></div>`; }
+  const n = habsHier(s).filter(h => !h.enPause && hierRattrapable(h.hier) && (h.hier.prevue || h.hier.auto)).length;
+  return `<div class="jour-seg" role="tablist" aria-label="Jour affiché"><button role="tab" aria-selected="${vueJour !== 'hier'}" class="${vueJour !== 'hier' ? 'on' : ''}" data-vue-jour="auj">Aujourd'hui</button><button role="tab" aria-selected="${vueJour === 'hier'}" class="${vueJour === 'hier' ? 'on' : ''}" data-vue-jour="hier">Hier${n && vueJour !== 'hier' ? ` <i class="pastille" aria-label="${n} quête${n > 1 ? 's' : ''} d'hier pas validée${n > 1 ? 's' : ''}">${n}</i>` : ''}</button></div>`;
+}
+function carteHier(q, annexe, Q) {
+  const H = q.hier || { fait: 0, rate: 0, repos: 0, auto: false }, ok = hierRattrapable(H), peut = ok && (annexe ? !!state.annexes.find(a => a.nom === q.nom) : true);
+  const etat = H.fait ? 'Faite hier' : H.rate ? (H.auto ? 'Notée ratée cette nuit' : 'Ratée hier') : H.repos ? (H.auto ? 'Joker posé cette nuit' : 'Joker hier') : annexe ? '' : 'Pas encore validée';
+  const pvSeul = annexe && peut && Q && Q.n >= Q.max && annexeVraie(q);
+  const sous = [etat, !H.fait && !ok ? 'à corriger dans le Journal des 7 jours' : ''].filter(Boolean).join(' · ');
+  return `<div class="card small hier-q ${H.fait ? 'done' : H.rate ? 'rate' : ''}" data-hq="${esc(q.nom)}">
+    <div class="icon">${ICONES[q.carac] || '⭐'}</div>
+    <div class="body"><div class="name">${esc(q.sous || q.nom)}</div>${sous ? `<div class="meta">${esc(sous)}</div>` : ''}
+      ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes hier : <b>PV seulement</b></span></div>` : ''}</div>
+    ${H.fait ? `<span class="sceau">${sceauSvg()}</span>` : peut ? `<button class="btn mini hier-ok" data-hier-ok="${esc(q.nom)}">${H.auto ? '✓ Je l\'avais faite' : '✓ Faite hier'}</button>` : ''}
+  </div>`;
+}
+function vueHier(s) {
+  const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
+  const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0)) // lundi : l'entraînement est celui de la nouvelle semaine.concat(s.annexesHier || []);
+  const nA = ann.filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0);
+  const Q = s.hierDate >= (J.depuis || '') ? { n: Math.min(nA, J.max), max: J.max } : null;
+  const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
+  return `<p class="hier-intro">${esc(dateLongueCourte(s.hierDate))} · un oubli&nbsp;? Valide ici ce que tu as fait hier : XP, PV et coups au boss comptent pour hier.</p>
+    <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
+    ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>faites hier ?</span></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}`;
+}
+/** Lundi : le boss de la semaine dernière a fui, mais une quête d'hier (dimanche) validée maintenant compte encore contre lui */
+function bandeauBossHier(s) {
+  const b = s.boss && s.boss.semaine;
+  if (!s.hierDate || vueJour === 'hier' || indexJour(s.today) !== 0 || !b || !/^fuite/.test(b.enhardi || '')) return '';
+  if (!habsHier(s).some(h => !h.enPause && hierRattrapable(h.hier) && (h.hier.prevue || h.hier.auto))) return '';
+  return `<button class="bandeau-hier" data-vue-jour="hier"><span>⚔ <b>Le boss de la semaine dernière peut encore tomber</b> : une quête d\'hier validée maintenant compte encore contre lui.</span><small>Voir « Hier » ›</small></button>`;
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-vue-jour]'); if (v) { vueJour = v.dataset.vueJour === 'hier' ? 'hier' : 'auj'; render(); return; }
+}, false);
+document.addEventListener('click', e => { // en capture : le bouton est dans une ligne « Ratées » qui révèle le dé au toucher
+  const b = e.target.closest('[data-hier-ok]'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const q = b.dataset.hierOk, H = ((state.habitudes || []).concat(state.annexes || []).find(x => x.nom === q) || {}).hier;
+  if (H && H.fait) { toast('Déjà validée hier ✔', 'info'); return; }
+  agir(q, 'hier');
+}, true);
+
 /** 4e annexe du jour et suivantes : PV seulement (Théo, 10/12/2026). Vraie annexe = ni entraînement, ni express, ni quête du destin (comme le moteur). */
 const annexeVraie = a => !!a && !a.entrainement && !a.destin && !a.express && !estNomExpress(a.nom);
 function quotaAnnexes(s) {
@@ -9541,7 +9607,9 @@ function render() {
     ${carteDefi(s)}
     ${effetsActifs(s)}
     ${carteBossMini(s)}
-    <div class="section"><h2>Aujourd'hui</h2></div>
+    ${bandeauBossHier(s)}
+    ${enteteJour(s)}
+    ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
     ${quetesRateesJets(s)}
@@ -9549,7 +9617,7 @@ function render() {
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
     ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>valent ×1,5</span></div>
-    <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}
+    <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${aVenirHTML(s)}
     ${epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
     <div class="list">${epiques.map(carteEpique).join('')}</div>` : ''}
@@ -10148,6 +10216,8 @@ function vueProfil(s) {
   // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas ») : vib() ne fait plus rien ; le champ enregistré est renvoyé tel quel
   const regConf = `<div class="reg"><h3>✨ Animations</h3>
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
+    </div><div class="reg"><h3>⏪ Onglet « Hier »</h3>
+      ${swLigne('cfHier', hierVisible(), 'Afficher l\'onglet « Hier »', 'À côté d\'« Aujourd\'hui » : valider après coup une quête oubliée la veille. Sur ce téléphone.')}
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -10804,6 +10874,7 @@ function predire(s, nom, statut) {
     if (estAnnexe && q.groupe) n.annexes = n.annexes.filter(a => a === q || a.groupe !== q.groupe || a.jour.fait || a.jour.rate || a.jour.repos);
     res.trace = 'fait';
   } else if (statut === 'hier') { // rattrapage de la veille : XP tout de suite, le Sheet recalcule le reste
+    if (q.hier) q.hier = Object.assign({}, q.hier, { fait: 1, rate: 0, repos: 0, auto: false }); // onglet « Hier »
     bougerXp(n, res, gain(0));
     if (!n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin);
     if (!estAnnexe && indexJour(n.today) !== 0) q.semaine = (Number(q.semaine) || 0) + 1;
@@ -11202,6 +11273,7 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
+  if (id === 'cfHier') { try { localStorage.setItem(cleHier(), e.target.checked ? '1' : '0'); } catch (x) {} vueJour = 'auj'; toast(e.target.checked ? 'Onglet « Hier » affiché' : 'Onglet « Hier » masqué', 'info'); return; }
   if (id === 'cfCalme') { // mode calme allumé = aucune animation
     regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: confort().vibrations });
   }
