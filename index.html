@@ -9442,7 +9442,7 @@ function quotaAnnexes(s) {
   const J = (s && s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
   if (!s || !s.today || s.today < (J.depuis || '')) return null;
   const n = (s.annexes || []).filter(annexeVraie).reduce((t, a) => t + ((a.jour && a.jour.fait) || 0), 0);
-  return { n: Math.min(n, J.max), max: J.max };
+  return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
 function carteAnnexe(a) {
   const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
@@ -10888,8 +10888,8 @@ function predire(s, nom, statut) {
   const brises = statut === 'Fait' && n.boss ? ['semaine', 'mois'].filter(t => { const b = n.boss[t], c = coupActif(b); return c && c.capacite !== 'bouclier' && briseCoup(n, b, q); }) : [];
   const soin = estAnnexe && !estEx ? R.soinAnnexe : R.soinHab; // l'express soigne comme une quête du jour (+4)
   if (statut === 'Fait') {
-    const deja = q.jour.fait;
-    bougerXp(n, res, gain(deja));
+    const deja = q.jour.fait, Qj = estAnnexe && !estEx && annexeVraie(q) ? quotaAnnexes(n) : null;
+    if (!(Qj && Qj.n >= Qj.max)) bougerXp(n, res, gain(deja)); // 4e annexe du jour : PV seulement, ni XP ni coup (comme le moteur ; avocat 10/12)
     if (!deja && !n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin);
     q.jour.fait++;
     if (estAnnexe) q.fois = (Number(q.fois) || 0) + 1; else q.semaine = (Number(q.semaine) || 0) + 1;
@@ -10897,9 +10897,10 @@ function predire(s, nom, statut) {
     res.trace = 'fait';
   } else if (statut === 'hier') { // rattrapage de la veille : XP tout de suite, le Sheet recalcule le reste
     const Qh = estAnnexe && annexeVraie(q) ? quotaHier(n) : null; // 4e annexe d'hier : PV seulement (comme le moteur)
+    const rateEfface = !!(q.hier && q.hier.auto && q.hier.rate) && !estAnnexe; // le raté posé la nuit disparaît : ses PV perdus reviennent (avocat 10/12)
     q.hier = Object.assign({ prevue: false, rate: 0, repos: 0, auto: false }, q.hier || {}, { fait: 1, rate: 0, repos: 0, auto: false }); // onglet « Hier » (annexe pas saisie hier : hier = null ; gardien 10/12)
     if (!(Qh && Qh.n >= Qh.max)) bougerXp(n, res, gain(0));
-    if (!n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin);
+    if (!n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin + (rateEfface ? R.pen : 0));
     if (!estAnnexe && indexJour(n.today) !== 0) q.semaine = (Number(q.semaine) || 0) + 1;
   } else if (statut === 'hierUndo') { // « ↩ Annuler » juste après « Je l'ai faite » (ergonome 10/12)
     if (!q.hier || !q.hier.fait) return null;
@@ -10919,7 +10920,8 @@ function predire(s, nom, statut) {
     res.annule = quoi;
     if (quoi === 'fait') {
       q.jour.fait--;
-      bougerXp(n, res, -gain(q.jour.fait));
+      const Qu = estAnnexe && !estEx && annexeVraie(q) ? quotaAnnexes(n) : null;
+      if (!(Qu && Qu.brut >= Qu.max)) bougerXp(n, res, -gain(q.jour.fait)); // annexe au-delà du quota : elle n'avait rien rapporté
       if (q.jour.fait === 0 && !n.arc) res.dPv = -Math.min(n.pv, soin);
       if (estAnnexe) q.fois = Math.max(0, (Number(q.fois) || 0) - 1); else q.semaine = Math.max(0, (Number(q.semaine) || 0) - 1);
     } else if (quoi === 'rate') {
