@@ -6527,7 +6527,7 @@ window.addEventListener('offline', () => { if (state) render(); });
 setInterval(() => { if (lireAttente().length && navigator.onLine !== false) envoyerAttente(true); }, 30000);
 // Registre en panne sans saisie en attente : on reprend des nouvelles toutes les minutes pour effacer le bandeau dès la réparation
 setInterval(() => { if (registrePanne && state && !lireAttente().length && !document.hidden && navigator.onLine !== false && typeof envoisEnCours !== 'undefined' && envoisEnCours === 0)
-  api('getState').then(st => { if (st && envoisEnCours === 0) { state = avecAttente(st); render(); } }).catch(() => {}); }, 60000);
+  { const t0 = Date.now(); api('getState').then(st => { if (st && envoisEnCours === 0 && ficheFraiche(t0)) { state = avecAttente(st); render(); } }).catch(() => {}); } }, 60000);
 /** Fiche gardée d'un jour précédent, ouverte sans réseau : on la remet au jour d'aujourd'hui (estimation). */
 function passerAuJour(s) {
   const t = isoLocal();
@@ -7837,7 +7837,7 @@ function demanderMJ(s) {
     if (!m || !m.pret || !state) return;
     state.mj = m; render(); toast('📜 Un nouveau chapitre de la Saga vous attend');
     // la Quête du destin apparaît dans les annexes : on recharge l'état complet en arrière-plan
-    if (envoisEnCours === 0) apiFond('getState').then(st => { if (envoisEnCours === 0) { state = avecAttente(st); render(); } }).catch(() => {});
+    if (envoisEnCours === 0) { const t0 = Date.now(); apiFond('getState').then(st => { if (envoisEnCours === 0 && ficheFraiche(t0)) { state = avecAttente(st); render(); } }).catch(() => {}); }
   }).catch(() => {});
 }
 /** Titre du chapitre sans le « Chapitre N : » que le Maître du Jeu met déjà dans m.titre (sinon « Chapitre 4 · Chapitre 4 : … ») */
@@ -10248,6 +10248,7 @@ async function regler(fn, ...args) {
   const effet = EFFETS_REGLAGE[fn];
   if (effet && state) {
     if (!confirme) confirme = state;
+    saisieLe = Date.now();
     try { const n = copie(state); effet(n, ...args); state = n; render(); } catch (e) {}
   }
   envoisEnCours++;
@@ -10559,6 +10560,9 @@ function toast(msg, type) {
  * un par un vers le Sheet ; quand le dernier revient, l'état exact du serveur remplace la prédiction.
  */
 let fileEnvois = Promise.resolve(), envoisEnCours = 0, confirme = null;
+/* Fiche demandée AVANT la dernière saisie : elle ne la connaît pas, elle ne remplace jamais l'écran (Théo, 10/12 : carte validée qui redevient « à faire » quelques secondes, ou pour de bon, quand on valide juste après l'ouverture) */
+let saisieLe = 0;
+const ficheFraiche = t0 => saisieLe <= t0;
 const copie = o => JSON.parse(JSON.stringify(o));
 
 /** Prédit l'effet d'une saisie. Renvoie null si on ne sait pas la prédire (on attend alors le serveur). */
@@ -10697,6 +10701,7 @@ function agir(nom, statut) {
   const habD = state.habitudes.find(x => x.nom === nom);
   if (statut === 'Fait' && ((habD && habD.jour && habD.jour.fait > 0) || (annexe && annexe.jour && annexe.jour.fait > 0))) { toast('Déjà validée aujourd\'hui ✔ : une quête compte une seule fois par jour', 'info'); return; }
   if (!confirme) confirme = state;
+  saisieLe = Date.now();
   const avantSaisie = state;
   const pred = predire(state, nom, statut);
   if (pred) {
@@ -11040,7 +11045,7 @@ function planifierMinuit() {
     if (state && premierEtatRecu && state.today && state.today < isoLocal() && (enLigne || distant)) {
       state = passerAuJour(state); render();
       if (envoisEnCours === 0 && navigator.onLine !== false)
-        apiFond('getState').then(st => { if (envoisEnCours === 0 && st) { state = avecAttente(st); render(); celebrer(st.nouveauxBonus); } }).catch(() => {});
+        { const t0 = Date.now(); apiFond('getState').then(st => { if (envoisEnCours === 0 && st && ficheFraiche(t0)) { state = avecAttente(st); render(); celebrer(st.nouveauxBonus); } }).catch(() => {}); }
     }
     planifierMinuit();
   }, Math.max(1000, m - d));
@@ -11056,9 +11061,11 @@ function lancer() {
   else { dernierHtml = ''; document.getElementById('app').innerHTML = '<div class="loading">Chargement de ta feuille de personnage…</div>'; }
   // une saisie interrompue (app fermée pendant l'envoi) rejoint la file ; puis la file part d'abord, et la réponse est l'état à jour
   recupererEnVol();
+  const t0 = Date.now();
   const premier = lireAttente().length ? envoyerAttente(true).then(s => s || api('getState')) : api('getState');
   premier.then(s => {
-    state = avecAttente(s); premierEtatRecu = true;
+    if (!state || (envoisEnCours === 0 && ficheFraiche(t0))) state = avecAttente(s); // une saisie faite pendant le chargement est plus récente que cette fiche : sa propre réponse fera foi
+    premierEtatRecu = true;
     if (s.heros && herosActif !== String(s.heros)) { herosActif = String(s.heros); try { localStorage.setItem('heros', herosActif); } catch (e) {} }
     if (s.enReserve || s.enConge) { render(); return; }
     render(); celebrer(s.nouveauxBonus);
@@ -11081,7 +11088,7 @@ document.addEventListener('visibilitychange', () => {
   const nouveauJour = state.today && state.today < isoLocal();
   if (nouveauJour) { state = passerAuJour(state); render(); }
   if ((nouveauJour || registrePanne || Date.now() - cacheLe > 10 * 60000) && envoisEnCours === 0 && navigator.onLine !== false) {
-    apiFond('getState').then(st => { if (envoisEnCours === 0 && st) { state = avecAttente(st); render(); celebrer(st.nouveauxBonus); } }).catch(() => {});
+    { const t0 = Date.now(); apiFond('getState').then(st => { if (envoisEnCours === 0 && st && ficheFraiche(t0)) { state = avecAttente(st); render(); celebrer(st.nouveauxBonus); } }).catch(() => {}); }
     if (onglet === 'profil' && modeProfil === 'journal') chargerJournal(true);
   }
 });
