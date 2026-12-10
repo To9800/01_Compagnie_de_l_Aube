@@ -3013,8 +3013,16 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .jour-seg { display: flex; gap: 4px; margin: 18px 0 8px; padding: 4px; border-radius: 12px; background: var(--panel, rgba(255,255,255,.04)); border: 1px solid var(--line); }
 .jour-seg button { position: relative; flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 700 14px var(--f-texte); cursor: pointer; }
 .jour-seg button.on { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
-.jour-seg i.pastille { position: static; display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 4px; border-radius: 99px; font-style: normal; font-size: 11px; vertical-align: 1px; }
-.hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
+.jour-seg i.pastille { position: absolute; top: -8px; right: 2px; margin: 0; width: auto; height: auto; min-width: 18px; box-sizing: border-box; text-align: center; font-style: normal; font-size: 10px; font-weight: 800; line-height: 14px; padding: 1px 6px; border-radius: 99px; vertical-align: 0; }
+html.ygg .jour-seg { background: rgba(10,22,30,.8); border-color: #1f3442; }
+html.ygg .jour-seg button.on { background: linear-gradient(180deg,#17303d,#12252f); color: #fff; box-shadow: inset 0 0 0 1px rgba(99,230,173,.45), 0 0 14px rgba(99,230,173,.18); }
+html.th-olympe .jour-seg { background: #121728; border-color: #2a3250; }
+html.th-olympe .jour-seg button.on { background: linear-gradient(180deg,#232b45,#1b2238); color: #fff6df; box-shadow: inset 0 0 0 1px rgba(224,184,102,.5); }
+html.th-egypte .jour-seg, html.th-egypte .bandeau-hier { border-radius: 6px; }
+html.th-egypte .jour-seg { background: #160e0a; border-color: #46291a; }
+html.th-egypte .jour-seg button.on { background: linear-gradient(180deg,#4a2414,#351a0e); color: #fff0da; box-shadow: inset 0 0 0 1px rgba(226,169,74,.65); }
+.hier-q .name { text-wrap: balance; }
+.hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); } .hier-intro b { color: var(--text); }
 .hier-q { align-items: center; } .hier-q .hier-ok, .jet-q .hier-ok { min-height: 40px; white-space: nowrap; }
 .jet-q .hier-ok { margin-top: 6px; }
 .bandeau-hier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--text); font: 13.5px var(--f-texte); text-align: left; cursor: pointer; min-height: 44px; }
@@ -9373,27 +9381,33 @@ const habsHier = s => (s.habitudes || []).filter(h => h.hier && (h.hier.prevue |
 function enteteJour(s) {
   if (!s.hierDate || !(hierVisible() || vueJour === 'hier')) { vueJour = 'auj'; return `<div class="section"><h2>Aujourd'hui</h2></div>`; }
   const n = habsHier(s).filter(h => !h.enPause && hierRattrapable(h.hier) && (h.hier.prevue || h.hier.auto)).length;
-  return `<div class="jour-seg" role="tablist" aria-label="Jour affiché"><button role="tab" aria-selected="${vueJour !== 'hier'}" class="${vueJour !== 'hier' ? 'on' : ''}" data-vue-jour="auj">Aujourd'hui</button><button role="tab" aria-selected="${vueJour === 'hier'}" class="${vueJour === 'hier' ? 'on' : ''}" data-vue-jour="hier">Hier${n && vueJour !== 'hier' ? ` <i class="pastille" aria-label="${n} quête${n > 1 ? 's' : ''} d'hier pas validée${n > 1 ? 's' : ''}">${n}</i>` : ''}</button></div>`;
+  return `<div class="jour-seg" role="tablist" aria-label="Jour affiché"><button role="tab" aria-selected="${vueJour !== 'hier'}" class="${vueJour !== 'hier' ? 'on' : ''}" data-vue-jour="auj">Aujourd'hui</button><button role="tab" aria-selected="${vueJour === 'hier'}" class="${vueJour === 'hier' ? 'on' : ''}" data-vue-jour="hier">Hier${n && vueJour !== 'hier' ? `<i class="pastille" aria-label="${n} quête${n > 1 ? 's' : ''} d'hier pas validée${n > 1 ? 's' : ''}">${n}</i>` : ''}</button></div>`;
 }
 function carteHier(q, annexe, Q) {
-  const H = q.hier || { fait: 0, rate: 0, repos: 0, auto: false }, ok = hierRattrapable(H), peut = ok && (annexe ? !!state.annexes.find(a => a.nom === q.nom) : true);
+  const H = q.hier || { fait: 0, rate: 0, repos: 0, auto: false }, ok = hierRattrapable(H), peut = ok && (annexe ? !!state.annexes.find(a => a.nom === q.nom) && !dejaPayeeUnique(q) : true);
   const etat = H.fait ? 'Faite hier' : H.rate ? (H.auto ? 'Notée ratée cette nuit' : 'Ratée hier') : H.repos ? (H.auto ? 'Joker posé cette nuit' : 'Joker hier') : annexe ? '' : 'Pas encore validée';
   const pvSeul = annexe && peut && Q && Q.n >= Q.max && annexeVraie(q);
-  const sous = [etat, !H.fait && !ok ? 'à corriger dans le Journal des 7 jours' : ''].filter(Boolean).join(' · ');
+  const sous = [etat, !H.fait && !ok ? 'à corriger dans le Journal des 7 derniers jours' : annexe && ok && dejaPayeeUnique(q) ? 'déjà accomplie' : ''].filter(Boolean).join(' · ');
   return `<div class="card small hier-q ${H.fait ? 'done' : H.rate ? 'rate' : ''}" data-hq="${esc(q.nom)}">
     <div class="icon">${ICONES[q.carac] || '⭐'}</div>
-    <div class="body"><div class="name">${esc(q.sous || q.nom)}</div>${sous ? `<div class="meta">${esc(sous)}</div>` : ''}
+    <div class="body"><div class="name">${esc(q.sous || q.nom).replace(/(\d) h (\d)/g, '$1&nbsp;h&nbsp;$2')}</div>${sous ? `<div class="meta">${esc(sous)}</div>` : ''}
       ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes hier : <b>PV seulement</b></span></div>` : ''}</div>
     ${H.fait ? `<span class="sceau">${sceauSvg()}</span>` : peut ? `<button class="btn mini hier-ok" data-hier-ok="${esc(q.nom)}">${H.auto ? '✓ Je l\'avais faite' : '✓ Faite hier'}</button>` : ''}
   </div>`;
 }
-function vueHier(s) {
+/** Annexe unique, mensuelle ou à paliers déjà faite : pas de 2e paiement par « hier » (maître du jeu, 10/12) */
+const dejaPayeeUnique = q => !!q && !q.repetable && !q.entrainement && ((q.jour && q.jour.fait > 0) || (!q.mensuel && !q.groupe && Number(q.fois) > 0));
+function quotaHier(s) {
   const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
-  const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0)) // lundi : l'entraînement est celui de la nouvelle semaine.concat(s.annexesHier || []);
-  const nA = ann.filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0);
-  const Q = s.hierDate >= (J.depuis || '') ? { n: Math.min(nA, J.max), max: J.max } : null;
+  if (!s.hierDate || s.hierDate < (J.depuis || '')) return null;
+  const n = (s.annexes || []).concat(s.annexesHier || []).filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0);
+  return { n: Math.min(n, J.max), max: J.max };
+}
+function vueHier(s) {
+  const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0)).concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
+  const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
-  return `<p class="hier-intro">${esc(dateLongueCourte(s.hierDate))} · un oubli&nbsp;? Valide ici ce que tu as fait hier : XP, PV et coups au boss comptent pour hier.</p>
+  return `<p class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b> · un oubli&nbsp;? Valide ici ce que tu as fait hier : XP, PV et coups au boss comptent pour hier.</p>
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>faites hier ?</span></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}`;
 }
@@ -9402,7 +9416,7 @@ function bandeauBossHier(s) {
   const b = s.boss && s.boss.semaine;
   if (!s.hierDate || vueJour === 'hier' || indexJour(s.today) !== 0 || !b || !/^fuite/.test(b.enhardi || '')) return '';
   if (!habsHier(s).some(h => !h.enPause && hierRattrapable(h.hier) && (h.hier.prevue || h.hier.auto))) return '';
-  return `<button class="bandeau-hier" data-vue-jour="hier"><span>⚔ <b>Le boss de la semaine dernière peut encore tomber</b> : une quête d\'hier validée maintenant compte encore contre lui.</span><small>Voir « Hier » ›</small></button>`;
+  return `<button class="bandeau-hier" data-vue-jour="hier"><span>⚔ ${b.enhardi === 'fuiteJuste' ? '<b>Le boss de la semaine dernière peut encore tomber</b> : il ne lui restait presque rien, et une quête d\'hier validée maintenant compte encore contre lui.' : '<b>Le boss de la semaine dernière s\'est enfui</b>, mais tes quêtes d\'hier validées maintenant comptent encore contre lui.'}</span><small>Voir « Hier » ›</small></button>`;
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-vue-jour]'); if (v) { vueJour = v.dataset.vueJour === 'hier' ? 'hier' : 'auj'; render(); return; }
@@ -10874,8 +10888,9 @@ function predire(s, nom, statut) {
     if (estAnnexe && q.groupe) n.annexes = n.annexes.filter(a => a === q || a.groupe !== q.groupe || a.jour.fait || a.jour.rate || a.jour.repos);
     res.trace = 'fait';
   } else if (statut === 'hier') { // rattrapage de la veille : XP tout de suite, le Sheet recalcule le reste
+    const Qh = estAnnexe && annexeVraie(q) ? quotaHier(n) : null; // 4e annexe d'hier : PV seulement (comme le moteur)
     if (q.hier) q.hier = Object.assign({}, q.hier, { fait: 1, rate: 0, repos: 0, auto: false }); // onglet « Hier »
-    bougerXp(n, res, gain(0));
+    if (!(Qh && Qh.n >= Qh.max)) bougerXp(n, res, gain(0));
     if (!n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin);
     if (!estAnnexe && indexJour(n.today) !== 0) q.semaine = (Number(q.semaine) || 0) + 1;
   } else if (statut === 'Raté') {
@@ -10903,6 +10918,7 @@ function predire(s, nom, statut) {
   if (n.boss && n.boss.regles) ['semaine', 'mois'].forEach(t => {
     const b = n.boss[t];
     if (!b || b.statut !== 'En cours' || horsDuCombat(n, b)) return; // apprentie, ou boss commencé avant son arrivée : ni coup ni soin (comme le moteur)
+    if (statut === 'hier' && n.hierDate && b.debut > n.hierDate) return; // une quête d'hier ne frappe pas le boss arrivé aujourd'hui (le moteur rejoue l'ancien)
     const rip = Math.round(b.pvMax * (Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine)); // taux du jour envoyé par le moteur (÷2 dès le 07/12)
     let d = 0;
     const faitsJour = (n.habitudes || []).concat(n.annexes || [], qx ? [qx] : []).reduce((t, x) => t + ((x.jour && x.jour.fait) || 0), 0);
@@ -10953,6 +10969,7 @@ function agir(nom, statut) {
   const annexe = state.annexes.find(x => x.nom === nom), qx = expressQ(state);
   if (statut === 'Fait' && qx && qx.nom === nom && qx.jour.fait) { toast('⏱️ L\'express du jour est déjà accomplie ✔', 'info'); return; }
   if (statut === 'Fait' && annexe && !annexe.repetable && annexe.jour.fait > 0) { toast('Quête unique : déjà accomplie ✔'); return; }
+  if (statut === 'hier' && dejaPayeeUnique(annexe)) { toast('Quête unique : déjà accomplie ✔'); return; }
   // Doublons interdits (Théo, 04/12) : une quête se valide une seule fois par jour (le moteur refuse aussi)
   const habD = state.habitudes.find(x => x.nom === nom);
   if (statut === 'Fait' && ((habD && habD.jour && habD.jour.fait > 0) || (annexe && annexe.jour && annexe.jour.fait > 0))) { toast('Déjà validée aujourd\'hui ✔ : une quête compte une seule fois par jour', 'info'); return; }
