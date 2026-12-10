@@ -3010,8 +3010,9 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-liste { display: grid; gap: 8px; margin-bottom: 10px; }
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause .ge-b { opacity: .8; }
 .ge-l { display: flex; align-items: stretch; } .ge-l .ge-b { flex: 1; min-width: 0; }
-.ge-jauge { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
-#sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: #d64545; color: #d64545; font-weight: 700; }
+.ge-jauge { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
+.ge-q.epic { padding: 0; } .ge-q.epic .ge-ic { font-size: 26px; } .ge-q.epic .ge-t b { font-size: 15.5px; } .ge-ic { width: 28px; text-align: center; }
+#sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: var(--pv); color: var(--pv); background: color-mix(in srgb, var(--pv) 10%, transparent); font-weight: 700; }
 .ge-p { flex: none; align-self: center; min-height: 44px; min-width: 44px; margin-right: 10px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; }
 .ge-p.rep { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); color: var(--gold); }
 .ge-aide-pause { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--gold) 50%, var(--line)); font-size: 13px; line-height: 1.45; } .ge-aide-pause b { color: var(--gold); }
@@ -8256,9 +8257,9 @@ function blocAnnexesEpiques(s) {
     <span class="ge-t"><b>${esc(a.sous || a.nom)}</b><small>${esc([ddTxt(Number(a.dd) || 10), a.frequence === 'Oui' ? 'répétable' : a.frequence === 'Non' ? 'une seule fois' : a.frequence === 'Mensuel' ? 'une fois par mois' : a.frequence === 'Fin de mois' ? 'bilan du mois' : '', a.echeance ? 'avant le ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small>
     ${a.commune ? '<small class="ge-commune">Quête commune : elle se règle à deux, dans le Sheet</small>' : a.speciale ? '<small class="ge-commune">Quête spéciale : elle se règle dans le Sheet</small>' : ''}</span></button></div></div>`;
   const ligneE = e => { const pct = e.visees > 0 ? Math.min(100, Math.round(100 * e.faites / e.visees)) : 0;
-    return `<div class="ge-q"><div class="ge-l"><button class="ge-b" data-ed-ep="${esc(e.nom)}"><span class="ge-ic" aria-hidden="true">🏔</span>
+    return `<div class="ge-q epic"><div class="ge-l"><button class="ge-b" data-ed-ep="${esc(e.nom)}"><span class="ge-ic" aria-hidden="true">🏔️</span>
     <span class="ge-t"><b>${esc(e.sous || e.nom)}</b><small>${esc([`${e.faites}/${e.visees} séances`, e.statut === 'À venir' && e.debut ? 'commence le ' + dateCourte(e.debut) : e.echeance ? 'fin le ' + dateCourte(e.echeance) : '', `${xpFr(e.recompense)} XP à la clé`].filter(Boolean).join(' · '))}</small>
-    <span class="ge-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>${e.statut && e.statut !== 'À venir' ? `<small class="ge-rang">${esc(e.statut)}</small>` : ''}</span></button></div></div>`; };
+    <span class="ge-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>${e.statut && e.statut !== 'À venir' ? `<small class="${{ 'Accompli': 'st-done', 'Dans les temps': 'st-ok', 'En retard': 'st-late', 'Échoué': 'st-fail' }[e.statut] || ''}">${esc(e.statut)}</small>` : ''}</span></button></div></div>`; };
   const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
   return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
     <div class="ge-liste">${an.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
@@ -8331,10 +8332,10 @@ function ouvrirFormEpique(nom) {
   const gele = commencee && e.echeance && Math.round((versDate(e.echeance) - versDate(s.today)) / 864e5) < B.gelFin;
   const x = e || { sous: '', categorie: 'Perso', habitude: '', debut: s.today, echeance: isoPlus(s.today, 90), visees: 30 };
   let corps;
-  if (e && (!e.modifiable || fini)) corps = `<h3>🏔 ${esc(e.sous || e.nom)}</h3>
+  if (e && (!e.modifiable || fini)) corps = `<h3>🏔️ ${esc(e.sous || e.nom)}</h3>
       <p class="mq-aide">${fini ? `Quête épique terminée (${esc(e.statut)}) : elle ne se modifie plus.` : 'Quête épique commune : elle se règle à deux, dans le Sheet.'}</p>
       <button class="cancel" data-pal-close="1">Fermer</button>`;
-  else corps = `<h3>${e ? '🏔 ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>
+  else corps = `<h3>${e ? '🏔️ ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>
       <p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l'épique avance. Au bout, une grosse prime d'XP.</p>
       ${gele ? `<p class="mq-carnet">🔒 Les ${B.gelFin} derniers jours, une quête épique ne se modifie plus : tu peux seulement l'abandonner.</p>` : ''}
       <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
@@ -8375,7 +8376,7 @@ function validerFormEpique(abandon) {
   if (!e || !(e.debut <= s.today)) champs.debut = v('epDeb');
   if (e) { if (titre !== (e.sous || e.nom)) champs.sous = titre; } else champs.nom = titre;
   fermerMenu();
-  regler('modifierEpique', { action: e ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => ok && toast(e ? 'C\'est noté ! ✏️' : '🏔 Quête épique lancée : en route !'));
+  regler('modifierEpique', { action: e ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => ok && toast(e ? 'C\'est noté ! ✏️' : '🏔️ Quête épique lancée : en route !'));
 }
 
 /* ----- Formulaire en feuille du bas ----- */
