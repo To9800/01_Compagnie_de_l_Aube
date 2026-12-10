@@ -1953,15 +1953,15 @@
   .mt-forme .mt-val { margin: 2px 0 4px; } .mt-forme .mt-aide { margin: 0; } .mt-forme:last-child { margin: 12px 0 0; }
   .mt-tuile.mt-large { grid-column: 1 / -1; }
   /* Jauge d'équilibre (Théo, 10/12 : « une jauge… que je le voie en direct… et je peux ajuster facilement ») : 7 jours + « enfui », zones de couleur */
-  .eq-jauge { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 16px 0 6px; }
+  .eq-jauge { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 28px 0 6px; }
   .eq-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
   .eq-col > small { font-size: 11.5px; color: var(--muted); line-height: 1; }
   .eq-case { position: relative; width: 100%; height: 34px; border-radius: 6px; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 3px; padding: 5px 0;
     background: color-mix(in srgb, var(--z) 24%, transparent); }
   .eq-col.facile { --z: var(--rest); } .eq-col.bien { --z: #3fa45b; } .eq-col.serre { --z: #ee7a2a; } .eq-col.dur { --z: #d64545; }
   .eq-pt { width: 10px; height: 10px; border-radius: 50%; background: var(--z); flex: none; box-shadow: 0 0 0 1.5px var(--card); }
-  .eq-plus { font-size: 10.5px; line-height: 1; color: var(--text); }
-  .eq-ici { position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 2.5px var(--gold), 0 0 0 4.5px var(--card);
+  .eq-plus { font-size: 11px; font-weight: 700; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+  .eq-ici { position: absolute; left: 50%; top: -25px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 2.5px var(--gold), 0 0 0 4.5px var(--card);
     display: grid; place-items: center; font: 700 10px/1 system-ui, sans-serif; color: var(--gold); animation: eqFlotte 2.4s ease-in-out 3; }
   .eq-ici.prov { box-shadow: 0 0 0 2px var(--muted), 0 0 0 4px var(--card); color: var(--muted); }
   @keyframes eqFlotte { 50% { transform: translateY(-3px); } }
@@ -10023,8 +10023,8 @@ function vueProfil(s) {
     // MJ 10/12 : dimanche +0,25 et fuite de justesse (≤ 10 % des PV) +0,5 (le jeu y corrige à peine seul) ; verdict sur les boss du cran actuel seulement (sinon double correction)
     const tous = (BRtous || []).filter(b => b.type === 'semaine').map(b => { const i = b.issue === 'vaincu' ? JOURS_LONGS.indexOf(String(b.jour || '').toLowerCase()) : 7;
       const juste = i === 7 && Number(b.pvMax) > 0 && Number(b.pvReste) / Number(b.pvMax) <= 0.10;
-      return { i, poids: i <= 2 ? -1 : i <= 5 ? 0 : i === 6 ? 0.25 : juste ? 0.5 : 1, ici: (Number(b.difficulte) || 0) === (cran || 0) }; }).filter(x => x.i >= 0);
-    const passes = tous.map(x => x.i), juges = tous.filter(x => x.ici);
+      return { i, poids: i <= 2 ? -1 : i <= 5 ? 0 : i === 6 ? 0.25 : juste ? 0.5 : 1, ici: (Number(b.difficulte) || 0) === (cran || 0), neuf: String(b.debut || '') >= '2026-12-14' }; }).filter(x => x.i >= 0); // avocat 10/12 : seuls les boss calés sur la forme (dès le 14/12) jugent
+    const passes = tous.map(x => x.i), neufs = tous.filter(x => x.neuf), juges = neufs.filter(x => x.ici);
     const BS = s.boss && s.boss.semaine, PJ = BS && BS.projection;
     let ici = -1, prov = false, iciTxt = '';
     if (BS && BS.statut === 'Vaincu' && BS.vaincuLe) { ici = indexJour(BS.vaincuLe); iciTxt = `Le boss de cette semaine est tombé <b>${JOURS_LONGS[ici]}</b>.`; }
@@ -10033,12 +10033,12 @@ function vueProfil(s) {
       iciTxt = `${prov ? 'Première estimation' : 'Au rythme de la Compagnie'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès demain)' : ''}.`; }
     const nZ = z => passes.filter(i => ZONE(i) === z).length;
     const score = juges.length ? juges.reduce((t, x) => t + x.poids, 0) / juges.length : 0;
-    const verdict = juges.length < 3 ? (tous.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : 'Pas encore assez de boss terminés pour juger : la jauge se remplit chaque semaine.')
+    const verdict = juges.length < 3 ? (neufs.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : `Verdict dès 3 boss calés sur votre forme (à partir du 14/12) : encore ${3 - juges.length}. Les points montrent déjà les anciens.`)
       : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : la Compagnie est plus forte qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
       : score >= 0.45 ? 'Les boss <b>résistent souvent</b> à la Compagnie. Tu peux <b>baisser d\'un cran</b> juste en dessous.'
       : '<b>Bien réglé</b> : en moyenne, les boss tombent en fin de semaine, c\'est la cible.';
     const colonnes = ['L', 'M', 'M', 'J', 'V', 'S', 'D', '✕'].map((l, i) => { const n = passes.filter(x => x === i).length;
-      return `<div class="eq-col ${ZONE(i)}"><div class="eq-case">${n > 3 ? '<i class="eq-pt"></i><i class="eq-pt"></i><i class="eq-pt"></i><b class="eq-plus">+' + (n - 3) + '</b>' : '<i class="eq-pt"></i>'.repeat(n)}${ici === i ? `<b class="eq-ici${prov ? ' prov' : ''}" aria-hidden="true">${prov ? '?' : '★'}</b>` : ''}</div><small>${l}</small></div>`; }).join('');
+      return `<div class="eq-col ${ZONE(i)}"><div class="eq-case">${n ? '<i class="eq-pt"></i>' + (n > 1 ? '<b class="eq-plus">×' + n + '</b>' : '') : ''}${ici === i ? `<b class="eq-ici${prov ? ' prov' : ''}" aria-hidden="true">${prov ? '?' : '★'}</b>` : ''}</div><small>${l}</small></div>`; }).join('');
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
         <p class="eq-verdict">${verdict}</p>
