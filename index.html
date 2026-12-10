@@ -6155,7 +6155,7 @@ function ouvrirUnCoffre() {
   ov.classList.add('on'); document.body.classList.add('bloque');
   if (anime) { RAR_ORDRE.slice(0, iR + 1).forEach((r, i) => setTimeout(() => vib(10 + i * 8), tS * (i + 1) / (iR + 2))); setTimeout(() => vib(iR >= 3 ? [40, 30, 80] : 35), tS); } // une vibration par gemme, puis l'ouverture
   // l'état local avance tout de suite (coffre retiré, objet ou éclats ajoutés)
-  state = appliquerCoffre(copie(state), c.source, o);
+  saisieLe = Date.now(); state = appliquerCoffre(copie(state), c.source, o);
   coffresEnVol[c.source] = o;
   // un envoi à la fois (coffres ouverts à la suite) ; chaque réponse garde ouverts les coffres pas encore confirmés
   apiFond('ouvrirCoffre', c.source, jourTirage).then(r => {
@@ -7224,7 +7224,7 @@ window.addEventListener('message', e => {
   if (m.t === 'carnet-glisser') { if (window.glisserOnglet) glisserOnglet(m.sens > 0 ? 1 : -1); return; } // bout des onglets du Carnet : onglet voisin de l'appli
   if (m.t === 'compagnie-retour') { onglet = 'quetes'; try { localStorage.setItem('onglet', onglet); } catch (err) {} render(); window.scrollTo(0, 0); return; }
   if (m.t !== 'compagnie-etat' || !m.etat) return;
-  const avant = state;
+  const avant = state; saisieLe = Date.now();
   if (envoisEnCours === 0) { state = avecAttente(m.etat); confirme = null; } else confirme = m.etat;
   render();
   (m.valides || []).forEach((n, i) => setTimeout(() => toast(/^Lexique/.test(n) ? '📖 ' + n : '✓ « ' + n + ' » validée dans la Compagnie'), i * 2200));
@@ -8607,7 +8607,7 @@ async function actionJournal(fn, args, cle, message) {
   try {
     const r = await api(fn, ...args);
     if (r && r.journalQuetes) { garderJournal(r.journalQuetes); delete r.journalQuetes; }
-    const avant = state;
+    const avant = state; saisieLe = Date.now();
     if (envoisEnCours === 0) { state = avecAttente(r); confirme = null; } else confirme = r;
     journalOccupe = ''; render(); toast(message);
     celebrer(r.nouveauxBonus);
@@ -9024,7 +9024,7 @@ async function lancerDe() {
   btn.disabled = false; btn.textContent = 'À l\'aventure !';
   render();
   envoi.then(res => {
-    const d = res && res.d20;
+    const d = res && res.d20; saisieLe = Date.now();
     if (envoisEnCours === 0) { state = avecAttente(res); confirme = null; } else confirme = res;
     if (d && (d.de !== local.de || d.texte !== local.texte)) {
       if (document.getElementById('d20ov').classList.contains('on') && document.getElementById('d20go')) afficherD20(d); // seulement dans la fenêtre du d20 du jour
@@ -10246,9 +10246,9 @@ const EFFETS_REGLAGE = {
 };
 async function regler(fn, ...args) {
   const effet = EFFETS_REGLAGE[fn];
+  saisieLe = Date.now(); // même un réglage sans effet local : une fiche demandée avant ne doit pas l'écraser
   if (effet && state) {
     if (!confirme) confirme = state;
-    saisieLe = Date.now();
     try { const n = copie(state); effet(n, ...args); state = n; render(); } catch (e) {}
   }
   envoisEnCours++;
@@ -11064,7 +11064,7 @@ function lancer() {
   const t0 = Date.now();
   const premier = lireAttente().length ? envoyerAttente(true).then(s => s || api('getState')) : api('getState');
   premier.then(s => {
-    if (!state || (envoisEnCours === 0 && ficheFraiche(t0))) state = avecAttente(s); // une saisie faite pendant le chargement est plus récente que cette fiche : sa propre réponse fera foi
+    if (!state || (envoisEnCours === 0 && ficheFraiche(t0))) state = avecAttente(s); else if (envoisEnCours > 0) confirme = s; // une saisie faite pendant le chargement est plus récente que cette fiche : sa propre réponse fera foi
     premierEtatRecu = true;
     if (s.heros && herosActif !== String(s.heros)) { herosActif = String(s.heros); try { localStorage.setItem('heros', herosActif); } catch (e) {} }
     if (s.enReserve || s.enConge) { render(); return; }
