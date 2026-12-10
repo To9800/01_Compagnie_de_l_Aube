@@ -10046,7 +10046,7 @@ function vueProfil(s) {
         <div class="eq-jauge" role="img" aria-label="Jour de chute des derniers boss de la semaine : ${nZ('facile')} tôt, ${nZ('bien')} entre jeudi et samedi, ${nZ('serre')} le dimanche, ${nZ('dur')} enfuis">${colonnes}</div>
         <div class="eq-zones"><span class="eq-col facile" style="display:block">trop tôt</span><span class="eq-col bien" style="display:block">la cible</span><span class="eq-col serre" style="display:block">serré</span><span class="eq-col dur" style="display:block">enfui</span></div>
         ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss de la semaine.${ici >= 0 ? (prov ? ' ? : cette semaine, première estimation.' : ' ★ : cette semaine' + (BS.statut === 'Vaincu' ? '.' : ', prévision.')) : ''}</p>` : ''}
-        <p class="mt-aide">Le jeu s'ajuste déjà seul chaque lundi sur les derniers combats et la forme de la Compagnie ; ton réglage s'ajoute par‑dessus : change-le seulement si le verdict tient plusieurs semaines.</p>
+        <p class="mt-aide" style="margin-top:8px">Le jeu s'ajuste déjà seul chaque lundi sur les derniers combats et la forme de la Compagnie ; ton réglage s'ajoute par‑dessus : change-le seulement si le verdict tient plusieurs semaines.</p>
       </div>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
