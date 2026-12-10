@@ -8652,11 +8652,12 @@ function calendrierHTML(s) {
 }
 
 /** Légende du Journal des coups (Théo, 10/12 : « pourquoi il y a des murs à côté de nos quêtes ? ») : seulement les signes présents cette semaine */
-function legendeCoups(coups, B) {
+function legendeCoups(coups, B, s) {
   const R = (B && B.regles) || {}, x = v => String(v).replace('.', ','), L = [];
-  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''} : frappe plus fort`);
+  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''}${R.faible && (!R.faibleMage || R.faibleMage === R.faible) ? ` : dégâts ×${x(R.faible)}` : ' : frappe plus fort'}`);
   if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ×${x(R.resiste || 0.8)}`);
-  if (coups.some(c => c.armure && c.type !== 'riposte')) L.push('🛡 armure du lundi-mardi : coup réduit');
+  { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ×${x(a.armure)}`); }
+  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}`);
   return L.length ? `<p class="coups-leg">${L.join('<br>')}</p>` : '';
 }
 function vueCombat(s) {
@@ -8678,7 +8679,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2><span>cette semaine</span></div>
-    <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B)}` : ''}
+    <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
 }
 /* ===== Échos du Rodage (Théo, 24/11 ; branchés le 25/11, premier Écho en février 2027) =====
@@ -9350,7 +9351,6 @@ function render() {
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
-  // l'engrenage des Réglages aussi en haut de Héros (ergonome, 09/12 : il n'était qu'en haut de Quêtes et tout en bas de Personnage)
   const vueHeros = `${sousH}` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
     ${parcoursHTML(s)}
     </div>`
@@ -9921,6 +9921,7 @@ function vueProfil(s) {
   // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas » ; l'iPhone ne vibre pas depuis une page web) : le choix déjà enregistré est gardé tel quel
   const regConf = `<div class="reg"><h3>✨ Animations</h3>
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
+      ${'vibrate' in navigator ? `<div class="ligne sw-duo">${swLigne('cfVib', cf.vibrations, 'Vibrations', '', 'span')}<button class="btn mini vib-test" data-test-vib="1">📳 Tester</button></div>` : ''}
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -10033,10 +10034,10 @@ function vueProfil(s) {
     <div class="section"><h2>Réglages</h2></div>
     <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis journal, livret, thème ; confort et compte en bas -->
     ${maitre ? `<div class="reg-seul">${maitre}</div>` : ''}
-    ${sec('📖', 'Au quotidien')}<button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>${regTheme}
+    ${sec('🗓️', 'Au quotidien')}<button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>${regTheme}
     ${sec('🏖️', 'Mes absences')}${regVac}${regVoyage}${regDec}${regPause}
     ${sec('🔔', 'Rappels')}${regRap}
-    ${sec('✨', 'Confort et compte')}${regConf}<div class="reg-seul">${regCompte}</div>
+    ${sec('⚙️', 'Confort et compte')}${regConf}<div class="reg-seul">${regCompte}</div>
     <div style="height:16px"></div>`;
   }
   return `
@@ -10908,8 +10909,9 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
-  if (id === 'cfCalme') { // mode calme allumé = aucune animation
-    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: confort().vibrations });
+  if (id === 'cfCalme' || id === 'cfVib') { // mode calme allumé = aucune animation ; Vibrations seulement si le téléphone sait vibrer (absente sur iPhone, Théo 10/12)
+    const v = document.getElementById('cfVib');
+    regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: v ? v.checked : confort().vibrations });
   }
 });
 
