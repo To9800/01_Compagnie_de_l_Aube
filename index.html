@@ -2910,7 +2910,7 @@ body.calme #sheetPal.ttr .ttr-b.on::after { animation: none; } @media (prefers-r
 #sheetPal.ttr .ttr-h { margin-top: 18px; } #sheetPal.ttr .ttr-ecrire { color: var(--gold); }
 /* Option A : une 3e jauge « quêtes » + d20 dans la colonne de droite */
 .hxa { padding: 7px 4px 8px 10px; }
-.hxa .hxc-j.q { grid-template-columns: 18px 1fr 98px; } .hxa .hxc-j.q > span:first-child { display: grid; place-items: center; }
+.hxa .hxc-j.q { grid-template-columns: 18px minmax(44px, 1fr) auto; } .hxa .hxc-j.q em { min-width: 98px; } .hxa .hxc-j.q .lien em { display: none; } /* 3/3 + flamme + lien ne débordent plus sur la barre : dans l'en-tête le lien parle par ses anneaux, le mot reste à la touche (Théo, 10/12) */ .hxa .hxc-j.q > span:first-child { display: grid; place-items: center; }
 .hxa .hxc-j.q em { display: flex; align-items: baseline; justify-content: flex-end; }
 .hxa .hxc-j.pv.bas { grid-template-columns: 18px 1fr auto; }
 .hxa .epu-p { display: inline-block; margin-right: 6px; padding: 0 5px; border-radius: 6px; font: 700 9.5px/14px var(--f-texte); color: var(--wax2);
