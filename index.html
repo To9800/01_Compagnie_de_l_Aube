@@ -1950,8 +1950,25 @@
   .mt-boss li.enfui .mt-por > b { width: 16px; height: 16px; display: grid; place-items: center; background: var(--card); color: var(--muted); font: 700 11px/1 system-ui, sans-serif; box-shadow: inset 0 0 0 1.5px var(--muted), 0 0 0 2px var(--card); }
   .mt .mt-tous { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin-top: 2px; font-size: 13px; color: var(--gold); }
   .mt-forme { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
-  .mt-forme .mt-val { margin: 2px 0 4px; } .mt-forme .mt-aide { margin: 0; }
+  .mt-forme .mt-val { margin: 2px 0 4px; } .mt-forme .mt-aide { margin: 0; } .mt-forme:last-child { margin: 12px 0 0; }
   .mt-tuile.mt-large { grid-column: 1 / -1; }
+  /* Jauge d'équilibre (Théo, 10/12 : « une jauge… que je le voie en direct… et je peux ajuster facilement ») : 7 jours + « enfui », zones de couleur */
+  .eq-jauge { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 16px 0 6px; }
+  .eq-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .eq-col > small { font-size: 11.5px; color: var(--muted); line-height: 1; }
+  .eq-case { position: relative; width: 100%; height: 46px; border-radius: 8px; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 3px; padding: 5px 0;
+    background: color-mix(in srgb, var(--z) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z) 45%, transparent); }
+  .eq-col.facile { --z: #4d8fd6; } .eq-col.bien { --z: #3fa45b; } .eq-col.serre { --z: #d9a43a; } .eq-col.dur { --z: #d4573f; }
+  .eq-pt { width: 8px; height: 8px; border-radius: 50%; background: var(--z); flex: none; }
+  .eq-plus { font-size: 10.5px; line-height: 1; color: var(--text); }
+  .eq-ici { position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 2.5px var(--gold);
+    display: grid; place-items: center; font: 700 11px/1 system-ui, sans-serif; color: var(--gold); animation: eqFlotte 2.4s ease-in-out 3; }
+  .eq-ici.prov { box-shadow: 0 0 0 2px var(--muted); color: var(--muted); }
+  @keyframes eqFlotte { 50% { transform: translateY(-3px); } }
+  body.calme .eq-ici { animation: none; } @media (prefers-reduced-motion: reduce) { .eq-ici { animation: none; } }
+  .eq-zones { display: grid; grid-template-columns: 3fr 3fr 1fr 1fr; gap: 3px; margin: 0 0 10px; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.25; }
+  .eq-zones span { border-top: 2px solid var(--z); padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
+  .eq-verdict { margin: 0 0 6px; font-size: 14px; line-height: 1.4; } .eq-verdict b { color: var(--gold); }
   .mt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
   .mt-ligne .mt-copier { width: auto; margin-top: 0; min-height: 44px; padding: 8px 14px; }
   .reg-seul { margin-top: 18px; }
@@ -10000,6 +10017,32 @@ function vueProfil(s) {
     const lundiSuiv = isoPlus(s.today, 7 - indexJour(s.today)), dt = versDate(s.today), premierSuiv = isoLocal(new Date(dt.getFullYear(), dt.getMonth() + 1, 1));
     const effet = `Dès le <b>${JOURS_LONGS[indexJour(lundiSuiv)]} ${dCourte(lundiSuiv)}</b> · boss du mois : <b>${dCourte(premierSuiv)}</b>`;
     const depuis = !cran ? '' : SV.difficulte.le ? `Réglé sur ${esc(SV.difficulte.nom)} depuis le ${dCourte(SV.difficulte.le)}. ` : ''; // Normal : déjà dit juste au-dessus (DA, 10/12)
+    // ⚖️ Jauge d'équilibre : où tombent les boss de la semaine (8 derniers, moteur : bossRecents) + où tombera celui en cours (projection du moteur)
+    const ZONE = i => i <= 2 ? 'facile' : i <= 5 ? 'bien' : i === 6 ? 'serre' : 'dur';
+    const passes = (BRtous || []).filter(b => b.type === 'semaine').map(b => b.issue === 'vaincu' ? JOURS_LONGS.indexOf(String(b.jour || '').toLowerCase()) : 7).filter(i => i >= 0);
+    const BS = s.boss && s.boss.semaine, PJ = BS && BS.projection;
+    let ici = -1, prov = false, iciTxt = '';
+    if (BS && BS.statut === 'Vaincu' && BS.vaincuLe) { ici = indexJour(BS.vaincuLe); iciTxt = `Le boss de cette semaine est tombé <b>${JOURS_LONGS[ici]}</b>.`; }
+    else if (BS && BS.statut === 'En cours' && PJ) {
+      ici = PJ.jourChute ? indexJour(PJ.jourChute) : 7; prov = !PJ.fiable;
+      iciTxt = `${prov ? 'Première estimation' : 'À votre rythme'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès mercredi)' : ''}.`; }
+    const nZ = z => passes.filter(i => ZONE(i) === z).length;
+    const score = passes.length ? passes.reduce((t, i) => t + ({ facile: -1, bien: 0, serre: 0.5, dur: 1 })[ZONE(i)], 0) / passes.length : 0;
+    const verdict = passes.length < 3 ? 'Pas encore assez de boss terminés pour juger : la jauge se remplit chaque semaine.'
+      : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : vous êtes plus forts qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
+      : score >= 0.45 ? 'Les boss vous <b>résistent souvent</b>. Tu peux <b>baisser d\'un cran</b> juste en dessous.'
+      : '<b>Bien réglé</b> : la plupart tombent entre jeudi et samedi, c\'est la cible.';
+    const colonnes = ['L', 'M', 'M', 'J', 'V', 'S', 'D', '✕'].map((l, i) => { const n = passes.filter(x => x === i).length;
+      return `<div class="eq-col ${ZONE(i)}"><div class="eq-case">${n > 3 ? '<i class="eq-pt"></i><i class="eq-pt"></i><i class="eq-pt"></i><b class="eq-plus">+' + (n - 3) + '</b>' : '<i class="eq-pt"></i>'.repeat(n)}${ici === i ? `<b class="eq-ici${prov ? ' prov' : ''}" aria-hidden="true">${prov ? '?' : '●'}</b>` : ''}</div><small>${l}</small></div>`; }).join('');
+    const equilibre = `<div class="mt-carte">
+        <h3>⚖️ Équilibre des boss de la semaine</h3>
+        <p class="eq-verdict">${verdict}</p>
+        <div class="eq-jauge" role="img" aria-label="Jour de chute des derniers boss de la semaine : ${nZ('facile')} tôt, ${nZ('bien')} entre jeudi et samedi, ${nZ('serre')} le dimanche, ${nZ('dur')} enfuis">${colonnes}</div>
+        <div class="eq-zones"><span class="eq-col facile" style="display:block">trop tôt</span><span class="eq-col bien" style="display:block">la cible</span><span class="eq-col serre" style="display:block">serré</span><span class="eq-col dur" style="display:block">enfui</span></div>
+        ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss terminés (${nZ('facile')} tôt · ${nZ('bien')} jeu–sam · ${nZ('serre')} dimanche · ${nZ('dur')} enfui${nZ('dur') > 1 ? 's' : ''}).${ici >= 0 ? ' Le rond doré : ' + (BS.statut === 'Vaincu' ? 'cette semaine.' : 'cette semaine, prévision.') : ''}</p>` : ''}
+        ${iciTxt ? `<p class="mt-effet">${iciTxt}</p>` : ''}
+        <p class="mt-aide">Le jeu s'ajuste déjà seul chaque lundi sur votre forme ; ton réglage juste en dessous s'ajoute par-dessus.</p>
+      </div>`;
     return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="mt">
@@ -10008,13 +10051,14 @@ function vueProfil(s) {
         <div><div class="mt-sur">Salle du maître</div><h2>${etatMt[g]}</h2>
           <p>${g === 'vert' ? 'La Compagnie tourne seule : rien à faire.' : g === 'rouge' ? (SV.erreurs && SV.erreurs.pastille === 'rouge' ? 'Un point bloque : touche « Copier pour Claude » ci-dessous et colle-le dans une conversation Claude.' : (SV.mail.coupe ? 'Un point bloque : préviens Claude et dis-lui quelle tuile est rouge.' : 'Un point bloque : préviens Claude (colle-lui le dernier e-mail du rapport).')) : 'Rien d\'urgent : un point à garder à l\'œil.'}</p></div>
       </div>
+      ${equilibre}
       <div class="mt-carte">
-        <h3>Force des prochains boss</h3>
-        ${formeHTML}
-        <p class="mt-effet">${effet}</p>
+        <h3>Régler la force des prochains boss</h3>
         <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map(x => `<button class="${x.cran === cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"><i></i><span>${esc(x.nom)}</span></button>`).join('')}</div>
         <p class="mt-choix"><b>${esc(SV.difficulte.nom)}</b>${cran ? ` : ${cran > 0 ? '+' : '−'}${((SV.crans || []).find(x => x.cran === cran) || {}).pct ?? Math.abs(cran) * 4}&nbsp;% de PV dès le prochain boss` : ' : la force calculée seule chaque lundi sur vos quêtes'}.</p>
+        <p class="mt-effet">${effet}</p>
         <p class="mt-aide">${depuis}Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
+        ${formeHTML}
       </div>
       ${derniers}
       ${regCongeHTML(s)}
