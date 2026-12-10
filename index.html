@@ -11228,6 +11228,7 @@ window.addEventListener('popstate', () => {
   if (ouvert('coffreOv')) { ouvert('coffreOv').classList.remove('on'); document.body.classList.remove('bloque'); render(); return ok(); }
   if (ouvert('bossVue')) { vuReglesSiAnnonce(); ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
   if (ouvert('fuiteOv')) { ouvert('fuiteOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); } // retour du téléphone : ferme la scène de fuite (ergonome)
+  if (ouvert('rattrapeOv')) { ouvert('rattrapeOv').classList.remove('on'); /* déjà marquée vue avant de jouer */ document.body.classList.remove('bloque'); return ok(); } // retour du téléphone : ferme la scène « Rattrapé ! » (avocat 10/12)
   if (ouvert('vitrine')) { fermerVitrine(); return ok(); }
   if (ouvert('d20ov')) { fermerD20(); return ok(); }
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
