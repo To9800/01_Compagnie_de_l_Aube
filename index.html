@@ -3010,6 +3010,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .ge-liste { display: grid; gap: 8px; margin-bottom: 10px; }
 .ge-q { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } .ge-q.pause .ge-b { opacity: .8; }
 .ge-l { display: flex; align-items: stretch; } .ge-l .ge-b { flex: 1; min-width: 0; }
+.gains .g.pv-seul { white-space: normal; max-width: 100%; }
 .ge-jauge { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 .ge-q.epic { padding: 0; } .ge-q.epic .ge-ic { font-size: 26px; } .ge-q.epic .ge-t b { font-size: 15.5px; } .ge-ic { width: 28px; text-align: center; }
 #sheetPal.mq input:disabled, #sheetPal.mq select:disabled { opacity: .5; } #sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: var(--pv); color: var(--pv); background: color-mix(in srgb, var(--pv) 10%, transparent); font-weight: 700; }
@@ -9348,7 +9349,16 @@ function ouvrirPaliers(nomGroupe) {
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
 const moisNom = ym => { const m = Number(String(ym).slice(5, 7)); return ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][m] || 'ce mois'; };
+/** 4e annexe du jour et suivantes : PV seulement (Théo, 10/12/2026). Vraie annexe = ni entraînement, ni express, ni quête du destin (comme le moteur). */
+const annexeVraie = a => !!a && !a.entrainement && !a.destin && !a.express && !estNomExpress(a.nom);
+function quotaAnnexes(s) {
+  const J = (s && s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3, depuis: '2026-12-11' };
+  if (!s || !s.today || s.today < (J.depuis || '')) return null;
+  const n = (s.annexes || []).filter(annexeVraie).reduce((t, a) => t + ((a.jour && a.jour.fait) || 0), 0);
+  return { n: Math.min(n, J.max), max: J.max };
+}
 function carteAnnexe(a) {
+  const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
   let info = a.entrainement ? `<span class="entr">Entraînement · ${esc(a.carac)}</span> · +1 000 XP de ${esc(a.carac)}${defE ? ` · soigne ${esc(defE.nom)}` : ''}` : a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : a.mensuel ? 'une fois par mois' : a.repetable ? (a.fois ? `faite ${a.fois} fois` : 'répétable') : 'unique';
   if (a.echeance) info += ` · avant le ${dateCourte(a.echeance)}`;
@@ -9357,7 +9367,7 @@ function carteAnnexe(a) {
     <div class="body">
       <div class="name">${esc(a.sous || a.nom)}</div>
       <div class="meta">${info}${a.jour.fait > 1 ? ` · <b class="ok-t" style="white-space:nowrap">×${a.jour.fait} aujourd'hui</b>` : ''}${a.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(a.nom)}</div>
-      ${gains(a)}
+      ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span></div>` : gains(a)}
     </div>
     ${a.jour.fait ? '' : `<div class="right">${chipJour(a.jour)}</div>`}
     ${a.jour.fait ? `<span class="sceau ${sceauxFrais[a.nom] && Date.now() - sceauxFrais[a.nom] < 2500 ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
