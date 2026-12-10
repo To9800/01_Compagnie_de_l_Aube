@@ -10033,7 +10033,7 @@ function vueProfil(s) {
       iciTxt = `${prov ? 'Première estimation' : 'Au rythme de la Compagnie'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès demain)' : ''}.`; }
     const nZ = z => passes.filter(i => ZONE(i) === z).length;
     const score = juges.length ? juges.reduce((t, x) => t + x.poids, 0) / juges.length : 0;
-    const verdict = juges.length < 3 ? (neufs.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : `Verdict dès 3 boss calés sur votre forme (à partir du 14/12) : encore ${3 - juges.length}. Les points montrent déjà les anciens.`)
+    const verdict = juges.length < 3 ? (neufs.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : `Verdict dès 3 boss calés sur la forme de la Compagnie (à partir du 14/12) : encore ${3 - juges.length}.`)
       : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : la Compagnie est plus forte qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
       : score >= 0.45 ? 'Les boss <b>résistent souvent</b> à la Compagnie. Tu peux <b>baisser d\'un cran</b> juste en dessous.'
       : '<b>Bien réglé</b> : en moyenne, les boss tombent en fin de semaine, c\'est la cible.';
