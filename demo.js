@@ -89,7 +89,7 @@ window.demo = (() => {
         { nom: 'Saison 2', debut: '2027-08-02', fin: '2028-01-30', prete: true, enCours: false, pastille: 'vert', texte: 'prête' },
         { nom: 'Saison 3', debut: '2028-01-31', fin: '', prete: true, enCours: false, pastille: 'vert', texte: 'prête' }], // aperçu public : les dates du vrai calendrier, aucun nom de saison à venir (10/12)
       saisonsPastille: 'vert', erreurs: { pastille: 'orange', n: 2, derniere: { quand: today + ' 09:12', action: '' }, liste: [{ quand: today + ' 08:40', source: 'app', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }, { quand: today + ' 09:12', source: 'serveur', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }] },
-      nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: 'vert', actif: !mailCoupeDemo, coupe: mailCoupeDemo, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
+      nuit: { pastille: 'vert', le: today + ' 00:31' }, mail: { pastille: mailCoupeDemo ? 'gris' : 'vert', actif: !mailCoupeDemo, coupe: mailCoupeDemo, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: difDemoLe }, crans: CRANS_D, notes: [],
       // Derniers boss terminés (boss du Rodage déjà affrontés, aucun boss à venir) : vaincu ou enfui, jour de chute, cran
       bossRecents: [['semaine', 'La Harpie du Bruit', -9, 'vaincu', 'samedi', 0, 'harpie', 0.96], ['mois', 'La Procrastination', -39, 'vaincu', 'jour 24/30', 0, 'procrastination', null],

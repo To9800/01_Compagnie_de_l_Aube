@@ -1856,6 +1856,7 @@
   .mt-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .mt-tuile { position: relative; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); min-width: 0; --c: #ee7a2a; }
   .mt-tuile::before { content: ''; position: absolute; left: 14px; right: 14px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); }
+  .mt-tuile:has(.sw-ligne) { display: flex; flex-direction: column; } /* l'interrupteur se pose en bas de sa tuile (DA, 10/12) */
   .mt-tuile.vert { --c: #3fa45b; } .mt-tuile.rouge { --c: #d64545; background: color-mix(in srgb, #d64545 11%, transparent); } .mt-tuile.gris { --c: #7d7f86; } .mt-tuile.orange { background: color-mix(in srgb, #ee7a2a 9%, transparent); }
   .mt-lab { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); } .mt-lab .pst { margin: 0; }
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
@@ -1890,12 +1891,12 @@
   .mt-frise .mt-prep li { display: flex; gap: 8px; padding: 3px 0; color: var(--muted); } .mt-frise .mt-prep li::before { content: none; }
   .mt-frise .mt-prep li b { flex: none; display: inline-block; width: 16px; text-align: left; font: 700 14px/1.1 system-ui, sans-serif; }
   .mt-frise .mt-prep li.ok b { color: var(--gold); } .mt-frise .mt-prep li.non { color: var(--text); } .mt-frise .mt-prep li.non b { color: var(--muted); }
-  .mt-tuile .sw-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; min-height: 44px; font-size: 13px; font-weight: 600; cursor: pointer; } /* interrupteur du rapport par mail (10/12) */
+  .mt-tuile .sw-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; min-height: 44px; font-size: 13px; font-weight: 600; cursor: pointer; } /* interrupteur du rapport par mail (10/12) */
   .mt-jauge { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
   .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
-  .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); font-weight: 700; }
+  .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); -webkit-text-stroke: .35px currentColor; } /* faux gras : même largeur, la rangée ne saute plus (DA, 10/12) */
   .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
   .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
   .reg input[type=date], .reg select, .reg input[type=text] { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
@@ -10002,7 +10003,7 @@ function vueProfil(s) {
         ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '', true)}
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
         ${tuile(SV.mail.pastille, 'Rapport par e-mail', SV.mail.coupe ? 'Coupé' : SV.mail.actif ? 'Activé' : 'À régler', '', SV.mail.coupe ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : SV.mail.actif ? `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}` : 'aucune adresse : demande à Claude',
-          SV.mail.adresse ? swLigne('mtMail', !SV.mail.coupe, 'Recevoir le mail', '', true) : '')}
+          SV.mail.adresse ? swLigne('mtMail', !SV.mail.coupe, 'Recevoir', '', true) : '')}
       </div>
       ${regSauv}
       <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
@@ -10088,7 +10089,7 @@ const EFFETS_REGLAGE = {
   basculerPause: (n, nom) => { const h = n.habitudes.find(x => x.nom === nom); if (h) h.enPause = !h.enPause; },
   reglerConfort: (n, c) => { n.reglages.confort = c; },
   reglerDevise: (n, d) => { n.reglages.devise = d; },
-  reglerMailSuivi: (n, a) => { const m = n.suivi && n.suivi.mail; if (m) Object.assign(m, { coupe: !a, actif: !!a && !!m.adresse, pastille: !a || m.adresse ? 'vert' : 'orange' }); },
+  reglerMailSuivi: (n, a) => { const m = n.suivi && n.suivi.mail; if (m) Object.assign(m, { coupe: !a, actif: !!a && !!m.adresse, pastille: !a ? 'gris' : m.adresse ? 'vert' : 'orange' }); },
   reglerDifficulteBoss: (n, c) => { if (n.suivi) { const x = (n.suivi.crans || []).find(y => y.cran === c); if (x) n.suivi.difficulte = Object.assign({}, n.suivi.difficulte, { cran: x.cran, nom: x.nom }); } },
   preparerSort: (n, q) => { n.capacites = Object.assign({}, n.capacites, { sortPrepare: q }); },
   utiliserRestauration: (n, q) => {
