@@ -6598,7 +6598,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, modifierAnnexe: 1, modifierEpique: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -8304,7 +8304,8 @@ function majFormAnnexe() {
   if (t) t.textContent = ddTxt(d);
   document.querySelectorAll('#sheetPal [data-an-niv]').forEach(b => { const on = niveauQ(d) === niveauQ(Number(b.dataset.anNiv)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const c = (document.getElementById('anCarac') || {}).value || '';
-  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 15 * (c && favQ(state, c) ? 1.1 : 1))} XP</b>${c && favQ(state, c) ? ' (favorite ★)' : ''}, et autant de coups sur le boss.`;
+  const K = (state && state.classe) || {}, fav = c && favQ(state, c); // même calcul que le moteur (xpHeros_) : DD × 15 × favorite × bonus d'annexes de la classe (MJ, 10/12)
+  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 15 * (fav ? Number(K.bonus) || 1.1 : 1) * (Number(K.annexes) || 1))} XP</b>${fav ? ' (favorite ★)' : ''}, et elle frappe le boss.`;
 }
 function validerFormAnnexe(retirer) {
   const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, a = nom ? (E.annexes || []).find(x => x.nom === nom) : null;
@@ -8336,10 +8337,11 @@ function ouvrirFormEpique(nom) {
       <p class="mq-aide">${fini ? `Quête épique terminée (${esc(e.statut)}) : elle ne se modifie plus.` : 'Quête épique commune : elle se règle à deux, dans le Sheet.'}</p>
       <button class="cancel" data-pal-close="1">Fermer</button>`;
   else corps = `<h3>${e ? '🏔️ ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>
+      ${commencee && !gele ? '<p class="mq-aide">Elle a commencé : son début et sa quête ne changent plus.</p>' : ''}
       <p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l'épique avance. Au bout, une grosse prime d'XP.</p>
       ${gele ? `<p class="mq-carnet">🔒 Les ${B.gelFin} derniers jours, une quête épique ne se modifie plus : tu peux seulement l'abandonner.</p>` : ''}
       <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
-      <label class="mq-l">Quelle quête la fait avancer ?<select id="epHab" ${gele ? 'disabled' : ''}>${e ? '' : opt('', '', 'Choisis…')}${(E.liables || []).map(n => opt(n, x.habitude, nomLieeQ(s, n))).join('')}</select></label>
+      <label class="mq-l">Quelle quête la fait avancer ?<select id="epHab" ${gele || commencee ? 'disabled' : ''}>${e ? '' : opt('', '', 'Choisis…')}${(E.liables || []).map(n => opt(n, x.habitude, nomLieeQ(s, n))).join('')}</select></label>
       <div class="mq-2"><label class="mq-l">Début<input type="date" id="epDeb" value="${esc(x.debut)}" min="${esc(e ? '' : s.today)}" ${commencee || gele ? 'disabled' : ''}></label>
         <label class="mq-l">Échéance<input type="date" id="epEch" value="${esc(x.echeance)}" ${gele ? 'disabled' : ''}></label></div>
       <label class="mq-l">Nombre de séances visées<input type="number" id="epVis" min="${e ? Math.max(B.seancesMin, (e.faites || 0) + 1) : B.seancesMin}" inputmode="numeric" value="${Number(x.visees) || ''}" ${gele ? 'disabled' : ''}></label>
@@ -8372,7 +8374,8 @@ function validerFormEpique(abandon) {
   const v = id => (document.getElementById(id) || {}).value || '', titre = v('epNom').replace(/\s+/g, ' ').trim();
   if (!titre) { toast('Donne un nom à ta quête épique', 'info'); return; }
   if (!v('epHab')) { toast('Choisis la quête qui la fait avancer', 'info'); return; }
-  const champs = { habitude: v('epHab'), echeance: v('epEch'), visees: Number(v('epVis')) || 0 };
+  const champs = { echeance: v('epEch'), visees: Number(v('epVis')) || 0 };
+  if (!e || !(e.debut <= s.today)) champs.habitude = v('epHab');
   if (!e || !(e.debut <= s.today)) champs.debut = v('epDeb');
   if (e) { if (titre !== (e.sous || e.nom)) champs.sous = titre; } else champs.nom = titre;
   fermerMenu();
