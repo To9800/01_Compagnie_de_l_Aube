@@ -1899,6 +1899,8 @@
   .reg .mt-jauge button, .mt-jauge button { min-height: 52px; padding: 6px 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: grid; gap: 6px; justify-items: stretch; align-content: start; }
   .mt-jauge i { display: block; height: 10px; border-radius: 5px; background: var(--line); transition: background .25s; }
   .mt-jauge button.on i { background: var(--gold); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .mt-jauge button:has(.mt-cran-j) { grid-template-rows: auto 1fr auto; } .mt-jauge .mt-cran-j { align-self: end; }
+  .mt-jauge .mt-cran-j { font-size: 11px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; } .mt-jauge .mt-cran-j.enfui { color: var(--muted); }
   .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); -webkit-text-stroke: .35px currentColor; } /* faux gras : même largeur, la rangée ne saute plus (DA, 10/12) */
   .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
   .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
@@ -1971,6 +1973,9 @@
   .eq-zones span { border-top: 2px solid var(--z); padding-top: 3px; min-width: 0; overflow-wrap: anywhere; }
   .eq-verdict { margin: 0 0 6px; font-size: 14px; line-height: 1.4; } .eq-verdict b { color: var(--gold); }
   .mt-ligne { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+  .mt-mailtest { white-space: normal; }
+  .mt-suite { margin-top: 10px; }
+  .mt-carte > .mt-barre { display: block; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 10px; } .mt-carte > .mt-barre i { display: block; height: 100%; width: var(--p); background: var(--gold); border-radius: inherit; }
   .mt-ligne .mt-copier { width: auto; margin-top: 0; min-height: 44px; padding: 8px 14px; }
   .reg-seul { margin-top: 18px; }
   .reg-lien b:has(> .reg-toi) { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -6393,7 +6398,7 @@ const LENTS = new Set(['maitreDuJeu', 'rebondissement', 'chroniqueSemaine', 'par
 const delaiAppel = fn => LENTS.has(fn) ? 90000 : 45000;
 /* Panne du registre (10/12/2026) : Google renvoie sa page d'erreur au lieu de répondre (moteur planté).
    Ce n'est pas le réseau du héros : on le dit, et les saisies restent gardées sur le téléphone comme hors connexion. */
-let registrePanne = false;
+let registrePanne = false, derniereReponse = 0; // dernière réponse valide du moteur (pastille « Registre » de la Salle du maître)
 const RE_PLANTAGE = /(?:\w+Error|Exception)\b[\s\S]{0,300}?\(line \d+, file[^)]{0,60}\)?/;
 const libHL = () => registrePanne ? '⚠️ Registre en panne' : '📴 Hors connexion'; // version courte : le bandeau dit le reste
 const suiteHL = () => registrePanne ? 'dès qu\'il sera réparé' : 'au retour du réseau';
@@ -6413,7 +6418,7 @@ async function appelDistant(fn, args) {
         if (e && e.name === 'AbortError') { const x = new Error('Pas de connexion au registre de la Compagnie (aucune réponse après ' + Math.round(delaiAppel(fn) / 1000) + ' s)'); x.delai = true; throw x; }
         throw e;
       } finally { if (minuteur) clearTimeout(minuteur); }
-      try { j = JSON.parse(brut); registrePanne = false; }
+      try { j = JSON.parse(brut); registrePanne = false; derniereReponse = Date.now(); }
       catch (e) { // Google a renvoyé une page (connexion, quota, déploiement) au lieu de la réponse
         const titre = (brut.match(/<title>([^<]*)/i) || [])[1] || brut.replace(/<[^>]+>/g, ' ').trim().slice(0, 80);
         const texte = brut.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
@@ -6571,8 +6576,10 @@ function verifierSaisons(liste) {
     if (deja !== cle) { try { sessionStorage.setItem('saisonRecharge', cle); } catch (e) {} location.reload(); }
   })().catch(e => { saisonsEnCours = false; signaler({ ou: 'saison', msg: String((e && e.message) || e) }); });
 }
+const RE_RESEAU_SEUL = /Failed to fetch|NetworkError|Load failed|Pas de connexion au registre de la Compagnie \(réseau\)/i; // simple coupure du téléphone : pas un bug (Théo, 10/12 : moins de bruit)
 function signaler(o) {
   if (!distant || !cleHeros) return;
+  if (RE_RESEAU_SEUL.test(String(o.msg || ''))) return;
   const k = (o.ou || '') + '|' + (o.fn || '') + '|' + String(o.msg || '').slice(0, 120);
   if (erreursVues.has(k) || erreursVues.size > 40) return;
   erreursVues.add(k);
@@ -6586,7 +6593,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
-  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, congeHeros: 1, voterRevanche: 1,
+  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
@@ -8800,19 +8807,25 @@ function regleBoss(s) {
   return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ×${f(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ×${f(R.resiste)} sur sa résistance${estMage(s) ? `, ×${f(R.sort)} avec le sort préparé` : `, ×${f(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
 }
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
-function degatsQuete(s, b, q, dXp, estAnnexe, kxp) {
+function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
   const R = s.boss.regles || {}, mage = estMage(s), capa = s.capacites || {};
+  // Coup puissant / Bras lourds (talent de Force) : ta 1re quête d'un jour de coup spécial (moteur : rejouerCombat_, joursSpeciaux)
+  const TF = premiere && b.coupDuJour && b.coupDuJour.talent !== false ? talentDe(s, 'Force') : null, kcp = !TF ? 1 : TF.talent ? 1 + TALENTS_APP.Force.valeurs[TF.talent - 1] : TF.defaut ? 1 + TALENTS_APP.Force.defaut.valeur : 1;
   const f = q.carac === b.faible ? (mage ? R.faibleMage : R.faible) : q.carac === b.resiste ? R.resiste : 1;
   // Nouvelles règles : Carapace (quêtes DD 9 ou moins ÷2, sauf celle qui la brise), Brèche (+25 % après un coup brisé)
   const c = b.coupDuJour, dd = Number(q.dd) || 0;
   const k = (c && c.capacite === 'carapace' && coupActif(b) && !briseCoup(s, b, q) && dd > 0 && dd <= 9 ? 0.5 : 1) * (c && c.breche ? 1.25 : 1);
-  const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1);
+  const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1) * kcp; // annulation : on retire ce qu'on avait ajouté (MJ, 10/12)
   if (!plafActif(s) || dXp < 0) return Math.round(dXp * kc);
   // 07/12 (Théo, 04/12) : même calcul que le moteur (degatsPlafonnesB_) : bonus de l'XP × bonus de combat ≤ ×1,2, malus à part
   const kBr = c && c.breche ? 1.25 : 1; // Brèche hors plafond (Théo, 05/12 : contrer doit rapporter)
   const kx = Math.max(1, Number(kxp) || 1), parts = [f, mage && capa.sortPrepare === q.nom ? R.sort : 1, !mage && estAnnexe ? R.annexeRoublard : 1, k / kBr];
   let kb = 1, km = 1; parts.forEach(x => { x = Number(x) || 1; if (x > 1) kb *= x; else km *= x; });
-  return Math.round(dXp / kx * Math.max(1, Math.min(kx * kb, PLAFOND_MAX)) * km * kBr);
+  if (kcp < 1) km *= kcp; else if (kcp > 1 && !coupPuissant13(s)) kb *= kcp;
+  const bp = Math.max(1, Math.min(kx * kb, PLAFOND_MAX));
+  // dès le 10/12 : Coup puissant hors du plafond ×1,2, ce coup-là borné à ×1,3 (= degatsCoupPuissantB_ du moteur)
+  const mult = kcp > 1 && coupPuissant13(s) ? Math.min(bp * kcp, Math.max(bp, 1.3)) : bp;
+  return Math.round(dXp / kx * mult * km * kBr);
 }
 const bossFetes = {};
 const fileVictoires = []; // deux boss tombés le même jour : chacun sa cinématique, l'un après l'autre (semaine puis mois)
@@ -9992,8 +10005,8 @@ function vueProfil(s) {
   if (modeProfil === 'maitre' && SV) {
     const g = SV.global === 'rouge' ? 'rouge' : SV.global === 'vert' ? 'vert' : 'orange';
     // tuile en pleine largeur (Bugs, DA 10/12) : le bouton se range à droite du chiffre
-    const tuile = (c, lab, val, unite, sous, plus, large) => { const v = `<div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div>`;
-      return `<div class="mt-tuile ${esc(c)}${large ? ' mt-large' : ''}"><div class="mt-lab">${pst(c)}${lab}</div>${large && plus ? `<div class="mt-ligne">${v}${plus}</div>` : v}<div class="mt-sous">${sous}</div>${large ? '' : plus || ''}</div>`; };
+    const tuile = (c, lab, val, unite, sous, plus, large, pleine) => { const v = `<div class="mt-val">${val}${unite ? `<small>${unite}</small>` : ''}</div>`;
+      return `<div class="mt-tuile ${esc(c)}${large || pleine ? ' mt-large' : ''}"><div class="mt-lab">${pst(c)}${lab}</div>${large && plus ? `<div class="mt-ligne">${v}${plus}</div>` : v}<div class="mt-sous">${sous}</div>${large ? '' : plus || ''}</div>`; };
     const nuitH = SV.nuit.le ? esc(SV.nuit.le.slice(11, 13).replace(/^0/, '')) + ' h ' + esc(SV.nuit.le.slice(14, 16)) : '—';
     const modeMail = SV.mail.mode || (SV.mail.coupe ? 'aucun' : 'tout'); // Tout / Graves / Aucun (Théo, 10/12)
     const cran = SV.difficulte.cran, idx = (SV.crans || []).findIndex(x => x.cran === cran);
@@ -10032,6 +10045,10 @@ function vueProfil(s) {
       ici = PJ.jourChute ? indexJour(PJ.jourChute) : 7; prov = !PJ.fiable;
       iciTxt = `${prov ? 'Première estimation' : 'Au rythme de la Compagnie'}, le boss de cette semaine ${ici === 7 ? '<b>s\'enfuirait</b>' : `tomberait <b>${JOURS_LONGS[ici]}</b>`}${prov ? ' (encore incertaine, plus juste dès demain)' : ''}.`; }
     const nZ = z => passes.filter(i => ZONE(i) === z).length;
+    // Effet d'un cran avant de toucher (Théo, 10/12) : moteur 6.70, projection.parCran = [{ cran, jourChute, actuel }] du boss de la semaine en cours
+    const PC = PJ && PJ.fiable && Array.isArray(PJ.parCran) && PJ.parCran.length ? PJ.parCran : null;
+    const jourCran = c => { const x = PC && PC.find(y => y.cran === c); if (!x) return null; if (!x.jourChute) return { enfui: true, court: 'enfui', long: '' }; if (x.jourChute === 'deja') return { deja: true, court: 'vaincu', long: '' };
+      const j = JOURS_LONGS[indexJour(x.jourChute)]; return { court: j.slice(0, 3) + '.', long: j }; };
     const score = juges.length ? juges.reduce((t, x) => t + x.poids, 0) / juges.length : 0;
     const verdict = juges.length < 3 ? (neufs.length > juges.length ? `<b>Nouveau réglage</b> : attends ${3 - juges.length} boss de plus avant de juger.` : `Verdict dès 3 boss calés sur la forme de la Compagnie (à partir du 14/12) : encore ${3 - juges.length}.`)
       : score <= -0.35 ? 'Les boss tombent <b>trop tôt</b> : la Compagnie est plus forte qu\'eux. Tu peux <b>monter d\'un cran</b> juste en dessous.'
@@ -10039,6 +10056,13 @@ function vueProfil(s) {
       : '<b>Bien réglé</b> : en moyenne, les boss tombent en fin de semaine, c\'est la cible.';
     const colonnes = ['L', 'M', 'M', 'J', 'V', 'S', 'D', '✕'].map((l, i) => { const n = passes.filter(x => x === i).length;
       return `<div class="eq-col ${ZONE(i)}"><div class="eq-case">${n ? '<i class="eq-pt"></i>' + (n > 1 ? '<b class="eq-plus">×' + n + '</b>' : '') : ''}${ici === i ? `<b class="eq-ici${prov ? ' prov' : ''}" aria-hidden="true">${prov ? '?' : '★'}</b>` : ''}</div><small>${l}</small></div>`; }).join('');
+    // Ménage du tableau (Théo, 10/12 : « un onglet archives… nettoyer l'application ») : taille du Google Sheet + erreurs traitées rangées dans « Archives des erreurs »
+    const TB = SV.tableau, pctT10 = TB && isFinite(TB.pct) ? Math.max(0, Math.min(100, Number(TB.pct))) : null;
+    const menageHTML = !TB ? '' : `<div class="mt-carte"><h3>Ménage du tableau</h3>
+      <p class="mt-effet">Tableau rempli à <b>${pctT10 < 1 ? 'moins de 1' : Math.round(pctT10)}&nbsp;%</b> de la limite de Google</p>
+      <i class="mt-barre" style="--p:${pctT10}%"><i></i></i>
+      <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans « Erreurs de l'app »${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans « Archives des erreurs »` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet « Archives des erreurs » : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
+      <button class="btn plein" data-pr="ranger">🗄️ Ranger les erreurs traitées</button></div>`;
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
         <p class="eq-verdict">${verdict}</p>
@@ -10059,7 +10083,9 @@ function vueProfil(s) {
       ${equilibre}
       <div class="mt-carte">
         <h3>Régler la force des prochains boss</h3>
-        <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map(x => `<button class="${x.cran === cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"><i></i><span>${esc(x.nom)}</span></button>`).join('')}</div>
+        <div class="mt-jauge" role="group" aria-label="Force des prochains boss" style="--n:${Math.max(0, idx)}">${(SV.crans || []).map(x => { const e = jourCran(x.cran);
+          return `<button class="${x.cran === cran ? 'on' : ''}" data-dif="${x.cran}" aria-pressed="${x.cran === cran}"${e ? ` aria-label="${esc(x.nom)} : ce boss-ci ${e.enfui ? 's\'enfuirait' : e.deja ? 'serait déjà vaincu' : 'tomberait ' + e.long}"` : ''}><i></i><span>${esc(x.nom)}</span>${e ? `<small class="mt-cran-j${e.enfui ? ' enfui' : ''}" aria-hidden="true">${e.court}</small>` : ''}</button>`; }).join('')}</div>
+        ${PC ? '<p class="mt-aide">Sous chaque cran : le jour où le boss de cette semaine serait tombé avec ce cran (prévision au même rythme ; le cran ne change que les prochains boss).</p>' : ''}
         <p class="mt-choix"><b>${esc(SV.difficulte.nom)}</b>${cran ? ` : ${cran > 0 ? '+' : '−'}${((SV.crans || []).find(x => x.cran === cran) || {}).pct ?? Math.abs(cran) * 4}&nbsp;% de PV dès le prochain boss` : ' : la force calculée seule chaque lundi sur vos quêtes'}.</p>
         <p class="mt-effet">${effet}</p>
         <p class="mt-aide">${depuis}Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
@@ -10071,17 +10097,22 @@ function vueProfil(s) {
         <h3>Les saisons</h3>
         <p class="mt-effet">${pst(SV.boss.pastille)} Boss prêts pour <b>${SV.boss.semaines} semaine${SV.boss.semaines > 1 ? 's' : ''}</b>${SV.boss.jusqua ? ` (jusqu'au ${dCourte(SV.boss.jusqua)})` : ''} · ${SV.boss.mois} boss du mois</p>
         <ol class="mt-frise">${(SV.saisons || []).map(x => `<li class="${esc(x.pastille)}${x.enCours ? ' en-cours' : ''}">${pst(x.pastille)}<div><b>${esc(x.nom)}</b><span>${x.debut ? (x.fin ? `${dCourte(x.debut)} → ${dCourte(x.fin)}` : `dès le ${dCourte(x.debut)}`) : 'date à fixer'}</span></div><em>${esc(x.preparation ? String(x.texte).split(' · ')[0] : x.texte)}</em>${prepHTML(x.preparation)}</li>`).join('')}</ol>
+        ${SV.roulementFin && SV.roulementFin.fin ? `<p class="mt-aide mt-suite">Puis une nouvelle saison tous les 6 mois, <b>déjà écrite jusqu'à la ${esc(SV.roulementFin.nom || '')}</b> (${esc(versDate(SV.roulementFin.fin).getFullYear())}), et même au-delà : ensuite, le moteur continue seul.</p>` : ''}
       </div>
       <div class="mt-tuiles">
         ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '', true)}
+        ${(() => { const off = navigator.onLine === false, min = derniereReponse ? Math.round((Date.now() - derniereReponse) / 60000) : null;
+          return tuile(registrePanne ? 'rouge' : off || !distant ? 'gris' : 'vert', 'Registre (moteur)', registrePanne ? 'En panne' : off ? 'Hors ligne' : !distant ? 'Aperçu' : 'En ligne', '',
+            registrePanne ? 'Google renvoie une erreur : préviens Claude' : off ? 'ton téléphone n\'a pas de réseau' : min === null ? (distant ? 'pas encore de réponse' : 'aperçu : pas de moteur') : min < 1 ? 'a répondu à l\'instant' : `a répondu il y a ${min} min`); })()}
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
         ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : 'Activé', '',
           modeMail === 'aucun' ? 'aucun mail : les erreurs restent dans la tuile Bugs ci-dessus' : !SV.mail.actif ? 'aucune adresse : demande à Claude'
             : modeMail === 'graves' ? 'un mail seulement si les boss ou une saison bloquent'
             : `seulement s'il y a du nouveau${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}`,
-          SV.mail.adresse ? `<div class="mt-mailmode" role="group" aria-label="Mails à recevoir">${[['tout', 'Tout'], ['graves', 'Graves'], ['aucun', 'Aucun']].map(([k, t]) => `<button class="${k === modeMail ? 'on' : ''}" data-mail-mode="${k}" aria-pressed="${k === modeMail}">${t}</button>`).join('')}</div>` : '')}
+          SV.mail.adresse ? `<div class="mt-mailmode" role="group" aria-label="Mails à recevoir">${[['tout', 'Tout'], ['graves', 'Graves'], ['aucun', 'Aucun']].map(([k, t]) => `<button class="${k === modeMail ? 'on' : ''}" data-mail-mode="${k}" aria-pressed="${k === modeMail}">${t}</button>`).join('')}</div><button class="mt-copier mt-mailtest" data-pr="mailtest">✉️ M'envoyer un mail de test</button>` : '', false, true)}
       </div>
       ${regSauv}
+      ${menageHTML}
       <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
     </div>`;
   }
@@ -10230,7 +10261,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Rien à changer|Express)/.test(m);
+    const refus = /^(OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : ce réglage n\'est pas passé, réessaie plus tard' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
@@ -10614,7 +10645,8 @@ function predire(s, nom, statut) {
     if (!b || b.statut !== 'En cours' || horsDuCombat(n, b)) return; // apprentie, ou boss commencé avant son arrivée : ni coup ni soin (comme le moteur)
     const rip = Math.round(b.pvMax * (Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : t === 'mois' ? n.boss.regles.ripMois : n.boss.regles.ripSemaine)); // taux du jour envoyé par le moteur (÷2 dès le 07/12)
     let d = 0;
-    if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe, res.kxp);
+    const faitsJour = (n.habitudes || []).concat(n.annexes || [], qx ? [qx] : []).reduce((t, x) => t + ((x.jour && x.jour.fait) || 0), 0);
+    if (res.dXp) d = degatsQuete(n, b, q, res.dXp, estAnnexe, res.kxp, (statut === 'Fait' && faitsJour === 1) || (statut === 'undo' && res.annule === 'fait' && faitsJour === 0));
     if (brises.includes(t) && b.coupDuJour) { b.coupDuJour.brise = true; b.coupDuJour.breche = true; (res.brise = res.brise || []).push(b.coupDuJour.nom); }
     if (statut === 'Raté' && coupActif(b) && (b.coupDuJour.capacite === 'vol' || b.coupDuJour.capacite === 'hurlement')) res.subi = b.coupDuJour;
     if (d > 0 && b.sbire && !b.sbire.vaincu) { // le sbire prend les coups d'abord
@@ -10922,6 +10954,16 @@ function actionProfil(b) {
     return;
   }
   if (a === 'exporter') { exporterDonnees(); return; }
+  if (a === 'ranger') { // Ménage du tableau (Théo, 10/12) : erreurs traitées → « Archives des erreurs »
+    b.disabled = true; b.textContent = '🗄️ Rangement…';
+    regler('nettoyerTableau').then(ok => { if (!ok) return; const n = ((state && state.nettoyage) || {}).rangees || 0; toast(n ? `🗄️ ${n} erreur${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} dans « Archives des erreurs »` : '🗄️ Rien à ranger : le tableau est déjà propre'); });
+    return;
+  }
+  if (a === 'mailtest') { // Théo, 10/12 : « savoir si le rapport par mail fonctionne »
+    b.disabled = true; b.textContent = '✉️ Envoi…';
+    regler('mailTestSuivi').then(ok => { if (ok) toast(`✉️ Mail de test envoyé à ${((state && state.mailTest) || {}).a || 'ton adresse'} : regarde ta boîte (et les indésirables)`); });
+    return;
+  }
   if (a === 'sauver') {
     b.disabled = true; b.textContent = '💾 Copie en cours…';
     toast('Sauvegarde lancée dans ton Drive 💾'); regler('sauvegarderMaintenant');

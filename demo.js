@@ -79,7 +79,7 @@ window.demo = (() => {
     return Object.keys(stats).map(n => ({ nom: n, xp: stats[n], score: Math.min(20, base[ordre.indexOf(n)] + Math.floor(stats[n] / seuil)) })); };
   const talentsDemo = st => ({ liste: st.map(x => { const n = x.score >= 18 ? 3 : x.score >= 15 ? 2 : x.score >= 12 ? 1 : 0;
     return n ? { carac: x.nom, nom: TALENTS_APP[x.nom].nom, niveau: n, depuis: ilYa(30) } : x.score <= 8 ? { carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom, niveau: 0, defaut: true, depuis: ilYa(30) } : null; }).filter(Boolean), surmontes: [] });
-  let difDemo = 0, difDemoLe = '', mailModeDemo = 'tout';
+  let difDemo = 0, difDemoLe = '', mailModeDemo = 'tout', tableauRange = 0;
   const CRANS_D = [{ cran: -2, nom: 'Plus facile', pct: 8 }, { cran: -1, nom: 'Un peu plus facile', pct: 4 }, { cran: 0, nom: 'Normal', pct: 0 }, { cran: 1, nom: 'Un peu plus dur', pct: 4 }, { cran: 2, nom: 'Plus dur', pct: 8 }];
   function suiviDemo() {
     const d = CRANS_D.find(x => x.cran === difDemo);
@@ -97,7 +97,9 @@ window.demo = (() => {
         ['semaine', 'Le Troll des Nuits Blanches', -30, 'vaincu', 'dimanche', -1, 'troll', null], ['semaine', 'Le Golem de la Flemme', -37, 'vaincu', 'jeudi', 0, 'golem', null]]
         .map(([type, nom, k, issue, jour, dif, visuel, force]) => ({ type, nom, visuel, debut: ilYa(-k), fin: ilYa(-k - (type === 'mois' ? 29 : 6)), issue, victoire: issue === 'vaincu' ? ilYa(-k - 4) : '', jour,
           pvMax: 3000, pvReste: issue === 'vaincu' ? 0 : 420, force, difficulte: dif })),
-      formeEnCours: { force: 0.92, taux: 0.81 } }; // aperçu : force du boss en cours calée sur la forme (moteur : fixe.forme, à partir du 14/12)
+      formeEnCours: { force: 0.92, taux: 0.81 },
+      tableau: { cellules: 412000, limite: 1e7, pct: 4.1, journal: 2100, erreurs: 38, archivees: tableauRange }, // moteur 6.70 : ménage du tableau
+      roulementFin: { nom: 'Saison 22', fin: '2038-01-17', n: 19 } }; // aperçu : force du boss en cours calée sur la forme (moteur : fixe.forme, à partir du 14/12)
   }
   function etat() {
     // la 3e héroïne (#trois, #troisjanvier) a ses propres chiffres : niveau 2, l'Apprentie (DA, 08/12 : l'arène montrait ceux de Theron)
@@ -199,6 +201,8 @@ window.demo = (() => {
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
     voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
     reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Plus facile et Plus dur.'); difDemo = Number(c); difDemoLe = today; return etat(); },
+    mailTestSuivi() { return Object.assign(etat(), { mailTest: { envoye: true, a: 't…@exemple.fr' } }); },
+    nettoyerTableau() { const n = tableauRange ? 0 : 12; tableauRange += n; return Object.assign(etat(), { nettoyage: { rangees: n } }); },
     reglerMailSuivi(a) { if (!['tout', 'graves', 'aucun'].includes(a)) throw new Error('Choisis Tout, Graves ou Aucun.'); mailModeDemo = a; return etat(); },
     lancerD20(o) {
       if (!d20Demo) {
@@ -280,7 +284,8 @@ window.demo = (() => {
       armure: { active: true, jusqua: auj > plus(1) ? auj : plus(1), mult: 0.5 }, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.005,
       // moteur 6.45 (Théo, 01/12) : compteur en direct (projectionBoss_) ; lundi : trop tôt, ensuite il tombe dimanche, 1 annexe chacun de plus → samedi
       projection: auj === plus(0) ? { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: 2, samedi: 1, dimanche: 0 }, annexesAvecExpress: null, heros: 2, base: 'rythme', fiable: false, gardeFou: true }
-        : { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: auj <= plus(4) ? 2 : null, samedi: auj <= plus(5) ? 1 : null, dimanche: 0 }, annexesAvecExpress: { vendredi: null, samedi: null, dimanche: null }, heros: 2, base: 'mixte', fiable: true, gardeFou: false } };
+        : { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: auj <= plus(4) ? 2 : null, samedi: auj <= plus(5) ? 1 : null, dimanche: 0 }, annexesAvecExpress: { vendredi: null, samedi: null, dimanche: null }, heros: 2, base: 'mixte', fiable: true, gardeFou: false,
+          parCran: [[-2, 4], [-1, 5], [0, 6], [1, 6], [2, null]].map(([cran, j]) => ({ cran, jourChute: j == null ? null : plus(j), actuel: cran === 0 })) } }; // moteur 6.70 : effet d'un cran sur le boss en cours
     const m1 = jIso(new Date(n.getFullYear(), n.getMonth(), 1)), mFin = jIso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
     const mois = { coups: coups.slice(0, 2), type: 'mois', nom: 'La Procrastination', rang: 0, etoiles: 2, faible: 'Endurance', resiste: 'Charisme', debut: m1, fin: mFin,
       pvMax: 14000, pv: 9800, riposte: 540, degats: { [moi]: 2300, [lui]: 1900 }, statut: 'En cours', vaincuLe: '', xp: 2000, visuel: 'procrastination',
