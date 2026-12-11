@@ -52,7 +52,7 @@ window.demo = (() => {
   let pacteDemo = null, voteDemo = null;
   // #trois (08/12) : la Compagnie à trois, la 3e héroïne (Lyra) APPRENTIE jusqu'au 31/12 (comme le moteur : hors camp, pacte, votes, boss)
   // #troisjanvier : la même Compagnie après le 01/01, Lyra n'est plus apprentie (Lien d'armes, votes, pacte et boss à trois)
-  const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || location.hash === '#solo' || location.hash === '#prevu' || trois(), enRodage = () => location.hash === '#trois',
+  const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || location.hash === '#rattrape' || location.hash === '#solo' || location.hash === '#prevu' || trois(), enRodage = () => location.hash === '#trois',
     lyraMoi = () => trois() && herosActif === 'Lyra', estLyra = () => enRodage() && herosActif === 'Lyra';
   const LYRA = { nom: 'Lyra', classe: 'Apprentie', get apprenti() { return enRodage(); }, look: '', niveau: 2, titre: "l'Apprentie", palierSaison: 0, pv: 92, faitsAujourdhui: 1, quetesDuJour: 2, xpSemaine: 310 };
   const moiDemo = () => lyraMoi() ? 'Lyra' : herosActif === 'Kael' ? 'Kael' : 'Theron Corvane', autreDemo = () => moiDemo() === 'Kael' ? 'Theron Corvane' : 'Kael';
