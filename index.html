@@ -200,6 +200,10 @@
   #rattrapeOv.anim .ra-flash { animation: raFlash .45s .85s ease-out forwards; }
   #rattrapeOv.anim .ra-brume { animation: raBrume 1s ease-out both; }
   #rattrapeOv.anim .ra-sol { animation: raSol .6s 1.1s ease-out both; }
+  /* poussière à l'atterrissage (Théo, 11/12) : 5 petits nuages qui partent du sol quand le boss touche terre (≈ 1,55 s), 0,5 s ; rien hors animation (mode calme) */
+  .ra-pous { position: absolute; left: 50%; bottom: 8px; width: 30px; height: 18px; margin-left: -15px; border-radius: 50%; background: radial-gradient(ellipse, rgba(232,218,186,.85), rgba(190,176,150,.35) 55%, transparent 75%); opacity: 0; }
+  #rattrapeOv.anim .ra-pous { animation: raPous .55s 1.5s ease-out forwards; }
+  @keyframes raPous { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5); } }
   #rattrapeOv.anim .ra-ok { pointer-events: none; }
   #rattrapeOv.anim .ra-t, #rattrapeOv.anim .ra-s, #rattrapeOv.anim .ra-ok { opacity: 0; animation: fuTexte .5s 1.5s ease-out forwards; }
   @keyframes raRetour { from { transform: translate(120px, -14px) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -7334,7 +7338,8 @@ function vueBilanDeux(s, B, chron) {
   const qui = h => h.moi ? 'Toi' : esc(nomCompagnon(h));
   const tete = h => `<div class="bd-h"><b>${qui(h)}</b>${anneauBilan(h)}<small>${h.faites} sur ${h.prevues}${h.repos ? ' · au repos' : ''}</small></div>`;
   const detail = h => `<div class="bd-h"><b>${qui(h)}</b><ul class="bd-l"><li>⚔ ${h.annexes} annexe${h.annexes > 1 ? 's' : ''}</li>${ex ? `<li>⏱️ ${h.express} express</li>` : ''}<li>🐉 ${nbFr(h.coups)} dégâts</li>${se ? `<li>🔥 ${h.series.n} bonus de série</li>` : ''}</ul></div>`;
-  const bo = C.boss, boss = !bo ? '' : bo.vaincu ? `⚔ ${esc(bo.nom)} : vaincu` : `🐉 ${esc(bo.nom)} a tenu${bo.pv ? ` (${nbFr(bo.pv)} PV restants${bo.justesse ? ', de justesse' : ''})` : ''}`;
+  const bo = C.boss, ra = bo && s.boss && s.boss.semaine && s.boss.semaine.rattrape, rat = !!(ra && ra.nom && ra.nom === bo.nom); // rattrapé après sa fuite (Théo, 11/12)
+  const boss = !bo ? '' : rat ? `⚔ ${esc(bo.nom)} : rattrapé grâce à l'onglet Hier` : bo.vaincu ? `⚔ ${esc(bo.nom)} : vaincu` : `🐉 ${esc(bo.nom)} a tenu${bo.pv ? ` (${nbFr(bo.pv)} PV restants${bo.justesse ? ', de justesse' : ''})` : ''}`;
   const pacte = !C.pacte ? '' : C.pacte.tenu ? `🤝 Pacte « ${esc(C.pacte.texte)} » : tenu` : `🤝 Pacte « ${esc(C.pacte.texte)} » : manqué`;
   const fin = B.dimanche || isoPlus(B.lundi, 6), solo = B.heros.length === 1; // solo (compagnons en congé, 09/12) : ni Lien d'armes ni « ensemble »
   return `<div class="section" id="ancre-bilan"><h2>Bilan de la Compagnie</h2><span>du ${dateCourte(B.lundi)} au ${dateCourte(fin)}</span></div>
@@ -7698,7 +7703,7 @@ function jouerRattrape(r, b) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'rattrapeOv'; ov.setAttribute('role', 'dialog'); document.body.appendChild(ov); }
   const anime = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   ov.className = anime ? 'anim' : '';
-  ov.innerHTML = `<div class="ra-scene" aria-hidden="true"><i class="ra-brume"></i><i class="ra-onde"></i><i class="ra-sol"></i><div class="ra-boss">${r.visuel ? bossSvg(r.visuel, 'rattrape', { nom: r.nom }) : ''}</div><i class="ra-eclair"></i><i class="ra-flash"></i></div>
+  ov.innerHTML = `<div class="ra-scene" aria-hidden="true"><i class="ra-brume"></i><i class="ra-onde"></i><i class="ra-sol"></i><div class="ra-boss">${r.visuel ? bossSvg(r.visuel, 'rattrape', { nom: r.nom }) : ''}</div><i class="ra-pous" style="--dx:-70px;--dy:-12px"></i><i class="ra-pous" style="--dx:-38px;--dy:-22px"></i><i class="ra-pous" style="--dx:0px;--dy:-28px"></i><i class="ra-pous" style="--dx:40px;--dy:-20px"></i><i class="ra-pous" style="--dx:72px;--dy:-10px"></i><i class="ra-eclair"></i><i class="ra-flash"></i></div>
     <h3 class="ra-t">⚔ Rattrapé !</h3><p class="ra-s"><b>${esc(r.nom)}</b> n'a pas pu fuir : vos quêtes validées après coup l'ont abattu. ${esc(b.nom)} arrive sans malédiction.</p>
     <button class="btn or fu-ok ra-ok" data-rattrape-ok="1">Continuer</button>`;
   ov.classList.add('on'); document.body.classList.add('bloque');

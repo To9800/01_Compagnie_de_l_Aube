@@ -551,7 +551,7 @@ window.demo = (() => {
       r.habitudes.forEach(x => { x.hier = H[x.nom] ? Object.assign({}, H[x.nom]) : null; });
       (r.annexes || []).forEach(x => { x.hier = H[x.nom] ? Object.assign({}, H[x.nom]) : null; });
       r.annexesHier = r.annexesHier || [];
-      if (location.hash === '#rattrape' && r.boss && r.boss.semaine) r.boss.semaine.rattrape = { le: r.today, nom: 'Le Golem de la Flemme', visuel: 'golem' }; // aperçu de la scène « Rattrapé ! »
+      if (location.hash === '#rattrape' && r.boss && r.boss.semaine) r.boss.semaine.rattrape = { le: r.today, nom: 'Le Golem de la Flemme', visuel: 'golem' }; if (location.hash === '#rattrape' && r.camp && r.camp.recap && r.camp.recap.bilan) r.camp.recap.bilan.commun.boss.nom = 'Le Golem de la Flemme'; // la ligne « rattrapé » du bilan (11/12) // aperçu de la scène « Rattrapé ! »
       return r; }
 })();
 window.dispatchEvent(new Event('demo-pret'));
