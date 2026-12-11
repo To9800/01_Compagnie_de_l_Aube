@@ -1,6 +1,6 @@
 # La Compagnie de l'Aube — fiche publique
 
-App d'habitudes façon jeu de rôle, à deux, installable sur le téléphone : https://theoperion.github.io/01_Compagnie_de_l_Aube/
+App d'habitudes façon jeu de rôle, à deux, installable sur le téléphone : https://to9800.github.io/01_Compagnie_de_l_Aube/
 
 **Ce dépôt est public.** La vraie fiche de travail est **privée** : `compagnie-de-l-aube/CLAUDE.md` du dépôt `app_scripts` (moteur, règles, secrets de saison, état, dates clés). La lire en entier avant toute modification.
 

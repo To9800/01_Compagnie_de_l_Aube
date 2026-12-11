@@ -3,7 +3,7 @@
 *Ce que l'on tient chaque jour forge ce que l'on devient.*
 
 Une app de bonnes habitudes façon jeu de rôle, à deux, installable sur le téléphone.
-Adresse de l'app : https://theoperion.github.io/01_Compagnie_de_l_Aube/
+Adresse de l'app : https://to9800.github.io/01_Compagnie_de_l_Aube/
 
 ## Comment c'est organisé
 
@@ -27,7 +27,7 @@ Téléphone                                        Google
 
 **Le moteur** (Google Apps Script relié à la Google Sheet : règles du jeu, sauvegardes, appels à Claude et à intervals.icu ;
 `Boss.js` pour les combats, `Armurerie.js` pour les saisons, coffres et cosmétiques)
-est rangé avec les moteurs des autres applis dans le dépôt **privé** `theoperion/app_scripts`, dossier `compagnie-de-l-aube/`.
+est rangé avec les moteurs des autres applis dans le dépôt **privé** `To9800/app_scripts`, dossier `compagnie-de-l-aube/`.
 L'historique (audit de novembre 2026, ancienne fiche) est dans son dossier `archives/`.
 
 Les clés secrètes (Claude, intervals.icu) et l'e-mail du rappel ne sont **jamais** dans un dépôt :
@@ -49,4 +49,4 @@ La mise en ligne garde toujours la même adresse : rien à changer dans `config.
 
 ## Reprendre le travail (nouvelle session Claude)
 
-Lire d'abord `compagnie-de-l-aube/CLAUDE.md` dans le dépôt privé `theoperion/app_scripts` : où est quoi, comment livrer, pièges connus, état actuel.
+Lire d'abord `compagnie-de-l-aube/CLAUDE.md` dans le dépôt privé `To9800/app_scripts` : où est quoi, comment livrer, pièges connus, état actuel.
