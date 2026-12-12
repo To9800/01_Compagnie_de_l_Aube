@@ -4041,7 +4041,7 @@ function defiFeteAFaire() {
  * b) Dans carteBoss(), dans <div class="bc-tags">, juste après la balise .tag.r :   ${lienTag(b, s)}
  * c) Dans render(), sur la ligne « bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); » ajouter :   lienAFaire(); empreinteAFaire();
  */
-const lienBonus = L => String(Math.round((1 + (Number(L && L.bonus) || 0.05)) * 100) / 100).replace('.', ','); // « 1,05 »
+const lienBonus = L => String(Math.round((1 + (Number(L && L.bonus) || 0.05)) * 1000) / 1000).replace('.', ','); // « 1,05 »
 const lienAnneaux = (cM, cL, L) => { const V = L.vacances || {}, a = V.moi ? ' vac' : L.moi ? '' : ' att', b = V.compagnon ? ' vac' : L.compagnon ? '' : ' att';
   return `<svg viewBox="0 0 30 18" aria-hidden="true">
     <rect class="lh" x="2" y="3.5" width="26" height="11" rx="5.5"/>
@@ -5893,7 +5893,7 @@ const TALENTS_APP = {
   Intelligence: { nom: 'Esprit vif', valeurs: [1, 2, 3], defaut: { nom: 'Distrait', valeur: -1 }, plafond: 5 },
   Sagesse:      { nom: 'Clairvoyance', valeurs: [0.05, 0.10, 0.15], defaut: { nom: 'Impatient', valeur: -0.05 } },
   'Volonté':    { nom: 'Tête dure', valeurs: [1, 2, 3], defaut: { nom: 'Fragile', valeur: 1 } },
-  Charisme:     { nom: 'Meneur', valeurs: [15, 20, 25], soi: [5, 10, 15], base: 10, defaut: { nom: 'Solitaire', valeur: 0.03 } }
+  Charisme:     { nom: 'Meneur', valeurs: [15, 20, 25], soi: [5, 10, 15], base: 10, lien: [0.06, 0.065, 0.07], lienDepuis: '2026-12-14', defaut: { nom: 'Solitaire', valeur: 0.03 } }
 };
 const pctT = x => Math.round(Math.abs(x) * 100) + ' %', virT = x => String(x).replace('.', ',');
 /** Talent ou défaut actif d'une caractéristique : { talent: 0..3, defaut } (comme talentsAu_ du moteur, pour aujourd'hui). */
@@ -5925,7 +5925,7 @@ function effetTalent(s, t) {
     Intelligence: `+${v} à ton d20 du jour (bonus total plafonné à +5 ; pas le jet de sauvegarde)`,
     Sagesse: `+${pctT(v)} d'XP sur les annexes, entraînement compris`,
     'Volonté': pen0 ? `un raté te coûte ${pen} PV au lieu de ${pen0}` : `un raté te coûte ${n * 10} % de PV en moins`,
-    Charisme: `ton encouragement donne ${e.autre} XP à ton compagnon et ${e.soi} XP à toi`
+    Charisme: `les jours de Lien d'armes, tes coups sur le boss font ×${virT(Math.round((1 + ((T.lien || [])[n - 1] || 0.05)) * 1000) / 1000)} au lieu de ×1,05 (dans la limite de ×1,2 de tes bonus du jour)`
   }[t.carac];
 }
 /** Bloc de la fiche Héros, sous les caractéristiques : chaque talent ou défaut actif, son niveau et son effet. */
@@ -6007,7 +6007,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP ; la <b>Saga</b> continue, c\'est toi qui choisis.' + treve, conge];
       return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>' + (avent ? ', et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).' : '.') + ' En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
-      '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; la <b>Saga</b> se vote ; un <b>encouragement</b> donne 10 XP à ton compagnon (plus avec le talent Meneur).' + treve].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes et Lien d\'armes commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4). Le Défi de l\'Avent se joue sans toi.'] : []).concat([conge]); } },
+      '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; la <b>Saga</b> se vote.' + treve].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes et Lien d\'armes commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4). Le Défi de l\'Avent se joue sans toi.'] : []).concat([conge]); } },
   { t: 'La garde-robe', get s() { return rgSchema('garde'); },
     p: ['Jusqu\'à 13 emplacements, de la cape au sceau. Un cadenas : pas encore gagné, le « ? » dit comment l\'obtenir.',
       'Les petits ornements (familier de poche, sol, emblème, lueur) se gagnent tout seuls avec ton niveau, tes séries et tes titres.',
@@ -6022,7 +6022,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à ×1,3 avec tes autres bonus)' : '(dans la limite de ×1,2 pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP vaut ×0,90 / 0,95 / 1'),
         l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
-        l('Charisme', 'ton encouragement donne 15 / 20 / 25 XP à ton compagnon et 5 / 10 / 15 XP à toi'),
+        l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font ×1,06 / 1,065 / 1,07 au lieu de ×1,05 (dans la limite de ×1,2 de tes bonus du jour)'),
         'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
         'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, il reste.',
         // Jet de sauvegarde (25/11 ; lancé automatiquement, révélé au toucher, depuis le 04/12) : 2 lignes
@@ -6979,7 +6979,7 @@ const nomBoss = b => esc(b.nomStade || b.nom).replace(/« /g, '«&nbsp;').replac
 /** Lien d'armes sur la carte : « 🔗 +5 % », l'explication au toucher (même condition que lienTag) */
 function lienCourt(b, s) {
   const L = s.lienArmes; if (!L || !L.actif || !b || b.statut !== 'En cours' || !(s.compagnons || []).length) return '';
-  const p = Math.round((Number(L.bonus) || 0.05) * 100), n = Number(L.joursSemaine) || 1;
+  const p = (Math.round((Number(L.bonus) || 0.05) * 1000) / 10).toLocaleString('fr-FR'), n = Number(L.joursSemaine) || 1; // Meneur : 6,5 % (13/12)
   return `<button class="bk-lien" data-bk-lien="${p}" data-bk-jours="${n}" aria-label="Lien d'armes : +${p} % de dégâts aujourd'hui">🔗 +${p} %</button>`;
 }
 document.addEventListener('click', e => {
@@ -7363,7 +7363,7 @@ function vueCamp(s) {
   const aujourdhui = C.aujourdhui.map(h => `<div class="camp-l">
       <b>${esc(h.nom.split(' ')[0])}${h.moi ? ' · toi' : ''}</b>
       <span class="camp-q">${h.faits ? '✅'.repeat(Math.min(h.faits, 6)) + (h.faits > 6 ? ' +' + (h.faits - 6) : '') : '<span class="muted">pas encore de quête</span>'}</span>
-      ${h.moi ? '' : `<button class="btn ${C.encourage ? '' : 'or'}" data-enc="1" ${C.encourage ? 'disabled' : ''}>${C.encourage ? 'Encouragé ✓' : '⚔️ Encourager'}</button>`}</div>`).join('');
+      </div>`).join(''); // bouton « Encourager » retiré (13/12/2026 : les encouragements ont quitté la Compagnie)
   const P = C.pacte;
   let pacte; const nV = autresVotants(s).length;
   if (horsCamp(s)) pacte = P ? `<p><b>« ${esc(P.texte)} »</b></p><p class="muted" style="font-size:13px">${P.accepte ? `Pacte scellé entre ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}` : `Pacte proposé par ${esc(nomCompagnon(P.par))}`}. ${estApprentie(s) ? 'Ton premier pacte' : 'Ton prochain pacte'} : la semaine du lundi 4 janvier.</p>`
@@ -8212,7 +8212,7 @@ const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['express', '⏱️ Express'], ['
 function filXp(s, f) {
   const mage = estMage(s), R = (s.boss && s.boss.regles) || {}, j = indexJour(f.date), lun = isoPlus(s.today, -indexJour(s.today));
   const quand = JOURS[j] + '.' + (f.date < lun ? ' ' + versDate(f.date).getDate() : '');
-  const C = f.coups || [], t = [], lien = Math.round(((s.lienArmes && s.lienArmes.bonus) || 0.05) * 100);
+  const C = f.coups || [], t = [], lien = (Math.round(((s.lienArmes && s.lienArmes.bonus) || 0.05) * 1000) / 10).toLocaleString('fr-FR');
   const coups = C.map((c, k) => `${k ? '' : '⚔ '}−${xpFr(c.degats)}${k ? '' : ' PV'} au boss${c.type === 'mois' ? ' du mois' : ''}`).join(' · ');
   const un = p => C.some(p);
   if (un(c => c.armure)) t.push('armure : ' + (C.find(c => c.armure).armure === 0.5 ? 'moitié' : '×' + virT(C.find(c => c.armure).armure)));
@@ -10172,7 +10172,7 @@ function vueCompagnie(s, faits, total) {
   const mot = !autres.length && soloConge(s) ? (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part aujourd\'hui : le camp tient grâce à toi.' : 'Le camp t\'attend : à toi de jouer !') // seul en jeu (09/12)
     : actifs === tous.length ? 'Toute la Compagnie a déjà agi aujourd\'hui. L\'Aube se lève sur vous.'
     : actifs === 0 ? 'Personne n\'a encore agi aujourd\'hui : montre l\'exemple.'
-    : (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part. Un mot d\'encouragement à ton compagnon ?' : (autres.length > 1 ? 'Un compagnon est déjà en route. À toi de jouer !' : 'Ton compagnon est déjà en route. À toi de jouer !'));
+    : (moi.faitsAujourdhui > 0 ? 'Tu as fait ta part : à ton compagnon de jouer !' : (autres.length > 1 ? 'Un compagnon est déjà en route. À toi de jouer !' : 'Ton compagnon est déjà en route. À toi de jouer !'));
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
   const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
