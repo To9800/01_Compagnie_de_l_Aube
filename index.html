@@ -1738,12 +1738,16 @@
   .mh-tete span { color: var(--muted); font-size: 13.5px; }
   .mh-liens { display: flex; gap: 8px; margin: 0 0 12px; }
   .mh-liens button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 13.5px var(--f-texte); cursor: pointer; }
-  .bd-action { margin: 10px 0 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 9%, var(--panel)); overflow: hidden; }
-  .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
-  .bd-action button + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
-  .bd-action .ic { font-size: 16px; width: 20px; text-align: center; }
-  .bd-action button > span:nth-child(2) { flex: 1; }
-  .bd-action b { color: var(--gold, #e7c36a); font-size: 20px; }
+  /* Théo (13/12, après la 18.15 : « en ligne… derrière un espace comme les événements ») : une bande dorée en fondu, comme la carte d'un événement,
+     sans cadre ; les choses à faire en une ligne (titre doré du récit), séparées par des points ; chacune disparaît une fois réglée */
+  .bd-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; margin: 8px 0 2px; padding: 0 8px;
+    background: radial-gradient(60% 100% at 50% 50%, rgba(var(--or-rgb, 231,195,106), .16), rgba(var(--or-rgb, 231,195,106), .05) 65%, transparent 100%); }
+  html.th-olympe .bd-action { --or-rgb: 224,184,102; }
+  .bd-action button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--gold);
+    font: 700 13.5px var(--f-recit); cursor: pointer; white-space: nowrap; }
+  .bd-action .ic { font-size: 13px; line-height: 1; }
+  .bd-action b { display: none; }
+  .bd-action button:active { opacity: .6; }
   .sous-onglets { display: flex; gap: 6px; margin: 14px 0 10px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .sous-onglets button { flex: 1; min-height: 40px; white-space: nowrap; padding: 9px 6px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--f-texte); cursor: pointer; }
   .sous-onglets button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
@@ -2326,7 +2330,7 @@ html.th-egypte .tr-niche { background: radial-gradient(ellipse at 50% 30%, #4a2c
 html.th-egypte .rv-recomp { background: radial-gradient(#46291a, #1b120d); border-color: #e2a94a; }
 html.th-egypte #recapOv::before { content:''; position:absolute; left:50%; top:40%; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; pointer-events:none; z-index:-1;
   background: repeating-conic-gradient(from 95deg, rgba(255,205,130,.10) 0 4deg, transparent 4deg 12deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 90%); mask: radial-gradient(closest-side, #000 20%, transparent 90%); } /* rayons immobiles derrière le héros */
-html.th-egypte .bfm > strong { font-size: 14px; } /* ergonome : nom du boss du bandeau lisible */
+html.th-egypte .bfm-l1 > strong { font-size: 14px; } /* ergonome : nom du boss du bandeau lisible */
 html[class].th-egypte .tabs button { font-size: 14px; letter-spacing: .04em; }
 html.th-egypte #bossVue, html.th-egypte #bossVue:has(> .bv-fiche) { background: radial-gradient(70% 40% at 0% 0%, rgba(232,150,70,.16), transparent 70%), rgba(17,11,8,.97) !important; }
 html.th-egypte .bd-mot { font-family: var(--f-lecture); } /* phrase à lire : jamais tout en petites capitales */
@@ -3086,13 +3090,12 @@ html.th-egypte .jour-seg, html.th-egypte .bandeau-hier { border-radius: 6px; }
 html.th-egypte .jour-seg { background: #160e0a; border-color: #46291a; }
 html.th-egypte .jour-seg button.on { background: linear-gradient(180deg,#4a2414,#351a0e); color: #fff0da; box-shadow: inset 0 0 0 1px rgba(226,169,74,.65); }
 /* Bascule Aujourd'hui / Hier, thème Olympe : frise grecque, un trait d'or sous le jour choisi (DA 13/12 ; laurier retiré par Théo) */
-html.th-olympe .jour-seg { position: relative; gap: 0; margin: 16px 0 8px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
+html.th-olympe .jour-seg { position: relative; gap: 0; margin: 6px 0 8px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
 html.th-olympe .jour-seg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .35; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' viewBox='0 0 14 7'%3E%3Cpath d='M0 6.5 H14 M2 6.5 V.5 H11 V4.5 H6 V2.5 H8.5' fill='none' stroke='%23e0b866' stroke-width='1'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x; }
 html.th-olympe .jour-seg button { min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none;
   font: 600 15px/1.1 Cinzel, Georgia, serif; letter-spacing: .04em; color: #9aa1b8; }
-html.th-olympe .jour-seg button.on { color: #f4ecd8; box-shadow: none;
-  background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
+html.th-olympe .jour-seg button.on { color: #f4ecd8; box-shadow: none; background: none; text-shadow: 0 0 12px rgba(224,184,102,.45); }
 html.th-olympe .jour-seg i.pastille { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 2px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px;
   font: 800 11px Manrope, system-ui, sans-serif; letter-spacing: 0; background: #e0b866; color: #1a1206; box-shadow: none; }
 /* Sous-onglets Compagnie : même langage que la bascule */
@@ -3102,17 +3105,14 @@ html.th-olympe .sous-onglets button { min-height: 44px; padding: 4px 4px 14px; b
 html.th-olympe .sous-onglets button.on { color: #f4ecd8; box-shadow: none; background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
 /* Le jour ou le sous-onglet choisi : un petit losange d'or au-dessus de la frise (Théo, 13/12 : pas de laurier, la frise jamais cachée) */
 html.th-olympe .jour-seg button, html.th-olympe .sous-onglets button { position: relative; }
-html.th-olympe .jour-seg button.on::after, html.th-olympe .sous-onglets button.on::after { content: ''; position: absolute; left: 50%; bottom: 9px; width: 6px; height: 6px; margin-left: -3px; border-radius: 1px; transform: rotate(45deg); background: #e0b866; box-shadow: 0 0 6px rgba(224,184,102,.6); pointer-events: none; }
+html.th-olympe .jour-seg button.on::after, html.th-olympe .sous-onglets button.on::after { content: ''; position: absolute; left: 14%; right: 14%; top: 2px; bottom: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgba(224,184,102,.36), rgba(224,184,102,.12) 60%, transparent); pointer-events: none; } /* Théo (13/12) : plus de losange, un halo doré en fondu derrière le mot */
 /* Crayon « Mes quêtes » : médaillon rond, or sur nuit, pastille = simple point */
 html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: flex-start; margin-top: 16px;
   background: rgba(255,255,255,.03); border: 1px solid rgba(224,184,102,.45); color: #e0b866; font-size: 19px; }
 html.th-olympe .mq-crayon .pastille { top: 0; right: 0; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; background: #c9302c; box-shadow: 0 0 0 2px #0e1220; }
 html .sous-onglets i.pastille.point { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 3px; }
 /* Bandeau d'action */
-html.th-olympe .bd-action { background: #151a2b; border: 1px solid rgba(224,184,102,.45); }
 html.th-olympe .bd-action .ic { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(2deg) brightness(1.05); }
-html.th-olympe .bd-action button + button { border-top: 1px solid #2c3450; }
-html.th-olympe .bd-action b { color: #9aa1b8; font-size: 16px; font-weight: 600; }
 /* Détails du boss : un simple lien replié, pas une boîte */
 details.bf-details { margin: 10px 0 0; padding: 4px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 details.bf-details > summary { justify-content: flex-start; gap: 6px; padding: 0; font: 600 13.5px var(--f-texte); letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -6511,7 +6511,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp']);
+const LECTURES = new Set(['chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -6717,7 +6717,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -7111,8 +7111,7 @@ const css = `
 .bf-compteur b { color: var(--gold); font-weight: 700; }
 .bf-compteur.prudent { background: var(--panel); border-color: color-mix(in srgb, var(--muted) 40%, transparent); }
 .bf-compteur.prudent p { color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
-.boss-mini.bfm.avec-proj { flex-wrap: wrap; row-gap: 1px; }
-.bfm-proj { flex: 1 0 100%; order: 9; min-width: 0; padding-left: 4px; font: 500 11.5px/1.3 var(--f-lecture, var(--f-texte)); color: color-mix(in srgb, var(--text) 85%, var(--muted));
+.bfm-proj { display: block; min-width: 0; font: 500 11.5px/1.3 var(--f-lecture, var(--f-texte)); color: color-mix(in srgb, var(--text) 85%, var(--muted));
   white-space: normal; overflow-wrap: anywhere; } /* jamais coupée : sur 2 lignes si le thème est large (Olympe, 360 px) */
 .bfm-proj b { color: var(--gold); font-weight: 700; }
 .coups .armure-x { font: 700 11px var(--f-texte); color: #9fc4e8; white-space: nowrap; }
@@ -7149,18 +7148,23 @@ const css = `
 .enfui .bf-bande { background: #6f625a; color: #f1e6da; }
 @keyframes bfBande { from { transform: rotate(-30deg) translateX(-140px); } }
 /* carte compacte (Quêtes) : le dessin dépasse du haut */
-.boss-mini.bfm { position: relative; margin: 8px 0 2px; padding: 4px 8px 4px 4px; min-height: 0; gap: 8px; overflow: hidden; border-radius: 10px;
-  background: radial-gradient(40% 140% at 0% 50%, rgba(var(--aura-c), .22), transparent 70%), linear-gradient(180deg, #2a1414, var(--panel)); }
-.bfm .bm-av { position: static; flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; } .bfm .bm-av svg { width: 30px; height: 30px; }
-.bfm > strong { flex: 1 1 auto; min-width: 0; font: 700 13px/1.2 var(--f-recit); color: #ff9b8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* carte compacte (Quêtes), refaite le 13/12 (Théo : « le monstre avec juste en dessous la cible, c'est pas très ergonomique ») :
+   le portrait à gauche ; à droite le nom et les PV sur une ligne, la barre de vie juste dessous, la prévision en petit */
+.boss-mini.bfm { position: relative; margin: 6px 0 0; padding: 6px 8px 7px 6px; min-height: 0; gap: 10px; overflow: hidden; border-radius: 12px; align-items: center;
+  background: radial-gradient(45% 140% at 0% 50%, rgba(var(--aura-c), .26), transparent 70%), linear-gradient(180deg, #2a1414, var(--panel)); }
+.bfm .bm-av { position: static; flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; } /* Théo (13/12) : pas de cercle, le boss fondu dans la carte */
+.bfm .bm-av svg { width: 42px; height: 42px; }
+.bfm-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bfm-l1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.bfm-l1 > strong { flex: 1 1 auto; min-width: 0; font: 700 13.5px/1.2 var(--f-recit); color: #ff9b8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Olympe : Cinzel n'a que des capitales ; les textes à lire (Saga, chronique, légende) passent en Manrope, Cinzel reste aux titres (Théo, 24/11) */
 html.th-olympe { --f-lecture: Manrope, system-ui, sans-serif; }
-html.th-olympe .bfm > strong { font-size: 12px; letter-spacing: 0; } /* petites capitales plus larges : le nom tient à 360 px */
-.bfm .bk-vie.bfm-vie { position: absolute; left: 42px; right: 10px; bottom: 5px; height: 4px; margin: 0; border-radius: 3px; } /* liseré de vie : le nom garde toute la ligne */
-.boss-mini.bfm:has(.bfm-vie) { padding-bottom: 9px; }
-.bfm-p, .bfm-j { flex: none; font: 600 11.5px var(--f-texte); color: var(--muted); white-space: nowrap; } .bfm-p { color: var(--text); }
-.bfm-j.urg { color: #ff8b8b; font-weight: 700; } .bfm-c { flex: none; font-size: 12px; line-height: 1; }
-.bfm-t { flex: 1; min-width: 0; font: 600 12px var(--f-texte); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bfm-t.bm-ok { color: var(--gold); }
+html.th-olympe .bfm-l1 > strong { font-size: 12.5px; letter-spacing: 0; } /* petites capitales plus larges : le nom tient à 360 px */
+.bfm .bk-vie.bfm-vie { position: static; width: 100%; height: 6px; margin: 0; border-radius: 4px; }
+.bfm-p, .bfm-j { flex: none; font: 700 12px var(--f-texte); color: var(--muted); white-space: nowrap; } .bfm-p { color: var(--text); }
+.bfm-j { padding: 0 6px; border-radius: 99px; background: rgba(255,255,255,.06); font-weight: 600; font-size: 11px; }
+.bfm-j.urg { color: #ffb0a0; background: rgba(255,90,70,.16); font-weight: 700; } .bfm-c, .bfm-a { flex: none; font-size: 12px; line-height: 1; }
+.bfm-t { min-width: 0; font: 600 12px var(--f-texte); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bfm-t.bm-ok { color: var(--gold); }
 .bfm .bm-go { flex: none; margin-left: -2px; }
 .bfm .boss-svg, .bfm .boss-svg *, .bfm .bk-vie * { animation: none !important; } /* le joueur (19/11) : le boss ne bouge plus dans le bandeau de l'accueil (dérangeant) ; il reste animé dans Combat */
 body.calme .bk-vie .r, body.calme .bf-bande { animation: none; }
@@ -7302,15 +7306,16 @@ window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes 
   // boss de la semaine pas en combat (vaincu, enfui, à venir, trêve) : le boss du mois prend la ligne s'il se bat (Théo, 13/12) ; sinon pas de bandeau (le joueur, 19/11)
   if (!b || b.statut !== 'En cours') { const m = s.boss && s.boss.mois; if (m && m.statut === 'En cours') b = m; else return ''; }
   const c = bossChiffres(b, s), vaincu = b.statut === 'Vaincu';
-  let l;
+  let l, tags = '';
   if (vaincu) l = `<span class="bfm-t bm-ok">⚔ Vaincu · 🏆</span>`;
   else if (b.statut === 'Enfui') l = `<span class="bfm-t">💨 Enfui</span>`;
   else if (b.statut === 'À venir') l = `<span class="bfm-t">Attaque ${dateLongueCourte(b.debut)}</span>`;
   else if (b.statut === 'Trêve') l = '<span class="bfm-t">Trêve</span>';
   else { const br = b.coupDuJour && b.coupDuJour.brise && b.coupDuJour.breche; // seule la brèche (rare, pousse à agir) ; le reste est dans Combat (critique)
-    l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : ${txtBreche()} de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>${compteurBoss(b, s, true)}`; }
+    tags = `<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? `<span class="bfm-c" aria-label="Brèche : ${txtBreche()} de dégâts">✨</span>` : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>`;
+    l = `${barreVie(c, 'bfm-vie')}${compteurBoss(b, s, true)}`; }
   return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}${/bfm-proj/.test(l) ? ' avec-proj' : ''}" data-tab="combat" aria-label="Boss ${b.type === 'mois' ? 'du mois' : 'de la semaine'} : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
-    <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><strong>${nomBoss(b)}</strong>${l}<span class="bm-go">›</span></button>`;
+    <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><div class="bfm-corps"><div class="bfm-l1"><strong>${nomBoss(b)}</strong>${tags}</div>${l}</div><span class="bm-go">›</span></button>`;
 };
 })();
 /** Onglet Combat : les deux boss, le journal des coups de la Compagnie, les règles */
@@ -8139,6 +8144,167 @@ document.addEventListener('click', e => {
   if (sousOnglet === 'nouvelles') { nfEntree = true; render(); setTimeout(() => { nfEntree = false; }, 900); }
 });
 
+/* ---------- Onglet Stats (Théo, 13/12/2026 : « un onglet stats tout au bout… à la Garmin… affichées par catégorie, Compagnie ou Carnet ») ----------
+ * Compagnie : api statsHeros (moteur 6.76, lecture pure, dernière copie gardée sur le téléphone par héros).
+ * Carnet : calculé ici depuis la sauvegarde du Carnet sur ce téléphone (localStorage « quetes-state »), rien n'est envoyé. */
+let sousStats = 'compagnie';
+let stx = { heros: null, data: null, le: '', etat: 'rien' }, stxEnCours = false;
+const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
+function chargerStats() {
+  const h = cleStx();
+  if (stx.heros !== h) { stx = { heros: h, data: null, le: '', etat: 'rien' }; try { const c = JSON.parse(localStorage.getItem(h) || 'null'); if (c && c.data && c.data.semaines) Object.assign(stx, { data: c.data, le: c.le || '', etat: 'copie' }); } catch (e) {} }
+  if (stxEnCours) return;
+  stxEnCours = true; if (!stx.data) stx.etat = 'charge';
+  const fin = () => { stxEnCours = false; if (onglet === 'stats') render(); };
+  api('statsHeros').then(d => {
+    if (!d || !d.semaines) throw new Error('stats vides');
+    if (stx.heros !== h) return;
+    Object.assign(stx, { data: d, le: (state && state.today) || '', etat: 'ok' });
+    try { localStorage.setItem(h, JSON.stringify({ data: d, le: stx.le })); } catch (e) {}
+  }).catch(() => { if (stx.heros === h) stx.etat = stx.data ? 'copie' : 'ko'; }).then(fin, fin);
+}
+const moisCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+const jmCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+const mmss = sec => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+/** Courbe (aire) : points du plus ancien au plus récent ; ref = ligne pointillée (ex. 1 500 XP) ; inverse = plus bas c'est mieux (allure). */
+function stCourbe(pts, o) {
+  o = o || {}; const W = 320, H = o.h || 112, pg = 4, pd = 30, ph = 10, pb = 18;
+  const vals = pts.map(p => p.v).filter(v => v != null && isFinite(v)); if (vals.length < 2) return '<p class="st-vide">Pas encore assez de semaines pour une courbe.</p>';
+  let lo = o.min != null ? o.min : Math.min(...vals), hi = Math.max(...vals, o.ref || -Infinity); if (o.inverse) { lo = Math.min(...vals); hi = Math.max(...vals); }
+  if (hi === lo) { hi += 1; lo -= 1; } const pad = (hi - lo) * .08; if (o.min == null) lo -= pad; hi += pad;
+  const n = pts.length, X = i => pg + (W - pg - pd) * (n === 1 ? .5 : i / (n - 1)), Y = v => { const t = (v - lo) / (hi - lo); return ph + (H - ph - pb) * (o.inverse ? t : 1 - t); };
+  const vus = pts.map((p, i) => p.v == null ? null : [X(i), Y(p.v)]).filter(Boolean);
+  const ligne = vus.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const aire = ligne + ` L${vus[vus.length - 1][0].toFixed(1)} ${H - pb} L${vus[0][0].toFixed(1)} ${H - pb} Z`;
+  const der = vus[vus.length - 1], c = o.c || 'var(--gold)', id = 'g' + Math.random().toString(36).slice(2, 7);
+  const ref = o.ref ? `<line x1="${pg}" x2="${W - pd}" y1="${Y(o.ref).toFixed(1)}" y2="${Y(o.ref).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(o.ref) - 4).toFixed(1)}" class="st-ax">${o.refTxt || nbF(o.ref)}</text>` : '';
+  const etq = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" class="st-ax">${esc(pts[i].x)}</text>`).join('');
+  const fmt = o.fmt || nbF;
+  return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+    ${ref}<path d="${aire}" fill="url(#${id})"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${der[0].toFixed(1)}" cy="${der[1].toFixed(1)}" r="3.5" fill="${c}" class="st-pt"/><text x="${(der[0] + 4).toFixed(1)}" y="${(der[1] - 6).toFixed(1)}" class="st-val">${fmt(pts[pts.length - 1].v)}</text>${etq}</svg>`;
+}
+/** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] */
+function stBarres(cols, legende) {
+  const W = 320, H = 104, pb = 16, n = cols.length, max = Math.max(1, ...cols.map(c => c.parts.reduce((a, p) => a + p[0], 0))), lw = (W - 8) / n, bw = Math.max(6, lw * .62);
+  const barres = cols.map((c, i) => { let y = H - pb; const x = 4 + lw * i + (lw - bw) / 2;
+    return c.parts.map(([v, cl]) => { if (!v) return ''; const h = (H - pb - 8) * v / max; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h - 1).toFixed(1)}" rx="2" class="${cl}"/>`; }).join(''); }).join('');
+  const etq = [0, n - 1].map(i => `<text x="${(4 + lw * i + lw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${i ? 'end' : 'start'}" class="st-ax">${esc(cols[i].x)}</text>`).join('');
+  return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="quêtes par semaine">${barres}${etq}</svg><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
+}
+const stTuile = (ic, val, lab, sous) => `<div class="st-tuile"><b>${val}</b><span class="st-lab"><span class="st-ic">${ic}</span> ${lab}</span>${sous ? `<small>${sous}</small>` : ''}</div>`;
+const stFleche = (a, b) => a == null || b == null || a === b ? '' : a > b ? '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
+function vueStatsCompagnie(s) {
+  chargerStats();
+  const d = stx.data;
+  if (!d) return stx.etat === 'ko' ? '<div class="panel st-vide">📡 Les stats demandent le réseau la première fois. Réessaie tout à l\'heure.</div>' : '<div class="panel st-vide">Les scribes comptent tes exploits…</div>';
+  const W = d.semaines, finies = W.slice(1), tauxDe = L => { const f = L.reduce((a, w) => a + w.faites, 0), r = L.reduce((a, w) => a + w.ratees, 0); return f + r ? Math.round(100 * f / (f + r)) : null; };
+  const t4 = tauxDe(finies.slice(0, 4)), t4p = tauxDe(finies.slice(4, 8)), sv = d.sauvegarde || {}, R = d.records || {};
+  const actives = W.filter(w => w.faites + w.ratees + w.annexes + w.express > 0), depuis = actives.length ? actives[actives.length - 1].lundi : W[0].lundi;
+  const chrono = W.slice().reverse().filter(w => w.lundi >= depuis);
+  const tuiles = `<div class="st-tuiles">
+    ${stTuile('🎯', t4 == null ? '—' : t4 + '&nbsp;%' + stFleche(t4, t4p), 'quêtes du jour réussies', t4p == null ? '4 dernières semaines' : 'avant : ' + t4p + ' %')}
+    ${stTuile('🛡️', R.solides || 0, (R.solides || 0) > 1 ? 'semaines solides d\'affilée' : 'semaine solide d\'affilée', 'record : ' + (R.solidesRecord || 0) + ' · 90 % ou plus')}
+    ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
+    ${stTuile('🏆', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
+  </div>`;
+  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine</b><span>${chrono.length} semaines</span></div>
+    ${stCourbe(chrono.map(w => ({ x: jmCourt(w.lundi), v: w.xp })), { ref: 1500, refTxt: '1 500', titre: 'XP par semaine', min: 0 })}
+    <p class="st-note">Pointillés : une semaine parfaite de quêtes du jour (1 500 XP). Au-dessus, ce sont tes annexes, boss et bonus.</p></div>`;
+  const b12 = chrono.slice(-12);
+  const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
+    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']] })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']])}
+    <div class="st-t st-t2"><b>Réussite</b><span>quêtes du jour, %</span></div>
+    ${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.taux })), { h: 92, c: '#7fd3a0', fmt: v => v + ' %', titre: 'taux de réussite' })}</div>`;
+  const qs = (d.quetes || []).filter(q => q.faites + q.ratees > 0);
+  const parQuete = qs.length ? `<div class="panel st-bloc"><div class="st-t"><b>Par quête</b><span>8 dernières semaines</span></div>
+    ${qs.map(q => `<div class="st-q"><span class="st-qn">${esc(nomVu(((state && state.habitudes) || []).find(h => h.nom === q.quete) || { nom: q.quete }))}</span><span class="st-qb"><i style="width:${q.taux || 0}%"></i></span><b>${q.taux == null ? '—' : q.taux + ' %'}</b></div>`).join('')}</div>` : '';
+  const tot = (sv.critiques || 0) + (sv.reussies || 0) + (sv.ratees || 0);
+  const des = tot ? `<div class="panel st-bloc"><div class="st-t"><b>Dés de sauvegarde</b><span>depuis le ${jmCourt(sv.depuis)}</span></div>
+    <div class="st-des">${stAnneau([[sv.critiques, '#f0c75e'], [sv.reussies, '#7fd3a0'], [sv.ratees, '#c96a6a']], tot)}
+    <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
+    <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
+  const boss = (d.boss || []).length ? `<div class="panel st-bloc"><div class="st-t"><b>Derniers boss</b><span>${d.boss.filter(b => b.issue === 'vaincu').length}/${d.boss.length} vaincus</span></div>
+    ${d.boss.map(b => `<div class="st-boss ${b.issue}"><span class="st-bi">${b.issue === 'vaincu' ? '⚔' : '💨'}</span><span class="st-bn">${esc(b.nom)}<small>${b.type === 'mois' ? 'boss du mois' : 'semaine du ' + jmCourt(b.debut)}</small></span><b>${b.issue === 'vaincu' ? esc(b.jour || 'vaincu') : 'enfui · ' + (b.pvMax ? Math.round(100 * b.pvReste / b.pvMax) : 0) + ' %'}</b></div>`).join('')}</div>` : '';
+  const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
+  return tuiles + xp + quetes + parQuete + des + boss + copie;
+}
+function stAnneau(parts, tot) {
+  const r = 26, C = 2 * Math.PI * r; let o = 0;
+  return `<svg class="st-anneau" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>${parts.map(([v, c]) => { if (!v) return ''; const l = C * v / tot, x = `<circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-dasharray="${l.toFixed(2)} ${(C - l).toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" transform="rotate(-90 32 32)"/>`; o += l; return x; }).join('')}<text x="32" y="36" text-anchor="middle" class="st-an">${tot}</text></svg>`;
+}
+/** Carnet : séances de course (montre : km, minutes, allure en s/km), renfo, anglais ; tout vient de la sauvegarde du Carnet sur ce téléphone. */
+function donneesCarnet() {
+  let st = null;
+  try { st = !distant && window.demo && demo.carnetEtat ? demo.carnetEtat() : JSON.parse(localStorage.getItem('quetes-state') || 'null'); } catch (e) { st = null; }
+  if (!st || typeof st !== 'object') return null;
+  const run = st.run || {}, courses = [], renfos = [], vu = {};
+  const prendre = (logs, L) => Object.keys(logs || {}).forEach(k => { const l = logs[k]; if (!l || !l.date) return; const id = (L === courses ? 'r' : 's') + l.date + '|' + k; if (vu[id]) return; vu[id] = 1; L.push(l); });
+  (run.archives || []).forEach(a => { prendre(a.logs, courses); prendre(a.strLogs, renfos); });
+  prendre(run.logs, courses); prendre((st.str || {}).logs, renfos);
+  const anglais = ((st.en || {}).sessions || []).filter(x => x && x.date);
+  return { courses, renfos, anglais, ref: run.ref || '', but: run.goal || '' };
+}
+function vueStatsCarnet(s) {
+  const D = donneesCarnet();
+  if (!D || !(D.courses.length + D.renfos.length + D.anglais.length)) return '<div class="panel st-vide">📖 Ouvre ton Carnet une fois sur ce téléphone : ses séances apparaîtront ici.</div>';
+  const today = s.today, lun = isoPlus(today, -((versDate(today).getDay() + 6) % 7)), sem = k => isoPlus(lun, -7 * k);
+  const parSem = (L, f) => { const o = []; for (let k = 11; k >= 0; k--) { const a = sem(k), b = isoPlus(a, 6); o.push({ x: jmCourt(a), v: L.filter(l => l.date >= a && l.date <= b).reduce((t, l) => t + f(l), 0) }); } return o; };
+  const avecKm = D.courses.filter(l => Number(l.km) > 0), kmSem = parSem(avecKm, l => Number(l.km) || 0);
+  const km4 = kmSem.slice(-4).reduce((a, p) => a + p.v, 0), km4p = kmSem.slice(-8, -4).reduce((a, p) => a + p.v, 0);
+  const allures = avecKm.filter(l => Number(l.allure) > 150 && Number(l.allure) < 600).sort((a, b) => a.date < b.date ? -1 : 1).slice(-12);
+  // 10 km estimé (formule de Riegel, T2 = T1 × (10 / d)^1,06) d'après la meilleure sortie d'au moins 3 km des 8 dernières semaines : prudent (ce sont souvent des sorties faciles)
+  const rec = avecKm.filter(l => l.date >= sem(7) && Number(l.km) >= 3 && Number(l.min) > 0).map(l => ({ l, t: Number(l.min) * 60 * Math.pow(10 / Number(l.km), 1.06) })).sort((a, b) => a.t - b.t)[0];
+  const plusLongue = avecKm.slice().sort((a, b) => b.km - a.km)[0], plusRapide = avecKm.filter(l => Number(l.km) >= 3 && Number(l.allure) > 150).sort((a, b) => a.allure - b.allure)[0];
+  const tuiles = `<div class="st-tuiles">
+    ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'courus en 4 semaines', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
+    ${stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) + (D.ref ? ' · fait ' + esc(D.ref) : '') : '')}
+    ${stTuile('💪', D.renfos.filter(l => l.date >= sem(3)).length, 'séances de renfo', '4 dernières semaines')}
+    ${stTuile('🗣️', nbF(D.anglais.filter(x => x.date >= sem(3)).reduce((a, x) => a + (Number(x.min) || 0), 0)) + '&nbsp;min', 'd\'anglais', '4 dernières semaines')}
+  </div>`;
+  const course = `<div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine</b><span>12 semaines</span></div>
+    ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']])}
+    ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
+    <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(plusLongue.km * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
+    ${rec ? '<p class="st-note">10 km estimé d\'après ta meilleure sortie de 3 km ou plus (8 dernières semaines) : prudent, tes sorties faciles le tirent vers le bas.</p>' : ''}</div>`;
+  const autres = `<div class="panel st-bloc"><div class="st-t"><b>Renfo et anglais</b><span>12 semaines</span></div>
+    ${stBarres(parSem(D.renfos, () => 1).map((p, i) => ({ x: p.x, parts: [[p.v, 'st-a']] })), [['st-a', 'séances de renfo']])}
+    <div class="st-t st-t2"><b>Minutes d'anglais</b><span>par semaine</span></div>
+    ${stCourbe(parSem(D.anglais, x => Number(x.min) || 0), { min: 0, h: 92, c: '#c9a0e8', fmt: v => v + ' min', titre: 'anglais' })}</div>`;
+  return tuiles + course + autres;
+}
+function vueStats(s) {
+  const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
+  if (!carnet) sousStats = 'compagnie';
+  const barre = carnet ? `<div class="sous-onglets"><button class="${sousStats === 'compagnie' ? 'on' : ''}" data-sous-stats="compagnie"><span class="ic">⚔️ </span>Compagnie</button><button class="${sousStats === 'carnet' ? 'on' : ''}" data-sous-stats="carnet"><span class="ic">📖 </span>Carnet</button></div>` : '';
+  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : vueStatsCompagnie(s)}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); });
+(function () { const css = `
+.st-page { padding-bottom: 8px; } .st-titre { margin: 14px 2px 4px; font: 700 20px var(--f-titre); color: var(--text); }
+.st-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.st-tuile { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.st-tuile .st-ic { font-size: 13px; } .st-tuile b { font: 800 22px/1.15 var(--f-texte); color: var(--text); white-space: nowrap; } .st-tuile .st-lab { font-size: 12.5px; color: var(--text); opacity: .9; }
+.st-tuile small { font-size: 11.5px; color: var(--muted); }
+.st-up, .st-down { font-style: normal; font-size: 12px; margin-left: 4px; vertical-align: 3px; } .st-up { color: #7fd3a0; } .st-down { color: #e08a7a; }
+.st-bloc { padding: 12px 12px 10px; } .st-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; } .st-t b { font-size: 14.5px; } .st-t span { font-size: 12px; color: var(--muted); }
+.st-t2 { margin-top: 12px; }
+.st-svg { display: block; width: 100%; height: auto; overflow: visible; } .st-ax { font: 500 9.5px var(--f-texte); fill: var(--muted); } .st-val { font: 700 10.5px var(--f-texte); fill: var(--text); text-anchor: end; }
+.st-svg .st-val { text-anchor: start; } .st-ref { stroke: var(--muted); stroke-dasharray: 3 4; stroke-width: 1; opacity: .7; }
+.st-f { fill: var(--gold); } .st-a { fill: #a78be0; } .st-e { fill: #5cc8c0; } .st-r { fill: #c96a6a; opacity: .75; }
+.st-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 11.5px; color: var(--muted); } .st-leg span { display: inline-flex; align-items: center; gap: 5px; }
+.st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
+.st-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.st-q { display: grid; grid-template-columns: minmax(0, 1fr) 90px 40px; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
+.st-qn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-qb { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; } .st-qb i { display: block; height: 100%; background: linear-gradient(90deg, #7fd3a0, var(--gold)); border-radius: 4px; }
+.st-q b { text-align: right; font-size: 12.5px; }
+.st-des { display: flex; align-items: center; gap: 14px; } .st-anneau { width: 86px; flex: none; } .st-an { font: 800 15px var(--f-texte); fill: var(--text); }
+.st-dl { display: flex; flex-direction: column; gap: 3px; font-size: 13px; } .st-dl i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; } .st-gain { margin-top: 3px; color: #7fd3a0; font-weight: 700; }
+.st-boss { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid var(--line); font-size: 13px; } .st-boss:first-of-type { border-top: 0; }
+.st-bi { width: 22px; text-align: center; } .st-bn { flex: 1; min-width: 0; } .st-bn small { display: block; font-size: 11px; color: var(--muted); } .st-boss b { font-size: 12px; color: var(--gold); white-space: nowrap; } .st-boss.enfui b { color: var(--muted); }
+.st-recs { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 13px; } .st-recs small { color: var(--muted); }
+.st-vide { color: var(--muted); font-size: 13.5px; text-align: center; padding: 18px 12px; }
+`; const st = document.createElement('style'); st.id = 'stStyle'; st.textContent = css; document.head.appendChild(st); })();
 /* ---------- Grimoire (sous-onglet de Quêtes, décisions de Théo du 01/12/2026 : « il faut bien l'expliquer et que ce soit clair ») ----------
  * 1) Journal de l'XP (api journalXp, lecture pure, dernière copie gardée sur le téléphone par héros) ;
  * 2) propositions d'objectif, changements prévus, bouton « ✎ Modifier mes quêtes » → éditeur plein écran (grimEdit) + formulaire en feuille du bas (#sheetPal.mq) ;
@@ -9861,14 +10027,15 @@ function render() {
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
       <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
+      <button data-tab="stats" class="${onglet === 'stats' ? 'on' : ''}"><span>📊</span>Stats</button>
     </nav>`;
   if (onglet === 'compagnie' && compVue) {
     poserApp(vueCompagnonDetail(compVue) + nav);
     return;
   }
   if (grimEdit && !(onglet === 'quetes' && sousOnglet === 'grimoire' && s.mesQuetes)) grimEdit = null;
-  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnieOnglets(s, faits, duJour.length, coop, aBoss) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
-  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
+  const vue = onglet === 'carnet' ? '' : onglet === 'stats' ? vueStats(s) : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnieOnglets(s, faits, duJour.length, coop, aBoss) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
+  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || onglet === 'stats' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
 ${nav}`);
   if (onglet === 'profil' && change) dessinerGrille();
   afficherCarnet(onglet === 'carnet');
@@ -10285,13 +10452,13 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
 function actionsDuJour(s) {
   const L = [], A = actionsEnsemble(s), nb = ((s.armurerie || {}).coffres || []).length, m = s.mj || {};
-  if (A.includes('proposer')) L.push(['🤝', 'Pacte de la semaine : propose-le', 'ensemble', 'ancre-pacte']);
-  if (A.includes('choisir')) L.push(['🤝', 'Pacte de la semaine : choisis-le', 'ensemble', 'ancre-pacte']);
-  if (A.includes('pacte')) L.push(['🤝', 'Un pacte t\'attend : scelle-le', 'ensemble', 'ancre-pacte']);
-  if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} : choisis la suite`, 'ensemble', 'ancre-saga']);
+  if (A.includes('proposer')) L.push(['🤝', 'Pacte à proposer', 'ensemble', 'ancre-pacte']);
+  if (A.includes('choisir')) L.push(['🤝', 'Pacte à choisir', 'ensemble', 'ancre-pacte']);
+  if (A.includes('pacte')) L.push(['🤝', 'Pacte à sceller', 'ensemble', 'ancre-pacte']);
+  if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} à choisir`, 'ensemble', 'ancre-saga']);
   if (nb) L.push(['🎁', nb > 1 ? `${nb} coffres à ouvrir` : 'Un coffre à ouvrir', 'tresor']);
   const CAP = s.capacites || {}, st = (CAP.liste || []).find(x => x.debloquee && x.action === 'preparer');
-  if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer cette semaine', 'sort']);
+  if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer', 'sort']);
   return L;
 }
 function bandeauAction(s) {

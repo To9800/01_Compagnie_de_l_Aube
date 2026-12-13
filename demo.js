@@ -555,4 +555,34 @@ window.demo = (() => {
       if (location.hash === '#rattrape' && r.boss && r.boss.semaine) r.boss.semaine.rattrape = { le: r.today, nom: 'Le Golem de la Flemme', visuel: 'golem' }; if (location.hash === '#rattrape' && r.camp && r.camp.recap && r.camp.recap.bilan) r.camp.recap.bilan.commun.boss.nom = 'Le Golem de la Flemme'; // la ligne « rattrapé » du bilan (11/12) // aperçu de la scène « Rattrapé ! »
       return r; }
 })();
+/* Onglet Stats de l'aperçu (Théo, 13/12/2026) : même forme que le moteur 6.76 (statsHeros) ; Carnet inventé (course à la montre, renfo, anglais). */
+(function () {
+  const jIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const n0 = new Date(), plus = k => jIso(new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + k)), lun = -((n0.getDay() + 6) % 7);
+  let g = 7; const h = () => { g = (g * 16807) % 2147483647; return (g % 1000) / 1000; };
+  demo.statsHeros = () => {
+    const semaines = [];
+    for (let k = 0; k < 26; k++) {
+      const debut = k > 20, prev = debut ? 0 : 14 + Math.round(h() * 6), faites = k === 0 ? 6 : Math.round(prev * (0.6 + 0.2 * (1 - k / 26) + h() * 0.12));
+      const ratees = Math.max(0, (k === 0 ? 7 : prev) - faites), annexes = debut ? 0 : Math.round(h() * 5), express = k < 2 ? Math.round(h() * 5) : 0;
+      semaines.push({ lundi: plus(lun - 7 * k), faites: debut ? 0 : faites, ratees: debut ? 0 : ratees, annexes, express, xp: debut ? 0 : Math.round(faites * 72 + annexes * 160 + express * 45 + h() * 120),
+        taux: debut ? null : Math.round(100 * faites / Math.max(1, faites + ratees)) });
+    }
+    const best = semaines.reduce((m, w) => w.xp > m.xp ? w : m, semaines[0]);
+    return { le: plus(0), semaines, sauvegarde: { lances: 23, critiques: 2, reussies: 12, ratees: 9, pvSauves: 40, pvPerdus: 72, depuis: plus(-10) },
+      records: { semaineXp: { lundi: best.lundi, xp: best.xp }, semaineFaites: { lundi: best.lundi, faites: best.faites }, solides: 2, solidesRecord: 4 },
+      quetes: [['La Course des Éclaireurs', 15, 5], ['Le Couvre-feu du Mage', 27, 13], ['Maîtrise de la Langue Ancienne', 14, 4], ['Forger l\'armure', 6, 2]].map(([quete, faites, ratees]) => ({ quete, faites, ratees, taux: Math.round(100 * faites / (faites + ratees)) })),
+      boss: [['semaine', 'Le Troll de la Flemme', 'vaincu', 'samedi', -7], ['mois', 'La Dissipation', 'vaincu', 'jour 26/30', -13], ['semaine', 'La Harpie du Doomscroll', 'vaincu', 'dimanche', -14],
+        ['semaine', 'Le Golem de l\'Écran', 'enfui', '', -21], ['semaine', 'L\'Hydre des Notifications', 'vaincu', 'vendredi', -28]].map(([type, nom, issue, jour, k]) => ({ type, nom, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })) };
+  };
+  demo.carnetEtat = () => {
+    const logs = {}, str = {}, sess = [];
+    for (let k = 83; k >= 1; k--) { const d = plus(-k), j = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - k).getDay();
+      if (j === 1 || j === 3 || j === 6) { const km = j === 6 ? 8 + (83 - k) / 20 + h() * 1.5 : 5 + h() * 2, allure = Math.round(352 - (83 - k) * 0.5 + h() * 14 - (j === 3 ? 18 : 0));
+        logs['r' + k] = { date: d, km: Math.round(km * 100) / 100, min: Math.round(km * allure / 60), allure, auto: true }; }
+      if (j === 4) str['s' + k] = { date: d, min: 25 };
+      if (j === 2 || j === 0 || (j === 4 && k % 3)) sess.push({ date: d, mod: 'travail', min: 12 + Math.round(h() * 14) }); }
+    return { run: { goal: '42:00', ref: '43:55', logs }, str: { logs: str }, en: { sessions: sess } };
+  };
+})();
 window.dispatchEvent(new Event('demo-pret'));
