@@ -1717,6 +1717,17 @@
   .voy-q { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 8px 0; font-size: 12.5px; } .voy-q label { display: flex; gap: 6px; align-items: center; }
   .gains .g.montre { color: var(--rest); border-color: rgba(91,143,214,.45); } .gains .g.montre.ok { color: var(--ok); border-color: rgba(79,191,122,.5); }
   .etat.court { padding: 7px 12px; font-size: 12.5px; }
+  .mq-tete { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
+  .mq-tete h2 { margin: 0; font: 700 20px var(--f-titre, inherit); color: var(--text); }
+  .mq-retour, .mq-crayon { min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--f-texte); cursor: pointer; }
+  .mq-ligne { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+  .mq-crayon { position: relative; color: var(--muted); }
+  .bd-action { margin: 10px 0 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 9%, var(--panel)); overflow: hidden; }
+  .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
+  .bd-action button + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
+  .bd-action .ic { font-size: 16px; width: 20px; text-align: center; }
+  .bd-action button > span:nth-child(2) { flex: 1; }
+  .bd-action b { color: var(--gold, #e7c36a); font-size: 20px; }
   .sous-onglets { display: flex; gap: 6px; margin: 14px 0 10px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .sous-onglets button { flex: 1; min-height: 40px; white-space: nowrap; padding: 9px 6px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--f-texte); cursor: pointer; }
   .sous-onglets button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
@@ -4448,18 +4459,7 @@ function bandeauRappels(s) {
   // congé décidé pour ce héros, pas encore commencé (09/12) : il le sait dès ses Quêtes
   const prevu = s.congePrevu && s.congePrevu.du ? `<div class="rappel-cof conge-prevu" role="status"><span>🏕️ À partir du <b>${esc(lundiLong(s.congePrevu.du))}</b>, tu seras en congé de la Compagnie : tout est gardé.</span></div>` : '';
   if ((!(s.compagnons || []).length && !soloConge(s)) || horsCamp(s)) return prevu; // seul sans congé : pas d'onglet Compagnie ; en solo (compagnons en congé) : pacte et vote restent ; apprentie : ni pacte ni vote (08/12)
-  return prevu + bandeauRappelsCamp(s, C, P, m);
-}
-function bandeauRappelsCamp(s, C, P, m) {
-  const pacte = C && !P && (C.modeles || []).length ? (soloConge(s) ? '<b>Pacte de la semaine</b> : à choisir' : '<b>Pacte de la semaine</b> : à proposer')
-    : P && !P.accepte && P.par !== s.heros ? '<b>Un pacte t\'attend</b> : scelle-le' : '';
-  const vote = m && m.pret && m.monVote == null && m.decision == null ? `<b>Chapitre ${esc(String(m.numero || ''))}</b> : choisis la suite` : '';
-  const E = s.echo;
-  if (!pacte && !vote && E && !E.decision && !E.monVote) return `<button class="rappel-cof rappel-camp" data-tab="combat"><span>🌫️ <b>Écho du Rodage</b> : choisis le boss du week-end</span><em>›</em></button>`;
-  if (!pacte && !vote) return '';
-  // les deux à la fois : une seule ligne (ergonome, 24/11 : garder une quête visible à 360 × 640) ; l'appui mène au pacte
-  const txt = pacte && vote ? `🤝 <b>Pacte</b> · 📜 <b>Chapitre ${esc(String(m.numero || ''))}</b> : au camp` : pacte ? '🤝 ' + pacte : '📜 ' + vote;
-  return `<button class="rappel-cof rappel-camp" data-tab="compagnie" data-ancre="${pacte ? 'ancre-pacte' : 'ancre-saga'}"><span>${txt}</span><em>›</em></button>`;
+  return prevu; // pacte, vote : dans le bandeau d'action (refonte 13/12)
 }
 /* Rappel des coffres du Rodage (du 24 au 31/12, tant qu'il en reste) : toucher ouvre un coffre. */
 function bandeauCoffresRodage(s) {
@@ -7969,11 +7969,12 @@ document.addEventListener('click', e => {
 
 /* ---------- Nouvelles : saga, bénédiction, rebondissement, événement, rétrospective, bilan du dimanche ---------- */
 let sousOnglet = 'quetes';
+let nouvellesHTML = ''; // fil des nouvelles, affiché dans Compagnie › Ensemble (refonte 13/12)
 let sousHeros = 'perso';
 try { sousHeros = localStorage.getItem('sousHeros') || 'perso'; } catch (e) {}
 if (!['perso', 'aventure', 'exploits'].includes(sousHeros)) sousHeros = 'perso';
 sousOnglet = 'quetes'; // l'app rouvre toujours sur la liste des quêtes (pas sur le Grimoire ni les Nouvelles)
-if (!['nouvelles', 'grimoire'].includes(sousOnglet)) sousOnglet = 'quetes';
+if (sousOnglet !== 'grimoire') sousOnglet = 'quetes'; // plus de sous-onglet « Nouvelles » (refonte 13/12) : le fil est dans Compagnie › Ensemble
 const cleVues = () => 'vues|' + (herosActif || '');
 let vuesCache = null;
 function vues() { if (!vuesCache) { try { vuesCache = JSON.parse(localStorage.getItem(cleVues()) || '[]'); } catch (e) { vuesCache = []; } } return vuesCache; }
@@ -9687,13 +9688,12 @@ function render() {
 
   // Trois sous-onglets : les quêtes d'abord ; le Grimoire (tes quêtes, d'où vient ton XP : Théo, 01/12) ; l'ambiance (saga, événements, bilan), avec « NEW » quand il y a du neuf
   const nouv = nouvellesDe(s, dimanche), nonVues = nouv.filter(n => !nouvelleVue(n.id)).length;
-  const vueNouvelles = vueFil(s, nouv), nbProp = ((s.mesQuetes || {}).propositions || []).length;
+  const vueNouvelles = vueFil(s, nouv); nouvellesHTML = vueNouvelles; const nbProp = ((s.mesQuetes || {}).propositions || []).length;
   const vueQuetes = `
-    <div class="sous-onglets trois"><button class="${sousOnglet === 'quetes' ? 'on' : ''}" data-sous="quetes"><span class="ic">⚔ </span>Quêtes</button>
-      <button class="${sousOnglet === 'grimoire' ? 'on' : ''}" data-sous="grimoire"><span class="ic">📒 </span>Grimoire${nbProp ? ` <i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder">${nbProp}</i>` : ''}</button>
-      <button class="${sousOnglet === 'nouvelles' ? 'on' : ''}" data-sous="nouvelles"><span class="ic">📜 </span>Nouvelles${nonVues ? ` <i class="pastille point" aria-label="${nonVues} nouvelle${nonVues > 1 ? 's' : ''}"></i>` : ''}</button></div>
-    ${sousOnglet === 'nouvelles' ? vueNouvelles + '<div style="height:20px"></div>' : sousOnglet === 'grimoire' ? vueGrimoire(s) + '<div style="height:20px"></div>' : `
+    ${sousOnglet === 'grimoire' ? `<div class="mq-tete"><button class="mq-retour" data-sous="quetes">‹ Retour</button><h2>Mes quêtes</h2></div>` : ''}
+    ${sousOnglet === 'grimoire' ? vueGrimoire(s) + '<div style="height:20px"></div>' : `
     ${bandeauHorsLigne(s)}
+    ${bandeauAction(s)}
     ${bandeauMontre(s)}
     ${bandeauCoffresRodage(s)}
     ${bandeauRappels(s)}
@@ -9703,6 +9703,7 @@ function render() {
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
     ${enteteJour(s)}
+    ${vueJourHier(s) ? '' : `<div class="mq-ligne"><button class="mq-crayon" data-grimoire="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎ Mes quêtes${nbProp ? ` <i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder">${nbProp}</i>` : ''}</button></div>`}
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
@@ -9778,23 +9779,23 @@ function render() {
   if (!coop && !aBoss && onglet === 'compagnie') onglet = 'quetes';
   const bs = s.boss && s.boss.semaine;
   const bossEnCours = bs && bs.statut === 'En cours' && bs.pvMax ? Math.min(100, Math.max(1, Math.round(bs.pv / bs.pvMax * 100))) : 0;
-  if (onglet === 'compagnie' && compVue) {
-    poserApp(vueCompagnonDetail(compVue) + `
-    <nav class="tabs"><button data-tab="quetes"><span>⚔️</span>Quêtes</button>${distant && s.carnet ? '<button data-tab="carnet"><span>📖</span>Carnet</button>' : ''}${s.boss && (s.boss.semaine || s.boss.mois) ? '<button data-tab="combat"><span>🐉</span>Combat</button>' : ''}<button data-tab="heros"><span>🛡️</span>Héros</button>
-      <button data-tab="compagnie" class="on"><span>🤝</span>Compagnie</button></nav>`);
-    return;
-  }
   if (onglet === 'carnet' && !(distant && s.carnet)) onglet = 'quetes';
-  if (grimEdit && !(onglet === 'quetes' && sousOnglet === 'grimoire' && s.mesQuetes)) grimEdit = null;
-  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnieOnglets(s, faits, duJour.length, coop, aBoss) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
-  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
+  const nav = `
     <nav class="tabs">
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>` : ''}
       <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
-    </nav>`);
+    </nav>`;
+  if (onglet === 'compagnie' && compVue) {
+    poserApp(vueCompagnonDetail(compVue) + nav);
+    return;
+  }
+  if (grimEdit && !(onglet === 'quetes' && sousOnglet === 'grimoire' && s.mesQuetes)) grimEdit = null;
+  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnieOnglets(s, faits, duJour.length, coop, aBoss) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
+  const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
+${nav}`);
   if (onglet === 'profil' && change) dessinerGrille();
   afficherCarnet(onglet === 'carnet');
   if (onglet === 'compagnie' && !compVue) prechargerFiches(s);
@@ -10183,7 +10184,7 @@ function vueCompagnie(s, faits, total, part) { // part (refonte 13/12) : 'arene'
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
   const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
-  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}`;
+  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}${nouvellesHTML ? `<div class="section"><h2>Nouvelles</h2><span>le fil de la Compagnie</span></div>${nouvellesHTML}` : ''}`;
   return `
     ${part ? '' : haut}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
@@ -10206,11 +10207,40 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
   const barre = dispo.length > 1 ? `<div class="sous-onglets ${dispo.length === 3 ? 'trois' : ''}">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'ensemble' && attend && sousComp !== k ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
   return barre + (sousComp === 'boss' ? vueCombat(s) : vueCompagnie(s, faits, total, sousComp));
 }
+/** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
+ * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
+function actionsDuJour(s) {
+  const L = [], A = actionsEnsemble(s), nb = ((s.armurerie || {}).coffres || []).length, m = s.mj || {};
+  if (A.includes('proposer')) L.push(['🤝', 'Pacte de la semaine : propose-le', 'ensemble']);
+  if (A.includes('choisir')) L.push(['🤝', 'Pacte de la semaine : choisis-le', 'ensemble']);
+  if (A.includes('pacte')) L.push(['🤝', 'Un pacte t\'attend : scelle-le', 'ensemble']);
+  if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} : choisis la suite`, 'ensemble']);
+  if (nb) L.push(['🎁', nb > 1 ? `${nb} récompenses à ramasser` : 'Une récompense à ramasser', 'tresor']);
+  const CAP = s.capacites || {}, st = (CAP.liste || []).find(x => x.debloquee && x.action === 'preparer');
+  if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer cette semaine', 'sort']);
+  return L;
+}
+function bandeauAction(s) {
+  const L = actionsDuJour(s); if (!L.length) return '';
+  return `<div class="bd-action">${L.map(([ic, t, c]) => `<button data-action-cible="${c}"><span class="ic">${ic}</span><span>${esc(t)}</span><b>›</b></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-action-cible]'); if (!b) return;
+  const c = b.dataset.actionCible;
+  if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'ensemble'; }
+  else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
+  else if (c === 'sort') { onglet = 'heros'; sousHeros = 'perso'; }
+  render(); window.scrollTo(0, 0);
+  if (c === 'tresor') { centrerPlateau(state); animerPlateau(state); }
+  if (c === 'sort') setTimeout(() => { const x = document.getElementById('sortQ'); x && x.scrollIntoView({ block: 'center' }); }, 50);
+});
 /** Ce qui attend une action dans Ensemble : pacte à accepter, vote du chapitre ouvert (pas « vu » : FAIT). */
 function actionsEnsemble(s) {
-  const L = [], C = s.camp || {}, P = C.pacte, m = s.mj;
-  if (P && !P.accepte && P.par !== s.heros) L.push('pacte');
-  if (m && m.pret && m.monVote == null) L.push('vote');
+  const L = [], C = s.camp, P = C && C.pacte, m = s.mj;
+  if ((!(s.compagnons || []).length && !soloConge(s)) || horsCamp(s)) return L; // apprentie : ni pacte ni vote (08/12)
+  if (C && !P && (C.modeles || []).length) L.push(soloConge(s) ? 'choisir' : 'proposer');
+  else if (P && !P.accepte && P.par !== s.heros) L.push('pacte');
+  if (m && m.pret && m.monVote == null && m.decision == null) L.push('vote');
   return L;
 }
 document.addEventListener('click', e => {
@@ -11299,6 +11329,7 @@ document.addEventListener('click', e => {
     else if (cible === 'compagnie') sousComp = t.dataset.ancre ? 'ensemble' : t.closest('nav.tabs') ? 'arene' : sousComp;
     if (cible === 'tresor') { cible = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
     else if (cible === 'heros') sousHeros = 'perso';
+    if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
     if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' ? t.dataset.mode : 'profil';
