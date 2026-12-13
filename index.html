@@ -843,7 +843,7 @@
   .ph-route { fill: none; stroke: rgba(0,0,0,.35); stroke-width: 9; stroke-linecap: round; }
   .ph-route2 { fill: none; stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1.8; stroke-dasharray: 4 5; }
   .ph-fait { fill: none; stroke: #ffe08a; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 2px #f2c94c); }
-  .ph-pt { fill: #f4eefa; stroke: #4a3018; stroke-width: 1.2; } .ph-pt.coffre { fill: #e8604f; stroke: #6a1e14; } .ph-pt.fait { fill: #f2c94c; }
+  .ph-pt { fill: #f4eefa; stroke: #4a3018; stroke-width: 1.2; } .ph-pt.coffre { fill: #e8604f; stroke: #6a1e14; } .ph-pt.surprise { fill: #b07ae8; stroke: #3a1e5a; } .ph-pt.etape { fill: #f4eefa; stroke: none; opacity: .45; } .ph-pt.fait { fill: #f2c94c; }
   .ph-gros { fill: #f4eefa; stroke: #4a3018; stroke-width: 1.4; } .ph-gros.fait { fill: #f2c94c; }
   .ph-drapeau { fill: var(--gold); stroke: var(--gold); stroke-width: 1.4; } .ph-allie { fill: var(--allie); stroke: #fff; stroke-width: 1.4; }
   .ph-toi { z-index: 1; position: absolute; bottom: 22%; width: 13%; max-width: 50px; transform: translateX(-50%); animation: phSaute 1.8s ease-in-out infinite; pointer-events: none; }
@@ -928,6 +928,12 @@
     background: linear-gradient(180deg, #ffd27a, #f2a93c); color: #2a1606; font: 800 16px var(--f-texte); box-shadow: 0 3px 0 #9a5a14, 0 0 18px rgba(255,196,107,.3); cursor: pointer; } /* ergonome : le geste principal, doré, pleine largeur */
   .ph-geste:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a5a14; } .ph-geste span { font-size: 19px; line-height: 1; } .ph-geste .pastille { box-shadow: 0 0 0 2px #ffd27a; }
   .ph-actions { display: flex; gap: 8px; padding: 10px 12px 10px; min-width: 0; } .ph-actions .ph-mar { margin-left: auto; }
+  .ram { margin: 10px 12px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  .ram-t { display: flex; align-items: center; justify-content: space-between; } .ram-t b { color: var(--gold); font-size: 14px; }
+  .ram-ok { min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 600 13px var(--f-texte); cursor: pointer; }
+  .ram-l { display: flex; align-items: center; gap: 10px; padding: 4px 0; } .ram-v { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+  .ram-v svg { max-width: 40px; max-height: 40px; } .ram-n { flex: 1; min-width: 0; } .ram-n b { display: block; font-size: 14px; } .ram-n small { color: var(--muted); font-size: 12px; }
+  .ram-porter { min-height: 40px; } .ph-actions.sans-mar .ph-mar { display: none; } .ph-actions.sans-mar .btn { flex: 1; justify-content: center; }
   .ph-actions .btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); background: transparent; } /* secondaires : discrets */
   .ph-bi { display: inline-grid; place-items: center; width: 20px; height: 18px; } .ph-bi svg { display: block; }
   body.calme .ph-etoile, body.calme .ph-fenetre, body.calme .ph-toi, body.calme .ph-corps, body.calme .ph-rayons { animation: none; } body.calme .ph-chev { transition: none; }
@@ -4048,7 +4054,7 @@ function carteDefi(s) {
       <span class="dp-l1"><b>${esc(D.nom)}</b><span class="dp-n">${Math.min(n, obj)}<small>/${obj}</small></span>
         ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>
       <span class="dp-cal">${cal.join('')}</span>
-      <span class="dp-l3"><span class="dp-et3">${etoiles}</span> ${ok ? `🎁 <b>Coffre ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>`
+      <span class="dp-l3"><span class="dp-et3">${etoiles}</span> ${ok ? `🎁 <b>Objet rare ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(D.montreA || isoPlus(D.fin, 4))}</b>`
         : estApprentie(s) ? `🏮 Le défi de ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} : tu le regardes cette année`
         : `<i style="background:${cM}"></i>Toi ${pa} j${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${pb} j` : ''} · 🎁 +${defiXp(D)} XP`}</span>
@@ -4060,7 +4066,7 @@ function carteDefi(s) {
       <span class="dp-l1"><b>${esc(D.nom || 'Les Premiers Pas')}</b><span class="dp-n">${Math.min(fait, obj)}<small>/${obj}</small></span>
         ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>
       <span class="dp-bar"><i style="width:${wa}%;background:${cM}"></i>${lui ? `<i style="width:${wb}%;background:${cL}"></i>` : ''}</span>
-      <span class="dp-l3">${ok ? `🎁 <b>Coffre ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
+      <span class="dp-l3">${ok ? `🎁 <b>Objet rare ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(isoPlus(D.fin, 6))}</b>`
         : `<i style="background:${cM}"></i>Toi ${a}${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${b}` : ''} · 🎁 +${defiXp(D)} XP`}</span>
     </span></button>`;
@@ -4068,11 +4074,11 @@ function carteDefi(s) {
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-defi]')) return;
   const D = state && state.defi; if (!D) return;
-  if (Array.isArray(D.cases)) return toast(D.reussi ? `🎄 Calendrier réussi : un coffre ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
-    : `🎄 Une case s'ouvre chaque jour où vous faites tous les deux au moins une quête. ${D.objectif} cases sur 24 d'ici le ${dateCourte(D.fin)} : un coffre ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
-  toast(D.reussi ? `👣 Défi réussi : un coffre ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
+  if (Array.isArray(D.cases)) return toast(D.reussi ? `🎄 Calendrier réussi : un objet rare ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
+    : `🎄 Une case s'ouvre chaque jour où vous faites tous les deux au moins une quête. ${D.objectif} cases sur 24 d'ici le ${dateCourte(D.fin)} : un objet rare ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+  toast(D.reussi ? `👣 Défi réussi : un objet rare ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
     : state.today > D.fin ? `👣 Défi terminé le ${dateCourte(D.fin)} : une quête oubliée de cette période compte encore si tu la saisis d'ici le ${dateCourte(isoPlus(D.fin, 6))}`
-    : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : un coffre ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+    : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : un objet rare ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
 });
 /** Petite fête, une fois par téléphone, la première fois que la carte apparaît réussie (sur Quêtes, sans écran par-dessus) */
 let defiFetePrevue = false;
@@ -4084,7 +4090,7 @@ function defiFeteAFaire() {
     const c = document.querySelector('.defi.reussi');
     if (!c || document.body.classList.contains('bloque')) { if (state.today <= isoPlus(D.fin, 2)) setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
-    vib([30, 50, 30, 50, 90]); toast(`👣 ${D.nom || 'Les Premiers Pas'} : défi réussi ! Un coffre ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+    vib([30, 50, 30, 50, 90]); toast(`👣 ${D.nom || 'Les Premiers Pas'} : défi réussi ! Un objet rare ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
     if (!confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     c.classList.add('fete'); setTimeout(() => c.classList.remove('fete'), 1800);
     const r = c.querySelector('.dp-pas').getBoundingClientRect(), lui = (state.compagnons || [])[0];
@@ -5323,19 +5329,30 @@ function plateauHTML(s) {
 let parcoursOuvert = true; // le joueur (19/11) : déplié par défaut, sinon l'onglet Aventure paraît vide ; un toucher le replie
 const xpFr = v => Math.max(0, Math.round(v)).toLocaleString('fr-FR').replace(/ /g, ' ');
 const ECLAT_SVG = (w = 22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2 L19 9 L12 22 L5 9 Z" fill="#9fe4ff"/><path d="M12 2 L19 9 H5 Z" fill="#dff7ff"/><path d="M12 9 V22" stroke="#4aa8d0" stroke-width="1"/></svg>`;
+/* Trésor sans coffres (Théo, 13/12 : « les enlever… laisser la piste, mais débloquer les objets immédiatement » ; marchand et éclats supprimés) :
+ * un palier « coffre » devient une surprise tirée au passage (silhouette de sa rareté), un palier « éclats » une simple étape de la route. Moteur : A.sansCoffres. */
+const sansCoffres = s => !!(s && s.armurerie && s.armurerie.sansCoffres) || (!distant && (() => { try { return localStorage.getItem('maqSansCoffres') === '1'; } catch (e) { return false; } })());
 function etapesParcours(s) {
   const A = s.armurerie, S = A.saison, N = S.paliers, CC = s.catalogueCosm || {}, CH = (CC.chemins && CC.chemins[S.id]) || CC.chemin || CHEMIN_APP;
   return Array.from({ length: N }, (_, i) => {
     const n = i + 1, r = CH[n] || { eclats: 20 }, it = r.item ? cosmItem(r.item) : null;
     const gros = n === N || !!(it && (it.rarete === 'legendaire' || it.rarete === 'epique')) || r.coffre === 'legendaire';
-    const type = it ? 'objet' : r.coffre ? 'coffre' : 'eclats';
-    const nom = it ? (it.nom || r.item) : r.coffre ? 'Coffre ' + (RARETE_NOM[r.coffre] || '').toLowerCase() : (r.eclats || 0) + ' éclats';
+    const sc = sansCoffres(s), type = it ? 'objet' : r.coffre ? (sc ? 'surprise' : 'coffre') : sc ? 'etape' : 'eclats';
+    const nom = it ? (it.nom || r.item) : r.coffre ? (sc ? 'Surprise ' : 'Coffre ') + (RARETE_NOM[r.coffre] || '').toLowerCase() : sc ? 'Étape' : (r.eclats || 0) + ' éclats';
     return { n, r, it, type, gros, nom, fait: n <= S.palier, proch: n === S.palier + 1, reste: n <= S.palier ? 0 : Math.max(1, Math.ceil((n - S.palier) * S.cout - S.dansPalier)) }; // jamais « encore 0 XP » tant que le palier n'est pas atteint (Théo, 24/11)
   });
 }
 /* Vignette dessinée de la récompense (objet réel, coffre de sa rareté, éclat) : plus d'émojis sur le chemin */
+/* Silhouette d'objet mystère, de la couleur de sa rareté (aucun aperçu tiré : la saison reste secrète, maître du jeu 13/12) */
+const COUL_RARETE = { commun: '#b8c0cc', rare: '#5aa0f0', epique: '#b07ae8', legendaire: '#f2b544' };
+function surpriseSvg(rar, w) { const c = COUL_RARETE[rar] || '#b8c0cc', z = w || 30;
+  return `<svg viewBox="0 0 40 40" width="${z}" height="${z}" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="${c}" opacity=".16"/><circle cx="20" cy="20" r="16" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M20 6 L22.5 13 L29 10 L25.5 16.5 L33 19 L25.5 21.5 L29 28 L22.5 25 L20 32 L17.5 25 L11 28 L14.5 21.5 L7 19 L14.5 16.5 L11 10 L17.5 13Z" fill="${c}" opacity=".22"/>
+    <text x="20" y="26" text-anchor="middle" font-size="17" font-weight="800" fill="${c}" font-family="system-ui">?</text></svg>`; }
 function vignetteEtape(e, w) {
   if (e.it) return apercuCosm(e.it);
+  if (e.type === 'surprise') return surpriseSvg(e.r.coffre, w);
+  if (e.type === 'etape') return `<svg viewBox="0 0 20 20" width="${Math.round((w || 30) * .5)}" height="${Math.round((w || 30) * .5)}" aria-hidden="true"><path d="M10 3 L12 8 L17 10 L12 12 L10 17 L8 12 L3 10 L8 8Z" fill="var(--muted)" opacity=".6"/></svg>`;
   if (e.type === 'coffre') return coffreSvg(e.r.coffre).replace('width="128" height="107"', `width="${w || 30}" height="${Math.round((w || 30) * .84)}"`);
   return ECLAT_SVG(w ? Math.round(w * .75) : 22);
 }
@@ -5555,6 +5572,7 @@ function detailEtape(E, s) {
   const x = `<button class="pd-x" data-etape="${E.n}" aria-label="Fermer le détail">×</button>`;
   const vers = '<button class="pd-mar" data-marchand-go="1">Voir le marchand ›</button>';
   const tete = `<div class="pd-t"><b>Palier ${E.n} · ${esc(E.nom)}</b><span>${E.fait ? 'gagné' : 'encore ' + xpFr(E.reste) + ' XP'}</span>${x}</div>`;
+  if (E.type === 'surprise' || E.type === 'etape') return `<div class="${cl}">${tete}<p>${E.type === 'etape' ? 'Une étape de la route, sans récompense : la suivante n\'est plus loin.' : `Un objet ${(RARETE_NOM[E.r.coffre] || '').toLowerCase()} que tu n'as pas encore, débloqué dès que tu passes le palier (plus rare s'il n'en reste pas ; collection complète : rien à gagner).`}</p></div>`;
   if (E.type !== 'coffre') return `<div class="${cl}">${tete}<p>${E.it ? (RARETE_NOM[E.it.rarete] || '') + ' · à porter dans ta garde-robe.' : 'Les éclats s\'échangent chez le marchand contre l\'objet de ton choix. ' + vers}</p></div>`;
   const C = contenuCoffre(E.r.coffre, s), eclatsPossibles = C.some(c => !c.liste.length && !c.monte);
   const ligne = C.map(c => `<span class="pd-p r-${c.r}"><i></i>${RARETE_NOM[c.r]} ${c.pct} %</span>`).join('');
@@ -5577,6 +5595,10 @@ function recompHTML(s, P, S, E, fini, ancien) {
   let v = 'a'; try { v = localStorage.getItem('recompVar') || 'a'; } catch (e) {} // Théo, 25/11 : le médaillon (A)
   if (!v || fini || !P) return ancien();
   const reste = Math.max(0, S.cout - S.dansPalier), p = Math.max(.03, Math.min(1, S.dansPalier / S.cout)), chev = '<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></i>';
+  if (v === 'a' && P.type === 'etape') { const Q = E.find(e => !e.fait && e.type !== 'etape'); // sans coffres : on vise la prochaine vraie récompense
+    if (Q) { const tot = (Q.n - S.palier) * S.cout, q = Math.max(.03, Math.min(1, 1 - Q.reste / tot));
+      return `<button class="rec rec-a" data-parcours="1"><span class="rec-med" style="--p:${q.toFixed(3)}"><span>${vignetteEtape(Q, 34)}</span></span>
+    <span class="rec-t"><b>${esc(Q.nom)}</b><small>encore <strong>${xpFr(Q.reste)} XP</strong> · palier ${Q.n}</small></span>${chev}</button>`; } }
   if (v === 'a') return `<button class="rec rec-a" data-parcours="1"><span class="rec-med" style="--p:${p.toFixed(3)}"><span>${vignetteEtape(P, 34)}</span></span>
     <span class="rec-t"><b>${esc(P.nom)}</b><small>encore <strong>${xpFr(reste)} XP</strong> avant de l'obtenir</small></span>${chev}</button>`;
   if (v === 'b') { const L = E.slice(S.palier, S.palier + 4);
@@ -5606,6 +5628,16 @@ function parcoursSansChemin(s) {
     <div class="ph-actions"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
   </section>`;
 }
+/* « Débloqué sur la route » : ce que le moteur vient d'ouvrir seul (A.ramasse = [{ item, nom, rarete, eclats? }]) ; « Compris » le range (marquerVu). Aperçu : deux objets du chemin. */
+function ramasseHTML(s, E) {
+  const A = s.armurerie; let L = A.ramasse || [];
+  if (!distant && !A.ramasse && !ramasseVuApercu) L = E.filter(e => e.it).slice(0, 2).map(e => ({ item: e.r.item, nom: e.nom, rarete: e.it.rarete }));
+  if (!L.length) return '';
+  return `<div class="ram"><div class="ram-t"><b>✦ Débloqué sur la route</b><button class="ram-ok" data-ramasse-ok="1">Compris</button></div>
+    ${L.map(o => { const it = cosmItem(o.item); return `<div class="ram-l r-${esc(o.rarete || '')}"><span class="ram-v">${it ? apercuCosm(it) : ''}</span><span class="ram-n"><b>${esc(o.nom)}</b><small>${RARETE_NOM[o.rarete] || ''}</small></span><button class="btn mini ram-porter" data-vitrine="1" data-armurerie="1">Le porter</button></div>`; }).join('')}</div>`;
+}
+let ramasseVuApercu = false;
+document.addEventListener('click', e => { if (!e.target.closest('[data-ramasse-ok]')) return; ramasseVuApercu = true; if (distant) api('marquerVu', 'ramasse').catch(() => {}); if (state.armurerie) state.armurerie.ramasse = []; render(); });
 function parcoursHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   const S = A.saison, N = S.paliers, E = etapesParcours(s), P = E[S.palier] || null, fini = S.palier >= N, coffres = (A.coffres || []).length;
@@ -5620,8 +5652,8 @@ function parcoursHTML(s) {
   const dense = N > 20; // à 50 paliers : losanges pour les seuls gros lots, un point pour les coffres épiques, rien pour le reste (la grille dépliée détaille)
   const marques = E.map(e => { const x = X(e.n), y = Y(x);
     if (e.gros) return `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)} l5.5 8 l-5.5 8 l-5.5 -8z" class="ph-gros ${e.fait ? 'fait' : ''}"/>`;
-    if (dense && !(e.type === 'coffre' && e.r.coffre === 'epique')) return '';
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.type === 'coffre' ? (dense ? 3.6 : 5.5) : 4}" class="ph-pt ${e.type} ${e.fait ? 'fait' : ''}"/>`; }).join('');
+    if (dense && !((e.type === 'coffre' || e.type === 'surprise') && e.r.coffre === 'epique')) return '';
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.type === 'coffre' || e.type === 'surprise' ? (dense ? 3.6 : 5.5) : e.type === 'etape' ? 2.2 : 4}" class="ph-pt ${e.type} ${e.fait ? 'fait' : ''}"/>`; }).join('');
   const comp = (s.compagnons || [])[0], xa = comp && comp.palierSaison != null ? X(Math.min(N, comp.palierSaison)) : null;
   // Panorama illustré (25/11, Théo : « la piste 2D c'est une horreur ») : le même monde que la route 3D (DECORS_ROUTE de la saison), vu de côté
   const D = decorSaison(S.id), Fo = D.foret || { pres: '#1e4a2a', pres2: '#2e6a32', loin: '#5a6a8a' }, M3 = D.monts3 || ['#6a6a9a', '#4a5282', '#2e4a5a'];
@@ -5671,10 +5703,10 @@ function parcoursHTML(s) {
           </svg>
     <span class="ph-toi" style="left:${(xm / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xm)) / 128 * 100).toFixed(1)}%">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'phm', s)}<i class="ph-nom moi">Toi</i></span>${routeAllumee() && xa != null ? `<span class="ph-lui${(Math.abs(xa - xm) < 14 ? xm - 12 : xa) < 40 + String(nomCompagnon(comp)).length * 7 ? ' bord' : ''}" style="left:${((Math.abs(xa - xm) < 14 ? xm - 12 : xa) / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xa)) / 128 * 100).toFixed(1)}%">${orner(classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }).dessin(palierDe(Number(comp.niveau) || 1, classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } })), 'phl', lookDe(comp.look)), ornCompagnon(comp), 'phl')}<i class="ph-nom">${esc(nomCompagnon(comp))}</i></span>` : ''}
     <span class="ph-titre"><b>${titre}</b><button class="ph-regles${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0" aria-label="Livret des règles"><span aria-hidden="true">📜</span> Règles</button><em>${S.palier}<small> / ${N}</small></em></span>`;
-  const suite = E.filter(e => !e.fait).slice(0, 6), fin = E[N - 1];
+  const SC = sansCoffres(s), suite = E.filter(e => !e.fait && !(SC && e.type === 'etape')).slice(0, 6), fin = E[N - 1];
   const carte = e => `<button class="ph-c ${e.proch ? 'proch' : ''} ${e.gros ? 'gros' : ''} ${parcoursEtape === e.n ? 'choisi' : ''}" data-etape="${e.n}" aria-expanded="${parcoursEtape === e.n}"><span class="ph-v ${e.it ? 's-' + e.it.slot : ''}">${vignetteEtape(e, 30)}</span><b>${esc(e.nom)}</b><small>Palier ${e.n}<span> · </span><em>${xpFr(e.reste)} XP</em></small></button>`;
   const choisi = parcoursEtape ? E[parcoursEtape - 1] : null, dansGrille = choisi && (suite.includes(choisi) || choisi === fin);
-  const restants = E.filter(e => !e.fait), nCof = restants.filter(e => e.type === 'coffre').length;
+  const restants = E.filter(e => !e.fait && !(SC && e.type === 'etape')), nCof = restants.filter(e => e.type === 'coffre' || e.type === 'surprise').length;
   const rang = e => `<li class="${e.proch ? 'proch' : ''} ${e.gros ? 'gros' : ''} ${choisi === e ? 'choisi' : ''}"><button data-etape="${e.n}" aria-expanded="${choisi === e}"><span class="pt-n">${e.n}</span>
       <span class="ph-v pt-v ${e.it ? 's-' + e.it.slot : ''}">${vignetteEtape(e, 22)}</span><span class="pt-nom">${esc(e.nom)}${e.it && e.it.rarete ? `<small> · ${RARETE_NOM[e.it.rarete]}</small>` : ''}</span><span class="pt-xp">${xpFr(e.reste)} XP</span></button>
       ${choisi === e && (parcoursTout || !dansGrille) ? detailEtape(e, s) : ''}</li>`;
@@ -5682,7 +5714,7 @@ function parcoursHTML(s) {
   const iC = dansGrille ? suite.indexOf(choisi) : -1, apres = iC < 0 ? -1 : Math.min(suite.length, (Math.floor(iC / 3) + 1) * 3) - 1;
   const grille = suite.map((e, k) => carte(e) + (k === apres ? detailEtape(choisi, s) : '')).join('');
   const corps = parcoursOuvert ? `<div class="ph-corps${parcoursAnim === 'corps' ? ' entre' : ''}">
-      ${restants.length > 6 ? `<button class="ph-tout" data-parcours-tout="1" aria-expanded="${parcoursTout}"><span>Tout le chemin</span><small>${restants.length} paliers · ${nCof} coffre${nCof > 1 ? 's' : ''}</small><i aria-hidden="true">${parcoursTout ? '−' : '+'}</i></button>` : ''}
+      ${restants.length > 6 ? `<button class="ph-tout" data-parcours-tout="1" aria-expanded="${parcoursTout}"><span>Tout le chemin</span><small>${SC ? `${restants.length} récompenses · ${nCof} surprise${nCof > 1 ? 's' : ''}` : `${restants.length} paliers · ${nCof} coffre${nCof > 1 ? 's' : ''}`}</small><i aria-hidden="true">${parcoursTout ? '−' : '+'}</i></button>` : ''}
       ${parcoursTout || !suite.length ? '' : `<div class="ph-grille">${grille}</div>`}
       ${!parcoursTout && !fin.fait && !suite.includes(fin) ? `<button class="ph-final" data-etape="${fin.n}"><span class="ph-v">${vignetteEtape(fin, 36)}</span><span><small>Au bout du chemin · palier ${fin.n}</small><b>${esc(fin.nom)}</b></span></button>` : ''}
       ${choisi === fin && !fin.fait && !parcoursTout && iC < 0 ? detailEtape(choisi, s) : ''}
@@ -5690,12 +5722,13 @@ function parcoursHTML(s) {
       ${allieParcours(s) || finSaisonTexte(S) ? `<div class="ph-pied">${allieParcours(s) ? `<span>${allieParcours(s)}</span>` : ''}${finSaisonTexte(S) ? `<span>${finSaisonTexte(S)}</span>` : ''}</div>` : ''}</div>` : '';
   return `<section class="parcours ph ${parcoursOuvert ? 'ouvert' : ''}">
     <div class="ph-pano">${pano}${routeAllumee() ? '<button class="ph-3d" data-route="1" aria-label="Voir le chemin en 3D"><span aria-hidden="true">⛰️</span> 3D</button>' : ''}</div>
+    ${SC ? ramasseHTML(s, E) : ''}
     <div class="rec-boite${fini ? '' : ' avec-grim'}">${recompHTML(s, P, S, E, fini, () => `<button class="ph-ligne ph-proch${fini ? ' fini' : ''}" data-parcours="1" aria-expanded="${parcoursOuvert}">${fini ? '<span class="ph-lt"><b>Chemin terminé, bravo !</b></span>' : `<span class="ph-v ph-mini">${vignetteEtape(P, 30)}</span><span class="ph-lt"><small>Prochaine récompense · palier ${P.n}</small><b>${esc(P.nom)}</b>
       <span class="ph-jauge" role="progressbar" aria-label="XP vers ce palier" aria-valuemin="0" aria-valuemax="${S.cout}" aria-valuenow="${S.dansPalier}"><i style="width:${Math.max(2, Math.min(100, S.dansPalier / S.cout * 100)).toFixed(1)}%"></i></span>
 </span>`}${'<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'}</button>`)}
     ${fini ? '' : `<button class="ph-grim" data-grimoire="1" aria-label="${xpFr(S.dansPalier)} sur ${xpFr(S.cout)} XP vers ce palier : voir d'où vient ton XP dans Mes quêtes">📒 d'où vient ton XP ›</button>`}</div>
-    ${coffres ? `<button class="btn ph-geste" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
-    <div class="ph-actions"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe${nouveauxCosm(s).length ? `<i class="gr-neufs">${nouveauxCosm(s).length} nouveau${nouveauxCosm(s).length > 1 ? 'x' : ''}</i>` : ''}</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
+    ${coffres && !SC ? `<button class="btn ph-geste" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
+    <div class="ph-actions${SC ? ' sans-mar' : ''}"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe${nouveauxCosm(s).length ? `<i class="gr-neufs">${nouveauxCosm(s).length} nouveau${nouveauxCosm(s).length > 1 ? 'x' : ''}</i>` : ''}</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
     ${corps}
   </section>`;
 }
@@ -6027,17 +6060,12 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
   { t: 'Le chemin', get s() { return rgSchema('chemin'); },
     p: ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
-      'Chaque palier donne un objet, un <b>coffre</b> ou des <b>éclats</b>. Touche une étape pour voir sa récompense ; <b>⛰️ 3D</b> pour marcher sur ta route.',
+      'Chaque palier donne un objet ou une <b>surprise</b>. Touche une étape pour voir sa récompense ; <b>⛰️ 3D</b> pour marcher sur ta route.',
       'Chaque semaine, un <b>entraînement</b> (quête annexe) travaille ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.',
       'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.'] },
-  { t: 'Coffres et éclats', get s() { return rgSchema('coffres'); },
-    get p() { const s = (typeof state !== 'undefined' && state) || {}, sa = ((s.armurerie || {}).saison || {}).id || 'pre';
-      // cases éclats du chemin (Armurerie.js, CHEMINS_) : 60 aux paliers 6, 11 et 13 du Rodage ; saisons numérotées : 20 sur chaque palier sans objet ni coffre
-      const paliers = sa === 'pre' ? ' Les paliers 6, 11 et 13 en donnent 60.' : /^s\d+$/.test(sa) ? ' Les paliers sans objet ni coffre donnent 20 éclats.' : '';
-      return ['<b>Coffre (N)</b> sous le chemin : touche-le pour l\'ouvrir. Une case coffre montre ses chances par rareté.',
-        '<b>Plus de doublon</b> : si la rareté tirée est complète, le coffre monte d\'un cran (jusqu\'à épique).',
-        'Un coffre qui n\'a plus rien pour toi donne des <b>éclats</b> : <b>20</b>, <b>50</b>, <b>120</b> ou <b>300</b> selon sa rareté.' + paliers,
-        'Touche ton compteur <b>✦</b> : le marchand te vend l\'objet de ton choix. Seul le <b>boss du mois</b> donne <b>sa panoplie</b> (cape, couronne, puis aura).']; } },
+  { t: 'Les surprises', // Trésor sans coffres (Théo, 13/12/2026) : plus de coffre à ouvrir, ni éclats, ni marchand (= Armurerie.js sansCoffres_)
+    p: ['Une case <b>?</b> sur le chemin est une <b>surprise</b> : en la passant, un objet que tu n\'as pas encore se <b>débloque tout seul</b>. Les boss vaincus et le Défi de l\'Avent en débloquent aussi ; seul le <b>boss du mois</b> donne <b>sa panoplie</b>.',
+      '<b>Jamais de doublon</b> : une rareté complète monte d\'un cran, jusqu\'au légendaire. Quand tu as tout : « Collection complète ✓ ».'] },
   { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et coffre</small></div></div></div>`,
     get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 10000) / 100).replace('.', ',') : d; // décisions de Théo du 01/12 (moteur 6.401 : V4-A, filet)
       return [`Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b> ; chaque raté le soigne un peu (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie pour celui de la semaine, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
@@ -6058,7 +6086,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul (un boss du mois commencé à deux perd seulement la part de PV de ton compagnon d\'armes).',
         '<b>Étourdi</b> : la veille d\'un coup spécial, fais 3 quêtes ou 200 XP ; son coup échoue.',
         '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP ; la <b>Saga</b> continue, c\'est toi qui choisis.' + treve, conge];
-      return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>' + (avent ? ', et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un coffre rare chacun).' : '.') + ' En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
+      return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>' + (avent ? ', et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un objet rare chacun).' : '.') + ' En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
       '<b>Au camp</b>, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; la <b>Saga</b> se vote.' + treve].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, coffres) ; boss, pacte, votes et Lien d\'armes commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4). Le Défi de l\'Avent se joue sans toi.'] : []).concat([conge]); } },
   { t: 'La garde-robe', get s() { return rgSchema('garde'); },
@@ -6085,19 +6113,19 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
     get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
       if (sa === 'pre') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
-        'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.', '<b>⚠ Ouvre tes coffres et dépense tes éclats avant le 31 décembre : ils disparaissent avec le Rodage.</b>'];
+        'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.', 'Tes récompenses du Rodage s\'ouvrent <b>toutes seules</b> : rien n\'est perdu le 1er janvier.'];
       if (sa === 's1') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
-      if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu donne un <b>coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau, tes objets et tes éclats restent.', suite].filter(Boolean);
+      if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu te débloque un <b>objet</b> du Rodage ou de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau et tes objets restent.', suite].filter(Boolean);
       // saison finie sans suivante (moteur 6.64) : les Revenants de la saison passée ; le nom vient du moteur
       if (/^rev\d+$/.test(sa)) return ['La <b>' + esc(S.nom || 'Saison des Revenants') + '</b> : la saison passée est finie, la suivante se prépare. Ses boss de la semaine reviennent dans le même ordre, et chaque mois un boss du mois des saisons passées revient aussi : tous avec <b>une étoile de plus</b>, même force. Chaque nouvelle victoire ajoute une étoile à leur trophée.',
-        'Un petit chemin de <b>15 paliers</b> ; ses coffres donnent des objets des saisons passées. Pas de remise à zéro : ton niveau et tes objets restent.', suite].filter(Boolean);
+        'Un petit chemin de <b>15 paliers</b> ; ses récompenses sont des objets des saisons passées. Pas de remise à zéro : ton niveau et tes objets restent.', suite].filter(Boolean);
       // saisons du roulement (moteur 6.64) : le nom vient du moteur
       if (/^s([4-9]|\d{2,})$/.test(sa)) return ['La <b>' + esc(S.nom || 'saison') + '</b> : les boss de <b>tous les univers</b> déjà traversés reviennent en roulement, chacun une fois avant qu\'un même revienne : même force, <b>une étoile de plus</b> à chaque retour.',
-        'Un chemin de <b>50 paliers</b> d\'objets déjà sortis. Au début de la saison, ton <b>inventaire</b> repart à zéro (coffres, achats, éclats), mais tes <b>sceaux</b> et le <b>familier</b> de la saison d\'avant (si tu l\'as gagné) restent ; ton niveau continue.',
+        'Un chemin de <b>50 paliers</b> d\'objets déjà sortis. Au début de la saison, tes <b>objets</b> repartent à zéro, mais tes <b>sceaux</b> et le <b>familier</b> de la saison d\'avant (si tu l\'as gagné) restent ; ton niveau continue.',
         'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.', 'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? (' court jusqu\'au ' + dateCourte(S.fin) + '.').replace(/\.\.$/, '.') : '.')];
-      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force ; un boss du mois des saisons passées revient aussi, une étoile de plus. Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses coffres donnent des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
-      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> (coffres, achats, éclats) repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes <b>dons</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+      if (sa === 'rev') return ['La <b>Saison des Revenants</b> : les boss de la semaine de la Saison 1 reviennent dans le même ordre, <b>une étoile de plus</b>, même force ; un boss du mois des saisons passées revient aussi, une étoile de plus. Chaque nouvelle victoire ajoute une étoile à leur trophée.', 'Un petit chemin de 15 paliers ; ses récompenses sont des objets du Rodage et de la Saison 1. Ton niveau et tes objets restent.', suite].filter(Boolean);
+      return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Au début d\'une nouvelle saison, seuls tes <b>objets</b> repartent : ton <b>niveau</b> continue, tes <b>sceaux</b> et tes <b>dons</b> restent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'saison') + (S.fin && S.fin < '2090' ? (' court jusqu\'au ' + dateCourte(S.fin) + '.').replace(/\.\.$/, '.') : '.')]; } }
 ];
 /* Bestiaire du familier (Théo, 25/11) : ses 5 formes, dessinées si atteintes, en ombre sinon (avec la série qui les débloque) */
@@ -6176,7 +6204,9 @@ function decorPrecedent(id) { const m = /^(rev|s)(\d+)$/.exec(String(id || ''));
 const COFFRES_S1_RODAGE = '2026-12-01'; // règles de la Saison 1 aussi pour les coffres du Rodage ouverts à partir de ce jour (= Armurerie.js COFFRES_S1_RODAGE_)
 function hashCof(t) { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 // cran le plus haut où un coffre peut monter : épique (2) jusqu'à la Saison 1, légendaire (3) à partir de la Saison 2 (Théo, 09/12 ; = Armurerie.js hautCoffre_)
-const hautCoffre = sa => /^s(?:[2-9]|\d{2,})$/.test(sa || '') ? 3 : 2;
+const hautCoffre = (sa, jour) => /^s(?:[2-9]|\d{2,})$/.test(sa || '') || String(jour || '') >= SANS_COFFRES ? 3 : 2;
+// Trésor sans coffres (Théo, 13/12/2026) : chaque récompense s'ouvre seule, monte jusqu'au légendaire, puis le sceau légendaire de la saison, puis rien ; plus d'éclats (= Armurerie.js sansCoffres_ / sceauFinal_)
+const SANS_COFFRES = '2026-12-13';
 function tirerCoffreLocal(c, s) {
   const a = {}; ((s.armurerie || {}).possede || []).forEach(id => { a[id] = 1; });
   const graine = s.heros + '|' + c.source; let type = c.type;
@@ -6190,7 +6220,11 @@ function tirerCoffreLocal(c, s) {
   const regles = reglesCoffre(sa, s.today);
   if (regles) {
     if (type === 'legendaire') { const L = dispo('legendaire'); if (L.length) pool = L; }
-    for (let j = k; !pool.length && j < hautCoffre(sa); j++) pool = dispo(RARETES_COF[j + 1]);
+    for (let j = k; !pool.length && j < hautCoffre(sa, s.today); j++) pool = dispo(RARETES_COF[j + 1]);
+  }
+  if (!pool.length && String(s.today || '') >= SANS_COFFRES) {
+    const sc = (cosmListe(s).find(x => x.slot === 'sceau' && x.rarete === 'legendaire' && x.horsCoffre && !a[x.id] && deSaison(x, sa, s)) || {}).id || '';
+    return { item: sc, eclats: 0, rarete: sc ? 'legendaire' : rarete, complet: !sc };
   }
   if (!pool.length) return { item: '', eclats: DOUBLON_COF[rarete] * 2, rarete, saison: sa, regles };
   return { item: pool[hashCof(graine + '|i') % pool.length].id, eclats: 0 };
@@ -7580,7 +7614,7 @@ function ouvrirAnnonceAventure() {
   let ov = document.getElementById('bossVue');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="annonce-boss"><div style="font-size:52px;text-align:center">🗺</div><h3>Nouveau : l'Aventure !</h3><p class="muted" style="margin:0 0 10px">Dans l'onglet Trésor</p>
-    ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['🎁', 'Des coffres', 'sur le chemin et après chaque boss vaincu, avec des objets à porter.'],
+    ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['💎', 'Des surprises', 'sur le chemin et après chaque boss vaincu : des objets à porter, débloqués tout seuls.'],
       ['🧥', 'Une garde-robe', 'touche ton personnage pour porter capes, couronnes, familiers, montures et décors.'], ['🏆', 'La salle des trophées', 'dans Héros → Exploits : chaque boss vaincu y devient une statuette.'],
       ['📖', 'Un livret des règles', 'tout est expliqué en 8 pages illustrées.']].map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" data-boss-fermer="1">Plus tard</button><button class="btn or" data-aventure-go="1">Voir l'Aventure</button></div></div>`;
@@ -10081,7 +10115,7 @@ function render() {
     return `<div class="capa ${ok ? '' : 'lock'}"><div class="lv">${ok ? '✦' : '🔒'}<br>Niv ${c.n}</div>
     <div><b>${c.nom}</b><span class="d">${c.d}</span>${ok && st ? `<span class="cst">${esc(st.statut)}</span>` : ''}${actions}</div></div>`;
   }).join('');
-  const nbCoffres = ((s.armurerie || {}).coffres || []).length;
+  const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
@@ -10131,7 +10165,7 @@ function render() {
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
-      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
+      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>💎</span>Trésor${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
       <button data-tab="stats" class="${onglet === 'stats' ? 'on' : ''}"><span>📊</span>Stats</button>
     </nav>`;
   if (onglet === 'compagnie' && compVue) {
@@ -10556,7 +10590,7 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
 /** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
 function actionsDuJour(s) {
-  const L = [], A = actionsEnsemble(s), nb = ((s.armurerie || {}).coffres || []).length, m = s.mj || {};
+  const L = [], A = actionsEnsemble(s), nb = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length, m = s.mj || {};
   if (A.includes('proposer')) L.push(['🤝', 'Pacte à proposer', 'ensemble', 'ancre-pacte']);
   if (A.includes('choisir')) L.push(['🤝', 'Pacte à choisir', 'ensemble', 'ancre-pacte']);
   if (A.includes('pacte')) L.push(['🤝', 'Pacte à sceller', 'ensemble', 'ancre-pacte']);
