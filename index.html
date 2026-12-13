@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Compagnie">
 <script src="config.js"></script>
+<script>/* réseau qui cale au démarrage (Théo, 13/12, 23 h 50 : aperçu fictif puis « BOSS_AURA is not defined ») : un fichier qui manque est redemandé une fois */ if (!globalThis.COMPAGNIE && /^https?:$/.test(location.protocol)) document.write('<script src="config.js?r=' + Date.now() + '"><\/script>');</script>
 <script>
   /* Adresse du moteur et versions : dans config.js (réglages communs) */
   if ('serviceWorker' in navigator) {
@@ -3313,6 +3314,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 <div class="d20-ov" id="d20ov"></div>
 
 <script src="boss-dessins.js"></script>
+<script>if (!globalThis.BOSS_AURA && /^https?:$/.test(location.protocol)) document.write('<script src="boss-dessins.js?r=' + Date.now() + '"><\/script>');</script>
 <script>
 /* Magicien : personnage SVG par calques, 8 paliers (0 = niveau 1 … 7 = niveau 100) */
 const PALIERS_MAGE = [
@@ -7111,6 +7113,8 @@ const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getStat
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+/** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
+const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
 function api(fn, ...args) {
   if (fn in ARITE) {
     args = args.slice(0, ARITE[fn]);
@@ -7121,6 +7125,7 @@ function api(fn, ...args) {
   if (distant) return appelDistant(fn, fn in ARITE ? args.slice(0, -1) : args).then(titresDeClasse);
   return new Promise((ok, ko) => {
     if (enLigne) google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args);
+    else if (sansReglages()) ko(new Error('Pas de connexion au registre de la Compagnie : le réseau a calé au démarrage. Touche « Réessayer ».'));
     else setTimeout(() => chargerDemo().then(() => ok(demo[fn](...args))).catch(ko), 250);
   }).then(titresDeClasse);
 }
@@ -12462,7 +12467,7 @@ function chargerDemo() {
 
 /* ---------- Démarrage ---------- */
 function erreurChargement(e) {
-  dernierHtml = ''; document.getElementById('app').innerHTML = `<div class="loading">Impossible de charger les données.<br>${esc(e.message || e)}</div>`;
+  dernierHtml = ''; document.getElementById('app').innerHTML = `<div class="loading">Impossible de charger les données.<br>${esc(e.message || e)}<br><button class="btn or" style="margin-top:14px;min-height:44px" onclick="location.reload()">Réessayer</button></div>`;
 }
 /* Dernier état connu, gardé sur le téléphone : l'app s'affiche tout de suite, puis se met à jour */
 const cleEtat = () => 'etat|' + (herosActif || '');
