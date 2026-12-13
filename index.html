@@ -3648,9 +3648,12 @@ function rodeuse(st, id, look) {
   if (manteau) s += `<circle class="aura" cx="100" cy="150" r="${ailes ? 98 : 84}" fill="url(#rau${id})"/>`;
   // 100 : ailes d'ombre et d'étoiles du corbeau, grandes ouvertes derrière elle
   if (ailes) {
-    const aile = sens => { const x = v => 100 + sens * v;
-      return `<path d="M${x(14)},112 Q${x(40)},66 ${x(86)},42 Q${x(94)},50 ${x(87)},58 Q${x(95)},67 ${x(86)},75 Q${x(93)},85 ${x(82)},91 Q${x(87)},103 ${x(74)},107 Q${x(75)},121 ${x(60)},121 L${x(22)},140Z" fill="url(#rail${id})" stroke="#6b55b0" stroke-width="1.2"/>
-        <path d="M${x(22)},118 Q${x(48)},86 ${x(80)},56 M${x(24)},128 Q${x(52)},104 ${x(78)},92" stroke="#4a3c80" stroke-width="1.2" fill="none"/>`; };
+    // Aile de corbeau en éventail (Théo, 14/12 : « une autre forme, là elles sont très droites ») : 6 grandes rémiges courbes, tectrices festonnées
+    const remige = (rx, ry, a, l, w) => `<g transform="translate(${rx},${ry}) rotate(${a})"><path d="M0,${-w * .4} Q${l * .5},${-w * .62} ${l - w * .3},${-w * .42} Q${l + w * .3},${-w * .3} ${l},0 Q${l - w * .1},${w * .32} ${l - w * .5},${w * .34} Q${l * .45},${w * .5} 0,${w * .4}Z" fill="url(#rail${id})" stroke="#6b55b0" stroke-width="1"/><path d="M2,0 Q${l * .5},${-2} ${l - 4},${-2}" stroke="#4a3c80" stroke-width=".9" fill="none"/></g>`;
+    const aile = sens => `<g transform="translate(${100 + sens * 12},110) scale(${sens * .84},.84)">
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const t = i / 7; return remige((4 + 30 * t).toFixed(1), (6 - 30 * t).toFixed(1), (28 - 70 * t).toFixed(0), (32 + 22 * Math.sin(t * 1.9)).toFixed(0), 19); }).join('')}
+      <path d="M-2,-4 Q14,-20 38,-32 Q44,-30 40,-24 Q36,-16 30,-14 Q30,-6 22,-4 Q20,4 12,6 Q8,14 -2,12Z" fill="#1c1630" stroke="#6b55b0" stroke-width="1"/>
+      <path d="M6,-6 Q18,-16 34,-26" stroke="#4a3c80" stroke-width=".9" fill="none"/></g>`;
     s += `<g class="h-ailes">${aile(-1)}${aile(1)}</g><g class="orn-etinc">${[[40, 62], [58, 50], [30, 92], [62, 86], [150, 58], [166, 74], [140, 88], [172, 100], [48, 112], [154, 116]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? .9 : 1.4}" fill="#fff3c4"/>`).join('')}</g>`;
   }
   // 75 : ronde de plumes noires (tourne ; arrêtée en mode calme)
@@ -3661,9 +3664,12 @@ function rodeuse(st, id, look) {
   // Cape rouge (20+), derrière tout le corps
   if (cape) s += `<path d="M81,100 Q62,150 64,216 Q100,226 136,216 Q138,150 119,100Z" fill="${C.capeOmbre}"/>
     <path d="M70,150 Q68,186 70,214 M130,150 Q132,186 130,214" stroke="#000" stroke-opacity=".18" stroke-width="1.6" fill="none"/>${manteau ? `<path d="M64,216 Q100,226 136,216" stroke="${C.or}" stroke-width="2" fill="none"/>` : ''}`;
-  // Boucles rousses (masse arrière, jusqu'aux épaules)
-  s += `<path d="M82,70 Q80,50 100,49 Q120,50 118,70 Q124,92 124,114 Q112,120 104,112 L96,112 Q88,120 76,114 Q76,92 82,70Z" fill="${H.ombre}"/>
-    ${[[80, 80, 8], [78, 95, 8], [80, 109, 7.5], [120, 80, 8], [122, 95, 8], [120, 109, 7.5], [86, 57, 8], [114, 57, 8], [100, 52, 7.6], [82, 68, 7], [118, 68, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H.base}"/><path d="M${x - r * .5},${y - r * .1} q${r * .35},${-r * .55} ${r * .75},${-r * .1}" stroke="${H.clair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}`;
+  // Boucles rousses (Théo, 14/12 : « moins Louis XVI ») : chevelure près du crâne, qui tombe en anglaises souples sur les épaules
+  const anglaise = (x, y, n, sens, ep) => `<path d="M${x},${y}${Array.from({ length: n }, (_, i) => ` q${(i % 2 ? -1 : 1) * sens * 3.6},3.4 0,7`).join('')}" stroke="${H.base}" stroke-width="${ep}" fill="none" stroke-linecap="round"/>`
+    + `<path d="M${x},${y}${Array.from({ length: n }, (_, i) => ` q${(i % 2 ? -1 : 1) * sens * 3.6},3.4 0,7`).join('')}" stroke="${H.clair}" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-dasharray="3 4" opacity=".9"/>`;
+  s += `<path d="M85,66 Q85,52 100,51.5 Q115,52 115,66 Q119,78 117,90 Q121,102 116,114 Q110,119 105,112 L95,112 Q90,119 84,114 Q79,102 83,90 Q81,78 85,66Z" fill="${H.ombre}"/>
+    <path d="M86,66 Q86,54 100,53.5 Q114,54 114,66 Q117,80 115,92 Q118,103 114,110 L86,110 Q82,103 85,92 Q83,80 86,66Z" fill="${H.base}" opacity=".55"/>
+    ${anglaise(83, 84, 6, -1, 5.6)}${anglaise(89, 92, 5, 1, 4.8)}${anglaise(117, 84, 6, 1, 5.6)}${anglaise(111, 92, 5, -1, 4.8)}`;
   // Carquois (20+) : dans le dos, flèches au-dessus de l'épaule gauche (à l'écran) ; empennage noir dès 35
   if (carquois) {
     const emp = plumes ? C.noir2 : '#e9e1cc', emp2 = plumes ? C.noir : '#c4532c';
@@ -3731,9 +3737,10 @@ function rodeuse(st, id, look) {
   s += `<g class="h-paup"><ellipse cx="93.3" cy="76.6" rx="4.9" ry="3.3" fill="${L.peau}"/><ellipse cx="106.7" cy="76.6" rx="4.9" ry="3.3" fill="${L.peau}"/></g>
     <path d="M100.4,78.5 L99.2,84 Q100.3,85.2 101.8,84.4" stroke="${L.peauOmbre}" stroke-width="1" fill="none" stroke-linecap="round"/>
     <path d="M96.6,88.4 Q100,90.6 103.8,88" stroke="#a8544e" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
-  // Frange bouclée et boucles qui encadrent le visage
-  s += `<path d="M85,74 Q83,55 100,54 Q117,55 115,74 Q112,63 104,61 Q99,66 93,62 Q88,66 85,74Z" fill="${H.base}"/>
-    ${[[88, 62, 5.6], [95, 57.5, 6], [103, 56.5, 6], [110.5, 60, 5.6], [86, 69, 4.4], [114.5, 68, 4.4], [83.6, 79, 4.2], [116.4, 79, 4.2], [83, 89, 4], [117, 89, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H.base}"/><path d="M${x - r * .55},${y + r * .1} q${r * .4},${-r * .7} ${r * .9},${-r * .2}" stroke="${H.clair}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`).join('')}`;
+  // Frange en vagues légères et deux fines anglaises qui encadrent le visage
+  s += `<path d="M85.5,73 Q84,55.5 100,55 Q116,55.5 114.5,73 Q113,65 108.5,62 Q105,66.5 100,63 Q95,66.5 91.5,62 Q87,65 85.5,73Z" fill="${H.base}"/>
+    <path d="M90,58.5 q3,-2 6,0 M101,57.5 q3,-2 6,.4 M93,61.5 q2,-1.4 4,0" stroke="${H.clair}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    ${anglaise(86, 70, 4, -1, 3.2)}${anglaise(114, 70, 4, 1, 3.2)}`;
   // Plumes noires glissées dans les boucles (35+)
   if (plumes) s += plume(83.5, 63, -30, .95) + plume(80.5, 67.5, -52, .85);
   s += '</g>'; // fin h-tete
