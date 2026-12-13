@@ -1766,6 +1766,7 @@
   .cote-mdc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--card)); font-size: 13px; }
   .cote-mdc > b { color: var(--gold); font-size: 13.5px; } .cote-mdc span b { margin-right: 4px; }
   html.th-egypte .cote, html.th-egypte .cote-mdc { border-radius: 6px; } html.th-egypte .cote { border-color: color-mix(in srgb, #c0582c 40%, var(--line)); }
+  .cote-res { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); } .cote-res b { color: var(--troisieme); } .cote-res i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .cote-v.res { color: var(--troisieme); font: 600 11px var(--f-texte, inherit); opacity: .85; }
   /* Mon héros compact (13/12) */
   .mh-xp { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
@@ -3227,7 +3228,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ph-grim { position: absolute; left: 24px; bottom: 0; min-height: 40px; padding: 0 8px 4px 0; background: none; border: 0; color: var(--gold); font: 600 13px var(--f-texte); cursor: pointer; display: flex; align-items: center; }
 .rec-boite:has(> .rec-a) .ph-grim { left: 90px; }
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
-.gains .g.xpq .bn { font-style: normal; font-size: 11px; margin-left: 2px; }
+.gains .g.xpq small.bn { color: var(--gold); font-weight: 600; }
 .gains .g.xpq.part { color: var(--muted); }
 #sheetPal.mq::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px auto 10px; }
 #sheetPal.mq h3 { margin: 0 0 6px; font: 700 18px var(--f-titre); }
@@ -6177,7 +6178,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
       const MQ = s.mesQuetes; // Théo, 01/12, 23 h : chaque quête du jour garde son niveau (le « niveau unique », c'est l'application : plus de mode de jeu)
       return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, 25 %. ' : '')
-        + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne.',
+        + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne. « +N XP · <b>bonus</b> » sur une quête : un bonus de la semaine (bénédiction, rebondissement, événement) est déjà compté, le détail est dans la Compagnie.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée d'au moins 2 quêtes (l'express ne compte pas), sans raté ni joker : <b>+10</b> le lendemain.`,
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
@@ -7022,7 +7023,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
     return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}` : r ? ` · 🧱 ${pc(R.resiste || 0.8)}` : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
-  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.bonus && rq.xp ? ' <i class="bn" role="img" aria-label="bonus de la semaine compris">🎁</i>' : ''}${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
+  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.bonus && rq.xp ? ' <small class="bn">· bonus</small>' : ''}${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
   return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
 }
 
@@ -8483,7 +8484,7 @@ function vueStats(s) {
   const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat), cote = (s.compagnons || []).length > 0 || (s.reserveHeros || []).length > 0;
   if ((sousStats === 'carnet' && !carnet) || (sousStats === 'cote' && !cote)) sousStats = 'compagnie';
   const ong = [['compagnie', '⚔️', 'Compagnie'], cote && ['cote', '👥', 'Côte à côte'], carnet && ['carnet', '📖', 'Carnet']].filter(Boolean);
-  const barre = ong.length > 1 ? `<div class="sous-onglets">${ong.map(([k, ic, t]) => `<button class="${sousStats === k ? 'on' : ''}" data-sous-stats="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>` : '';
+  const barre = ong.length > 1 ? `<div class="sous-onglets${ong.length > 2 ? ' trois' : ''}">${ong.map(([k, ic, t]) => `<button class="${sousStats === k ? 'on' : ''}" data-sous-stats="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>` : '';
   return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : sousStats === 'cote' ? vueCote(s) : vueStatsCompagnie(s)}</div>`;
 }
 /** Stats › Côte à côte (Théo, 13/12 : « comparer… nous trois », la 3e héroïne est d'accord) : les héros en colonnes, 5 chiffres,
@@ -8500,13 +8501,13 @@ function courbeDoigt(id, etiquettes, series, fmt) {
   if (n < 2 || !vals.length) return '<p class="st-note">Pas encore assez de semaines.</p>';
   const hi = Math.max(...vals), lo = Math.min(...vals), pad = Math.max(1, (hi - lo) * 0.15), max = hi + pad, min = Math.max(0, lo - pad), X = i => P + i * (W - 2 * P) / (n - 1), Y = v => Hh - P - (v - min) / ((max - min) || 1) * (Hh - 2 * P);
   const lignes = series.map(x => { const pts = x.v.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
-    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${x.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` + x.v.map((v, i) => v == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === n - 1 ? 4 : 2.4}" fill="${x.c}"/>`).join(''); }).join('');
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${x.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` + x.v.map((v, i) => v == null ? '' : (i === n - 1 ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="var(--card)" stroke="${x.c}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.4" fill="${x.c}"/>`)).join(''); }).join('');
   courbesDoigt[id] = { etiquettes, series, fmt, n, W, P };
   return `<div class="cd" data-cd="${id}"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line class="cd-v" x1="${X(n - 1)}" x2="${X(n - 1)}" y1="4" y2="${Hh - 4}"/>${lignes}</svg>
     <div class="cd-axe"><span>${esc(etiquettes[0])}</span><span>${esc(etiquettes[n - 1])}</span></div><div class="cd-bulle">${cdBulle(id, n - 1)}</div></div>`;
 }
 const courbesDoigt = {};
-function cdBulle(id, i) { const C = courbesDoigt[id]; return `<b>${esc(C.etiquettes[i])}</b>` + C.series.map(x => `<span><i style="background:${x.c}"></i>${esc(x.nom)} ${x.v[i] == null ? '—' : C.fmt(x.v[i])}</span>`).join(''); }
+function cdBulle(id, i) { const C = courbesDoigt[id]; return `<b>sem. du ${esc(C.etiquettes[i])}</b>` + C.series.map(x => `<span><i style="background:${x.c}"></i>${esc(x.nom)} ${x.v[i] == null ? '—' : C.fmt(x.v[i])}</span>`).join(''); }
 function cdBouge(e) {
   const box = e.target.closest && e.target.closest('[data-cd]'); if (!box) return; const C = courbesDoigt[box.dataset.cd]; if (!C) return;
   const r = box.querySelector('svg').getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * C.W;
@@ -8535,7 +8536,7 @@ function vueCote(s) {
   chargerCote();
   const D = cote.data;
   if (!D) return `<p class="st-note">${cote.enCours ? 'Les chiffres de la Compagnie arrivent…' : 'Côte à côte indisponible pour l\'instant (moteur trop ancien ou hors connexion).'}</p>`;
-  const H = [...D.heros].sort((a, b) => (b.moi || 0) - (a.moi || 0) || (a.reserve ? 1 : 0) - (b.reserve ? 1 : 0)), jeu = H.filter(h => !h.reserve && !h.erreur);
+  const tous = [...D.heros].sort((a, b) => (b.moi || 0) - (a.moi || 0)), H = tous.filter(h => !h.reserve), res = tous.filter(h => h.reserve), jeu = H.filter(h => !h.erreur); // réserve : une ligne sous le tableau (ergonome 13/12)
   const autres = H.filter(h => !h.moi), coul = h => h.moi ? 'var(--moi, #7da7ff)' : h.reserve || autres.indexOf(h) > 0 ? 'var(--troisieme)' : 'var(--allie)'; // couleurs fixes (DA 13/12) : toi bleu, compagnon vert, 3e mauve
   const nomC = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]);
   const fl = (a, b) => a == null || b == null || a === b ? '' : `<em class="${a > b ? 'st-up' : 'st-down'}">${a > b ? '▲' : '▼'} ${Math.abs(a - b)}</em>`;
@@ -8556,11 +8557,12 @@ function vueCote(s) {
     return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
   const mdc = jeu.length ? `<div class="cote-mdc"><b>✨ Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
   return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}${mdc}
-    <div class="cote" style="--cols:minmax(0,1.7fr) ${H.map(h => h.reserve ? 'minmax(0,.7fr)' : 'minmax(0,1fr)').join(' ')}">
+    <div class="cote" style="--cols:minmax(0,1.6fr) ${H.map(() => 'minmax(0,1fr)').join(' ')}">
       <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
-      ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.reserve ? `<span class="cote-v res">${cle === 'reussite' ? 'arrive<br>bientôt' : ''}</span>` : h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
+      ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
       ${champ && coteOuverte === cle ? `<div class="cote-courbe">${courbeDe(cle, champ)}</div>` : ''}`).join('')}
     </div>
+    ${res.map(h => `<p class="cote-res"><i style="background:var(--troisieme)"></i><b>${esc(String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0])}</b> arrive bientôt dans la Compagnie</p>`).join('')}
     ${jeu.length < 2 ? '' : `<p class="st-note">Mis à jour ${D.le === s.today ? 'aujourd\'hui' : dateCourte(D.le)}.</p>`}`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); });
@@ -12361,7 +12363,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
     g = null; if (e.touches.length !== 1) return;
     const t = e.touches[0], w = window.innerWidth;
     if (t.clientX < 30 || t.clientX > w - 30) return; // bord de l'écran : réservé au « retour » du téléphone
-    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe') || defileCote(e.target)) return;
+    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe, [data-cd]') || defileCote(e.target)) return;
     g = { x: t.clientX, y: t.clientY };
   }, { passive: true });
   document.addEventListener('touchcancel', () => { g = null; }, { passive: true });
