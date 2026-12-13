@@ -7975,7 +7975,7 @@ function vueSaga(s) {
   const ch = m.choix.map((c, i) => {
     const elu = m.decision === i, vote = m.monVote === i;
     return `<button class="saga-c ${elu ? 'elu' : ''} ${vote ? 'vote' : ''}" ${(m.decision != null && m.monVote != null) || horsCamp(s) ? 'disabled' : ''} data-vote="${i}">
-      <b>${esc(c.texte)}</b><span>${esc(c.effetTexte)}${elu ? ' · ✓ ' + (m.parMJ ? 'tranché par le Maître du Jeu' : soloConge(s) ? 'ton choix' : 'choisi par la Compagnie') : vote ? ' · ton vote' : ''}</span></button>`;
+      <b>${esc(c.texte)}</b><span>${m.decision != null && elu ? esc(c.effetTexte) : ''}${elu ? ' · ✓ ' + (m.parMJ ? 'tranché par le Maître du Jeu' : soloConge(s) ? 'ton choix' : 'choisi par la Compagnie') : vote ? ' · ton vote' : ''}</span></button>`;
   }).join('');
   const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti)), nV = autresVotants(s).length;
   const aVote = autres.length ? ' · ' + esc(prenomsEt(autres)) + (autres.length > 1 ? ' ont voté' : ' a voté') : '';
