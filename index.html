@@ -9740,22 +9740,10 @@ function render() {
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
-  const vueHeros = `${sousH}` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
+  const vueHeros = `` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? `<div class="aventure saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
     ${parcoursHTML(s)}
-    </div>`
-    : sousHeros === 'exploits' ? `
-    ${blocBilanGarde(s)}
-    ${salleTrophees(s)}
-    ${blocTitres(s)}
-    <div class="section"><h2>Séries</h2><span>validations d'affilée</span></div>
-    <div class="panel">${series}</div>
-    ${calendrierHTML(s)}
-    ${blocLegende(s)}
-    <div class="section"><h2>Caractéristiques</h2><span>score · bonus au d20</span></div>
-    <div class="panel">${etoileStats(s, couleurClasse((s.classe || {}).nom))}${statsHtml}
-      <div class="stat-note">Chaque quête donne 100 % de son XP à sa carac. principale et 50 % en plus à la secondaire. Les scores de départ viennent de ta classe et de tes caractéristiques favorites (15 · 14 · 13 · 12 · 10 · 10 · 8, comme une répartition de D&D), puis +1 tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP, jusqu'à 20.</div></div>
-    ${talentsHtml(s)}
-` : `
+    </div>${salleTrophees(s)}`
+    : `
     <div class="hero-card">
       <div class="hero-perso" data-vitrine="1" role="button" aria-label="Voir ton personnage en grand"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">⤢ Vitrine</span></div>
       <div>
@@ -9770,12 +9758,24 @@ function render() {
     <div class="section"><h2>Capacités</h2><span>${CL === CLASSES.Apprentie ? 'à venir' : 'actives dès leur niveau'}</span></div>
     <div class="panel">${CL === CLASSES.Apprentie && !(CL.capacites || []).length ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : capas}</div>
     ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
-    <button class="vac-btn" data-tab="profil" data-mode="reglages">⚙️ Réglages (vacances, voyage, rappel…)</button>`);
+
+    ${blocBilanGarde(s)}
+    ${blocTitres(s)}
+    <div class="section"><h2>Séries</h2><span>validations d'affilée</span></div>
+    <div class="panel">${series}</div>
+    ${calendrierHTML(s)}
+    ${blocLegende(s)}
+    <div class="section"><h2>Caractéristiques</h2><span>score · bonus au d20</span></div>
+    <div class="panel">${etoileStats(s, couleurClasse((s.classe || {}).nom))}${statsHtml}
+      <div class="stat-note">Chaque quête donne 100 % de son XP à sa carac. principale et 50 % en plus à la secondaire. Les scores de départ viennent de ta classe et de tes caractéristiques favorites (15 · 14 · 13 · 12 · 10 · 10 · 8, comme une répartition de D&D), puis +1 tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP, jusqu'à 20.</div></div>
+    ${talentsHtml(s)}
+    `);
 
   const coop = (s.compagnons || []).length > 0 || soloConge(s); // seul en jeu, compagnons en congé (09/12) : l'onglet Compagnie reste (pacte, bilan, fil)
-  if (!coop && onglet === 'compagnie') onglet = 'quetes';
+
   const aBoss = !!(s.boss && (s.boss.semaine || s.boss.mois));
-  if (!aBoss && onglet === 'combat') onglet = 'quetes';
+  if (onglet === 'combat') { onglet = 'compagnie'; sousComp = 'boss'; } // l'onglet Combat est devenu Compagnie › Boss (refonte 13/12)
+  if (!coop && !aBoss && onglet === 'compagnie') onglet = 'quetes';
   const bs = s.boss && s.boss.semaine;
   const bossEnCours = bs && bs.statut === 'En cours' && bs.pvMax ? Math.min(100, Math.max(1, Math.round(bs.pv / bs.pvMax * 100))) : 0;
   if (onglet === 'compagnie' && compVue) {
@@ -9786,14 +9786,14 @@ function render() {
   }
   if (onglet === 'carnet' && !(distant && s.carnet)) onglet = 'quetes';
   if (grimEdit && !(onglet === 'quetes' && sousOnglet === 'grimoire' && s.mesQuetes)) grimEdit = null;
-  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnie(s, faits, duJour.length) : onglet === 'combat' ? vueCombat(s) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
+  const vue = onglet === 'carnet' ? '' : onglet === 'heros' ? vueHeros : onglet === 'profil' ? vueProfil(s) : onglet === 'compagnie' ? vueCompagnieOnglets(s, faits, duJour.length, coop, aBoss) : grimEdit ? vueEditeurQuetes(s) : vueQuetes;
   const change = poserApp((onglet === 'carnet' ? '' : onglet === 'profil' || grimEdit ? entete.split('<header')[0] : entete) + vue + `
     <nav class="tabs">
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
-      ${aBoss ? `<button data-tab="combat" class="${onglet === 'combat' ? 'on' : ''}"><span>🐉</span>Combat${bossEnCours ? `<i class="jr ${joursRestants(bs.fin) ? '' : 'urg'}" title="${joursRestants(bs.fin) ? 'Jours restants pour abattre le boss de la semaine' : 'Dernier jour pour abattre le boss'}">${joursRestants(bs.fin) ? 'J-' + joursRestants(bs.fin) : 'Auj.'}</i>` : ''}</button>` : ''}
-      ${coop ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
-      <button data-tab="heros" class="${onglet === 'heros' ? 'on' : ''}"><span>🛡️</span>Héros${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Coffres à ouvrir">${s.armurerie.coffres.length}</i>` : nouveauxCosm(s).length ? '<i class="pastille" aria-label="Nouveaux objets"></i>' : ''}</button>
+      <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
+      ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>` : ''}
+      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
     </nav>`);
   if (onglet === 'profil' && change) dessinerGrille();
   afficherCarnet(onglet === 'carnet');
@@ -10155,7 +10155,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#sheetPal.ttr [data-ttr-eff]')) { e.stopPropagation(); if (!confirm('Effacer ta devise ?')) return; regler('reglerDevise', '').then(ok => ok && toast('Devise effacée')); document.getElementById('sheetPal').classList.remove('ttr'); fermerMenu(); return; }
   if (e.target.closest('#sheetPal.ttr [data-titre], #sheetPal.ttr [data-pr="devise"]')) setTimeout(() => { document.getElementById('sheetPal').classList.remove('ttr'); fermerMenu(); }, 0);
 }, true);
-function vueCompagnie(s, faits, total) {
+function vueCompagnie(s, faits, total, part) { // part (refonte 13/12) : 'arene' = le duel / podium seul ; 'ensemble' = bilan, pacte, vote, fil
   const moi = { nom: s.heros, classe: (s.classe || {}).nom, look: s.look, niveau: s.niveau, titre: s.titre, surnom: surnomDe(s), pv: s.pv,
     faitsAujourdhui: faits, xpSemaine: s.bilan.semaine.xp, moi: true };
   const carte = c => {
@@ -10183,8 +10183,9 @@ function vueCompagnie(s, faits, total) {
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
   const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
+  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}`;
   return `
-    ${haut}
+    ${part ? '' : haut}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
       : autres[0] ? (haut ? compagnieFusion(s, moi, autres[0], total, xpComp, mot).replace('class="duel cfu', 'class="duel sans-couronne cfu') : compagnieFusion(s, moi, autres[0], total, xpComp, mot)) : ''}
     ${!autres.length && soloConge(s) && (s.conges || []).length ? compagnieArene3(s, moi, [], [], total, xpComp, mot, true, s.conges) : ''}
@@ -10192,10 +10193,30 @@ function vueCompagnie(s, faits, total) {
     ${(s.congesPrevus || []).length ? `<div class="list" style="margin-top:10px">${s.congesPrevus.map(c => carteConge(Object.assign({ part: true }, c))).join('')}</div>` : ''}
     ${autres.length > 2 ? `<div class="list">${autres.slice(2).map(carte).join('')}</div>` : ''}
     ${(r => r.length ? `<div class="list" style="margin-top:10px">${r.map(carteReserve).join('')}</div>` : '')((s.reserveHeros || []).filter(r => !r.apercu).slice(Math.max(0, 2 - autres.length)))}
-    ${carteApprentie(s, 'camp')}
-    ${vueCamp(s)}
+    ${part ? '' : carteApprentie(s, 'camp')}
+    ${part ? '' : vueCamp(s)}
 `;
 }
+/** Onglet Compagnie (refonte 13/12, feuille de route §3.3) : Arène · Boss · Ensemble, l'Arène d'abord. */
+let sousComp = 'arene';
+function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
+  const dispo = [coop && ['arene', '⚔️', 'Arène'], aBoss && ['boss', '🐉', 'Boss'], coop && ['ensemble', '🤝', 'Ensemble']].filter(Boolean);
+  if (!dispo.some(x => x[0] === sousComp)) sousComp = dispo[0][0];
+  const attend = actionsEnsemble(s).length;
+  const barre = dispo.length > 1 ? `<div class="sous-onglets ${dispo.length === 3 ? 'trois' : ''}">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'ensemble' && attend && sousComp !== k ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
+  return barre + (sousComp === 'boss' ? vueCombat(s) : vueCompagnie(s, faits, total, sousComp));
+}
+/** Ce qui attend une action dans Ensemble : pacte à accepter, vote du chapitre ouvert (pas « vu » : FAIT). */
+function actionsEnsemble(s) {
+  const L = [], C = s.camp || {}, P = C.pacte, m = s.mj;
+  if (P && !P.accepte && P.par !== s.heros) L.push('pacte');
+  if (m && m.pret && m.monVote == null) L.push('vote');
+  return L;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sous-comp]'); if (!b) return;
+  sousComp = b.dataset.sousComp; render(); window.scrollTo(0, 0);
+});
 
 function vueProfil(s) {
   const R = s.reglages || {};
@@ -11272,7 +11293,12 @@ document.addEventListener('click', e => {
   }
   const t = e.target.closest('[data-tab]');
   if (t) {
-    const cible = t.dataset.tab;
+    let cible = t.dataset.tab;
+    // refonte (13/12) : Combat est dans Compagnie › Boss ; Trésor = l'ancienne Aventure ; Mon héros = Personnage + Exploits
+    if (cible === 'combat') { cible = 'compagnie'; sousComp = 'boss'; }
+    else if (cible === 'compagnie') sousComp = t.dataset.ancre ? 'ensemble' : t.closest('nav.tabs') ? 'arene' : sousComp;
+    if (cible === 'tresor') { cible = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
+    else if (cible === 'heros') sousHeros = 'perso';
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
     if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' ? t.dataset.mode : 'profil';
