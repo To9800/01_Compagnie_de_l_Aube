@@ -1738,16 +1738,16 @@
   .mh-tete span { color: var(--muted); font-size: 13.5px; }
   .mh-liens { display: flex; gap: 8px; margin: 0 0 12px; }
   .mh-liens button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 13.5px var(--f-texte); cursor: pointer; }
-  /* Théo (13/12, après la 18.15 : « en ligne… derrière un espace comme les événements ») : une bande dorée en fondu, comme la carte d'un événement,
-     sans cadre ; les choses à faire en une ligne (titre doré du récit), séparées par des points ; chacune disparaît une fois réglée */
-  .bd-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 16px; margin: 8px 0 2px; padding: 0 8px;
-    background: radial-gradient(60% 100% at 50% 50%, rgba(var(--or-rgb, 231,195,106), .16), rgba(var(--or-rgb, 231,195,106), .05) 65%, transparent 100%); }
-  html.th-olympe .bd-action { --or-rgb: 224,184,102; }
-  .bd-action button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--gold);
-    font: 700 13.5px var(--f-recit); cursor: pointer; white-space: nowrap; }
-  .bd-action .ic { font-size: 13px; line-height: 1; }
+  /* Théo (13/12, photo à l'appui : « un peu comme les petits événements… c'est concis ») : chaque chose à faire = une petite ligne arrondie,
+     le même style que les effets en cours (.effets) ; zone de toucher de 40 px autour ; chacune disparaît une fois réglée */
+  .bd-action { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin: 4px 0 0; }
+  .bd-action button { display: inline-flex; align-items: center; min-height: 40px; max-width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .bd-action button > span:first-child { display: none; }
+  .bd-action button > span:nth-child(2) { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(242,165,65,.35); background: rgba(242,165,65,.08);
+    color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bd-action button > span:nth-child(2) i { font-style: normal; margin-right: 6px; }
   .bd-action b { display: none; }
-  .bd-action button:active { opacity: .6; }
+  .bd-action button:active > span { opacity: .6; }
   .sous-onglets { display: flex; gap: 6px; margin: 14px 0 10px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
   .sous-onglets button { flex: 1; min-height: 40px; white-space: nowrap; padding: 9px 6px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font: 600 13.5px var(--f-texte); cursor: pointer; }
   .sous-onglets button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
@@ -3112,7 +3112,6 @@ html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-heig
 html.th-olympe .mq-crayon .pastille { top: 0; right: 0; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; background: #c9302c; box-shadow: 0 0 0 2px #0e1220; }
 html .sous-onglets i.pastille.point { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 3px; }
 /* Bandeau d'action */
-html.th-olympe .bd-action .ic { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(2deg) brightness(1.05); }
 /* Détails du boss : un simple lien replié, pas une boîte */
 details.bf-details { margin: 10px 0 0; padding: 4px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 details.bf-details > summary { justify-content: flex-start; gap: 6px; padding: 0; font: 600 13.5px var(--f-texte); letter-spacing: 0; text-transform: none; color: var(--muted); }
@@ -10463,7 +10462,7 @@ function actionsDuJour(s) {
 }
 function bandeauAction(s) {
   const L = actionsDuJour(s); if (!L.length) return '';
-  const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span>${esc(t)}</span><b>›</b></button>`;
+  const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
   return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
 }
