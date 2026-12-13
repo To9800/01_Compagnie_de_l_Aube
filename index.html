@@ -6637,7 +6637,7 @@ function envoyerAttente(silencieux) {
     const res = etat.horsLigne || [];
     const traites = new Set(res.map(r => r.id));
     ecrireAttente(lireAttente().filter(x => !traites.has(x.id)));
-    const refus = res.filter(r => !r.ok);
+    const refus = res.filter(r => !r.ok && !/^Déjà (faite|notée)/.test(r.message || '')); // déjà enregistrée : rien de perdu, pas d'alerte (13/12)
     const ok = res.filter(r => r.ok && !r.deja).length;
     if (refus.length) toast(`${refus.length} saisie(s) hors connexion refusée(s) : ${refus[0].message}`);
     else if (ok && !silencieux) toast(`📶 De retour en ligne : ${ok} saisie${ok > 1 ? 's' : ''} envoyée${ok > 1 ? 's' : ''} au registre de la Compagnie`);
@@ -10572,7 +10572,7 @@ function vueProfil(s) {
         ${SV.roulementFin && SV.roulementFin.fin ? `<p class="mt-aide mt-suite">Puis une nouvelle saison tous les 6 mois, <b>déjà écrite jusqu'à la ${esc(SV.roulementFin.nom || '')}</b> (${esc(versDate(SV.roulementFin.fin).getFullYear())}), et même au-delà : ensuite, le moteur continue seul.</p>` : ''}
       </div>
       <div class="mt-tuiles">
-        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', (SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours') + (SV.erreurs.lentes ? ` · ${SV.erreurs.lentes} lenteur${SV.erreurs.lentes > 1 ? 's' : ''} ou coupure${SV.erreurs.lentes > 1 ? 's' : ''} réseau, sans gravité` : ''), SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button><button class="mt-copier" data-traiter-bugs>✓ Tout marquer traité</button>' : '', true)}
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', (SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours') + (SV.erreurs.lentes ? ` · ${SV.erreurs.lentes} lenteur${SV.erreurs.lentes > 1 ? 's' : ''} ou coupure${SV.erreurs.lentes > 1 ? 's' : ''} réseau, sans gravité` : ''), (SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '') + (SV.erreurs.n || SV.erreurs.lentesRepetees ? '<button class="mt-copier" data-traiter-bugs>✓ Tout marquer traité</button>' : ''), true)}
         ${(() => { const off = navigator.onLine === false, min = derniereReponse ? Math.round((Date.now() - derniereReponse) / 60000) : null;
           return tuile(registrePanne ? 'rouge' : off || !distant ? 'gris' : 'vert', 'Registre (moteur)', registrePanne ? 'En panne' : off ? 'Hors ligne' : !distant ? 'Aperçu' : 'En ligne', '',
             registrePanne ? 'Google renvoie une erreur : préviens Claude' : off ? 'ton téléphone n\'a pas de réseau' : min === null ? (distant ? 'pas encore de réponse' : 'aperçu : pas de moteur') : min < 1 ? 'a répondu à l\'instant' : (min < 60 ? `a répondu il y a ${min} min` : `a répondu il y a ${Math.round(min / 60)} h`)); })()}
@@ -11257,7 +11257,7 @@ function agir(nom, statut) {
       return;
     }
     retirerEnVol(item.id);
-    { const m = e && e.message ? e.message : String(e); if (/^Déjà faite/.test(m)) toast('Déjà validée ce jour-là ✔ : une quête compte une seule fois par jour', 'info'); else if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
+    { const m = e && e.message ? e.message : String(e); if (/^Déjà faite/.test(m)) toast('Déjà validée ce jour-là ✔ : une quête compte une seule fois par jour', 'info'); else if (/^Déjà notée/.test(m)) toast('Déjà notée ce jour-là ✔', 'info'); else if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
     // On revient à la vérité du Sheet
     return api('getState').then(s => { if (envoisEnCours === 0) { state = avecAttente(s); confirme = null; } else confirme = s; render(); })
       .catch(() => { if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; render(); } });
