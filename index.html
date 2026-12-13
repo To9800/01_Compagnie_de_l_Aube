@@ -1722,6 +1722,10 @@
   .mq-retour, .mq-crayon { min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--f-texte); cursor: pointer; }
   .mq-ligne { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
   .mq-crayon { position: relative; color: var(--muted); }
+  .bf-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .bf-details > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font: 600 13.5px var(--f-texte); list-style: none; }
+  .bf-details > summary::after { content: '▾'; margin-left: 6px; }
+  .bf-details[open] > summary::after { content: '▴'; }
   .bd-action { margin: 10px 0 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 9%, var(--panel)); overflow: hidden; }
   .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
   .bd-action button + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
@@ -7238,8 +7242,8 @@ window.carteBoss = function (b, s) {
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}
-      ${coups}${coupLigneB(b)}`;
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
+      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
@@ -9707,7 +9711,6 @@ function render() {
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
-    ${quetesRateesJets(s)}
     ${carteExpress(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
