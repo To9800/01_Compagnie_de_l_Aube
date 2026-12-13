@@ -564,8 +564,10 @@ window.demo = (() => {
   const jIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const n0 = new Date(), plus = k => jIso(new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() + k)), lun = -((n0.getDay() + 6) % 7);
   let g = 7; const h = () => { g = (g * 16807) % 2147483647; return (g % 1000) / 1000; };
-  demo.statsCote = () => { const st = (typeof state !== 'undefined' && state) || {}, moi = st.heros || 'Ton nom de héros', L = [{ nom: moi, moi: 1, semaine: { taux: 83, xp: 1180, faites: 10, annexes: 3 }, reussite4: 78, reussite4Avant: 71, solides: 1, solidesRecord: 3, meilleureXp: { lundi: plus(lun - 35), xp: 2133 }, pvSauves: 6, des: 13 }];
-    (st.compagnons || []).forEach((c, i) => L.push({ nom: c.nom, semaine: { taux: 90 - 6 * i, xp: 1460 - 200 * i, faites: 12, annexes: 2 }, reussite4: 84 - 5 * i, reussite4Avant: 86 - 5 * i, solides: 2, solidesRecord: 4, meilleureXp: { lundi: plus(lun - 21), xp: 2410 }, pvSauves: 4, des: 9 }));
+  demo.statsCote = () => { const st = (typeof state !== 'undefined' && state) || {}, moi = st.heros || 'Ton nom de héros';
+    const courbe = (b, d) => Array.from({ length: 8 }, (_, k) => ({ lundi: plus(lun - 7 * k), taux: Math.max(40, Math.min(100, b - k * d + (k % 3) * 4)), xp: 900 + Math.round((b - k * d) * 12) + (k % 2) * 180, annexes: 1 + ((k + b) % 4) }));
+    const L = [{ nom: moi, moi: 1, semaine: { taux: 83, xp: 1180, faites: 10, annexes: 3 }, reussite4: 78, reussite4Avant: 71, solides: 1, solidesRecord: 3, meilleureXp: { lundi: plus(lun - 35), xp: 2133 }, pvSauves: 6, des: 13, courbe: courbe(83, 2), annexes4: 9, epiques: [{ nom: 'Semi-marathon', faites: 14, visees: 30 }] }];
+    (st.compagnons || []).forEach((c, i) => L.push({ nom: c.nom, semaine: { taux: 90 - 6 * i, xp: 1460 - 200 * i, faites: 12, annexes: 2 }, reussite4: 84 - 5 * i, reussite4Avant: 86 - 5 * i, solides: 2, solidesRecord: 4, meilleureXp: { lundi: plus(lun - 21), xp: 2410 }, pvSauves: 4, des: 9, courbe: courbe(88 - 4 * i, -1), annexes4: 7, epiques: [{ nom: 'Lire 12 livres', faites: 5, visees: 12 }] }));
     (st.reserveHeros || []).forEach(r => L.push({ nom: r.nom, reserve: 1 })); if (!(st.reserveHeros || []).length) L.push({ nom: 'Lyra', reserve: 1 });
     return { le: jIso(n0), heros: L }; };
   demo.statsHeros = () => {

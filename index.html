@@ -1755,6 +1755,16 @@
   .cote-lab { font-size: 13px; display: flex; flex-direction: column; } .cote-lab i { font-style: normal; margin-right: 4px; } .cote-lab small { color: var(--muted); font-size: 10.5px; line-height: 1.3; }
   .cote-v { text-align: center; font: 700 15px var(--f-titre, inherit); display: flex; flex-direction: column; align-items: center; gap: 1px; }
   .cote-v small { font: 500 11px var(--f-texte, inherit); color: var(--muted); display: inline; } .cote-v em { font: 600 10.5px var(--f-texte, inherit); font-style: normal; }
+  .cote-tap { cursor: pointer; } .cote-tap:active { background: rgba(255,255,255,.04); } .cote-l.ouv { background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  .cote-ch { font-style: normal; font-size: 11px; opacity: .8; }
+  .cote-courbe { padding: 8px 12px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--gold) 5%, transparent); }
+  .cd { position: relative; touch-action: pan-y; user-select: none; } .cd svg { width: 100%; height: 120px; display: block; overflow: visible; }
+  .cd-v { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+  .cd-bulle { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 6px; } .cd-bulle b { width: 100%; font-size: 11.5px; color: var(--muted); }
+  .cd-bulle i, .cote-mdc i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  .cd-axe { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .cote-mdc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--card)); font-size: 13px; }
+  .cote-mdc > b { color: var(--gold); font-size: 13.5px; } .cote-mdc span b { margin-right: 4px; }
   .cote-v.res { color: var(--troisieme); font: 600 11px var(--f-texte, inherit); opacity: .85; }
   /* Mon héros compact (13/12) */
   .mh-xp { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
@@ -8489,6 +8499,43 @@ function chargerCote() {
   cote.enCours = true; cote.le = Date.now();
   api('statsCote').then(d => { if (d && d.heros) cote.data = d; }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'cote') render(); });
 }
+/** Courbe au doigt (Côte à côte v2, puis toutes les Stats) : une ligne par série, le doigt (ou la souris) montre les valeurs de la semaine touchée. */
+function courbeDoigt(id, etiquettes, series, fmt) {
+  const W = 320, Hh = 120, P = 14, n = etiquettes.length, vals = series.flatMap(x => x.v).filter(v => v != null);
+  if (n < 2 || !vals.length) return '<p class="st-note">Pas encore assez de semaines.</p>';
+  const hi = Math.max(...vals), lo = Math.min(...vals), pad = Math.max(1, (hi - lo) * 0.15), max = hi + pad, min = Math.max(0, lo - pad), X = i => P + i * (W - 2 * P) / (n - 1), Y = v => Hh - P - (v - min) / ((max - min) || 1) * (Hh - 2 * P);
+  const lignes = series.map(x => { const pts = x.v.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean);
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${x.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` + x.v.map((v, i) => v == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i === n - 1 ? 4 : 2.4}" fill="${x.c}"/>`).join(''); }).join('');
+  courbesDoigt[id] = { etiquettes, series, fmt, n, W, P };
+  return `<div class="cd" data-cd="${id}"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><line class="cd-v" x1="${X(n - 1)}" x2="${X(n - 1)}" y1="4" y2="${Hh - 4}"/>${lignes}</svg>
+    <div class="cd-bulle">${cdBulle(id, n - 1)}</div><div class="cd-axe"><span>${esc(etiquettes[0])}</span><span>${esc(etiquettes[n - 1])}</span></div></div>`;
+}
+const courbesDoigt = {};
+function cdBulle(id, i) { const C = courbesDoigt[id]; return `<b>${esc(C.etiquettes[i])}</b>` + C.series.map(x => `<span><i style="background:${x.c}"></i>${esc(x.nom)} ${x.v[i] == null ? '—' : C.fmt(x.v[i])}</span>`).join(''); }
+function cdBouge(e) {
+  const box = e.target.closest && e.target.closest('[data-cd]'); if (!box) return; const C = courbesDoigt[box.dataset.cd]; if (!C) return;
+  const r = box.querySelector('svg').getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * C.W;
+  const i = Math.max(0, Math.min(C.n - 1, Math.round((x - C.P) / ((C.W - 2 * C.P) / (C.n - 1)))));
+  const l = box.querySelector('.cd-v'), xx = C.P + i * (C.W - 2 * C.P) / (C.n - 1); l.setAttribute('x1', xx); l.setAttribute('x2', xx);
+  box.querySelector('.cd-bulle').innerHTML = cdBulle(box.dataset.cd, i);
+}
+document.addEventListener('pointermove', cdBouge); document.addEventListener('pointerdown', cdBouge); document.addEventListener('touchmove', cdBouge, { passive: true });
+let coteOuverte = '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-cote-l]'); if (!b) return; coteOuverte = coteOuverte === b.dataset.coteL ? '' : b.dataset.coteL; render(); });
+/** « Le meilleur de chacun » (Théo, 13/12) : le point fort de chaque héros cette semaine, comparé à lui-même (jamais aux autres). */
+function meilleurDe(h) {
+  const C = h.courbe || [], w = C[0], av = C.slice(1);
+  if (!w) return 'en route pour sa première semaine';
+  const depuis = (k, f) => { let n = 0; for (const x of av) { if (f(x) >= f(w)) break; n++; } return n; };
+  const kx = depuis(0, x => x.xp || 0), ka = depuis(0, x => x.annexes || 0), kt = w.taux == null ? 0 : depuis(0, x => x.taux == null ? -1 : x.taux);
+  if (kx >= 3 && w.xp) return `meilleure semaine d'XP depuis ${kx === av.length ? 'le début' : kx + ' semaines'}`;
+  if (ka >= 3 && w.annexes) return `plus d'annexes que les ${ka} semaines d'avant`;
+  if (kt >= 3) return `meilleure réussite depuis ${kt} semaines (${w.taux}&nbsp;%)`;
+  if (h.solides >= 2) return `${h.solides} semaines solides d'affilée`;
+  if (h.reussite4 != null && h.reussite4Avant != null && h.reussite4 > h.reussite4Avant) return `réussite en hausse : +${h.reussite4 - h.reussite4Avant} points sur 4 semaines`;
+  if ((h.epiques || []).some(e => e.faites > 0)) { const e = h.epiques.find(e => e.faites > 0); return `${e.faites}/${e.visees} sur « ${esc(e.nom)} »`; }
+  return w.faites ? `${w.faites} quête${w.faites > 1 ? 's' : ''} du jour cette semaine` : 'la semaine ne fait que commencer';
+}
 function vueCote(s) {
   chargerCote();
   const D = cote.data;
@@ -8497,17 +8544,27 @@ function vueCote(s) {
   const coul = h => h.reserve ? 'var(--troisieme)' : h.moi ? 'var(--moi, #6fb3ff)' : couleurHeros(h.nom, s);
   const nomC = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]);
   const fl = (a, b) => a == null || b == null || a === b ? '' : `<em class="${a > b ? 'st-up' : 'st-down'}">${a > b ? '▲' : '▼'} ${Math.abs(a - b)}</em>`;
+  const B = s.boss && s.boss.semaine, deg = h => B && B.degats ? Math.round(Number(B.degats[h.nom]) || 0) : null;
+  const ep = h => { const L = h.epiques || []; if (!L.length) return '—'; const e = L[0]; return `${Math.min(100, Math.round(100 * e.faites / Math.max(1, e.visees)))}&nbsp;%<small>${esc(String(e.nom).slice(0, 14))}</small>`; };
+  // [clé, icône, titre, sous-titre, valeur, courbe (champ de la semaine) ou rien]
   const lignes = [
-    ['🎯', 'Réussite', 'quêtes du jour, 4 semaines', h => h.reussite4 == null ? '—' : h.reussite4 + '&nbsp;%' + fl(h.reussite4, h.reussite4Avant)],
-    ['⚡', 'XP cette semaine', 'depuis lundi', h => h.semaine ? xpFr(h.semaine.xp) : '—'],
-    ['🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`],
-    ['🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—'],
-    ['🎲', 'PV sauvés', 'par les dés de sauvegarde', h => h.pvSauves ? '+' + h.pvSauves : '0']];
-  const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble : pas de classement. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
-  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
+    ['reussite', '🎯', 'Réussite', 'quêtes du jour, 4 semaines', h => h.reussite4 == null ? '—' : h.reussite4 + '&nbsp;%' + fl(h.reussite4, h.reussite4Avant), 'taux'],
+    ['xp', '⚡', 'XP cette semaine', 'toucher : 8 semaines', h => h.semaine ? xpFr(h.semaine.xp) : '—', 'xp'],
+    ['annexes', '🗡️', 'Annexes', 'cette semaine · 4 semaines', h => h.semaine ? `${h.semaine.annexes}<small>${h.annexes4 || 0} en 4 sem.</small>` : '—', 'annexes'],
+    B && B.degats ? ['boss', '🐉', 'Dégâts au boss', esc(B.nom || 'cette semaine'), h => { const d = deg(h); return d == null ? '—' : xpFr(d); }, ''] : null,
+    ['epiques', '🗺️', 'Quête épique', 'avancement', ep, ''],
+    ['solides', '🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`, ''],
+    ['meilleure', '🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—', ''],
+    ['des', '🎲', 'PV sauvés', 'par les dés de sauvegarde', h => h.pvSauves ? '+' + h.pvSauves : '0', '']].filter(Boolean);
+  const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble : pas de classement. Touche une ligne marquée 📈 pour voir ses 8 dernières semaines, puis glisse le doigt sur la courbe. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
+  const courbeDe = (cle, champ) => { const ref = (jeu.find(h => (h.courbe || []).length) || {}).courbe || []; const et = ref.map(w => jmCourt(w.lundi)).reverse();
+    return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
+  const mdc = jeu.length ? `<div class="cote-mdc"><b>✨ Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
+  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}${mdc}
     <div class="cote" style="--n:${H.length}">
       <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
-      ${lignes.map(([ic, t, sous, f]) => `<div class="cote-l"><span class="cote-lab"><span><i>${ic}</i>${t}</span><small>${sous}</small></span>${H.map(h => h.reserve ? `<span class="cote-v res">${ic === '🎯' ? 'arrive<br>bientôt' : ''}</span>` : h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>`).join('')}
+      ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.reserve ? `<span class="cote-v res">${cle === 'reussite' ? 'arrive<br>bientôt' : ''}</span>` : h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
+      ${champ && coteOuverte === cle ? `<div class="cote-courbe">${courbeDe(cle, champ)}</div>` : ''}`).join('')}
     </div>
     ${jeu.length < 2 ? '' : `<p class="st-note">Mis à jour ${D.le === s.today ? 'aujourd\'hui' : dateCourte(D.le)}.</p>`}`;
 }
