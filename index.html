@@ -5638,7 +5638,7 @@ function ramasseHTML(s, E) {
     ${L.map(o => { if (o.complet) return '<div class="ram-l"><span class="ram-n"><b>Collection complète ✓</b><small>tu as tous les objets de la saison</small></span></div>'; const it = cosmItem(o.item); return `<div class="ram-l r-${esc(o.rarete || '')}"><span class="ram-v">${it ? apercuCosm(it) : ''}</span><span class="ram-n"><b>${esc(o.nom)}</b><small>${RARETE_NOM[o.rarete] || ''}</small></span><button class="btn mini ram-porter" data-vitrine="1" data-armurerie="1">Le porter</button></div>`; }).join('')}</div>`;
 }
 let ramasseVuApercu = false;
-document.addEventListener('click', e => { if (!e.target.closest('[data-ramasse-ok]')) return; ramasseVuApercu = true; if (distant) api('marquerVu', 'ramasse').catch(() => {}); if (state.armurerie) state.armurerie.ramasse = []; render(); });
+document.addEventListener('click', e => { if (!e.target.closest('[data-ramasse-ok]')) return; ramasseVuApercu = true; if (distant) api('marquerVu', 'ramasse|' + ((state.armurerie || {}).ramasse || []).length).catch(() => {}); if (state.armurerie) state.armurerie.ramasse = []; render(); });
 function parcoursHTML(s) {
   const A = s.armurerie; if (!A || !A.saison) return '';
   const S = A.saison, N = S.paliers, E = etapesParcours(s), P = E[S.palier] || null, fini = S.palier >= N, coffres = (A.coffres || []).length;
