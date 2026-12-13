@@ -3255,6 +3255,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
 .gains .g.xpq small.bn { color: var(--gold); font-weight: 600; }
 .mh-verrou > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--muted); } .mh-verrou > summary::-webkit-details-marker { display: none; } .mh-verrou > summary b { font-weight: 600; } .mh-verrou > summary b { white-space: nowrap; } .mh-verrou > summary em { margin-left: auto; font-style: normal; font-size: 12px; white-space: nowrap; } .mh-verrou > summary::after { content: '▾'; color: var(--gold); } .mh-verrou[open] > summary::after { content: '▴'; }
+.bilan-1 { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 13.5px; line-height: 1.35; } .bilan-1 > span { flex: 1; min-width: 0; } .bilan-1 .btn { flex: none; }
 .card .name .q-cons { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font: 700 10.5px var(--f-texte); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); vertical-align: 2px; white-space: nowrap; }
 .gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
 .sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
@@ -8441,7 +8442,7 @@ function nouvellesDe(s, dimanche) {
   const X = expressQ(s); // express du jour accomplie (moteur 6.42) : « le boss l'a sentie passer » seulement s'il y a un boss à frapper
   if (X && X.jour.fait) L.push({ id: 'express|' + s.today, g: 'info', ic: '⏱️', t: ['semaine', 'mois'].some(k => s.boss && s.boss[k] && s.boss[k].statut === 'En cours') ? 'L\'express du jour est accomplie : le boss l\'a sentie passer.' : 'L\'express du jour est accomplie.',
     d: '« ' + esc(X.sous) + ' » · ' + (ICONES[X.carac] || '') + ' ' + esc(X.carac) });
-  if (dimanche && s.bilan) L.push({ id: 'bilan|' + s.bilan.semaine.lundi, g: 'bilan', html: carteBilan(s, true) });
+  if (dimanche && s.bilan) L.push({ id: 'bilan|' + s.bilan.semaine.lundi, g: 'bilan', html: ligneBilan(s) }); // une ligne (Théo, 15/12 §3.7), plus le bloc de 6 chiffres
   return L;
 }
 /** Ordre d'importance : agir > lire du neuf > bonus nouveau > annonce nouvelle > le reste */
@@ -10490,6 +10491,16 @@ function carteEpique(o) {
   </div>`;
 }
 
+/** Bilan d'une ligne le dimanche (Théo, validé, feuille de route 15/12 §3.7) : « 5 jours sur 7 · ta meilleure série : Lecture (12 d'affilée) » + le récap animé.
+ *  Jours = jours de la semaine (jusqu'à aujourd'hui) avec au moins une quête faite, lus dans le calendrier du moteur ; série = validations d'affilée (comme la flamme). */
+function ligneBilan(s) {
+  if (!s.bilan || !s.bilan.semaine) return '';
+  const lun = s.bilan.semaine.lundi, J = ((s.calendrier && s.calendrier.jours) || []).filter(j => j.d >= lun && j.d <= s.today && !j.futur);
+  const faits = J.filter(j => j.f > 0).length, vac = J.filter(j => j.v).length;
+  const m = s.habitudes.reduce((a, h) => (h.serieNb > 0 && h.serie > a.serie ? h : a), { serie: 0 });
+  const jours = J.length ? `<b>${faits} jour${faits > 1 ? 's' : ''} sur ${7 - vac}</b>` : `<b>${s.bilan.semaine.faits || 0} quête${(s.bilan.semaine.faits || 0) > 1 ? 's' : ''}</b> cette semaine`;
+  return `<div class="bilan-1"><span>📅 ${jours}${m.serie ? ` · ta meilleure série : <b>${esc(nomVu(m))}</b> (${m.serie} d'affilée)` : ''}</span><button class="btn mini or" data-recap="sem" aria-label="Revoir le récap animé de la semaine">▶ Récap</button></div>`;
+}
 function carteBilan(s, dimanche) {
   if (!s.bilan || !s.bilan.semaine || !s.bilan.precedente) return '';
   const b = s.bilan.semaine, pr = s.bilan.precedente;
