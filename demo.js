@@ -14,6 +14,7 @@ window.demo = (() => {
     { nom: 'La Course des Éclaireurs', sous: 'Course à pied', categorie: 'Perso', carac: 'Endurance', carac2: 'Agilité', type: 'Routine', jours: 'Lun, Mer, Sam', tousLes: 0, xp: 113, objectif: 3, semaine: 1, derniere: ilYa(2), serie: 5, serieNb: 5, record: 9 },
     { nom: 'Forger l\'armure', sous: 'Renforcement musculaire', categorie: 'Perso', carac: 'Force', carac2: 'Endurance', type: 'Routine', jours: 'Jeu', tousLes: 0, xp: 90, objectif: 1, semaine: 0, derniere: 'Jamais', serie: 0, serieNb: 0, record: 0 },
     { nom: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', categorie: 'Perso', carac: 'Intelligence', carac2: 'Sagesse', type: 'Rythme', jours: '', tousLes: 2, xp: 100, objectif: 4, semaine: 1, derniere: ilYa(2), serie: 3, serieNb: 3, record: 6 },
+    { nom: 'La Ronde des Remparts', sous: 'Vélo', categorie: 'Perso', carac: 'Agilité', carac2: 'Endurance', type: 'Semaine', jours: '', tousLes: 3, xp: 95, objectif: 3, semaine: 1, derniere: ilYa(2), serie: 2, serieNb: 2, record: 4, hebdo: { n: 3, faits: 1, reste: 2, jours: 3 }, marge: 1 },
     { nom: 'Le Couvre-feu du Mage', sous: 'Coucher avant 22 h 30', categorie: 'Perso', carac: 'Endurance', carac2: 'Volonté', type: 'Routine', jours: 'Dim, Lun, Mar, Mer, Jeu', tousLes: 0, xp: 60, objectif: 5, semaine: 3, derniere: ilYa(1), serie: 3, serieNb: 3, record: 4 }
   ].map(h => Object.assign(h, { jour: vide() }));
   // Pour que l'aperçu montre une routine du jour, la course tombe aujourd'hui
@@ -120,7 +121,7 @@ window.demo = (() => {
     habs.forEach(h => {
       h.decalages = regDemo.decalages.filter(x => x.nom === h.nom);
       h.enPause = regDemo.pauses.some(x => x.nom === h.nom);
-      h.aFaire = !h.enPause && (h.type === 'Routine' ? prevu(Object.assign({}, h), today)
+      h.aFaire = !h.enPause && (h.type === 'Semaine' ? !!(h.hebdo && h.hebdo.reste > 0) : h.type === 'Routine' ? prevu(Object.assign({}, h), today)
         : h.derniere === 'Jamais' || ecartJours(h.derniere, today) >= h.tousLes);
     });
     regDemo.vacances.forEach(v => { v.enCours = v.debut <= today && (!v.fin || today <= v.fin); });
@@ -336,7 +337,7 @@ window.demo = (() => {
   const galon = nom => { const g = GAL[nom]; if (!g) return null; const N = ['Novice', 'Aguerri', 'Chevronné', 'Émérite'];
     return { niveau: g[0], nom: N[g[0]], record: g[1], unite: g[2], depuis: g[0] ? plus(-21) : '', max: g[0] >= 3, constance: g[3], prevu: null,
       prog: g[0] >= 3 ? null : { reussites: g[0] === 1 ? 4 : 7, sur: 9, semaines: 3, surSem: 6 } }; };
-  const fois = q => q.type === 'Routine' ? String(q.jours || '').split(',').filter(x => x.trim()).length : Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
+  const fois = q => q.type === 'Routine' ? String(q.jours || '').split(',').filter(x => x.trim()).length : q.type === 'Semaine' ? Math.min(7, Number(q.tousLes) || 0) : Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
   const ddDe = nom => MQ.dd[nom] || 10;
   const mesQuetes = r => {
     const fav = c => c === r.classe.fav1 || c === r.classe.fav2;

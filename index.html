@@ -6412,6 +6412,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée d'au moins 2 quêtes (l'express ne compte pas), sans raté ni joker : <b>+10</b> le lendemain.`,
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
+        '🗓 <b>Quand tu veux, N fois par semaine</b> (✎ Mes quêtes) : chaque fois compte, une par jour, et la dernière de ton objectif rapporte la moitié en plus ; au-delà, 25 %. Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours : un oubli ce jour-là est un raté (jamais plusieurs d\'un coup).',
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
@@ -7174,6 +7175,7 @@ function prochaine(h) {
     }
     return '';
   }
+  if (h.type === 'Semaine') return h.hebdo && h.hebdo.reste > 0 ? 'cette semaine' : 'lundi';
   if (!h.derniere || h.derniere === 'Jamais') return 'dès que possible';
   const reste = h.tousLes - ecartJours(h.derniere, state.today);
   return reste <= 1 ? 'demain' : `dans ${reste} j`;
@@ -8972,13 +8974,15 @@ const lundiTxt = iso => 'lundi ' + jourMois(iso);
 const UNITES_Q = ['min', 'pages', 'km', 'fois', 'pas'];
 const CARACS_Q = Object.keys(ICONES);
 /** Réussites prévues par semaine (Routine : jours ; Rythme : 7 / tous les N jours), comme foisSemaine_ du moteur */
-const foisQ = q => q.type === 'Routine' ? String(q.jours || '').split(',').map(x => x.trim()).filter(Boolean).length : q.type === 'Rythme' && Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
+const foisQ = q => q.type === 'Routine' ? String(q.jours || '').split(',').map(x => x.trim()).filter(Boolean).length : q.type === 'Semaine' ? Math.min(7, Number(q.tousLes) || 0) : q.type === 'Rythme' && Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
 const joursOrdre = j => { const L = String(j || '').split(',').map(x => x.trim()); return JOURS.filter(x => L.includes(x)).join(', '); };
 /** « environ 3 ou 4 fois par semaine » (tous les N jours) ; « 3 fois par semaine » (nombre entier) */
 const foisTxt = f => { if (!(f > 0)) return ''; const a = Math.floor(f + 1e-9), b = Math.ceil(f - 1e-9); return a === b ? a + ' fois par semaine' : 'environ ' + (a || 1) + ' ou ' + b + ' fois par semaine'; };
-const cleRythme = x => x.type === 'Rythme' ? 'R' + (Number(x.tousLes) || 0) : 'J' + joursOrdre(x.jours);
+/** Poids d'une quête dans l'enveloppe (comme calculerEnveloppe_) : « N fois par semaine » pèse N + 0,5 (bonus de l'objectif tenu pris dans les 1 500, MJ 14/12) */
+const poidsFoisQ = q => foisQ(q) + (q.type === 'Semaine' && foisQ(q) >= 2 ? 0.5 : 0);
+const cleRythme = x => x.type === 'Rythme' ? 'R' + (Number(x.tousLes) || 0) : x.type === 'Semaine' ? 'S' + (Number(x.tousLes) || 0) : 'J' + joursOrdre(x.jours);
 const nbReussites = n => { const a = Math.floor(n + 1e-9), b = Math.ceil(n - 1e-9); return a === b ? String(a) : a + ' ou ' + b; };
-const rythmeQ = q => q.type === 'Routine' ? joursOrdre(q.jours).toLowerCase() || '—' : Number(q.tousLes) === 1 ? 'tous les jours' : 'tous les ' + q.tousLes + ' jours';
+const rythmeQ = q => q.type === 'Routine' ? joursOrdre(q.jours).toLowerCase() || '—' : q.type === 'Semaine' ? (Number(q.tousLes) || 0) + ' fois par semaine, quand tu veux' : Number(q.tousLes) === 1 ? 'tous les jours' : 'tous les ' + q.tousLes + ' jours';
 const objectifQ = q => Number(q.cible) > 0 ? decFr(q.cible) + ' ' + (q.unite || '') : '';
 const favQ = (s, c) => { const cl = s.classe || {}; return !!c && (c === cl.fav1 || c === cl.fav2); };
 const mqDe = (s, nom) => ((s.mesQuetes || {}).quetes || []).find(q => q.nom === nom);
@@ -9063,8 +9067,8 @@ function texteGalon(q) {
 function texteChangement(p, q) {
   const v = p.apres;
   if (p.champ === 'jours') return joursOrdre(v).toLowerCase() || '—';
-  if (p.champ === 'tousLes') return Number(v) === 1 ? 'tous les jours' : 'tous les ' + v + ' jours';
-  if (p.champ === 'type') return v === 'Rythme' ? 'au rythme « tous les N jours »' : 'à jours fixes';
+  if (p.champ === 'tousLes') return q && futurQ(q).type === 'Semaine' ? v + ' fois par semaine' : Number(v) === 1 ? 'tous les jours' : 'tous les ' + v + ' jours';
+  if (p.champ === 'type') return v === 'Rythme' ? 'au rythme « tous les N jours »' : v === 'Semaine' ? '« N fois par semaine, quand tu veux »' : 'à jours fixes';
   if (p.champ === 'cible') return 'objectif ' + (Number(v) > 0 ? decFr(v) + ' ' + ((q && q.unite) || '') : 'sans chiffre');
   if (p.champ === 'unite') return 'unité : ' + (v || '—');
   if (p.champ === 'carac') return (ICONES[v] || '') + ' ' + v;
@@ -9408,10 +9412,12 @@ function ouvrirFormQuete(nom, vue) {
       <div class="mq-l">Objectif<div class="mq-obj"><input type="number" id="mqCible" min="0" step="any" inputmode="decimal" value="${Number(x.cible) > 0 ? x.cible : ''}" placeholder="30">
         <select id="mqUnite">${opt('', x.unite || '', '—')}${UNITES_Q.map(u => opt(u, x.unite || '', u)).join('')}</select></div></div>
       <div class="mq-l">Quand ?
-        <label class="mq-r"><input type="radio" name="mqType" value="Routine" ${x.type !== 'Rythme' ? 'checked' : ''}> Des jours précis</label>
+        <label class="mq-r"><input type="radio" name="mqType" value="Routine" ${x.type !== 'Rythme' && x.type !== 'Semaine' ? 'checked' : ''}> Des jours précis</label>
         <div class="mq-jours">${JOURS.map((j, k) => `<button type="button" class="mq-j ${jours.includes(j) ? 'on' : ''}" data-mq-jour="${j}" aria-pressed="${jours.includes(j)}" aria-label="${JOURS_LONGS[k]}">${'LMMJVSD'[k]}</button>`).join('')}</div>
-        <label class="mq-r"><input type="radio" name="mqType" value="Rythme" ${x.type === 'Rythme' ? 'checked' : ''}> Tous les <input type="number" id="mqTous" min="1" max="14" value="${Number(x.tousLes) || 2}"> jours</label>
-        <small class="mq-sous" id="mqTousTxt"></small></div>
+        <label class="mq-r"><input type="radio" name="mqType" value="Rythme" ${x.type === 'Rythme' ? 'checked' : ''}> Tous les <input type="number" id="mqTous" min="1" max="14" value="${x.type === 'Rythme' ? Number(x.tousLes) || 2 : 2}"> jours</label>
+        <small class="mq-sous" id="mqTousTxt"></small>
+        <label class="mq-r"><input type="radio" name="mqType" value="Semaine" ${x.type === 'Semaine' ? 'checked' : ''}> <input type="number" id="mqFois" min="1" max="7" value="${x.type === 'Semaine' ? Number(x.tousLes) || 3 : 3}"> fois par semaine, quand tu veux</label>
+        <small class="mq-sous" id="mqFoisTxt"></small></div>
       <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="mqCarac">${q ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
         <label class="mq-l">2ᵉ caractéristique (facultatif, moitié des points)<select id="mqCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
       <div class="mq-l mq-niv">Niveau
@@ -9434,7 +9440,7 @@ function ouvrirFormQuete(nom, vue) {
 function lireFormQuete() {
   const v = id => (document.getElementById(id) || {}).value, r = nm => (document.querySelector('#sheetPal input[name="' + nm + '"]:checked') || {}).value;
   return { sous: String(v('mqNom') || '').replace(/\s+/g, ' ').trim(), cible: String(v('mqCible') || '').replace(',', '.').trim(), unite: v('mqUnite') || '',
-    type: r('mqType') || 'Routine', jours: [...document.querySelectorAll('#sheetPal .mq-j.on')].map(b => b.dataset.mqJour).join(', '), tousLes: Number(v('mqTous')) || 0,
+    type: r('mqType') || 'Routine', jours: [...document.querySelectorAll('#sheetPal .mq-j.on')].map(b => b.dataset.mqJour).join(', '), tousLes: r('mqType') === 'Semaine' ? Math.min(7, Math.max(1, Math.round(Number(v('mqFois')) || 0))) : Number(v('mqTous')) || 0,
     carac: v('mqCarac') || '', carac2: v('mqCarac2') || '', effet: r('mqEffet'), dd: Math.round(Number(v('mqDd'))) || 10 };
 }
 /** Lignes calculées du formulaire (même calcul que l'enveloppe du moteur : 1 500 × niveau / max(poids, 70), poids = Σ niveau × fois prévues des quêtes
@@ -9443,7 +9449,7 @@ function majCalcQuete() {
   const c = document.getElementById('mqCalc'), cn2 = document.getElementById('mqCalcNiv'), s = state, M = s && s.mesQuetes; if (!c || !M || !grimForm) return;
   const f = lireFormQuete(), L = M.prochainsLundis || [], lundi = L[Number(f.effet) || 0] || s.today, dep = M.uniqueDepuis || '2026-12-14';
   const quand = document.getElementById('mqQuand'); if (quand) quand.textContent = lundiTxt(lundi);
-  const rythme = f.type === 'Rythme', fq = foisQ(rythme ? { type: 'Rythme', tousLes: f.tousLes } : { type: 'Routine', jours: f.jours });
+  const rythme = f.type !== 'Routine', fq = foisQ(f.type === 'Routine' ? { type: 'Routine', jours: f.jours } : { type: f.type, tousLes: f.tousLes });
   const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null;
   const enPauseLe = (q, l) => { const p = q && q.pause; return !!(p && p.debut <= l && (!p.reprise || p.reprise > l)); };
   /** réussites prévues et poids des quêtes le lundi l, cette quête comprise avec ses valeurs du formulaire (comme calculerEnveloppe_) ;
@@ -9452,8 +9458,8 @@ function majCalcQuete() {
     (M.quetes || []).forEach(q => {
       if (q.nom === grimForm.nom || (q.aVenir && q.aVenir > l) || (!ancien && enPauseLe(q, l))) return;
       const x = Object.assign({}, q); (q.prevus || []).forEach(z => { if (z.effet && z.effet <= l && ['jours', 'type', 'tousLes', 'dd'].includes(z.champ)) x[z.champ] = z.champ === 'dd' ? Number(z.apres) : z.apres; });
-      const fx = foisQ(x); n += fx; poids += fx * ddQ(x); });
-    if (ancien || !enPauseLe(moi, l)) { n += fq; poids += fq * f.dd; }
+      const fx = foisQ(x); n += fx; poids += poidsFoisQ(x) * ddQ(x); });
+    if (ancien || !enPauseLe(moi, l)) { n += fq; poids += poidsFoisQ(f.type === 'Routine' ? { type: 'Routine', jours: f.jours } : { type: f.type, tousLes: f.tousLes }) * f.dd; }
     return { n, poids }; };
   // niveau : le bouton du niveau le plus proche s'allume, la vraie valeur s'affiche (« Normal · 12/25 »)
   document.querySelectorAll('#sheetPal .mq-n').forEach(b => { const on = niveauQ(f.dd) === b.textContent; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -9461,7 +9467,8 @@ function majCalcQuete() {
   document.querySelectorAll('#sheetPal .mq-pm').forEach(b => { b.disabled = Number(b.dataset.mqDd) < 0 ? f.dd <= DD_MIN_Q : f.dd >= DD_MAX_Q; });
   // les jours grisés quand « tous les N jours » est choisi ; ce que donne N ; l'avertissement du Carnet si le rythme change
   document.querySelectorAll('#sheetPal .mq-j').forEach(b => { b.classList.toggle('off', rythme); b.setAttribute('aria-disabled', rythme); });
-  const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
+  const ft = document.getElementById('mqFoisTxt'); if (ft) ft.textContent = f.type === 'Semaine' ? 'Les jours que tu veux, une fois par jour. ' + (f.tousLes >= 2 ? 'Chaque fois compte, et la ' + f.tousLes + 'e de ta semaine rapporte la moitié en plus (objectif tenu). ' : '') + 'En plus de ton objectif : 25 %. Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours (un oubli = un raté, jamais plusieurs d\'un coup).' : '';
+  const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.type === 'Rythme' && f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
   const cn = document.getElementById('mqCarnet');
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
   // le niveau compte au lundi choisi, comme le reste (Théo, 02/12) : « ≈ N XP » se calcule à ce lundi-là ; dès le 14/12 avec les deux planchers,
@@ -9482,13 +9489,13 @@ async function validerFormQuete() {
   if (!q) {
     if (!f.sous) { toast('Donne un nom à ta quête', 'info'); return; }
     if (!f.carac) { toast('Choisis une caractéristique', 'info'); return; }
-    chg = { action: 'ajouter', effet, champs: { nom: f.sous, type: f.type, jours: f.type === 'Routine' ? f.jours : '', tousLes: f.type === 'Rythme' ? f.tousLes : '', cible: f.cible, unite: f.cible ? f.unite : '', sous: '', carac: f.carac, carac2: f.carac2, categorie: 'Perso', dd: f.dd } };
+    chg = { action: 'ajouter', effet, champs: { nom: f.sous, type: f.type, jours: f.type === 'Routine' ? f.jours : '', tousLes: f.type !== 'Routine' ? f.tousLes : '', cible: f.cible, unite: f.cible ? f.unite : '', sous: '', carac: f.carac, carac2: f.carac2, categorie: 'Perso', dd: f.dd } };
   } else {
     const champs = {}, egal = (a, b) => String(a == null ? '' : a).trim() === String(b == null ? '' : b).trim();
     if (f.sous && !egal(f.sous, q.sous || q.nom)) champs.sous = f.sous;
     if (f.type !== q.type) { champs.type = f.type; if (f.type === 'Routine') champs.jours = f.jours; else champs.tousLes = f.tousLes; }
     else if (f.type === 'Routine' && f.jours !== JOURS.filter(j => String(q.jours || '').split(',').map(x => x.trim()).includes(j)).join(', ')) champs.jours = f.jours;
-    else if (f.type === 'Rythme' && Number(f.tousLes) !== Number(q.tousLes)) champs.tousLes = f.tousLes;
+    else if (f.type !== 'Routine' && Number(f.tousLes) !== Number(q.tousLes)) champs.tousLes = f.tousLes;
     if (Number(f.cible || 0) !== Number(q.cible || 0) || (f.cible && f.unite !== (q.unite || ''))) { champs.cible = f.cible; champs.unite = f.cible ? f.unite : ''; }
     if (f.carac && f.carac !== q.carac) champs.carac = f.carac;
     if (!egal(f.carac2, q.carac2)) champs.carac2 = f.carac2;
@@ -9500,9 +9507,9 @@ async function validerFormQuete() {
   fermerMenu();
   if (await regler('planifierQuete', chg)) toast(seulNom ? 'C\'est noté ! Le nouveau nom s\'affiche déjà.' : 'C\'est noté ! Ça commence ' + lundiTxt(lundi) + '.');
 }
-document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { if (e.target.id === 'mqTous') cocherRythme(); majCalcQuete(); majFormEpique(); } });
-document.addEventListener('focusin', e => { if (e.target.id === 'mqTous' && e.target.closest('#sheetPal.mq')) { cocherRythme(); majCalcQuete(); } });
-function cocherRythme() { const r = document.querySelector('#sheetPal input[name="mqType"][value="Rythme"]'); if (r) r.checked = true; }
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { if (e.target.id === 'mqTous' || e.target.id === 'mqFois') cocherRythme(e.target.id); majCalcQuete(); majFormEpique(); } });
+document.addEventListener('focusin', e => { if ((e.target.id === 'mqTous' || e.target.id === 'mqFois') && e.target.closest('#sheetPal.mq')) { cocherRythme(e.target.id); majCalcQuete(); } });
+function cocherRythme(id) { const r = document.querySelector('#sheetPal input[name="mqType"][value="' + (id === 'mqFois' ? 'Semaine' : 'Rythme') + '"]'); if (r) r.checked = true; }
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { majCalcQuete(); majFormEpique(); if (document.getElementById('anXp')) majFormAnnexe(); } });
 /** Ouvre le Grimoire (depuis l'Aventure, le Profil, l'annonce) ; avec un nom : l'éditeur, puis le formulaire de cette quête */
 function ouvrirGrimoire(nom) {
@@ -10261,11 +10268,12 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.jet-q[data-jet-reveler]')) { e.preventDefault(); revelerJet(e.target.dataset.jetReveler); } });
 
 function carteHabitude(h, petite) {
-  const jo = joursOrdre(h.jours), rythme = (h.type === 'Routine' ? (jo.split(',').length === 7 ? 'chaque jour' : jo.toLowerCase()) : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // 7 jours = « chaque jour » (cartes compactes, 13/12) // lun → dim, comme dans le Grimoire
+  const jo = joursOrdre(h.jours), rythme = (h.type === 'Routine' ? (jo.split(',').length === 7 ? 'chaque jour' : jo.toLowerCase()) : h.type === 'Semaine' ? `${h.tousLes}× par semaine` : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // 7 jours = « chaque jour » (cartes compactes, 13/12) // lun → dim, comme dans le Grimoire
   const okSem = h.semaine >= h.objectif;
   const libre = !h.jour.fait && !h.jour.rate && !h.jour.repos;
   const droite = petite && libre ? `<span class="chip n">${prochaine(h)}</span>`
     : !petite && libre && h.type === 'Rythme' && h.marge === 0 ? '<span class="chip r">⚠️ dernier jour</span>'
+    : !petite && libre && h.type === 'Semaine' && h.hebdo && h.hebdo.reste > 0 ? (h.marge != null && h.marge <= 0 ? `<span class="chip r">⚠️ ${h.hebdo.reste === 1 ? 'aujourd\'hui' : 'encore ' + h.hebdo.reste + ' en ' + h.hebdo.jours + ' j'}</span>` : `<span class="chip n">encore ${h.hebdo.reste} en ${h.hebdo.jours}&nbsp;j</span>`)
     : h.jour.fait ? '' : chipJour(h.jour); // une quête faite porte le sceau de cire
   const frais = h.jour.fait && sceauxFrais[h.nom] && Date.now() - sceauxFrais[h.nom] < 2500;
   return `<div class="card ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
