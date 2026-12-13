@@ -63,7 +63,7 @@ window.demo = (() => {
     fil: maqEns() ? [[0, '⚔ Kael frappe la Liche du Scroll : −268 PV'], [0, '🔥 Kael : série 7 jours sur « Lecture »'], [-1, '🤝 Pacte scellé : « Au moins 3 quêtes annexes chacun »'], [-1, '📜 Chapitre 4 : la Compagnie traverse le gué'], [-2, '🏆 Theron passe niveau 12'], [-3, '⚔ La Harpie du Bruit est vaincue']].map(([k, texte]) => ({ date: ilYa(-k), texte }))
       : [{ date: lundi, texte: '🔥 ' + autreDemo().split(' ')[0] + ' : série 7 jours sur « Lecture »' }],
     pacte: maqEns() ? { id: 'annexes', texte: 'Au moins 3 quêtes annexes chacun', par: autreDemo(), accepte: true, ok: false, detail: 'toi 1/3 · Kael 0/3' } : pacteDemo,
-    pactePrecedent: maqEns() ? { texte: 'Abattre le boss de la semaine avant dimanche soir', statut: 'Tenu' } : null, modeles: MODELES_PACTE, lundi, encourage: false,
+    pactePrecedent: maqEns() ? { texte: 'Au moins 3 quêtes annexes chacun', statut: 'Tenu' } : null, modeles: MODELES_PACTE, lundi, encourage: false,
     messages: ['Courage, on lâche rien ! ⚔️', 'Bien joué aujourd\'hui ! 👏', 'Le boss tremble, continue ! 🐉', 'Fier de toi, compagnon. 🌅'],
     recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: estLyra() ? 'Theron Corvane' : moiDemo(), xp: 1240, faits: 12 }, { nom: estLyra() ? 'Kael' : autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
   // Bilan de la Compagnie du lundi (moteur 6.44, même forme que bilanDeuxEtat_) : en haut de l'onglet jusqu'au mercredi (dans l'aperçu : toute la semaine)
@@ -577,8 +577,9 @@ window.demo = (() => {
       records: { semaineXp: { lundi: best.lundi, xp: best.xp }, semaineFaites: { lundi: best.lundi, faites: best.faites }, solides: 2, solidesRecord: 4, annexes: { lundi: best.lundi, n: 6 } },
       annexes: [['Taverne de la Compagnie', 6, 810], ['Déchiffrer un grimoire', 4, 720], ['L\'Alchimie des fourneaux', 3, 339], ['Entraînement de Force', 2, 260]].map(([quete, n, xp]) => ({ quete, n, xp })),
       quetes: [['La Course des Éclaireurs', 15, 5], ['Le Couvre-feu du Mage', 27, 13], ['Maîtrise de la Langue Ancienne', 14, 4], ['Forger l\'armure', 6, 2]].map(([quete, faites, ratees]) => ({ quete, faites, ratees, taux: Math.round(100 * faites / (faites + ratees)) })),
-      boss: [['semaine', 'La Harpie du Bruit', 'vaincu', 'samedi', -7, 'harpie'], ['mois', 'La Procrastination', 'vaincu', 'jour 24/30', -13, 'procrastination'], ['semaine', 'Le Spectre du « Demain »', 'enfui', '', -14, 'spectre'],
-        ['semaine', 'Le Basilic de la Malbouffe', 'vaincu', 'vendredi', -21, 'basilic'], ['semaine', 'Le Troll des Nuits Blanches', 'vaincu', 'dimanche', -28, 'troll'], ['semaine', 'Le Golem de la Flemme', 'vaincu', 'jeudi', -35, 'golem']].map(([type, nom, issue, jour, k, visuel]) => ({ type, nom, visuel, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })),
+      // les mêmes que le bilan (la Liche, vaincue la semaine dernière) et que les trophées de l'aperçu (4 victoires · 3 boss)
+      boss: [['semaine', 'La Liche du Scroll', 'vaincu', 'samedi', -7, 'liche'], ['semaine', 'Le Spectre du « Demain »', 'enfui', '', -14, 'spectre'], ['semaine', 'La Liche du Scroll', 'vaincu', 'dimanche', -28, 'liche'],
+        ['semaine', 'Le Golem de la Flemme', 'vaincu', 'jeudi', -35, 'golem'], ['mois', 'La Procrastination', 'vaincu', 'jour 24/30', -44, 'procrastination']].map(([type, nom, issue, jour, k, visuel]) => ({ type, nom, visuel, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })),
       compagnie: { pactes: { tenus: 5, sur: 7 }, ensembleRecord: 9, bossVaincus: { semaine: 5, mois: 1 } } };
   };
   demo.carnetEtat = () => {
