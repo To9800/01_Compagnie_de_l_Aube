@@ -6434,6 +6434,13 @@ document.addEventListener('click', async e => { // Salle du maître : le détail
     try { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (err2) {} }
   toast(ok ? '📋 Copié : colle-le dans une conversation Claude' : 'Copie impossible ici : le détail est dans l\'onglet « Erreurs de l\'app » du Sheet');
 });
+document.addEventListener('click', e => { // Salle du maître (Théo, 12/12) : « ✓ Tout marquer traité », confirmation en ligne (2e toucher)
+  const b = e.target.closest('[data-traiter-bugs]'); if (!b) return; e.preventDefault();
+  if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Toucher encore : tout marquer traité'; setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.textContent = '✓ Tout marquer traité'; } }, 5000); return; }
+  b.disabled = true; b.textContent = '✓ …';
+  regler('toutMarquerTraite').then(ok => { if (!ok) return; const n = ((state && state.traitees) || {}).n || 0; toast(n ? `✓ ${n} erreur${n > 1 ? 's' : ''} marquée${n > 1 ? 's' : ''} traitée${n > 1 ? 's' : ''}` : 'Rien à marquer', 'ok'); })
+    .finally(() => { dernierHtml = ''; render(); });
+});
 onglet = 'quetes'; // le joueur (20/11) : à chaque ouverture, on arrive sur l'onglet Quêtes
 if (onglet === 'profil') onglet = 'heros';
 try { filtre = localStorage.getItem('filtre') || 'Tout'; } catch (e) {}
@@ -6654,7 +6661,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
-  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, congeHeros: 1, voterRevanche: 1,
+  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 function api(fn, ...args) {
@@ -10442,7 +10449,7 @@ function vueProfil(s) {
         ${SV.roulementFin && SV.roulementFin.fin ? `<p class="mt-aide mt-suite">Puis une nouvelle saison tous les 6 mois, <b>déjà écrite jusqu'à la ${esc(SV.roulementFin.nom || '')}</b> (${esc(versDate(SV.roulementFin.fin).getFullYear())}), et même au-delà : ensuite, le moteur continue seul.</p>` : ''}
       </div>
       <div class="mt-tuiles">
-        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours', SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '', true)}
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', (SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours') + (SV.erreurs.lentes ? ` · ${SV.erreurs.lentes} lenteur${SV.erreurs.lentes > 1 ? 's' : ''} ou coupure${SV.erreurs.lentes > 1 ? 's' : ''} réseau, sans gravité` : ''), SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button><button class="mt-copier" data-traiter-bugs>✓ Tout marquer traité</button>' : '', true)}
         ${(() => { const off = navigator.onLine === false, min = derniereReponse ? Math.round((Date.now() - derniereReponse) / 60000) : null;
           return tuile(registrePanne ? 'rouge' : off || !distant ? 'gris' : 'vert', 'Registre (moteur)', registrePanne ? 'En panne' : off ? 'Hors ligne' : !distant ? 'Aperçu' : 'En ligne', '',
             registrePanne ? 'Google renvoie une erreur : préviens Claude' : off ? 'ton téléphone n\'a pas de réseau' : min === null ? (distant ? 'pas encore de réponse' : 'aperçu : pas de moteur') : min < 1 ? 'a répondu à l\'instant' : (min < 60 ? `a répondu il y a ${min} min` : `a répondu il y a ${Math.round(min / 60)} h`)); })()}
