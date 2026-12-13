@@ -3252,6 +3252,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .rec-boite:has(> .rec-a) .ph-grim { left: 90px; }
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
 .gains .g.xpq small.bn { color: var(--gold); font-weight: 600; }
+.gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
+.sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
 .gains .g.xpq.part { color: var(--muted); }
 #sheetPal.mq::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px auto 10px; }
 #sheetPal.mq h3 { margin: 0 0 6px; font: 700 18px var(--f-titre); }
@@ -3300,6 +3302,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet">
   <h3 id="sheetTitle"></h3>
+  <p class="sheet-xp" id="sheetXp" hidden></p>
   <button data-act="Fait">✅ Fait</button>
   <button data-act="hier">⏪ C'était hier (oubli de saisie)</button>
   <button data-act="Raté">❌ Raté (−PV)</button>
@@ -7270,7 +7273,8 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
     return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}" role="img" aria-label="${esc(c)} +${v}" title="${esc(c)}">${ICONES[c] || '⭐'}<b>+${v}</b>${f ? `<i class="gf" title="Sa faiblesse : dégâts ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}">⚡</i>` : r ? `<i class="gf" title="Sa résistance : dégâts ${pc(R.resiste || 0.8)}">🧱</i>` : ''}</span>`; }; // une seule ligne (Théo, 13/12 : « sans la 3e ligne ») : ⚡/🧱 seuls, le % au toucher long
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
-  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.bonus && rq.xp ? ' <small class="bn">· bonus</small>' : ''}${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
+  const fl = rq && rq.sens ? `<i class="xp-fl ${rq.sens}" aria-hidden="true">${rq.sens === 'haut' ? '▲' : '▼'}</i>` : '';
+  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}"${rq.sens ? ` aria-label="+${xpFr(rq.xp)} XP, ${rq.sens === 'haut' ? 'avec un bonus' : 'réduite'} : détail dans le menu ⋯"` : ''}>+${xpFr(rq.xp)} XP${fl}</span>` : '';
   return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
 }
 
@@ -8417,13 +8421,13 @@ function nouvellesDe(s, dimanche) {
   const P = s.camp && s.camp.pacte;
   if (P && !P.accepte && P.par !== s.heros) L.push({ id: 'pacte|' + (P.id || '') + '|' + (m ? m.lundi : ''), g: 'action', ic: '🤝', t: 'Un pacte t\'attend', d: `« ${esc(P.texte)} » · proposé par ${esc(nomCompagnon(P.par))}`, act: 'data-tab="compagnie"', btn: 'Sceller' });
   const B = beneditionActive(s);
-  if (B) L.push({ id: 'bene|' + m.lundi + '|' + m.decision, g: 'effet', ic: '🎁', t: 'Bénédiction de la semaine', d: esc(B.texte), fin: resteNouv(s, dim) });
-  if (m && m.rebond) L.push({ id: 'rebond|' + m.lundi, g: 'effet', ic: '⚡', t: 'Rebondissement', d: esc(String(m.rebond.effetTexte).replace(/ jusqu'à dimanche/, '')), fin: resteNouv(s, dim), x: m.rebond.texte });
+  if (B) L.push({ id: 'bene|' + m.lundi + '|' + m.decision, g: 'effet', ic: '🎁', t: 'Bénédiction de la semaine', d: effetQ(s, m.choix[m.decision].effet, B.texte), fin: resteNouv(s, dim) });
+  if (m && m.rebond) L.push({ id: 'rebond|' + m.lundi, g: 'effet', ic: '⚡', t: 'Rebondissement', d: effetQ(s, m.rebond.effet, m.rebond.effetTexte), fin: resteNouv(s, dim), x: m.rebond.texte });
   const E = s.evenement, e = E && (E.actuel || E.prochain);
   if (e) {
     carteEvenement(Object.assign({}, s, { mj: null }), 2); // garde la demande du récit à Claude (recitEvenement)
     const r = textesClaude['evt|' + e.cle] || {};
-    L.push({ id: 'evt|' + e.cle + (E.actuel ? '|on' : ''), g: E.actuel ? 'effet' : 'info', ic: '✨', t: (E.actuel ? '' : 'Bientôt · ') + esc(r.nom || e.nom), d: esc(e.effetTexte),
+    L.push({ id: 'evt|' + e.cle + (E.actuel ? '|on' : ''), g: E.actuel ? 'effet' : 'info', ic: '✨', t: (E.actuel ? '' : 'Bientôt · ') + esc(r.nom || e.nom), d: effetQ(s, e.effet, e.effetTexte),
       fin: E.actuel ? 'jusqu\'au ' + dateCourte(e.fin) : 'dès le ' + dateCourte(e.debut), x: r.texte || e.texte });
   }
   ((s.reglages && s.reglages.montre) || []).forEach(mo => { const x = texteMontre(mo); L.push({ id: 'montre|' + mo.id, g: 'info', ic: '⌚', t: `${mo.type === 'renfo' ? 'Renfo' : 'Course'} reçue · <span class="nf-nw">${dateCourte(mo.date)}</span>`, d: x.detail + ' · ' + x.statut }); });
@@ -9005,8 +9009,27 @@ function xpReussite(h) {
   const s = state, q = mqDe(s, h.nom) || {};
   let xp = q.xpProchaine != null ? Number(q.xpProchaine) : q.xpParReussite != null ? Number(q.xpParReussite) : Number(h.xp) || 0, raison = q.xpProchaine != null ? q.raison || '' : '';
   if (q.horsEnveloppe && q.xpProchaine == null) { xp = 0; raison = 'pas d\'XP avant lundi (PV et série comptent)'; }
-  const m = multsXp(s, h);
-  return { xp: Math.round(xp * m.autres * m.epuise), raison, bonus: multEvt(s, h, false) > 1 }; // 🎁 : un bonus de la semaine est compris (Théo, 13/12)
+  const m = multsXp(s, h), det = detailXp(s, h, raison), f = m.autres * m.epuise;
+  // ▲ / ▼ à côté de l'XP, le détail dans le menu « ⋯ » (Théo, feuille de route §3.6 : « reste épuré, et si on veut du détail on clique »)
+  return { xp: Math.round(xp * f), raison, det, sens: raison || f < 0.999 ? 'bas' : f > 1.001 ? 'haut' : '' };
+}
+/** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
+function detailXp(s, h, raison) {
+  const capa = s.capacites || {}, R = s.regles || {}, L = [], ajoute = (m, t) => { if (Math.abs(m - 1) > 0.001) L.push(pc(m) + ' : ' + t); };
+  ajoute(R.xpMult || 1, 'XP de la Compagnie');
+  ajoute((s.d20 && s.d20.mult) || 1, 'd20 du jour');
+  if (capa.sortPrepare === h.nom) ajoute(multSort(s), 'sort préparé');
+  const B = beneditionActive(s);
+  if (B && (B.type === 'tout' || (B.type === 'carac' && (h.carac === B.carac || h.carac2 === B.carac)))) ajoute(B.mult, 'bénédiction de la semaine');
+  const RB = s.mj && s.mj.rebond && s.mj.rebond.effet;
+  if (RB && (RB.type === 'tout' || (RB.type === 'carac' && (h.carac === RB.carac || h.carac2 === RB.carac)))) ajoute(plafActif(s) ? Math.min(RB.mult, RB.type === 'tout' ? 1.1 : 1.2) : RB.mult, 'rebondissement');
+  const e = s.evenement && s.evenement.actuel; if (e) ajoute(multEvt0(s, h, false), 'événement « ' + e.nom + ' »');
+  if (maudite(s, h)) ajoute(0.85, 'malédiction du boss');
+  const m = multsXp(s, h), brut = [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false)].reduce((a, x) => a * x, 1);
+  if (plafActif(s) && brut > PLAFOND_MAX + 0.001) L.push('bonus plafonnés à ' + pc(PLAFOND_MAX));
+  if (m.epuise !== 1) ajoute(m.epuise, s.arc ? 'à terre' : 'épuisé (PV bas)');
+  if (raison) L.push(raison);
+  return L;
 }
 /* ----- Rangs des quêtes (Théo, 01/12/2026, « oui aux trois ») : Novice · Aguerri · Chevronné · Émérite, pour l'honneur (pas d'XP).
  * Le moteur envoie h.galon = { niveau, nom, record, unite, depuis, max, constance, prevu } (null : quête commune). Rien n'est montré pour Novice. ----- */
@@ -9777,8 +9800,8 @@ let recitDemande = '';
 function carteEvenement(s, lignes) {
   const B = beneditionActive(s);
   const RB = s.mj && s.mj.rebond;
-  const bloc = (B ? `<div class="evt on"><div class="evt-t">🎁 Bénédiction de la semaine</div><div class="evt-e">${esc(B.texte)} · jusqu'à dimanche</div></div>` : '') +
-    (RB ? `<div class="evt on"><div class="evt-t">⚡ Rebondissement</div><div class="evt-e">${esc(RB.effetTexte)}</div></div>` : '');
+  const bloc = (B ? `<div class="evt on"><div class="evt-t">🎁 Bénédiction de la semaine</div><div class="evt-e">${effetQ(s, s.mj.choix[s.mj.decision].effet, B.texte)} · jusqu'à dimanche</div></div>` : '') +
+    (RB ? `<div class="evt on"><div class="evt-t">⚡ Rebondissement</div><div class="evt-e">${effetQ(s, RB.effet, RB.effetTexte)}</div></div>` : '');
   const E = s.evenement; if (!E) return bloc;
   const e = E.actuel || E.prochain; if (!e) return bloc;
   const r = textesClaude['evt|' + e.cle] || {};
@@ -9788,7 +9811,7 @@ function carteEvenement(s, lignes) {
     apiFond('recitEvenement').then(x => { if (x && x.texte) { textesClaude['evt|' + e.cle] = x; render(); } }).catch(() => {});
   }
   return bloc + `<div class="evt ${E.actuel ? 'on' : ''}"><div class="evt-t">✨ ${E.actuel ? '' : 'Bientôt · '}${esc(nom)}</div>
-    <div class="evt-e">${esc(e.effetTexte)} · ${E.actuel ? "jusqu'au " + dateCourte(e.fin) : 'dès le ' + dateCourte(e.debut)}</div>
+    <div class="evt-e">${effetQ(s, e.effet, e.effetTexte)} · ${E.actuel ? "jusqu'au " + dateCourte(e.fin) : 'dès le ' + dateCourte(e.debut)}</div>
     ${texte ? plie(texte, 'evt-x', lignes || 1) : ''}</div>`;
 }
 /* Plafond des bonus (Théo, 04/12 : « tous les bonus confondus, entre 1 et 1,2 max ») : à partir du 07/12, comme le moteur (Boss.js PLAFOND_) :
@@ -10765,7 +10788,9 @@ function journeeAccomplieAFaire() {
 
 
 /* ---------- Page Profil ---------- */
-const COULEURS_GRILLE = { 0: '#2a2333', 1: '#6b6175', 2: '#c0614f', 3: '#4fbf7a', 4: '#d4ad3c', 5: '#5b8fd6', 6: '#ffffff', 7: '#4a4057' };
+// Life grid sans couleurs (Théo, 13/12 : « une case normale, une case grisée pour chaque semaine passée ») : 0 = à venir, 6 = cette semaine, le reste = passée
+const COULEURS_GRILLE = { 0: '#3b3448', passee: '#8e869b', 6: '#ffffff' };
+const couleurGrille = code => code === '0' || code === '6' ? COULEURS_GRILLE[code] : COULEURS_GRILLE.passee;
 const sw = (id, on) => `<span class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></span>`;
 /** Ligne d'interrupteur entièrement cliquable (un <label>, 44 px au moins ; ergonome, 09/12) */
 const swLigne = (id, on, texte, sous, sansLigne) => `<label class="${sansLigne ? '' : 'ligne '}sw-ligne"><span>${texte}${sous ? `<small>${sous}</small>` : ''}</span>${sw(id, on)}</label>`;
@@ -11169,6 +11194,14 @@ function effetLisible(s, effet, texte) {
   const tx = 'XP ' + (k ? pc(k[1]) : '+20 %') + ' : ';
   return autres.length ? tx + `<span class="ef-qui">Toi : ${L.length ? liste(L) : 'aucune'}</span>` + autres.join('') : tx + (L.length ? liste(L) : 'aucune de tes quêtes (' + esc(c[1]) + ')');
 }
+/** Tout effet qui vise une caractéristique s'affiche avec les NOMS des quêtes (Théo, feuille de route 15/12 §3.4 : événements, bénédictions, rebondissements…) :
+ *  effet 'carac_X', objet { type: 'carac', carac } ou, à défaut, texte du moteur « … sur les quêtes de X ». Sinon le texte tel quel. */
+function effetQ(s, effet, texte) {
+  const C = ['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'];
+  let c = typeof effet === 'string' ? (/^carac_(.+)$/.exec(effet) || [])[1] : effet && effet.type === 'carac' ? effet.carac : '';
+  if (!c) { const m = /quêtes d(?:e |')(\S+)/.exec(String(texte || '')); c = m && C.indexOf(m[1]) >= 0 ? m[1] : ''; }
+  return c && C.indexOf(c) >= 0 ? effetLisible(s, 'carac_' + c, texte) : esc(String(texte || '').replace(/ jusqu'à dimanche/, ''));
+}
 /** État d'un pacte scellé (ergonome + avocat 13/12) : « 3 annexes » et « boss » ne sont pas « compromis » le lundi : « en cours » (neutre)
  *  jusqu'à ce qu'ils soient tenus ; rouge seulement s'ils sont vraiment perdus (un raté, un jour manqué) ou si c'est dimanche. */
 function etatPacte(s, P) {
@@ -11278,7 +11311,7 @@ function vueProfil(s) {
         : `<div class="grid-info"><span>Ton ann\u00e9e : semaine <b>${((p.semaineVie - 1) % 52) + 1}</b> sur 52</span><span>${Math.floor((p.semaineVie - 1) / 52)} ans</span></div>
         <canvas id="lifegrid" data-vue="annee" width="${13 * 24}" height="${4 * 24}"></canvas>`}
         <button class="lg-bascule" data-lg-vie="1">${lgVie ? '\u25b4 Revenir \u00e0 cette ann\u00e9e' : '\u25be Voir toute ta vie (80 ans)'}</button>
-        <div class="legende">${[[4, 'parfaite'], [3, 'réussie'], [2, 'difficile'], [5, 'repos'], [6, 'cette semaine'], [1, 'avant le suivi']]
+        <div class="legende">${[['passee', 'semaine passée'], [6, 'cette semaine'], [0, 'à venir']]
           .map(([c, t]) => `<span><i style="background:${COULEURS_GRILLE[c]}"></i>${t}</span>`).join('')}</div>
       </div>`;
   const records = !rec ? '' : `<div class="records">
@@ -11571,7 +11604,7 @@ function dessinerGrille() {
     g.clearRect(0, 0, c.width, c.height);
     for (let k = 0; k < 52; k++) {
       const code = String(profil.grille[debut + k] == null ? '0' : profil.grille[debut + k]), x = (k % 13) * T, y = Math.floor(k / 13) * T;
-      g.fillStyle = COULEURS_GRILLE[code] || COULEURS_GRILLE[0];
+      g.fillStyle = couleurGrille(code);
       g.beginPath(); if (g.roundRect) g.roundRect(x + 2, y + 2, T - 4, T - 4, 4); else g.rect(x + 2, y + 2, T - 4, T - 4); g.fill();
       if (code === '6') { g.strokeStyle = '#d4ad3c'; g.lineWidth = 2.5; g.stroke(); }
     }
@@ -11580,7 +11613,7 @@ function dessinerGrille() {
   const g = c.getContext('2d'), t = 6;
   for (let i = 0; i < profil.grille.length; i++) {
     const code = profil.grille[i], x = (i % 52) * t, y = Math.floor(i / 52) * t;
-    g.fillStyle = COULEURS_GRILLE[code] || COULEURS_GRILLE[0];
+    g.fillStyle = couleurGrille(String(code));
     g.fillRect(x, y, t - 1, t - 1);
     if (code === '6') { g.strokeStyle = '#d4ad3c'; g.lineWidth = 1; g.strokeRect(x - .5, y - .5, t, t); }
   }
@@ -12232,6 +12265,8 @@ function ouvrirMenu(nom) {
   document.getElementById('btnJour').style.display = h && h.type === 'Routine' && SEANCES_MOBILES.test(nom) ? '' : 'none';
   document.getElementById('btnModifier').textContent = h && state.mesQuetes ? '📒 Modifier cette quête' : '✏️ Renommer la quête';
   document.getElementById('sheetTitle').textContent = nomVu(h || ((state && state.annexes) || []).find(x => x.nom === nom)) || nom;
+  { const x = document.getElementById('sheetXp'), r = h && state.mesQuetes && !h.jour.fait && !h.jour.rate && !h.jour.repos ? xpReussite(h) : null;
+    x.hidden = !(r && r.det.length); if (r && r.det.length) x.innerHTML = `<b>+${xpFr(r.xp)} XP</b> à la prochaine réussite · ` + r.det.map(esc).join(' · '); }
   document.getElementById('sheet').classList.add('on');
   document.getElementById('sheetBg').classList.add('on');
 }
