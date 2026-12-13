@@ -3776,16 +3776,16 @@ const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
 const CAPACITES_MAGE = [
-  { n: 5, nom: 'Sort préparé', d: 'Chaque semaine, tu prépares une quête : chacune de ses réussites jusqu\'à dimanche rapporte ×1,2.' },
+  { n: 5, nom: 'Sort préparé', d: 'Chaque semaine, tu prépares une quête : chacune de ses réussites jusqu\'à dimanche rapporte +20 %.' },
   { n: 20, nom: 'Restauration arcanique', d: 'Une fois par mois, tu effaces un raté des 7 derniers jours : PV rendus et série intacte.' },
-  { n: 50, nom: 'Maîtrise des sorts', d: 'Rythmes Intelligence et Sagesse : +1 jour de tolérance, bonus de série ×1,5.' },
-  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte ×1,2. Jamais gâché : si tes bonus atteignent déjà le plafond de ×1,2, il attend.' }
+  { n: 50, nom: 'Maîtrise des sorts', d: 'Rythmes Intelligence et Sagesse : +1 jour de tolérance, bonus de série +50 %.' },
+  { n: 100, nom: 'Archimage', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
 ];
 const CAPACITES_VOLEUR = [
-  { n: 5, nom: 'Attaque sournoise', d: 'Chaque semaine, tes 3 prochaines quêtes annexes rapportent ×1,2 (pas l\'express). Jamais gâchée : si tes bonus atteignent déjà le plafond de ×1,2 (un événement des annexes, ton Assassinat du jour), elle attend.' },
+  { n: 5, nom: 'Attaque sournoise', d: 'Chaque semaine, tes 3 prochaines quêtes annexes rapportent +20 % (pas l\'express). Jamais gâchée : si tes bonus atteignent déjà le plafond de +20 % (un événement des annexes, ton Assassinat du jour), elle attend.' },
   { n: 20, nom: 'Esquive', d: 'Les 2 premiers ratés de chaque mois ne coûtent aucun PV (la série casse quand même).' },
   { n: 50, nom: 'Pas de l\'ombre', d: 'Le 1er raté de chaque mois ne casse pas ta série (les PV sont perdus).' },
-  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte ×1,2. Jamais gâché : si tes bonus atteignent déjà le plafond de ×1,2, il attend.' }
+  { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
 ];
 
 /* ---------- Classes jouables : dessin, évolutions, passif, capacités ---------- */
@@ -4149,7 +4149,7 @@ function defiFeteAFaire() {
   setTimeout(essayer, 900);
 }
 
-/* ===== Lien d'armes (dès le 01/12/2026, fermé le 01/01 jusqu'au recommencement : le moteur n'envoie alors rien) : les deux héros ont validé au moins une quête aujourd'hui → dégâts aux boss ×1,05 =====
+/* ===== Lien d'armes (dès le 01/12/2026, fermé le 01/01 jusqu'au recommencement : le moteur n'envoie alors rien) : les deux héros ont validé au moins une quête aujourd'hui → dégâts aux boss +5 % =====
  * Le moteur envoie state.lienArmes = { actif, moi, compagnon, joursSemaine, bonus: 0.05 }.
  * a) Dans render(), carte du jour (.jour-sub), remplacer
  *      ${serie ? `<span>🔥 <b>${serie}</b> j</span>` : ''}
@@ -4178,10 +4178,10 @@ function lienArmesHTML(s) {
   const V = L.vacances || {}; if (V.moi && V.compagnon) return ''; // tous deux en vacances : pas de lien ce jour-là
   const [cM, cL] = lienCouleurs(s), x = lienBonus(L), seul = V.moi || V.compagnon, attend = L.moi || V.moi;
   const etat = L.actif ? 'actif' : attend ? 'moi' : 'toi';
-  const mot = L.actif ? (seul ? 'tient' : 'lié') : attend ? 'attend' : 'à toi'; // le ×1,05 reste sur l'étiquette du boss et dans les messages
+  const mot = L.actif ? (seul ? 'tient' : 'lié') : attend ? 'attend' : 'à toi'; // le +5 % reste sur l'étiquette du boss et dans les messages
   const N = lienNoms(s, L), lc = esc(N.lc);
-  const dit = L.actif ? (V.compagnon ? `Lien d'armes : ${lc} ${N.est} en vacances, le lien tient avec toi seul : vos coups sur les boss font ×${x} aujourd'hui`
-      : V.moi ? `Lien d'armes : tu es en vacances, ${lc} ${N.pl ? 'tiennent' : 'tient'} le lien : vos coups sur les boss font ×${x} aujourd'hui` : `Lien d'armes actif : vos coups sur les boss font ×${x} aujourd'hui`)
+  const dit = L.actif ? (V.compagnon ? `Lien d'armes : ${lc} ${N.est} en vacances, le lien tient avec toi seul : vos coups sur les boss font ${pc(x)} aujourd'hui`
+      : V.moi ? `Lien d'armes : tu es en vacances, ${lc} ${N.pl ? 'tiennent' : 'tient'} le lien : vos coups sur les boss font ${pc(x)} aujourd'hui` : `Lien d'armes actif : vos coups sur les boss font ${pc(x)} aujourd'hui`)
     : attend ? (V.moi ? `Lien d'armes : tu es en vacances, en attente de ${lc}` : `Lien d'armes : en attente de ${lc}`)
     : V.compagnon ? `Lien d'armes : ${lc} ${N.est} en vacances, en attente de toi` : 'Lien d\'armes : en attente de toi';
   return `<button class="lien ${etat}" data-lien="1" aria-label="${dit}">${lienAnneaux(cM, cL, L)}<em>${mot}</em></button>`;
@@ -4190,21 +4190,21 @@ function lienArmesHTML(s) {
 function lienTag(b, s) {
   const L = s.lienArmes; if (!L || !L.actif || !b || b.statut !== 'En cours' || !(s.compagnons || []).length) return '';
   const [cM, cL] = lienCouleurs(s);
-  return `<span class="tag lien-t"><span class="lien actif" aria-hidden="true">${lienAnneaux(cM, cL, L)}</span>Lien d'armes ×${lienBonus(L)}</span>`;
+  return `<span class="tag lien-t"><span class="lien actif" aria-hidden="true">${lienAnneaux(cM, cL, L)}</span>Lien d'armes ${pc(lienBonus(L))}</span>`;
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-lien]')) return; e.stopImmediatePropagation(); // le Lien d'armes est dans la plaque (data-tab=profil) : ne pas ouvrir le profil (gardien)
   const L = state && state.lienArmes; if (!L) return;
   const { lc, Lc, pl, sa, il, a, est } = lienNoms(state, L), x = lienBonus(L), n = Number(L.joursSemaine) || 0, sem = n ? ` (${n} jour${n > 1 ? 's' : ''} de lien cette semaine)` : '', V = L.vacances || {}, tous = Array.isArray(L.manque);
   if (V.moi && V.compagnon) return;
-  if (V.compagnon) return toast(L.actif ? `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Tu as combattu, vos coups sur les boss font ×${x} aujourd'hui${sem}.`
-    : `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Une quête aujourd'hui et vos coups sur les boss font ×${x}${sem}.`);
-  if (V.moi) return toast(L.actif ? `⚔ Tu es en vacances : ${tous ? 'tes compagnons tiennent' : lc + ' tient'} le lien. ${tous ? 'Ils ont' : 'Il a'} combattu, vos coups sur les boss font ×${x} aujourd'hui${sem}.`
-    : `⚔ Tu es en vacances : ${lc} ${pl ? 'tiennent' : 'tient'} le lien. Dès ${sa} première quête du jour, vos coups font ×${x}${sem}.`);
-  toast(L.actif ? `⚔ Lien d'armes : ${tous ? 'toute la Compagnie a' : 'toi et ' + lc + ' avez'} combattu aujourd'hui. Vos coups sur les boss font ×${x}${sem}.`
-    : L.moi ? `⚔ Lien d'armes : tu as combattu, ${lc} pas encore. Dès ${sa} première quête du jour, vos coups font ×${x}${sem}.`
-    : L.compagnon ? `⚔ ${tous ? 'Tes compagnons ont' : Lc + ' a'} combattu. À toi : une quête et vos coups sur les boss font ×${x}${sem}.`
-    : `⚔ Une quête chacun aujourd'hui et vos coups sur les boss font ×${x}${sem}.`);
+  if (V.compagnon) return toast(L.actif ? `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Tu as combattu, vos coups sur les boss font ${pc(x)} aujourd'hui${sem}.`
+    : `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Une quête aujourd'hui et vos coups sur les boss font ${pc(x)}${sem}.`);
+  if (V.moi) return toast(L.actif ? `⚔ Tu es en vacances : ${tous ? 'tes compagnons tiennent' : lc + ' tient'} le lien. ${tous ? 'Ils ont' : 'Il a'} combattu, vos coups sur les boss font ${pc(x)} aujourd'hui${sem}.`
+    : `⚔ Tu es en vacances : ${lc} ${pl ? 'tiennent' : 'tient'} le lien. Dès ${sa} première quête du jour, vos coups font ${pc(x)}${sem}.`);
+  toast(L.actif ? `⚔ Lien d'armes : ${tous ? 'toute la Compagnie a' : 'toi et ' + lc + ' avez'} combattu aujourd'hui. Vos coups sur les boss font ${pc(x)}${sem}.`
+    : L.moi ? `⚔ Lien d'armes : tu as combattu, ${lc} pas encore. Dès ${sa} première quête du jour, vos coups font ${pc(x)}${sem}.`
+    : L.compagnon ? `⚔ ${tous ? 'Tes compagnons ont' : Lc + ' a'} combattu. À toi : une quête et vos coups sur les boss font ${pc(x)}${sem}.`
+    : `⚔ Une quête chacun aujourd'hui et vos coups sur les boss font ${pc(x)}${sem}.`);
 });
 /** Le lien s'allume : une fois par jour et par téléphone, sur Quêtes, sans écran par-dessus */
 let lienPrevuLe = '';
@@ -4218,9 +4218,9 @@ function lienAFaire() {
     if (!c || document.body.classList.contains('bloque')) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
     const { lc, Lc, est } = lienNoms(state, state.lienArmes), V = state.lienArmes.vacances || {}, x = lienBonus(state.lienArmes), tous = Array.isArray(state.lienArmes.manque);
-    vib([20, 40, 60]); toast(V.compagnon ? `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Vos coups sur les boss font ×${x} aujourd'hui.`
-      : V.moi ? `⚔ Tu es en vacances : ${tous ? 'tes compagnons tiennent' : lc + ' tient'} le lien. Vos coups sur les boss font ×${x} aujourd'hui.`
-      : `⚔ Lien d'armes forgé : ${tous ? 'toute la Compagnie a' : 'toi et ' + lc + ' avez'} combattu aujourd'hui. Vos coups sur les boss font ×${x}.`);
+    vib([20, 40, 60]); toast(V.compagnon ? `⚔ ${Lc} ${est} en vacances : le lien tient avec toi seul. Vos coups sur les boss font ${pc(x)} aujourd'hui.`
+      : V.moi ? `⚔ Tu es en vacances : ${tous ? 'tes compagnons tiennent' : lc + ' tient'} le lien. Vos coups sur les boss font ${pc(x)} aujourd'hui.`
+      : `⚔ Lien d'armes forgé : ${tous ? 'toute la Compagnie a' : 'toi et ' + lc + ' avez'} combattu aujourd'hui. Vos coups sur les boss font ${pc(x)}.`);
     if (!confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     c.classList.add('forge'); setTimeout(() => c.classList.remove('forge'), 1900);
     setTimeout(() => { const r = c.querySelector('svg').getBoundingClientRect(), [cM, cL] = lienCouleurs(state), cols = ['#ffd27a', cM, '#ffd27a', cL];
@@ -6028,7 +6028,7 @@ function rgSchema(k) {
       <defs><linearGradient id="rgLueur" x1="0" x2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity="0"/><stop offset=".5" stop-color="#fff6c8" stop-opacity=".85"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
         <clipPath id="rgLien"><rect x="${X(1)}" y="24" width="${X(32) - X(1)}" height="10" rx="5"/></clipPath></defs>
       ${[1, 25, 32].map(j => `<path d="M${X(j).toFixed(1)} 24 V124" stroke="var(--line)" stroke-dasharray="2 3"/>`).join('')}
-      ${deux}<text x="${X(1) + 22}" y="17" font-size="12.5" font-weight="800" fill="var(--text)">Lien d'armes <tspan fill="var(--gold)">×1,05</tspan></text>
+      ${deux}<text x="${X(1) + 22}" y="17" font-size="12.5" font-weight="800" fill="var(--text)">Lien d'armes <tspan fill="var(--gold)">+5 %</tspan></text>
       ${barre(24, 1, 32, .9)}<path d="M${X(32) - 2} 22 l8 7 l-8 7" fill="var(--gold)"/>
       <g clip-path="url(#rgLien)"><rect class="rg-file" x="${X(1) - 40}" y="24" width="40" height="10" fill="url(#rgLueur)"/></g>
       <g transform="translate(${X(1) - 2} 44) scale(.6)"><path d="M10 25 V5" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/><path class="rg-flotte" d="M11 5 h11 l-3 4.5 l3 4.5 h-11z" fill="var(--gold)"/></g>
@@ -6085,6 +6085,8 @@ const TALENTS_APP = {
   Charisme:     { nom: 'Meneur', valeurs: [15, 20, 25], soi: [5, 10, 15], base: 10, lien: [0.06, 0.065, 0.07], lienDepuis: '2026-12-14', defaut: { nom: 'Solitaire', valeur: 0.03 } }
 };
 const pctT = x => Math.round(Math.abs(x) * 100) + ' %', virT = x => String(x).replace('.', ',');
+/** Un multiplicateur en pourcentage (Théo, 13/12 : « plutôt +20 % que +20 %, c'est plus parlant ») : 1,2 → « +20 % », 0,85 → « −15 % », 2 → « +100 % ». */
+const pc = m => { const v = Math.round((Number(String(m).replace(',', '.')) - 1) * 1000) / 10; return (v >= 0 ? '+' : '−') + String(Math.abs(v)).replace('.', ',') + '\u00a0%'; };
 /** Talent ou défaut actif d'une caractéristique : { talent: 0..3, defaut } (comme talentsAu_ du moteur, pour aujourd'hui). */
 function talentDe(s, carac) { const t = (((s && s.talents) || {}).liste || []).find(x => x.carac === carac); return t ? { talent: t.defaut ? 0 : Number(t.niveau) || 0, defaut: !!t.defaut } : { talent: 0, defaut: false }; }
 /** Bonus du d20 : modificateur de la carac favorite + Esprit vif (+1/2/3) ou Distrait (−1), plafonné à +5 (= bonusD20B_ du moteur). */
@@ -6092,29 +6094,29 @@ function bonusD20App(mod, x) { const I = TALENTS_APP.Intelligence, t = x && x.ta
 /** XP de l'encouragement : { autre, soi } (moteur : encouragementB_ ; il l'envoie dans state.encouragement). */
 function encouragementApp(s) { if (s && s.encouragement && s.encouragement.autre) return s.encouragement; const C = TALENTS_APP.Charisme, x = talentDe(s, 'Charisme'); return x.talent ? { autre: C.valeurs[x.talent - 1], soi: C.soi[x.talent - 1] } : { autre: C.base, soi: 0 }; }
 /** L'effet d'un talent ou d'un défaut, en une ligne (chiffres du jour : PV d'un raté, malus Épuisé). */
-/** Coup puissant hors du plafond ×1,2 (borné à ×1,3) : règle du moteur pour les coups à partir du 10/12 (décision du 09/12, avancée au 10/12 par Théo) ; avant, l'ancien texte. */
+/** Coup puissant hors du plafond +20 % (borné à +30 %) : règle du moteur pour les coups à partir du 10/12 (décision du 09/12, avancée au 10/12 par Théo) ; avant, l'ancien texte. */
 const coupPuissant13 = s => String(((s || (typeof state !== 'undefined' && state) || {}).today) || '') >= '2026-12-10';
 function effetTalent(s, t) {
   const T = TALENTS_APP[t.carac], n = Number(t.niveau) || 0, R = (s && s.regles) || {}, pen0 = Number(R.penSansTalent || R.pen) || 0, pen = Number(R.pen) || 0;
   if (!T) return '';
   if (t.defaut) return {
     Force: `les jours de coup spécial, ta 1re quête frappe le boss ${pctT(T.defaut.valeur)} moins fort`,
-    Endurance: `Épuisé, ton XP vaut ×${virT(s && s.malus || T.defaut.valeur)}`,
+    Endurance: `Épuisé, ton XP vaut ${pc(s && s.malus || T.defaut.valeur)}`,
     'Agilité': `tes ratés soignent le boss ${pctT(T.defaut.valeur)} de plus`,
     Intelligence: `−1 à ton d20`,
     Sagesse: `${pctT(T.defaut.valeur)} d'XP en moins sur les annexes (pas sur l'entraînement)`,
     'Volonté': pen0 ? `un raté te coûte ${pen} PV au lieu de ${pen0}` : `un raté te coûte 10 % de PV en plus`,
-    Charisme: `en Lien d'armes, tes coups font ×1,03 au lieu de ×1,05`
+    Charisme: `en Lien d'armes, tes coups font +3 % au lieu de +5 %`
   }[t.carac];
   const v = T.valeurs[n - 1], e = encouragementApp(s);
   return {
-    Force: `les jours de coup spécial, ta 1re quête frappe le boss +${pctT(v)} ${coupPuissant13(s) ? '(hors plafond : jusqu\'à ×1,3 avec tes autres bonus)' : '(dans la limite de ×1,2 pour tous tes bonus du jour ensemble)'}`,
-    Endurance: v >= 1 ? `Épuisé, ton XP n'est plus freinée (×1)` : `Épuisé, ton XP vaut ×${virT(v)} au lieu de ×${virT((s && s.malusSansTalent) || 0.85)}`,
+    Force: `les jours de coup spécial, ta 1re quête frappe le boss +${pctT(v)} ${coupPuissant13(s) ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)'}`,
+    Endurance: v >= 1 ? `Épuisé, ton XP n'est plus freinée` : `Épuisé, ton XP vaut ${pc(v)} au lieu de ${pc((s && s.malusSansTalent) || 0.85)}`,
     'Agilité': `tes ratés soignent le boss ${pctT(v)} de moins`,
     Intelligence: `+${v} à ton d20 du jour (bonus total plafonné à +5 ; pas le jet de sauvegarde)`,
     Sagesse: `+${pctT(v)} d'XP sur les annexes, entraînement compris`,
     'Volonté': pen0 ? `un raté te coûte ${pen} PV au lieu de ${pen0}` : `un raté te coûte ${n * 10} % de PV en moins`,
-    Charisme: `les jours de Lien d'armes, tes coups sur le boss font ×${virT(Math.round((1 + ((T.lien || [])[n - 1] || 0.05)) * 1000) / 1000)} au lieu de ×1,05 (dans la limite de ×1,2 de tes bonus du jour)`
+    Charisme: `les jours de Lien d'armes, tes coups sur le boss font ${pc(Math.round((1 + ((T.lien || [])[n - 1] || 0.05)) * 1000) / 1000)} au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)`
   }[t.carac];
 }
 /** Bloc de la fiche Héros, sous les caractéristiques : chaque talent ou défaut actif, son niveau et son effet. */
@@ -6156,7 +6158,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
-        'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
+        'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '📜 Tes <b>annexes</b>, tu les crées toi-même dans ✎ Mes quêtes : elles comptent dès aujourd\'hui. Au plus <b>3 par jour</b> rapportent XP et coups ; les suivantes, seulement les PV.',
         '🏔️ Une <b>quête épique</b>, c\'est un grand objectif de 1 à 12 mois porté par une de tes quêtes. Sa prime (250 à 3 000 XP) se calcule toute seule selon la durée, le niveau et la régularité ; elle peut baisser, jamais monter.',
@@ -6175,10 +6177,10 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🛡 <b>Armure</b> : le lundi et le mardi, le boss est frais et bien protégé. Vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant ne prend pas ce renfort.',
         '🤝 Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
-        '📈 <b>Le boss apprend aussi votre forme</b> : sa force suit vos quêtes du jour <b>vraiment faites</b> sur les 4 dernières semaines. Une victoire rapide le renforce un peu, une défaite l\'affaiblit. Si le boss du mois s\'enfuit, le suivant arrive un peu affaibli (×0,95). ' + (String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre pour le boss de la semaine, dès janvier 2027 pour le boss du mois.' : String(s.today || '') < '2027-01-01' ? 'Boss de la semaine : déjà en place ; boss du mois : dès janvier 2027.' : ''),
+        '📈 <b>Le boss apprend aussi votre forme</b> : sa force suit vos quêtes du jour <b>vraiment faites</b> sur les 4 dernières semaines. Une victoire rapide le renforce un peu, une défaite l\'affaiblit. Si le boss du mois s\'enfuit, le suivant arrive un peu affaibli (−5 %). ' + (String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre pour le boss de la semaine, dès janvier 2027 pour le boss du mois.' : String(s.today || '') < '2027-01-01' ? 'Boss de la semaine : déjà en place ; boss du mois : dès janvier 2027.' : ''),
         '<b style="color:var(--gold)">★</b> Les étoiles d\'un boss montrent son <b>rang</b> : chacun part du rang que lui donne le Bestiaire (1 à 5 au Rodage), puis en gagne une à chaque retour, sans devenir plus fort. Dans la salle des trophées, chaque ★ est une victoire de plus contre lui.',
         '⚔️ Vos quêtes du jour seules ne suffisent pas : <b>les quêtes annexes font la différence</b>. <b>Compagnie › Boss</b> vous dit, jour après jour, quand il tombera à votre rythme et <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ')' + '. <small>En général, 6 chacun par semaine (5 avec l\'express).</small> Chaque annexe compte, contre le boss du mois aussi.'
-          + ' <b>Bonus plafonnés</b> : les bonus du jour (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ensemble ne dépassent jamais ×1,2, en XP comme en dégâts (' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche d\'un coup contré, +25 %, et ton talent Coup puissant (ce coup-là monte jusqu\'à ×1,3, Brèche en plus)' : 'seule la Brèche d\'un coup contré s\'y ajoute : +25 %') + ') ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l\'XP de base. Une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.',
+          + ' <b>Bonus plafonnés</b> : les bonus du jour (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ensemble ne dépassent jamais +20 %, en XP comme en dégâts (' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche d\'un coup contré, +25 %, et ton talent Coup puissant (ce coup-là monte jusqu\'à +30 %, Brèche en plus)' : 'seule la Brèche d\'un coup contré s\'y ajoute : +25 %') + ') ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l\'XP de base. Une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore. Un oubli d\'hier ? Onglet « Hier », à côté d\'« Aujourd\'hui » : un toucher, et ça compte pour hier. Si un boss vient de s\'enfuir, ça peut encore l\'abattre : il est rattrapé.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
           ? ' Ce boss a une <b>Carapace</b> : touche son coup dans Compagnie › Boss pour savoir comment la briser.' : '')]; } },
@@ -6189,7 +6191,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul (un boss du mois commencé à deux perd seulement la part de PV de ton compagnon d\'armes).',
         '<b>Étourdi</b> : la veille d\'un coup spécial, fais 3 quêtes ou 200 XP ; son coup échoue.',
         '<b>Dans l\'Arène</b>, sous le podium, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP ; le <b>chapitre</b> de la Saga continue, c\'est toi qui choisis. Le bilan de la semaine passée est dans <b>Stats</b> ; les boss déjà affrontés, dans <b>Compagnie › Boss</b>.' + treve, conge];
-      return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>×1,05</b>' + (avent ? ', et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un objet surprise chacun).' : '.') + ' En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
+      return ['<b>Jour à deux</b> : un jour où vous faites chacun au moins une quête (en vacances, l\'autre suffit). Il donne le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>' + (avent ? ', et ouvre une case du <b>Défi de l\'Avent</b> (18 sur 24 du 1er au 24 décembre : 150 XP et un objet surprise chacun).' : '.') + ' En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
       '<b>Étourdi</b> : la veille d\'un coup spécial, faites chacun 3 quêtes ou 200 XP ; son coup échoue.',
       '<b>Dans l\'Arène</b>, sous le duel, chaque semaine : un <b>pacte</b> tenu rapporte +150 XP chacun ; le <b>chapitre</b> de la Saga se vote. Le bilan de la semaine passée est dans <b>Stats</b> ; les boss déjà affrontés, dans <b>Compagnie › Boss</b>.' + treve].concat(n > 2 ? ['<b>À trois</b> : le Lien d\'armes s\'allume quand <b>tous</b> les présents ont joué ; pour la Saga, <b>deux voix sur trois</b> décident.'] : []).concat(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi (XP, PV, dés, surprises) ; boss, pacte, votes et Lien d\'armes commencent pour toi en janvier (le pacte et les votes, la semaine du lundi 4). Le Défi de l\'Avent se joue sans toi.'] : []).concat([conge]); } },
   { t: 'La garde-robe', get s() { return rgSchema('garde'); },
@@ -6203,10 +6205,10 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
     get p() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
       return ['Chaque caractéristique cache un talent : il s\'éveille à <b>12</b> (I), grandit à <b>15</b> (II), culmine à <b>18</b> (III).',
-        l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à ×1,3 avec tes autres bonus)' : '(dans la limite de ×1,2 pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP vaut ×0,90 / 0,95 / 1'),
+        l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP vaut −10 % / 0,95 / 1'),
         l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
-        l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font ×1,06 / 1,065 / 1,07 au lieu de ×1,05 (dans la limite de ×1,2 de tes bonus du jour)'),
+        l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font +6 / 6,5 / 7 % au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)'),
         'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
         'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, il reste.',
         // Jet de sauvegarde (25/11 ; lancé automatiquement, révélé au toucher, depuis le 04/12) : 2 lignes
@@ -6908,7 +6910,9 @@ function prochaine(h) {
 }
 
 /* ---------- Affichage ---------- */
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+/** Textes du moteur (statuts, d20, bénédiction, fil…) : « ×1,2 » affiché « +20 % » (Théo, 13/12) ; le moteur et le Journal gardent leur écriture. ×2, ×3… restent (double, triple). */
+const enPct = t => t.indexOf('×') < 0 ? t : t.replace(/× ?([01]),(\d+)/g, (m, a, b) => pc(a + '.' + b));
+function esc(s) { return enPct(String(s)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 const garde = q => filtre === 'Tout' || q.categorie === filtre;
 
 function chipJour(j) {
@@ -6992,7 +6996,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const b = state && state.boss && state.boss.semaine, enCombat = b && b.statut === 'En cours';
   const R = (state && state.boss && state.boss.regles) || {}, mage = state && estMage(state);
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
-    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ×${String(mage ? (R.faibleMage || 2) : (R.faible || 1.5)).replace('.', ',')}` : r ? ` · 🧱 ×${virT(R.resiste || 0.8)}` : ''}</span>`; };
+    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}` : r ? ` · 🧱 ${pc(R.resiste || 0.8)}` : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
   const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
   return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
@@ -7000,7 +7004,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
 
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
-const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP ×1,2 à la validation</span>` : '';
+const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP +20 % à la validation</span>` : '';
 /* ---------- Annexe express du jour (Théo, 01/12/2026 ; moteur 6.42, dès le lundi 07/12) ----------
  * s.express = { date, carac, nom (« Express de Force »), texte (l'idée du jour), xp, fait, idees, dd } ; absent ou null : rien ne s'affiche.
  * Une petite annexe de 5 minutes : un toucher la valide ; ignorée, elle ne coûte rien (jamais de raté ni de joker) ; soigne +4 PV ;
@@ -7071,7 +7075,7 @@ function frapperBoss(effet) {
 /* Comment contrer chaque coup (règles déjà publiques, mêmes que briseCoup) */
 const CONTRE_COUP = { carapace: 'Vos quêtes de niveau 9/25 ou moins font moitié moins de dégâts. Une quête de sa faiblesse la brise.',
   regeneration: '+4 % de ses PV à minuit. Une quête de sa faiblesse l\'en empêche.', dernierRecours: 'Une quête de sa faiblesse le brise.',
-  malediction: 'XP ×0,85 sur une caractéristique du héros visé, toute la journée. La bonne quête la lève.',
+  malediction: 'XP −15 % sur une caractéristique du héros visé, toute la journée. La bonne quête la lève.',
   bouclier: 'Il absorbe des dégâts toute la journée. Une quête de chacun de vous le brise.', sbire: 'Vos coups le frappent d\'abord. Abattez-le : +20 XP chacun.',
   vol: 'Au moindre raté ce jour-là, il vole le joker de celui qui rate.', hurlement: 'Un raté ce jour-là le soigne deux fois plus.' };
 /* Le boss en grand (toucher sa carte dans l'onglet Combat) */
@@ -7333,7 +7337,7 @@ const repliqueB = b => repliqueBoss(b).replace('class="bk-dit', 'class="bf-dit')
 const armureActive = (b, s) => !!(b && b.armure && b.armure.active && (!b.armure.jusqua || !s || !s.today || s.today <= b.armure.jusqua));
 function ligneArmure(b, s) {
   const A = b && b.armure; if (!A || b.type === 'mois' || b.statut !== 'En cours') return '';
-  const m = Number(A.mult) || 0.5, moitie = Math.abs(m - 0.5) < 1e-9 ? 'comptent moitié' : 'comptent ×' + String(m).replace('.', ',');
+  const m = Number(A.mult) || 0.5, moitie = Math.abs(m - 0.5) < 1e-9 ? 'comptent moitié' : 'comptent ' + pc(m);
   if (armureActive(b, s)) { const j = A.jusqua ? JOURS_LONGS[indexJour(A.jusqua)] : 'mardi';
     return `<div class="bf-armure">🛡 <b>Armure</b> jusqu'à ${esc(j)} soir : vos coups ${moitie}</div>`; }
   // brisée : seulement le lendemain de sa fin (le mercredi), une ligne sobre, sans animation
@@ -7342,7 +7346,7 @@ function ligneArmure(b, s) {
 }
 /** Compteur en direct (Théo, 01/12 : « 4 annexes, ça veut rien dire… mets ça pour que ce soit plus clair ») : b.projection (moteur 6.45, projectionBoss_)
  *  = { pvReste, jourChute, pvFin, annexesPour: { vendredi, samedi, dimanche } | { fin }, annexesAvecExpress, heros, fiable, gardeFou } ; '' sans projection (ancien moteur, combat fini).
- *  court : la ligne du bandeau de Quêtes. Phrases vraies : « jamais avant mercredi », armure lun-mar ×0,5, annexes arrondies au-dessus (moteur). */
+ *  court : la ligne du bandeau de Quêtes. Phrases vraies : « jamais avant mercredi », armure lun-mar −50 %, annexes arrondies au-dessus (moteur). */
 /** Seul dans ce combat (compagnons en congé, 09/12) : les phrases du boss passent au « tu » (« À ton rythme », « Tes coups »…). */
 const seulAuCombat = (b, s) => soloConge(s) && !!b && Object.keys(b.degats || {}).every(n => n === s.heros) && (!Array.isArray(b.combattants) || (b.combattants.length === 1 && b.combattants[0] === s.heros));
 const TU_SEUL = [[/À votre rythme/g, 'À ton rythme'], [/continuez&nbsp;!/g, 'continue&nbsp;!'], [/Revenez /g, 'Reviens '], [/vos dernières semaines/g, 'tes dernières semaines'], [/Vos coups/g, 'Tes coups'], [/vos coups/g, 'tes coups'],
@@ -8077,7 +8081,7 @@ document.addEventListener('click', e => {
 let mjDemande = '';
 const BENED = { tout: { type: 'tout', mult: 1.1 }, joker: { type: 'joker' }, avantage: { type: 'avantage' } };
 ['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'].forEach(c => { BENED['carac_' + c] = { type: 'carac', carac: c, mult: 1.2 }; });
-function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; if (!c) return null; const B = Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}); if (plafActif(s) && B.mult > 1.1) B.mult = 1.1; return B; } // 07/12 : bénédictions ×1,1 (Théo, 05/12)
+function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; if (!c) return null; const B = Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}); if (plafActif(s) && B.mult > 1.1) B.mult = 1.1; return B; } // 07/12 : bénédictions +10 % (Théo, 05/12)
 let rebondDemande = '';
 function demanderMJ(s) {
   if (!(enLigne || distant) || !s.mj) return;
@@ -8630,7 +8634,7 @@ const ddTxt = dd => `${niveauQ(dd)} · ${dd}/25`;
  *  Épuisé (ou à terre) à part, pour pouvoir le dire. */
 function multsXp(s, h) {
   const capa = s.capacites || {}, R = s.regles || {};
-  const autres = capXp(s, [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // plafond ×1,2 (07/12)
+  const autres = capXp(s, [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // plafond +20 % (07/12)
   return { autres, epuise: (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1 };
 }
 /** XP de la prochaine réussite d'une quête du jour (« +N XP » sur sa carte) : xpProchaine du moteur (plein, 25 % ou 0, avec sa raison),
@@ -8729,9 +8733,9 @@ function filXp(s, f) {
   const C = f.coups || [], t = [], lien = (Math.round(((s.lienArmes && s.lienArmes.bonus) || 0.05) * 1000) / 10).toLocaleString('fr-FR');
   const coups = C.map((c, k) => `${k ? '' : '⚔ '}−${xpFr(c.degats)}${k ? '' : ' PV'} au boss${c.type === 'mois' ? ' du mois' : ''}`).join(' · ');
   const un = p => C.some(p);
-  if (un(c => c.armure)) t.push('armure : ' + (C.find(c => c.armure).armure === 0.5 ? 'moitié' : '×' + virT(C.find(c => c.armure).armure)));
-  if (un(c => c.faible)) t.push('sa faiblesse : ×' + virT(mage ? (R.faibleMage || 2) : (R.faible || 1.5)));
-  if (un(c => c.resiste)) t.push('sa résistance : ×' + virT(R.resiste || 0.5));
+  if (un(c => c.armure)) t.push('armure : ' + (C.find(c => c.armure).armure === 0.5 ? 'moitié' : pc(C.find(c => c.armure).armure)));
+  if (un(c => c.faible)) t.push('sa faiblesse : ' + pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5)));
+  if (un(c => c.resiste)) t.push('sa résistance : ' + pc(R.resiste || 0.5));
   if (un(c => c.lien)) t.push('Lien +' + lien + '&nbsp;%');
   C.forEach(c => { if (c.talent && !t.includes(esc(c.talent))) t.push(esc(c.talent)); });
   const bonus = (String(f.note || '').match(/(Sort préparé|Attaque sournoise) ×[\d,]+/g) || []).map(esc); // la note du Journal dit le multiplicateur gagné
@@ -9421,7 +9425,7 @@ function carteEvenement(s, lignes) {
     ${texte ? plie(texte, 'evt-x', lignes || 1) : ''}</div>`;
 }
 /* Plafond des bonus (Théo, 04/12 : « tous les bonus confondus, entre 1 et 1,2 max ») : à partir du 07/12, comme le moteur (Boss.js PLAFOND_) :
- * bonus (> 1) multipliés puis plafonnés à ×1,2, malus (< 1) gardés ; capacités ×1,2 ; d20 ×1,05 / ×1,15 / 20 naturel ×1,2. */
+ * bonus (> 1) multipliés puis plafonnés à +20 %, malus (< 1) gardés ; capacités +20 % ; d20 +5 % / +15 % / 20 naturel +20 %. */
 const PLAFOND_DEPUIS = '2026-12-07', PLAFOND_MAX = 1.2;
 function txtBreche() { return '+25 %'; } // Brèche hors plafond (Théo, 05/12) : toujours +25 % ce jour-là
 function plafActif(s) { return String((s && s.today) || isoLocal()) >= '2026-12-07'; } // = PLAFOND_DEPUIS (fonction : utilisable dès le chargement)
@@ -9465,10 +9469,10 @@ function calendrierHTML(s) {
 /** Légende du Journal des coups (Théo, 10/12 : « pourquoi il y a des murs à côté de nos quêtes ? ») : seulement les signes présents cette semaine */
 function legendeCoups(coups, B, s) {
   const R = (B && B.regles) || {}, x = v => String(v).replace('.', ','), L = [];
-  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''}${R.faible && (!R.faibleMage || R.faibleMage === R.faible) ? ` : dégâts ×${x(R.faible)}` : ' : frappe plus fort'}`);
-  if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ×${x(R.resiste || 0.8)}`);
-  { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ×${x(a.armure)}`); }
-  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}`);
+  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''}${R.faible && (!R.faibleMage || R.faibleMage === R.faible) ? ` : dégâts ${pc(R.faible)}` : ' : frappe plus fort'}`);
+  if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ${pc(R.resiste || 0.8)}`);
+  { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ${pc(a.armure)}`); }
+  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05))}`);
   return L.length ? `<p class="coups-leg">${L.join('<br>')}</p>` : '';
 }
 function vueCombat(s) {
@@ -9479,7 +9483,7 @@ function vueCombat(s) {
   const nq = c => { const h = (!c.heros || String(c.heros) === String(s.heros || '')) && [...(s.habitudes || []), ...(s.annexes || [])].find(x => x.nom === c.quete); return h ? nomVu(h) : c.quete; };
   const ligne = c => `<div class="coup ${c.type}">
       <span class="qui" style="color:${couleurHeros(c.heros, s)}">${esc(nomAmbiance(c.heros, s))}</span>
-      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ×${String(c.armure).replace('.', ',')}">🛡 ×${String(c.armure).replace('.', ',')}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}">⚭ ×${(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)).toLocaleString('fr-FR')}</b>` : ''}<small>${jour(c.date)}</small></span>
+      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ${pc(c.armure)}">🛡 ${pc(c.armure)}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}">⚭ ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}</b>` : ''}<small>${jour(c.date)}</small></span>
       <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
   return `
     <div class="section"><h2>Boss du Crépuscule</h2><span>${estApprentie(s) ? 'la Compagnie au combat' : soloConge(s) ? 'à abattre' : 'à abattre ensemble'}</span></div>
@@ -9578,7 +9582,7 @@ function briseCoup(s, b, q) {
   if (c.capacite === 'bouclier') return !faitAujourdhui(s); // sa part du bouclier : il faut une quête de chacun
   return false;
 }
-/** Malédiction sur cette quête (XP ×0,85), sauf si elle brise justement la malédiction */
+/** Malédiction sur cette quête (XP −15 %), sauf si elle brise justement la malédiction */
 function maudite(s, q) {
   return ['semaine', 'mois'].some(t => { const b = s.boss && s.boss[t], c = coupActif(b);
     return c && c.capacite === 'malediction' && c.cible === s.heros && q.carac === c.carac && !briseCoup(s, b, q); });
@@ -9590,7 +9594,7 @@ function tagsCoups(s, q) {
   ['semaine', 'mois'].forEach(t => {
     const b = s.boss[t], c = coupActif(b); if (!c) return;
     if (briseCoup(s, b, q)) out.push(c.capacite === 'bouclier' ? '<span class="g brise">🗡 ta part du Bouclier</span>' : `<span class="g brise">🗡 brise ${ARTICLE_COUP[c.capacite] || esc(c.nom)}</span>`);
-    else if (c.capacite === 'malediction' && c.cible === s.heros && q.carac === c.carac) out.push('<span class="g maudit">💀 maudite : XP ×0,85</span>');
+    else if (c.capacite === 'malediction' && c.cible === s.heros && q.carac === c.carac) out.push('<span class="g maudit">💀 maudite : XP −15 %</span>');
     else if (c.capacite === 'carapace' && Number(q.dd) > 0 && Number(q.dd) <= 9) out.push('<span class="g maudit">🛡 Carapace : dégâts ÷2</span>');
   });
   return out.join('');
@@ -9605,7 +9609,7 @@ function ripPct(s) { const B = (s && s.boss) || {}, b = B.semaine || B.mois || {
 function regleBoss(s) {
   const R = (s.boss && s.boss.regles) || {};
   const f = x => String(x).replace('.', ',');
-  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ×${f(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ×${f(R.resiste)} sur sa résistance${estMage(s) ? `, ×${f(R.sort)} avec le sort préparé` : `, ×${f(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
+  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ${pc(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ${pc(R.resiste)} sur sa résistance${estMage(s) ? `, ${pc(R.sort)} avec le sort préparé` : `, ${pc(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
 }
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
 function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
@@ -9618,13 +9622,13 @@ function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
   const k = (c && c.capacite === 'carapace' && coupActif(b) && !briseCoup(s, b, q) && dd > 0 && dd <= 9 ? 0.5 : 1) * (c && c.breche ? 1.25 : 1);
   const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1) * kcp; // annulation : on retire ce qu'on avait ajouté (MJ, 10/12)
   if (!plafActif(s) || dXp < 0) return Math.round(dXp * kc);
-  // 07/12 (Théo, 04/12) : même calcul que le moteur (degatsPlafonnesB_) : bonus de l'XP × bonus de combat ≤ ×1,2, malus à part
+  // 07/12 (Théo, 04/12) : même calcul que le moteur (degatsPlafonnesB_) : bonus de l'XP × bonus de combat ≤ +20 %, malus à part
   const kBr = c && c.breche ? 1.25 : 1; // Brèche hors plafond (Théo, 05/12 : contrer doit rapporter)
   const kx = Math.max(1, Number(kxp) || 1), parts = [f, mage && capa.sortPrepare === q.nom ? R.sort : 1, !mage && estAnnexe ? R.annexeRoublard : 1, k / kBr];
   let kb = 1, km = 1; parts.forEach(x => { x = Number(x) || 1; if (x > 1) kb *= x; else km *= x; });
   if (kcp < 1) km *= kcp; else if (kcp > 1 && !coupPuissant13(s)) kb *= kcp;
   const bp = Math.max(1, Math.min(kx * kb, PLAFOND_MAX));
-  // dès le 10/12 : Coup puissant hors du plafond ×1,2, ce coup-là borné à ×1,3 (= degatsCoupPuissantB_ du moteur)
+  // dès le 10/12 : Coup puissant hors du plafond +20 %, ce coup-là borné à +30 % (= degatsCoupPuissantB_ du moteur)
   const mult = kcp > 1 && coupPuissant13(s) ? Math.min(bp * kcp, Math.max(bp, 1.3)) : bp;
   return Math.round(dXp / kx * mult * km * kBr);
 }
@@ -9757,7 +9761,7 @@ function ouvrirD20() {
       <div class="d20-res" id="d20res">${deja ? resultatD20Html(deja) : ''}</div>
       <button class="btn or plein" id="d20go">${deja ? 'À l\'aventure !' : 'Lancer le dé'}</button>
       ${deja ? '' : '<button class="d20-later" id="d20later">Plus tard</button>'}
-      <details class="d20-table"><summary>Comment ça marche</summary>Un jet par jour, plus ton bonus de caractéristique (comme en D&D : 8-9 → −1, 10-11 → +0, 12-13 → +1, 14-15 → +2…), plus Esprit vif (Intelligence 12 / 15 / 18 : +1 / 2 / 3) ou Distrait (Intelligence 8 : −1) ; bonus total plafonné à +5. Le résultat multiplie l'XP de toutes tes quêtes du jour.<br>1 naturel : échec critique ×0,8 · 2-9 : ×1 · 10-17 : ×1,05<br>18 et plus : ×1,15 · 20 naturel : coup critique ×1,2<br>Les bonus du jour (d20, faiblesse, capacités, événements…) ensemble ne dépassent jamais ×1,2 ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l'XP de base.</details>
+      <details class="d20-table"><summary>Comment ça marche</summary>Un jet par jour, plus ton bonus de caractéristique (comme en D&D : 8-9 → −1, 10-11 → +0, 12-13 → +1, 14-15 → +2…), plus Esprit vif (Intelligence 12 / 15 / 18 : +1 / 2 / 3) ou Distrait (Intelligence 8 : −1) ; bonus total plafonné à +5. Le résultat multiplie l'XP de toutes tes quêtes du jour.<br>1 naturel : échec critique −20 % · 2-9 : rien · 10-17 : +5 %<br>18 et plus : +15 % · 20 naturel : coup critique +20 %<br>Les bonus du jour (d20, faiblesse, capacités, événements…) ensemble ne dépassent jamais +20 % ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l'XP de base.</details>
     </div>`;
   ov.classList.add('on');
 }
@@ -9766,7 +9770,7 @@ function resultatD20Html(d) {
   const detail = `${COURT_MOD(d.mod)} ${esc((COURT[d.carac] || d.carac || '').toString())}`;
   return `${d.avantage ? `<div class="calc" style="font-size:13px">Avantage : ${d.avantage[0]} et ${d.avantage[1]}, tu gardes ${d.de}</div>` : ''}<div class="calc">${d.de} ${detail} = <b>${d.total}</b></div>
     <div class="titre ${cl}">${esc(d.titre)}</div><div class="texte">${esc(d.texte)}</div>
-    ${d.mult !== 1 ? `<span class="mult ${d.mult < 1 ? 'malus' : ''}">XP ×${String(d.mult).replace('.', ',')} aujourd'hui</span>` : ''}`;
+    ${d.mult !== 1 ? `<span class="mult ${d.mult < 1 ? 'malus' : ''}">XP ${pc(d.mult)} aujourd'hui</span>` : ''}`;
 }
 function fermerD20() { document.getElementById('d20ov').classList.remove('on'); }
 /* Le dé est tiré sur le téléphone : résultat en 1 seconde, sans attendre le Sheet (qui l'enregistre ensuite avec les mêmes règles) */
@@ -9778,10 +9782,10 @@ function d20Local(s, d1, d2) {
   const avantage = !!((E && E.effet && E.effet.type === 'avantage') || (B && B.type === 'avantage'));
   const de = avantage ? Math.max(d1, d2) : d1, total = de + mod;
   const pl = String((typeof state !== 'undefined' && state && state.today) || (typeof isoLocal === 'function' ? isoLocal() : '')) >= '2026-12-07'; // plafond des bonus (07/12, PLAFOND_DEPUIS) : même table que le moteur (resultatD20_)
-  const r = de === 20 ? { mult: pl ? 1.2 : 1.5, titre: 'COUP CRITIQUE !', texte: `Les dieux sont avec toi : XP ×${pl ? '1,2' : '1,5'} sur toutes tes quêtes du jour.` }
-    : de === 1 ? { mult: 0.8, titre: 'Échec critique…', texte: 'XP ×0,8 aujourd\'hui : le destin rit, à toi de lui prouver qu\'il a tort.' }
-    : total >= 18 ? { mult: pl ? 1.15 : 1.25, titre: 'Inspiration héroïque', texte: `XP ×${pl ? '1,15' : '1,25'} sur toutes tes quêtes du jour.` }
-    : total >= 10 ? { mult: pl ? 1.05 : 1.1, titre: 'Bon présage', texte: `XP ×${pl ? '1,05' : '1,1'} sur toutes tes quêtes du jour.` }
+  const r = de === 20 ? { mult: pl ? 1.2 : 1.5, titre: 'COUP CRITIQUE !', texte: `Les dieux sont avec toi : XP ${pl ? '+20 %' : '+50 %'} sur toutes tes quêtes du jour.` }
+    : de === 1 ? { mult: 0.8, titre: 'Échec critique…', texte: 'XP −20 % aujourd\'hui : le destin rit, à toi de lui prouver qu\'il a tort.' }
+    : total >= 18 ? { mult: pl ? 1.15 : 1.25, titre: 'Inspiration héroïque', texte: `XP ${pl ? '+15 %' : '+25 %'} sur toutes tes quêtes du jour.` }
+    : total >= 10 ? { mult: pl ? 1.05 : 1.1, titre: 'Bon présage', texte: `XP ${pl ? '+5 %' : '+10 %'} sur toutes tes quêtes du jour.` }
     : { mult: 1, titre: 'Journée ordinaire', texte: 'Ni bonus ni malus : aujourd\'hui, c\'est toi qui fais la différence.' };
   return Object.assign({ de, mod, talent: mod - modCarac, carac, total, avantage: avantage ? [d1, d2] : null }, r);
 }
@@ -10184,7 +10188,7 @@ function render() {
           + (plein ? '<b class="hxq-or"></b><b class="hxq-trait"></b><b class="hxq-mot">Journée accomplie</b>' : '');
         const icoQ = plein ? '<svg class="hxq-rune" viewBox="0 0 12 16" aria-hidden="true"><path class="pl" d="M2.6 4.6 L9.4 11.4 V4.6 L2.6 11.4 Z"/><path d="M2.6 1.2 V14.8 M9.4 1.2 V14.8"/></svg>'
           : '<svg class="hxq-ep" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.6 1.4 L4.4 7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 6 L6 9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.4 8.6 L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-        const de = `<button class="jour-d20 hxd ${d ? 'fait' : ''} ${d && d.mult < 1 ? 'malus' : ''}" data-d20="1" aria-label="${d ? 'd20 du jour : ' + d.de : 'Lancer le d20 du jour'}">${d20Svg(d ? d.de : '?')}<small>${d ? (d.mult !== 1 ? '×' + String(d.mult).replace('.', ',') : '×1') : 'Lance'}</small></button>`;
+        const de = `<button class="jour-d20 hxd ${d ? 'fait' : ''} ${d && d.mult < 1 ? 'malus' : ''}" data-d20="1" aria-label="${d ? 'd20 du jour : ' + d.de : 'Lancer le d20 du jour'}">${d20Svg(d ? d.de : '?')}<small>${d ? (d.mult !== 1 ? pc(d.mult) : '=') : 'Lance'}</small></button>`;
         const medaille = `<div class="hxc-m"><button class="hx-med ${bas ? 'fatigue' : ''}" data-tab="profil" data-mode="profil" aria-label="Ouvrir le profil du héros">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'hxm', s)}</button>
           <span class="hxc-niv" data-tab="profil" data-mode="profil" aria-label="Niveau ${s.niveau}"><small>niv.</small>${s.niveau}${marqueSouvenir(s)}</span></div>`;
         /* titre TOUJOURS visible (choisi, sinon titre de niveau) sur sa ligne ; la devise suit, défile si elle est longue ; un toucher ouvre « Ton titre » */
@@ -10203,7 +10207,7 @@ function render() {
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
           ${l1A}
           ${jxp}
-          <div class="hxc-j pv ${bas ? 'bas' : ''}"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé ×${malus}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div>
+          <div class="hxc-j pv ${bas ? 'bas' : ''}"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé ${pc(malus)}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div>
           <div class="hxc-j q ${plein ? 'plein' : ''} ${fj ? 'frappe' : ''}"${fj ? ` style="--dj:${-Math.min(1600, Date.now() - fj.t0)}ms"` : ''}${plein ? ' title="Journée accomplie"' : ''} aria-label="${plein ? 'Journée accomplie : ' : ''}${faits} quête${faits > 1 ? 's' : ''} faite${faits > 1 ? 's' : ''} sur ${n} aujourd'hui"><span>${icoQ}</span><span class="hxq">${segs}</span><em><b>${faits}</b>/${n}${flamme}${L}</em></div>
         </div>
         <div class="hxc-d">${reglages}${de}</div>
@@ -10239,7 +10243,7 @@ function render() {
     ${carteExpress(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
-    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : 'valent ×1,5')(quotaAnnexes(s))}</span></div>
+    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : 'rapportent +50 % d\'XP')(quotaAnnexes(s))}</span></div>
     <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
@@ -10774,13 +10778,13 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
  *  pacte en une ligne, chapitre en une ligne (vote seulement s'il y en a un), fil de la Compagnie ouvert (4 dernières lignes, « voir tout »). */
 let filTout = false;
 const quetesDeCarac = (s, c) => ((s.habitudes || []).concat(s.annexes || [])).filter(q => !q.enPause && (q.carac === c || q.carac2 === c)).map(q => nomVu(q));
-/** « XP ×1,2 sur les quêtes de Charisme » → les noms des quêtes touchées (Théo : plutôt que « +20 % Charisme ») */
+/** « XP +20 % sur les quêtes de Charisme » → les noms des quêtes touchées (Théo : plutôt que « +20 % Charisme ») */
 function effetLisible(s, effet, texte) {
   const c = /^carac_(.+)$/.exec(effet || '');
   if (!c) return esc(String(texte || '').replace(/ jusqu'à dimanche/, ''));
   const L = quetesDeCarac(s, c[1]);
   const ins = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1'); // « 22 h 30 », « 20 min » ne se coupent pas
-  return 'XP ×1,2 : ' + (L.length ? L.slice(0, 3).map(ins).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : '') : 'aucune de tes quêtes (' + esc(c[1]) + ')');
+  return 'XP +20 % : ' + (L.length ? L.slice(0, 3).map(ins).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : '') : 'aucune de tes quêtes (' + esc(c[1]) + ')');
 }
 /** État d'un pacte scellé (ergonome + avocat 13/12) : « 3 annexes » et « boss » ne sont pas « compromis » le lundi : « en cours » (neutre)
  *  jusqu'à ce qu'ils soient tenus ; rouge seulement s'ils sont vraiment perdus (un raté, un jour manqué) ou si c'est dimanche. */
@@ -10813,7 +10817,7 @@ function areneEnsemble(s) {
     const elu = m.decision != null ? m.choix[m.decision] : null;
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti));
     const regle = hc ? `Tu voteras dès le lundi 4 janvier.` : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nV ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
-    const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ×1,2 : /, 'XP ×1,2 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
+    const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP \+20 % : /, 'XP +20 % sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
     const sous = elu ? `<small class="ens-ben">✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
       voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
@@ -11711,7 +11715,7 @@ function predire(s, nom, statut) {
     }
   });
   n.pv += res.dPv;
-  if (!n.arc) n.etat = n.pv < n.seuilEpuise ? `Épuisé (XP ×${String(n.malus).replace('.', ',')})` : 'En forme';
+  if (!n.arc) n.etat = n.pv < n.seuilEpuise ? `Épuisé (XP ${pc(n.malus)})` : 'En forme';
   return res;
 }
 
@@ -12001,7 +12005,7 @@ function actionProfil(b) {
   if (a === 'cle-mod') { cleRefusee = true; ecranCle('Entre ta clé (elle remplace celle de ce téléphone).'); return; }
   if (a === 'sort') {
     const q = document.getElementById('sortQ').value;
-    regler('preparerSort', q).then(ok => ok && toast(`✨ Sort préparé sur « ${q} » : accomplis-la cette semaine pour ×1,2`));
+    regler('preparerSort', q).then(ok => ok && toast(`✨ Sort préparé sur « ${q} » : accomplis-la cette semaine pour +20 %`));
     return;
   }
   if (a === 'restaurer') {
