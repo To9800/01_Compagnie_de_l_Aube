@@ -1774,6 +1774,7 @@
   .cd-bulle { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 8px; } .cd-bulle b { width: 100%; font-size: 11.5px; color: var(--muted); }
   .cd-bulle i, .cote-mdc i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
   .cd-axe { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 0; }
+  .cote + .cote-mdc { margin: 12px 0 0; }
   .cote-mdc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--card)); font-size: 13px; }
   .cote-mdc > b { color: var(--gold); font-size: 13.5px; } .cote-mdc span b { margin-right: 4px; }
   html.th-egypte .cote, html.th-egypte .cote-mdc { border-radius: 6px; } html.th-egypte .cote { border-color: color-mix(in srgb, #c0582c 40%, var(--line)); }
@@ -7087,11 +7088,22 @@ function api(fn, ...args) {
     args.push(herosActif || null);
   }
   args = args.map(a => (a === undefined ? null : a));
-  if (distant) return appelDistant(fn, fn in ARITE ? args.slice(0, -1) : args);
+  if (distant) return appelDistant(fn, fn in ARITE ? args.slice(0, -1) : args).then(titresDeClasse);
   return new Promise((ok, ko) => {
     if (enLigne) google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args);
     else setTimeout(() => chargerDemo().then(() => ok(demo[fn](...args))).catch(ko), 250);
-  });
+  }).then(titresDeClasse);
+}
+/** Titres de niveau propres à une classe (Rôdeuse, 14/12 : « l'Apprentie », « la Vagabonde »…) : le Sheet ne connaît que les titres
+ *  masculins ; partout où une réponse du moteur porte { classe, niveau, titre }, le titre suit les paliers de la classe dessinée. */
+function titresDeClasse(r, prof) {
+  prof = prof || 0;
+  if (!r || typeof r !== 'object' || prof > 4) return r;
+  if (Array.isArray(r)) { r.forEach(x => titresDeClasse(x, prof + 1)); return r; }
+  const nom = typeof r.classe === 'string' ? r.classe : r.classe && typeof r.classe === 'object' ? r.classe.nom : '';
+  if (nom && /r[ôo]deu/i.test(nom) && 'titre' in r && Number(r.niveau) >= 1) { const cl = CLASSES['Rôdeuse']; r.titre = cl.paliers[palierDe(Number(r.niveau), cl)].titre; }
+  Object.keys(r).forEach(k => { const v = r[k]; if (v && typeof v === 'object') titresDeClasse(v, prof + 1); });
+  return r;
 }
 
 /* ---------- Outils de date ---------- */
@@ -8534,7 +8546,7 @@ function vueStatsCompagnie(s, part) {
     <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
-  if (part === 'ensemble') return sem + stCompagnie(s, d) + (vueCoteDispo(s) ? vueCote(s) : '') + copie;
+  if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + copie; // Côte à côte en premier (Théo, 14/12)
   if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
   return tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
 }
@@ -8691,11 +8703,13 @@ function vueStats(s) {
 }
 /** Stats › Côte à côte (Théo, 13/12 : « comparer… nous trois », la 3e héroïne est d'accord) : les héros en colonnes, 5 chiffres,
  *  les progrès plutôt qu'un classement (aucun rang, aucune couronne). Moteur : statsCote (6.80, lecture seule). */
-let cote = { data: null, le: 0, enCours: false };
+// Instantané (Théo, 14/12 : « ça met au moins 10 secondes… instantanément ») : la dernière copie est gardée sur le téléphone et affichée
+// tout de suite ; le moteur la rafraîchit en fond, dès l'ouverture de l'app (pas seulement à l'arrivée sur Stats).
+let cote = { data: (() => { try { const c = JSON.parse(localStorage.getItem('cote-cache|' + (herosActif || '')) || 'null'); return c && c.heros ? c : null; } catch (e) { return null; } })(), le: 0, enCours: false };
 function chargerCote() {
-  if (cote.enCours || (cote.le && Date.now() - cote.le < (cote.data ? 6e5 : 6e4))) return;
+  if (cote.enCours || (cote.le && Date.now() - cote.le < 6e5)) return;
   cote.enCours = true; cote.le = Date.now();
-  api('statsCote').then(d => { if (d && d.heros) cote.data = d; }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'ensemble') render(); });
+  api('statsCote').then(d => { if (d && d.heros) { cote.data = d; try { localStorage.setItem('cote-cache|' + (herosActif || ''), JSON.stringify(d)); } catch (e) {} } }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'ensemble') render(); });
 }
 /** Courbe au doigt (Côte à côte v2, puis toutes les Stats) : une ligne par série, le doigt (ou la souris) montre les valeurs de la semaine touchée. */
 function courbeDoigt(id, etiquettes, series, fmt) {
@@ -8759,12 +8773,13 @@ function vueCote(s) {
   const courbeDe = (cle, champ) => { const ref = (jeu.find(h => (h.courbe || []).length) || {}).courbe || []; const et = ref.map(w => jmCourt(w.lundi)).reverse();
     return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
   const mdc = jeu.length ? `<div class="cote-mdc"><b>✨ Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
-  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}${mdc}
+  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
     <div class="cote" style="--cols:minmax(0,1.6fr) ${H.map(() => 'minmax(0,1fr)').join(' ')}">
       <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
       ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
       ${champ && coteOuverte === cle ? `<div class="cote-courbe">${courbeDe(cle, champ)}</div>` : ''}`).join('')}
     </div>
+    ${mdc}
     ${res.map(h => `<p class="cote-res"><i style="background:var(--troisieme)"></i><b>${esc(String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0])}</b> arrive bientôt dans la Compagnie</p>`).join('')}
     ${jeu.length < 2 ? '' : `<p class="st-note">Mis à jour ${D.le === s.today ? 'aujourd\'hui' : dateCourte(D.le)}.</p>`}`;
 }
@@ -10435,6 +10450,7 @@ function glisserXp() {
 function render() {
   if (onglet !== 'combat') revHaut.onglet = null; // place de la carte de revanche : redécidée à chaque retour dans Combat
   if (!state) return;
+  if (!cote.le && !state.enReserve && vueCoteDispo(state)) setTimeout(chargerCote, 2500); // préchargé en fond, prêt quand on ouvre Stats
   if (state.enReserve) return vueReserve(state); if ((state.reserveHeros || []).length) annonceReserve(state);
   if (state.enConge) return vueConge(state); // héros en congé (09/12) : son accueil, et rien d'autre
   annonceMiseAJour(state);
