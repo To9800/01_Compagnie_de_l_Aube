@@ -609,7 +609,7 @@ window.dispatchEvent(new Event('demo-pret'));
     s.reserveHeros = [{ nom: 'Lyra', classe: '', entree: '', creation: { etat: 'pret', classe: 'Barde', nomHeros: 'Lyra Chantelune', devise: 'Une note juste chaque jour', favs: ['Charisme', 'Sagesse'],
       look: null, quetes: [{ nom: 'Course du matin', rythme: '3', niveau: 'Moyen' }, { nom: 'Lire 10 pages', rythme: 'tous', niveau: 'Facile' }], annexes: ['Appeler une amie'], epiques: ['Courir un 10 km'] } }];
     return s; };
-  demo.entreeReserve = (nom, faire) => { const a = { nom, nomHeros: 'Lyra Chantelune', classe: 'Barde', favs: ['Charisme', 'Sagesse'], date: new Date().toISOString().slice(0, 10), demain: new Date(Date.now() + 864e5).toISOString().slice(0, 10), devise: '', bonus: 1.1, scores: [['Force', 8], ['Endurance', 10], ['Agilité', 13], ['Intelligence', 12], ['Sagesse', 14], ['Volonté', 10], ['Charisme', 15]],
+  demo.entreeReserve = (nom, faire) => { const a = { nom, nomHeros: 'Lyra Chantelune', classe: 'Barde', favs: ['Charisme', 'Sagesse'], date: new Date().toISOString().slice(0, 10), debutQuetes: new Date(Date.now() + 864e5).toISOString().slice(0, 10), devise: '', bonus: 1.1, scores: [['Force', 8], ['Endurance', 10], ['Agilité', 13], ['Intelligence', 12], ['Sagesse', 14], ['Volonté', 10], ['Charisme', 15]],
     quetes: [{ nom: 'Course du matin', carac: 'Endurance', carac2: '', jours: 'Lun, Mer, Ven', dd: 10, devinee: true }, { nom: 'Lire 10 pages', carac: 'Intelligence', carac2: '', jours: 'Lun, Mar, Mer, Jeu, Ven, Sam, Dim', dd: 6, devinee: true }],
     annexes: [{ nom: 'Appeler une amie', carac: 'Charisme', carac2: '', dd: 10, devinee: true }], epiques: ['Courir un 10 km'], rappel: true, naissance: true, manques: [], fait: !!faire };
     if (faire) entree = true; return a; };

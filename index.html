@@ -12335,8 +12335,7 @@ function apercuEntree(a) {
     <p><b>Quêtes du jour</b></p><ul>${q}</ul>${an ? `<p><b>Annexes</b></p><ul>${an}</ul>` : ''}
     ${a.epiques.length ? `<p class="muted">Grands objectifs (${a.epiques.map(esc).join(' · ')}) : elle les crée elle-même dans l'app, en quêtes épiques.</p>` : ''}
     <p class="muted">Rappel par e-mail : ${a.rappel ? 'oui' : 'non'}. Elle pourra changer la caractéristique d'une quête dans ✎ Mes quêtes.</p>
-    ${a.manques.length ? `<p class="err">Il manque : ${a.manques.map(esc).join(' ; ')}.</p>` : `<button class="btn" data-entree-ok="${esc(a.nom)}" data-entree-date="${esc(a.demain)}">✅ Elle entre demain matin (conseillé)</button>
-    <button class="btn ghost" data-entree-ok="${esc(a.nom)}" data-entree-date="aujourdhui">Ce soir même <small>(ses quêtes du jour non faites comptent comme ratées)</small></button>`}</div>`;
+    ${a.manques.length ? `<p class="err">Il manque : ${a.manques.map(esc).join(' ; ')}.</p>` : `<p class="muted">Elle entre ce soir ; ses quêtes du jour démarrent le ${esc(String(a.debutQuetes || '').split('-').reverse().join('/'))} (aucun raté ce soir).</p><button class="btn" data-entree-ok="${esc(a.nom)}">✅ Oui, elle entre ce soir</button>`}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-entree]'), ok = e.target.closest('[data-entree-ok]');
@@ -12344,9 +12343,9 @@ document.addEventListener('click', e => {
     const nom = b.dataset.entree, zone = document.querySelector(`[data-entree-ap="${CSS.escape(nom)}"]`); b.disabled = true;
     api('entreeReserve', nom, false, null).then(a => { if (zone) zone.innerHTML = apercuEntree(a); b.remove(); }).catch(err => { b.disabled = false; toast(String(err && err.message || err), 'info'); });
   } else if (ok) {
-    const nom = ok.dataset.entreeOk, d = ok.dataset.entreeDate, j = new Date(), auj = `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`;
+    const nom = ok.dataset.entreeOk;
     document.querySelectorAll('[data-entree-ok]').forEach(x => { x.disabled = true; }); ok.textContent = 'Elle entre… (jusqu\'à une minute)';
-    api('entreeReserve', nom, true, d === 'aujourdhui' ? auj : d).then(a => { toast('🎉 ' + a.nomHeros + (a.date > auj ? ' entre dans la Compagnie demain matin !' : ' entre dans la Compagnie !'), 'ok'); return api('getState').then(s => { state = avecAttente(s); render(); }); })
+    api('entreeReserve', nom, true, null).then(a => { toast('🎉 ' + a.nomHeros + ' entre dans la Compagnie !', 'ok'); return api('getState').then(s => { state = avecAttente(s); render(); }); })
       .catch(err => { document.querySelectorAll('[data-entree-ok]').forEach(x => { x.disabled = false; }); ok.textContent = 'Réessayer'; toast(String(err && err.message || err), 'info'); });
   }
 });
