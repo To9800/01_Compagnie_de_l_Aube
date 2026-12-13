@@ -565,12 +565,13 @@ window.demo = (() => {
     for (let k = 0; k < 26; k++) {
       const debut = k > 20, prev = debut ? 0 : 14 + Math.round(h() * 6), faites = k === 0 ? 6 : Math.round(prev * (0.6 + 0.2 * (1 - k / 26) + h() * 0.12));
       const ratees = Math.max(0, (k === 0 ? 7 : prev) - faites), annexes = debut ? 0 : Math.round(h() * 5), express = k < 2 ? Math.round(h() * 5) : 0;
-      semaines.push({ lundi: plus(lun - 7 * k), faites: debut ? 0 : faites, ratees: debut ? 0 : ratees, annexes, express, xp: debut ? 0 : Math.round(faites * 72 + annexes * 160 + express * 45 + h() * 120),
+      semaines.push({ lundi: plus(lun - 7 * k), faites: debut ? 0 : faites, ratees: debut ? 0 : ratees, annexes, express, xpAnnexes: annexes * 150 + Math.round(h() * 60), xp: debut ? 0 : Math.round(faites * 72 + annexes * 160 + express * 45 + h() * 120),
         taux: debut ? null : Math.round(100 * faites / Math.max(1, faites + ratees)) });
     }
     const best = semaines.reduce((m, w) => w.xp > m.xp ? w : m, semaines[0]);
     return { le: plus(0), semaines, sauvegarde: { lances: 23, critiques: 2, reussies: 12, ratees: 9, pvSauves: 40, pvPerdus: 72, depuis: plus(-10) },
-      records: { semaineXp: { lundi: best.lundi, xp: best.xp }, semaineFaites: { lundi: best.lundi, faites: best.faites }, solides: 2, solidesRecord: 4 },
+      records: { semaineXp: { lundi: best.lundi, xp: best.xp }, semaineFaites: { lundi: best.lundi, faites: best.faites }, solides: 2, solidesRecord: 4, annexes: { lundi: best.lundi, n: 6 } },
+      annexes: [['Taverne de la Compagnie', 6, 810], ['Déchiffrer un grimoire', 4, 720], ['L\'Alchimie des fourneaux', 3, 339], ['Entraînement de Force', 2, 260]].map(([quete, n, xp]) => ({ quete, n, xp })),
       quetes: [['La Course des Éclaireurs', 15, 5], ['Le Couvre-feu du Mage', 27, 13], ['Maîtrise de la Langue Ancienne', 14, 4], ['Forger l\'armure', 6, 2]].map(([quete, faites, ratees]) => ({ quete, faites, ratees, taux: Math.round(100 * faites / (faites + ratees)) })),
       boss: [['semaine', 'Le Troll de la Flemme', 'vaincu', 'samedi', -7], ['mois', 'La Dissipation', 'vaincu', 'jour 26/30', -13], ['semaine', 'La Harpie du Doomscroll', 'vaincu', 'dimanche', -14],
         ['semaine', 'Le Golem de l\'Écran', 'enfui', '', -21], ['semaine', 'L\'Hydre des Notifications', 'vaincu', 'vendredi', -28]].map(([type, nom, issue, jour, k]) => ({ type, nom, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })) };
@@ -582,7 +583,9 @@ window.demo = (() => {
         logs['r' + k] = { date: d, km: Math.round(km * 100) / 100, min: Math.round(km * allure / 60), allure, auto: true }; }
       if (j === 4) str['s' + k] = { date: d, min: 25 };
       if (j === 2 || j === 0 || (j === 4 && k % 3)) sess.push({ date: d, mod: 'travail', min: 12 + Math.round(h() * 14) }); }
-    return { run: { goal: '42:00', ref: '43:55', logs }, str: { logs: str }, en: { sessions: sess } };
+    sess.slice(-6).forEach((x, i) => { if (i % 2) x.mod = 'conv'; else if (i % 3 === 0) x.mod = 'voyage'; });
+    const deck = []; for (let i = 0; i < 180; i++) deck.push({ en: 'w' + i, reps: i < 64 ? 4 : i < 120 ? 1 : 0 });
+    return { run: { goal: '42:00', ref: '43:55', logs }, str: { logs: str }, en: { sessions: sess, deck } };
   };
 })();
 window.dispatchEvent(new Event('demo-pret'));
