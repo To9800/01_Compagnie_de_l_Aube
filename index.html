@@ -1746,6 +1746,16 @@
   #mhEtoileOv { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(8,6,14,.78); padding: 18px; }
   #mhEtoileOv.on { display: grid; } .mh-et-box { position: relative; width: min(420px, 100%); background: var(--card, #1f1829); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
   .mh-et-box h3 { margin: 0 0 6px; font: 600 17px var(--f-titre, inherit); color: var(--gold); } .mh-et-box svg { width: 100%; height: auto; }
+
+  /* Stats › Côte à côte (13/12) */
+  .cote { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .cote-l { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(var(--n), minmax(0, 1fr)); align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .cote-l:last-child { border-bottom: 0; } .cote-tete { padding: 10px 12px 8px; background: rgba(255,255,255,.03); }
+  .cote-tete b { text-align: center; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cote-lab { font-size: 13px; display: flex; flex-direction: column; } .cote-lab i { font-style: normal; margin-right: 4px; } .cote-lab small { color: var(--muted); font-size: 10.5px; line-height: 1.3; }
+  .cote-v { text-align: center; font: 700 15px var(--f-titre, inherit); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .cote-v small { font: 500 11px var(--f-texte, inherit); color: var(--muted); display: inline; } .cote-v em { font: 600 10.5px var(--f-texte, inherit); font-style: normal; }
+  .cote-v.res { color: var(--troisieme); font: 600 11px var(--f-texte, inherit); opacity: .85; }
   /* Mon héros compact (13/12) */
   .mh-xp { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
   .mh-xp .t { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; display: block; }
@@ -8465,10 +8475,41 @@ function vueStatsCarnet(s) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); });
 function vueStats(s) {
-  const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
-  if (!carnet) sousStats = 'compagnie';
-  const barre = carnet ? `<div class="sous-onglets"><button class="${sousStats === 'compagnie' ? 'on' : ''}" data-sous-stats="compagnie"><span class="ic">⚔️ </span>Compagnie</button><button class="${sousStats === 'carnet' ? 'on' : ''}" data-sous-stats="carnet"><span class="ic">📖 </span>Carnet</button></div>` : '';
-  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : vueStatsCompagnie(s)}</div>`;
+  const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat), cote = (s.compagnons || []).length > 0 || (s.reserveHeros || []).length > 0;
+  if ((sousStats === 'carnet' && !carnet) || (sousStats === 'cote' && !cote)) sousStats = 'compagnie';
+  const ong = [['compagnie', '⚔️', 'Compagnie'], cote && ['cote', '👥', 'Côte à côte'], carnet && ['carnet', '📖', 'Carnet']].filter(Boolean);
+  const barre = ong.length > 1 ? `<div class="sous-onglets">${ong.map(([k, ic, t]) => `<button class="${sousStats === k ? 'on' : ''}" data-sous-stats="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>` : '';
+  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : sousStats === 'cote' ? vueCote(s) : vueStatsCompagnie(s)}</div>`;
+}
+/** Stats › Côte à côte (Théo, 13/12 : « comparer… nous trois », la 3e héroïne est d'accord) : les héros en colonnes, 5 chiffres,
+ *  les progrès plutôt qu'un classement (aucun rang, aucune couronne). Moteur : statsCote (6.80, lecture seule). */
+let cote = { data: null, le: 0, enCours: false };
+function chargerCote() {
+  if (cote.enCours || (cote.le && Date.now() - cote.le < (cote.data ? 6e5 : 6e4))) return;
+  cote.enCours = true; cote.le = Date.now();
+  api('statsCote').then(d => { if (d && d.heros) cote.data = d; }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'cote') render(); });
+}
+function vueCote(s) {
+  chargerCote();
+  const D = cote.data;
+  if (!D) return `<p class="st-note">${cote.enCours ? 'Les chiffres de la Compagnie arrivent…' : 'Côte à côte indisponible pour l\'instant (moteur trop ancien ou hors connexion).'}</p>`;
+  const H = [...D.heros].sort((a, b) => (b.moi || 0) - (a.moi || 0) || (a.reserve ? 1 : 0) - (b.reserve ? 1 : 0)), jeu = H.filter(h => !h.reserve && !h.erreur);
+  const coul = h => h.reserve ? 'var(--troisieme)' : h.moi ? 'var(--moi, #6fb3ff)' : couleurHeros(h.nom, s);
+  const nomC = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]);
+  const fl = (a, b) => a == null || b == null || a === b ? '' : `<em class="${a > b ? 'st-up' : 'st-down'}">${a > b ? '▲' : '▼'} ${Math.abs(a - b)}</em>`;
+  const lignes = [
+    ['🎯', 'Réussite', 'quêtes du jour, 4 semaines', h => h.reussite4 == null ? '—' : h.reussite4 + '&nbsp;%' + fl(h.reussite4, h.reussite4Avant)],
+    ['⚡', 'XP cette semaine', 'depuis lundi', h => h.semaine ? xpFr(h.semaine.xp) : '—'],
+    ['🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`],
+    ['🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—'],
+    ['🎲', 'PV sauvés', 'par les dés de sauvegarde', h => h.pvSauves ? '+' + h.pvSauves : '0']];
+  const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble : pas de classement. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
+  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
+    <div class="cote" style="--n:${H.length}">
+      <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
+      ${lignes.map(([ic, t, sous, f]) => `<div class="cote-l"><span class="cote-lab"><span><i>${ic}</i>${t}</span><small>${sous}</small></span>${H.map(h => h.reserve ? `<span class="cote-v res">${ic === '🎯' ? 'arrive<br>bientôt' : ''}</span>` : h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>`).join('')}
+    </div>
+    ${jeu.length < 2 ? '' : `<p class="st-note">Mis à jour ${D.le === s.today ? 'aujourd\'hui' : dateCourte(D.le)}.</p>`}`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); });
 (function () { const css = `
