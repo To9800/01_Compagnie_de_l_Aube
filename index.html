@@ -1769,6 +1769,8 @@
   .mh-l summary b { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .mh-l summary em { font-style: normal; font-size: 11.5px; color: var(--gold); white-space: nowrap; max-width: 42%; overflow: hidden; text-overflow: ellipsis; }
   .mh-l.lock summary { opacity: .5; } .mh-l.lock .lv { color: var(--muted); }
+  details.mh-l.dispo { margin: 4px -10px !important; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important; border-radius: 12px !important; background: color-mix(in srgb, var(--gold) 10%, transparent) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 18%, transparent) !important; }
+  details.mh-l.dispo > summary b { color: var(--gold) !important; }
   .mh-l.def summary em { color: var(--pv, #e07a6f); }
   .mh-d { font-size: 12.5px; color: var(--muted); line-height: 1.45; padding: 0 0 10px 52px; }
   .mh-carac { padding-top: 6px; } .mh-carac svg { max-width: 220px; margin: 0 auto; display: block; }
@@ -10260,7 +10262,8 @@ function render() {
     if (ok && st && st.action === 'restaurer') {
       actions = `<div class="cact">${CAP.restaurables.map(r => `<button class="btn mini or" data-pr="restaurer" data-q="${esc(r.quete)}">✨ ${esc(r.quete)} · ${dateCourte(r.date)}</button>`).join('')}</div>`;
     }
-    return `<details class="mh-l ${ok ? '' : 'lock'}" ${actions ? 'open' : ''}><summary><span class="lv">${ok ? '✦' : '🔒'} ${c.n}</span><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(st.statut)}</em>` : ''}</summary>
+    const dispo = ok && st && ((st.action === 'preparer' && !CAP.sortPrepare) || (st.action === 'restaurer' && (CAP.restaurables || []).length)); // à utiliser aujourd'hui : ligne dorée (Théo, 13/12)
+    return `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${actions ? 'open' : ''}><summary><span class="lv">${ok ? '✦' : '🔒'} ${c.n}</span><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(st.statut)}</em>` : ''}</summary>
     <div class="mh-d">${c.d}${actions}</div></details>`;
   }).join('');
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
