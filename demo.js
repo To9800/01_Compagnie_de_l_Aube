@@ -569,6 +569,7 @@ window.demo = (() => {
     const L = [{ nom: moi, moi: 1, semaine: { taux: 83, xp: 1180, faites: 10, annexes: 3 }, reussite4: 78, reussite4Avant: 71, solides: 1, solidesRecord: 3, meilleureXp: { lundi: plus(lun - 35), xp: 2133 }, pvSauves: 6, des: 13, courbe: courbe(83, 2), annexes4: 9, epiques: [{ nom: 'Semi-marathon', faites: 14, visees: 30 }] }];
     (st.compagnons || []).forEach((c, i) => L.push({ nom: c.nom, semaine: { taux: 90 - 6 * i, xp: 1460 - 200 * i, faites: 12, annexes: 2 }, reussite4: 84 - 5 * i, reussite4Avant: 86 - 5 * i, solides: 2, solidesRecord: 4, meilleureXp: { lundi: plus(lun - 21), xp: 2410 }, pvSauves: 4, des: 9, courbe: courbe(88 - 4 * i, -1), annexes4: 7, epiques: [{ nom: 'Lire 12 livres', faites: 5, visees: 12 }] }));
     (st.reserveHeros || []).forEach(r => L.push({ nom: r.nom, reserve: 1 })); if (!(st.reserveHeros || []).length) L.push({ nom: 'Lyra', reserve: 1 });
+    L.forEach(h => { if (h.courbe && h.semaine) Object.assign(h.courbe[0], { taux: h.semaine.taux, xp: h.semaine.xp, annexes: h.semaine.annexes }); }); // même semaine que le tableau (DA 13/12)
     return { le: jIso(n0), heros: L }; };
   demo.statsHeros = () => {
     const semaines = [];
