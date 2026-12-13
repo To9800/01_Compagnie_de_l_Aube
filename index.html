@@ -1949,6 +1949,15 @@
     border: 1px solid rgba(255,255,255,.08); box-shadow: 0 8px 26px rgba(0,0,0,.5); animation: toastIn .25s ease-out; }
   body:has(.lvl-ov) .toast:not(.erreur), body:has(.cine) .toast:not(.erreur) { visibility: hidden; } /* le toast « Annuler » ne passe plus par-dessus l'écran de montée de niveau */
   .toast-annuler { margin-left: 10px; min-height: 36px; padding: 4px 12px; border-radius: 9px; border: 1px solid currentColor; background: transparent; color: inherit; font: 700 13px var(--f-texte); cursor: pointer; pointer-events: auto; }
+  .toast-x { margin-left: 8px; min-width: 36px; min-height: 36px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: 700 17px var(--f-texte); cursor: pointer; pointer-events: auto; } /* message qu'on ferme soi-même (corbeau, 14/12) */
+  /* Pluie de flèches (Rôdeuse, 14/12) : flèches dorées qui tombent sur le boss ce jour-là ; immobiles en mode calme */
+  .bf-pluie { position: absolute; inset: -6px 0 0; pointer-events: none; overflow: hidden; border-radius: 12px; }
+  .bf-pluie i { position: absolute; top: -18px; width: 2px; height: 14px; background: linear-gradient(#fff3c4, #e8b04a); border-radius: 1px; opacity: .9; transform: rotate(12deg);
+    box-shadow: 0 0 4px rgba(255,210,122,.8); animation: pluieF 1.3s linear infinite; }
+  .bf-pluie i::after { content: ''; position: absolute; left: -2px; bottom: -3px; border: 3px solid transparent; border-top: 4px solid #ffd27a; border-bottom: 0; }
+  @keyframes pluieF { 0% { transform: translate(0, 0) rotate(12deg); opacity: 0; } 15% { opacity: .95; } 100% { transform: translate(-22px, 120px) rotate(12deg); opacity: 0; } }
+  body.calme .bf-pluie i { animation: none; top: 30%; opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .bf-pluie i { animation: none; top: 30%; opacity: .7; } }
   .toast.erreur { background: #3a1f1f; color: #ffc2c2; border-color: rgba(224,85,85,.55); }
   .toast.erreur::before { content: '⚠️ '; }
   .toast.info { background: #2f2614; color: #f3dca6; border-color: rgba(224,160,64,.45); }
@@ -4011,7 +4020,7 @@ const CAPACITES_VOLEUR = [
 const CAPACITES_RODEUSE = [ // Rôdeuse (Théo, 13-14/12) : son corbeau guette, rapporte, et la Pluie de flèches frappe le boss
   { n: 5, nom: 'Œil du corbeau', d: 'Chaque lundi, ton corbeau repère ta quête du jour la moins réussie la semaine d\'avant : chacune de ses réussites jusqu\'à dimanche rapporte +20 %.' },
   { n: 20, nom: 'Le corbeau rapporte', d: 'Deux fois par mois, un raté d\'hier s\'efface tout seul si tu refais cette quête aujourd\'hui : il ne compte plus (ni PV perdus, ni série cassée).' },
-  { n: 50, nom: 'Pluie de flèches', d: 'Le jour où tu termines toutes tes quêtes du jour (au moins 2), tous tes coups de la journée sur le boss font +20 % (dans la limite du plafond de +20 %).' },
+  { n: 50, nom: 'Pluie de flèches', d: 'Le jour où tu termines toutes tes quêtes du jour (au moins 2), tous tes coups de la journée sur le boss font +10 % (dans la limite du plafond de +20 %).' },
   { n: 100, nom: 'Envol', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
 ];
 
@@ -4438,6 +4447,20 @@ document.addEventListener('click', e => {
 });
 /** Le lien s'allume : une fois par jour et par téléphone, sur Quêtes, sans écran par-dessus */
 let lienPrevuLe = '';
+/** Le corbeau rapporte (Rôdeuse, 14/12, Théo : « un petit message en bas, avec une croix pour l'enlever ») : une fois par raté rapporté. */
+function corbeauAFaire() {
+  const L = (state && state.capacites && state.capacites.rapporte) || [], jour = state && state.today; if (!L.length || document.body.classList.contains('bloque')) return;
+  const q = L.find(n => { try { return !localStorage.getItem('corbeau|' + jour + '|' + n); } catch (e) { return false; } }); if (!q) return;
+  try { localStorage.setItem('corbeau|' + jour + '|' + q, '1'); } catch (e) {}
+  const h = ((state.habitudes || []).find(x => x.nom === q) || {}).sous || q;
+  setTimeout(() => {
+    toast(`🪶 Ton corbeau a rapporté ton raté d'hier sur « ${h} » : il ne compte plus.`, 'ok');
+    const t = document.getElementById('toast'); if (!t) return;
+    const b = document.createElement('button'); b.className = 'toast-x'; b.textContent = '✕'; b.setAttribute('aria-label', 'Fermer');
+    b.onclick = ev => { ev.stopPropagation(); t.style.display = 'none'; }; t.appendChild(b);
+    clearTimeout(toastT); toastT = setTimeout(() => { if (t.contains(b)) t.style.display = 'none'; }, 12000);
+  }, 1200);
+}
 function lienAFaire() {
   const L = state && state.lienArmes, jour = state && state.today; if (!L || !L.actif || lienPrevuLe === jour) return;
   const k = 'lienArmes|' + jour; let vu = false; try { vu = !!localStorage.getItem(k); } catch (e) {} if (vu) return;
@@ -7662,12 +7685,17 @@ function accueilNouvelleEre(b) {
 document.addEventListener('click', e => { if (!e.target.closest('[data-nouvelle-ere]')) return; try { localStorage.setItem(CLE_NOUVELLE_ERE, '1'); } catch (er) {} nouvelleEreMontree = 'vu'; document.querySelectorAll('.bf-ere').forEach(x => x.remove()); });
 const noteRiposte = c => c.rip ? `<div class="bk-note"><b>↺ +${nbF(c.rip)} PV regagnés par vos ratés</b>${c.mort ? '<span>Sans vos ratés, il serait déjà vaincu.</span>' : c.plein ? '<span>Vos ratés l\'ont remis à pleine vie.</span>' : ''}</div>` : '';
 
+/** Pluie de flèches (Rôdeuse, 14/12, Théo : « une pluie dorée sur le boss ce jour-là ») : un coup du jour porte c.pluie (moteur coupsDuCombat_). */
+function pluieBoss(b, s) {
+  if (!b || b.statut !== 'En cours' || !(b.coups || []).some(c => c && c.pluie && c.date === s.today)) return '';
+  return `<span class="bf-pluie" aria-label="Pluie de flèches : coups +10 % aujourd'hui">${Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + i * 11}%;animation-delay:${(i * 0.37 % 1.3).toFixed(2)}s"></i>`).join('')}</span>`;
+}
 window.carteBoss = function (b, s) {
   if (!b) return '';
   const mois = b.type === 'mois', vaincu = b.statut === 'Vaincu', enfui = b.statut === 'Enfui', c = bossChiffres(b, s), enCours = b.statut === 'En cours';
   const aura = BOSS_AURA[b.visuel] || '255,120,90';
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
-      <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
+      <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${pluieBoss(b, s)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
       <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
@@ -10471,7 +10499,7 @@ function render() {
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
-  bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); lienAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
+  bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
   if (!recapPrevu) { recapPrevu = true; recapAFaire(); }
