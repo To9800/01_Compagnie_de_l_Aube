@@ -1739,7 +1739,7 @@
 
 
   .mh-fixe { position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 8px 16px 6px; background: color-mix(in srgb, var(--bg, #14101c) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .mh-fixe .mh-tete { margin: 4px 0 6px; } .mh-fixe .mh-xp { margin-bottom: 8px; } .mh-sous { margin: 0 !important; }
+  .mh-fixe .mh-tete { margin: 2px 0 4px; } .mh-fixe .mh-tete > div { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; } .mh-fixe .mh-tete b { font-size: 18px; } .mh-fixe .mh-tete span { font-size: 12.5px; } .mh-fixe .mh-xp { margin-bottom: 8px; } .mh-sous { margin: 0 !important; }
   .mh-sec-carac { align-items: center; } .mh-etoile-mini { margin-left: auto; width: 64px; height: 64px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; overflow: hidden; display: grid; place-items: center; }
   .mh-etoile-mini .etoile { display: block; margin: 0; padding: 0; } .mh-etoile-mini .etoile > :not(svg) { display: none; } .mh-etoile-mini svg { display: block; width: 60px !important; height: 60px !important; max-width: none; margin: 0; }
   .mh-etoile-mini text { display: none; }
@@ -1781,7 +1781,7 @@
   .mh-st small { font-size: 10.5px; color: var(--muted); }
   .mh-series { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mh-serie { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 12.5px; min-width: 0; }
-  .mh-serie .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mh-serie .v { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .mh-serie .n { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; } .mh-serie .v { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
   .mh-serie small { color: var(--muted); font-size: 11px; } .mh-serie.zero .v { color: var(--muted); }
   .mh-liens-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 6px; }
   .mh-liens-bas button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--gold); font-weight: 600; font-size: 13px; }
@@ -10267,7 +10267,7 @@ function render() {
     <div class="mh-d">${c.d}${actions}</div></details>`;
   }).join('');
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
-  const aTenue = stAide('mh-tenue', esc(CL.paliers[pal].desc)), aCarac = stAide('mh-carac', `Chaque quête donne 100 % de son XP à sa carac. principale et 50 % en plus à la secondaire. Les scores de départ viennent de ta classe et de tes caractéristiques favorites (15 · 14 · 13 · 12 · 10 · 10 · 8, comme une répartition de D&D), puis +1 tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP, jusqu'à 20.`);
+  const aTenue = stAide('mh-tenue', esc(CL.paliers[pal].desc)), aCarac = stAide('mh-carac', `Chaque quête donne 100 % de son XP à sa carac. principale et 50 % en plus à la secondaire. Les scores de départ viennent de ta classe et de tes caractéristiques favorites (15 · 14 · 13 · 12 · 10 · 10 · 8, comme une répartition de D&D), puis +1 tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP, jusqu'à 20. Le petit chiffre (+2, −1…) est le bonus ajouté à ton d20. XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.`);
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
@@ -11917,12 +11917,14 @@ window.addEventListener('popstate', () => {
   if (ouvert('bossVue')) { vuReglesSiAnnonce(); ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
   if (ouvert('fuiteOv')) { ouvert('fuiteOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); } // retour du téléphone : ferme la scène de fuite (ergonome)
   if (ouvert('rattrapeOv')) { ouvert('rattrapeOv').classList.remove('on'); /* déjà marquée vue avant de jouer */ document.body.classList.remove('bloque'); return ok(); } // retour du téléphone : ferme la scène « Rattrapé ! » (avocat 10/12)
+  if (ouvert('mhEtoileOv')) { ouvert('mhEtoileOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); } // ergonome 13/12 : l'étoile en grand se ferme au retour
   if (ouvert('vitrine')) { fermerVitrine(); return ok(); }
   if (ouvert('d20ov')) { fermerD20(); return ok(); }
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
   if (compVue) { compVue = null; render(); return ok(); }
   if (grimEdit) { grimEdit = null; render(); window.scrollTo(0, 0); return ok(); } // éditeur « Mes quêtes » → le Grimoire
   if (onglet === 'heros' && sousHeros !== 'perso' && sousHeros !== 'aventure') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
+  if (onglet === 'heros' && sousHeros !== 'aventure' && sousMH !== 'heros') { sousMH = 'heros'; render(); window.scrollTo(0, 0); return ok(); } // Carac. / Exploits → Héros, puis Quêtes
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
     onglet = 'quetes'; sousOnglet = 'quetes';
     try { localStorage.setItem('onglet', onglet); } catch (e) {}
