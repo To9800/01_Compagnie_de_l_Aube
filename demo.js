@@ -602,3 +602,15 @@ window.demo = (() => {
   };
 })();
 window.dispatchEvent(new Event('demo-pret'));
+/* Faire entrer (13/12) : dans l'aperçu, une héroïne de réserve prête (maquette seulement : localStorage maqEntree = 1). */
+(function () {
+  let entree = false; const base = demo.getState;
+  demo.getState = (...a) => { const s = base(...a); try { if (localStorage.getItem('maqEntree') !== '1' || entree) return s; } catch (e) { return s; }
+    s.reserveHeros = [{ nom: 'Lyra', classe: '', entree: '', creation: { etat: 'pret', classe: 'Barde', nomHeros: 'Lyra Chantelune', devise: 'Une note juste chaque jour', favs: ['Charisme', 'Sagesse'],
+      look: null, quetes: [{ nom: 'Course du matin', rythme: '3', niveau: 'Moyen' }, { nom: 'Lire 10 pages', rythme: 'tous', niveau: 'Facile' }], annexes: ['Appeler une amie'], epiques: ['Courir un 10 km'] } }];
+    return s; };
+  demo.entreeReserve = (nom, faire) => { const a = { nom, nomHeros: 'Lyra Chantelune', classe: 'Barde', favs: ['Charisme', 'Sagesse'], date: new Date().toISOString().slice(0, 10), devise: '', bonus: 1.1,
+    quetes: [{ nom: 'Course du matin', carac: 'Endurance', carac2: '', jours: 'Lun, Mer, Ven', dd: 10, devinee: true }, { nom: 'Lire 10 pages', carac: 'Intelligence', carac2: '', jours: 'Lun, Mar, Mer, Jeu, Ven, Sam, Dim', dd: 6, devinee: true }],
+    annexes: [{ nom: 'Appeler une amie', carac: 'Charisme', carac2: '', dd: 10, devinee: true }], epiques: ['Courir un 10 km'], rappel: true, naissance: true, manques: [], fait: !!faire };
+    if (faire) entree = true; return a; };
+})();

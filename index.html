@@ -1584,6 +1584,7 @@
   .tabs button.carn { color: var(--xp2); } .tabs button.carn svg { filter: drop-shadow(0 0 6px rgba(242,165,65,.45)); } .tabs button.carn.on { color: var(--text); }
   .comp { display: flex; gap: 12px; align-items: center; background: var(--panel, var(--panel)); border: 1px solid #3a2c22; border-radius: 16px; padding: 10px 12px; }
   .comp.moi { border-color: rgba(242,165,65,.45); }
+  .entree-b { margin-top: 8px; width: 100%; } .entree-p { margin-top: 8px; font-size: 13.5px; } .entree-p ul { margin: 4px 0 8px; padding-left: 18px; } .entree-p li { margin: 3px 0; } .entree-p .err { color: #e07a5f; } .entree-p .btn { width: 100%; margin-top: 6px; }
   .rc-det { font-size: 13px; margin-top: 4px; } .rc-det summary { color: var(--gold); min-height: 32px; display: flex; align-items: center; } .rc-det p { margin: 4px 0; }
   .list .comp.reserve-carte { border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent) !important; } .rc-sil { width: 52px; height: 52px; flex: none; animation: rcRespire 3s ease-in-out infinite; }
   .reserve-accueil .ra-buste { width: 72px; height: 72px; display: block; margin: 14px auto 4px; }
@@ -6883,7 +6884,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 /* Héros joué sur ce téléphone (mémorisé). Chaque appel au serveur l'envoie en dernier paramètre. */
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
-const ARITE = { ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
+const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
@@ -10809,7 +10810,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
   return `<div class="duel cfu cfa a3 ${podium || seulC ? 'podium' : 'plat'}${seulC ? ' solo' : ''}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
     <div class="dl-face a3-face">${ordre.map(col).join('')}${couronne}</div>
     <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve && !c.conge).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
-    ${res.filter(r => !r.apercu && r.creation && r.creation.etat === 'pret').map(r => `<details class="rc-det a3-choix"><summary>Voir les choix de ${esc(String(r.nom).split(' ')[0])}</summary>${choixReserve(r)}</details>`).join('')}
+    ${res.filter(r => !r.apercu && r.creation && r.creation.etat === 'pret').map(r => `<details class="rc-det a3-choix"><summary>Voir les choix de ${esc(String(r.nom).split(' ')[0])}</summary>${choixReserve(r)}</details>${boutonEntree(r)}`).join('')}
     ${barre3('XP de cette semaine', c => xp(c))}
     ${ecart ? `<div class="dl-ecart">${ecart}</div>` : ''}
     ${K.bossOk ? barre3('Dégâts ' + esc(aLaBoss(K.B.nomStade || K.B.nom)), c => c.reserve ? 0 : K.dg(c.nom)) : ''}
@@ -12321,9 +12322,34 @@ const SIL_AUBE = '<svg class="rc-sil a3-aube" viewBox="0 0 60 50" aria-hidden="t
 const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"><circle cx="26" cy="26" r="24" stroke-opacity=".5" stroke-dasharray="4 4"/><circle cx="26" cy="20" r="7" stroke-dasharray="3 3"/><path d="M13 41c2-8 7-11 13-11s11 3 13 11" stroke-dasharray="3 3"/></svg>';
 /* Carte « en réserve » dans l'onglet Compagnie : 1er héros seulement (les autres reçoivent son prénom seul, `apercu`, pour la niche de l'arène) */
 const choixReserve = r => `${r.creation.devise ? `<p>« ${esc(r.creation.devise)} »</p>` : ''}${r.creation.look && r.creation.look.style ? `<p>🎨 ${esc(r.creation.look.style)}</p>` : ''}<p>⭐ ${(r.creation.favs || []).map(esc).join(' · ')}</p><p>⚔️ ${(r.creation.quetes || []).map(q => esc(q.nom) + ' <small>(' + esc(q.niveau) + ')</small>').join(' · ')}</p>${(r.creation.annexes || []).length ? `<p>🗺️ ${r.creation.annexes.map(esc).join(' · ')}</p>` : ''}${(r.creation.epiques || []).length ? `<p>🏔️ ${r.creation.epiques.map(esc).join(' · ')}</p>` : ''}${r.creation.serment ? `<p>📜 « ${esc(r.creation.serment)} »</p>` : ''}`;
+/* Faire entrer (Théo, 13/12 : « date d'entrée maintenant… tu peux le faire ? ») : aperçu du moteur (rien d'écrit), puis confirmation.
+ *  Caractéristique de chaque quête devinée d'après son nom (elle peut la changer dans ✎ Mes quêtes). Moteur : entreeReserve (1er héros seulement). */
+const boutonEntree = r => r.entree || !r.creation || r.creation.etat !== 'pret' ? '' : `<button class="btn ghost entree-b" data-entree="${esc(r.nom)}">🚪 Faire entrer ${esc(String(r.creation.nomHeros || r.nom).split(' ')[0])} aujourd'hui</button><div class="entree-ap" data-entree-ap="${esc(r.nom)}"></div>`;
+function apercuEntree(a) {
+  const jour = j => j === 'Lun, Mar, Mer, Jeu, Ven, Sam, Dim' ? 'chaque jour' : esc(j);
+  const q = a.quetes.map(x => `<li><b>${esc(x.nom)}</b> · ${ICONES[x.carac] || ''} ${esc(x.carac)}${x.devinee ? ' <small class="muted">(devinée)</small>' : ''} · ${jour(x.jours)} · niveau ${x.dd}</li>`).join('');
+  const an = a.annexes.map(x => `<li>${esc(x.nom)} · ${ICONES[x.carac] || ''} ${esc(x.carac)}</li>`).join('');
+  return `<div class="panel entree-p"><p><b>${esc(a.nomHeros)}</b> · ${esc(a.classe)} · ⭐ ${a.favs.map(esc).join(' · ')}</p>
+    <p class="muted">Entrée le ${esc(a.date.split('-').reverse().join('/'))} · apprentie jusqu'au 31/12 (hors boss et pacte), puis la Saison 1 avec vous deux.</p>
+    <p><b>Quêtes du jour</b></p><ul>${q}</ul>${an ? `<p><b>Annexes</b></p><ul>${an}</ul>` : ''}
+    ${a.epiques.length ? `<p class="muted">Grands objectifs (${a.epiques.map(esc).join(' · ')}) : elle les crée elle-même dans l'app, en quêtes épiques.</p>` : ''}
+    <p class="muted">Rappel par e-mail : ${a.rappel ? 'oui' : 'non'}. Elle pourra changer la caractéristique d'une quête dans ✎ Mes quêtes.</p>
+    ${a.manques.length ? `<p class="err">Il manque : ${a.manques.map(esc).join(' ; ')}.</p>` : `<button class="btn" data-entree-ok="${esc(a.nom)}">✅ Oui, elle entre aujourd'hui</button>`}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-entree]'), ok = e.target.closest('[data-entree-ok]');
+  if (b) {
+    const nom = b.dataset.entree, zone = document.querySelector(`[data-entree-ap="${CSS.escape(nom)}"]`); b.disabled = true;
+    api('entreeReserve', nom, false, null).then(a => { if (zone) zone.innerHTML = apercuEntree(a); b.remove(); }).catch(err => { b.disabled = false; toast(String(err && err.message || err), 'info'); });
+  } else if (ok) {
+    const nom = ok.dataset.entreeOk; ok.disabled = true; ok.textContent = 'Elle entre…';
+    api('entreeReserve', nom, true, null).then(a => { toast('🎉 ' + a.nomHeros + ' entre dans la Compagnie !', 'ok'); return api('getState').then(s => { state = avecAttente(s); render(); }); })
+      .catch(err => { ok.disabled = false; ok.textContent = '✅ Oui, elle entre aujourd\'hui'; toast(String(err && err.message || err), 'info'); });
+  }
+});
 const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
     <b>${esc(r.nom)}${r.creation && r.creation.nomHeros ? ' · ' + esc(r.creation.nomHeros) : ''}</b><span class="tt">en réserve · ${r.creation && r.creation.etat === 'pret' ? '✅ personnage prêt' + (r.creation.classe ? ' (' + esc(r.creation.classe.toLowerCase()) + ')' : '') : r.creation ? 'création en cours (étape ' + Math.max(1, r.creation.etape || 1) + '/8)' : 'personnage à créer'}</span>
-    ${r.creation && r.creation.etat === 'pret' ? `<details class="rc-det"><summary>Voir ses choix</summary>${choixReserve(r)}</details>` : ''}
+    ${r.creation && r.creation.etat === 'pret' ? `<details class="rc-det"><summary>Voir ses choix</summary>${choixReserve(r)}</details>${boutonEntree(r)}` : ''}
     <span class="muted" style="font-size:12px">Ses choix : visibles par toi seul · hors de tous les calculs${r.entree ? ' jusqu\'au ' + esc(r.entree.split('-').reverse().join('/')) : ' tant que sa date d\'arrivée n\'est pas fixée'}</span></div></div>`;
 /* « [héroïne] a choisi [classe] » : prévient le 1er héros une fois par choix de classe (Théo, 08/12), pour lancer le dessin */
 function annonceReserve(s) {
