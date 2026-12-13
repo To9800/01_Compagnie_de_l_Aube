@@ -8287,10 +8287,10 @@ function stSemaine(s) {
 function stCompagnie(s, d) {
   if (!(s.compagnons || []).length && !soloConge(s)) return '';
   const V = (s.trophees || []).length, Vm = (s.trophees || []).filter(x => x.type === 'mois').length, K = d.compagnie || {};
-  const a = stAide('compagnie', 'Ce que la Compagnie a accompli depuis le début. Le détail des boss est dans <b>Compagnie › Boss</b>.');
+  const a = stAide('compagnie', 'Ce que la Compagnie a accompli (pactes : les 6 dernières semaines). Le détail des boss est dans <b>Compagnie › Boss</b>.');
   return `<h3 class="st-bt">La Compagnie${a.q}</h3>${a.t}<div class="st-tuiles">
     <button class="st-tuile st-lien" data-salle="1"><b>${V}</b><span class="st-lab"><span class="st-ic">🏆</span> ${motsVictoires(s).replace(/^\d+ /, '')}</span><small>${Vm ? `dont ${Vm} du mois · ` : ''}Salle des trophées ›</small></button>
-    ${K.pactes ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'depuis le début') : ''}
+    ${K.pactes && K.pactes.sur ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'ces 6 dernières semaines') : ''}
     ${K.ensembleRecord ? stTuile('🔥', K.ensembleRecord, soloConge(s) ? 'jours d\'affilée' : 'jours ensemble', 'votre record d\'affilée') : ''}
   </div>`;
 }
