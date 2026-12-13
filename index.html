@@ -3632,11 +3632,17 @@ function rodeuse(st, id, look) {
   // Corbeau en vol (Théo, 14/12 : « qu'il vole autour d'elle, ça serait plus fun ») : profil, ailes en doigts, bec épais, queue en coin.
   // Il tourne au-dessus de sa tête (classe orn-corvol) en battant des ailes (orn-bat) ; mode calme : figé en vol, à droite de sa tête.
   const bordC = ailes ? '#8a74d6' : C.cBord;
-  const aileC = (f, d) => `<g class="orn-bat" style="animation-delay:${d}s"><path d="M-5,0 Q-12,-11 -8,-24 L-4,-19 L-2,-27 L1.5,-20 L5,-26 L6.5,-18 L10.5,-21 Q10,-9 7,0Z" fill="${f}" stroke="${bordC}" stroke-width=".7"/><path d="M-3,-3 Q-6,-12 -4,-18 M2,-3 Q2,-12 3,-17" stroke="${C.cReflet}" stroke-width=".7" fill="none"/></g>`;
+  // Ailes du corbeau dans le style de celles de Whyness (Théo, 14/12) : bord arrondi, couvertures en écailles, rémiges pointues en éventail
+  const plC = (x, y, a, l, w, f) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(0)})"><path d="M0,${-w / 2} Q${l * .55},${-w * .62} ${l},0 Q${l * .55},${w * .62} 0,${w / 2}Z" fill="${f}" stroke="${bordC}" stroke-width=".45"/><path d="M.5,0 L${l - 1.5},0" stroke="${C.cReflet}" stroke-width=".35"/></g>`;
+  const aileC = (f, d) => { let g = '';
+    for (let i = 0; i < 5; i++) { const t = i / 4; g += plC(1.5 + 2 * t, -11 - 2.5 * t, -150 + 52 * t, 12 + 5 * Math.sin(t * 2.4), 6.2, i % 2 ? C.cNoir2 : f); }
+    for (let i = 0; i < 4; i++) { const t = i / 3; g += plC(-1 + 2.5 * t, -1.5 - 8 * t, -168 + 20 * t, 10 + t, 6, i % 2 ? f : C.cNoir2); }
+    g += `<path d="M-3,1.5 Q-3.5,-10 3,-15.5 Q7.5,-15 6.5,-10.5 Q4,-10 4.5,-7 Q2,-7 2.5,-4 Q0,-4 .5,-1 Q-1,1.5 -3,1.5Z" fill="${f}" stroke="${bordC}" stroke-width=".5"/>`;
+    return `<g transform="rotate(-32)"><g class="orn-bat" style="animation-delay:${d}s">${g}</g></g>`; };
   const qe = [0, 0, 0, 2, 4, 5, 6, 7][st]; // la queue s'allonge en grandissant
   const oiseau = k => `<g transform="scale(${k})"><ellipse cx="2" cy="-8" rx="34" ry="24" fill="url(#rcl${id})"/>
     <g transform="translate(3,-3) scale(.86)">${aileC(C.cNoir, -.12)}</g>
-    <path d="M-12,-1 L${-27 - qe},-6 L${-28.5 - qe},-1.5 L${-25 - qe},0 L${-28 - qe},2.6 L-12,2.4Z" fill="${C.cNoir}"/>
+    ${[[172, 0], [180, 1], [188, 0]].map(([an, c]) => plC(-11, .4, an, 14 + qe, 5.4, c ? C.cNoir2 : C.cNoir)).join('')}
     <path d="M-2,4 L-7,8.5 M2,4.4 L-3,9" stroke="#2a2830" stroke-width="1.5" stroke-linecap="round"/>${manteau ? `<path d="M-4.6,6.4 L-3.2,7.6" stroke="${C.or}" stroke-width="2.4"/>` : ''}
     <path d="M-14,0 Q-4,-6.5 10,-5 Q17,-4 19,-.5 Q15,4.5 4,5 Q-8,5 -14,0Z" fill="${C.cNoir2}" stroke="${bordC}" stroke-width=".7"/>
     <circle cx="17.5" cy="-2.6" r="4.6" fill="${C.cNoir2}" stroke="${bordC}" stroke-width=".7"/>
