@@ -1128,12 +1128,11 @@
   /* Lanterne de l'apprentie : elle se balance depuis la main (DA, 08/12) ; mode calme et mouvement réduit : les règles ci-dessous l'arrêtent */
   .hero-perso .h-arme.lant, .vit-perso .h-arme.lant, .cfu .dl-niche .h-arme.lant { transform-origin: 121.5px 128px; animation: hLant 3.2s ease-in-out infinite; }
   @keyframes hLant { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
-  /* Corbeau de la Rôdeuse (14/12) : il tourne autour d'elle (devant puis derrière) en battant des ailes ; mode calme et mouvement réduit : figé (règles orn-) */
+  /* Corbeau de la Rôdeuse (14/12) : il tourne au-dessus de sa tête en battant des ailes ; mode calme et mouvement réduit : figé (règles orn-) */
   .orn-bat { transform-origin: 0 0; animation: corBat .42s ease-in-out infinite alternate; }
   @keyframes corBat { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
-  @keyframes corVol { 0.0% { transform: translate(164.0px, 96.0px) scale(-0.00, 1.00); } 4.17% { transform: translate(161.8px, 100.7px) scale(-0.80, 1.03); } 8.33% { transform: translate(155.4px, 105.0px) scale(-1.06, 1.06); } 12.5% { transform: translate(145.3px, 108.7px) scale(-1.08, 1.08); } 16.67% { transform: translate(132.0px, 111.6px) scale(-1.10, 1.10); } 20.83% { transform: translate(116.6px, 113.4px) scale(-1.12, 1.12); } 25.0% { transform: translate(100.0px, 114.0px) scale(-1.12, 1.12); } 29.17% { transform: translate(83.4px, 113.4px) scale(-1.12, 1.12); } 33.33% { transform: translate(68.0px, 111.6px) scale(-1.10, 1.10); } 37.5% { transform: translate(54.7px, 108.7px) scale(-1.08, 1.08); } 41.67% { transform: translate(44.6px, 105.0px) scale(-1.06, 1.06); } 45.83% { transform: translate(38.2px, 100.7px) scale(-0.80, 1.03); } 50.0% { transform: translate(36.0px, 96.0px) scale(-0.00, 1.00); } 54.17% { transform: translate(38.2px, 91.3px) scale(0.75, 0.97); } 58.33% { transform: translate(44.6px, 87.0px) scale(0.94, 0.94); } 62.5% { transform: translate(54.7px, 83.3px) scale(0.92, 0.92); } 66.67% { transform: translate(68.0px, 80.4px) scale(0.90, 0.90); } 70.83% { transform: translate(83.4px, 78.6px) scale(0.88, 0.88); } 75.0% { transform: translate(100.0px, 78.0px) scale(0.88, 0.88); } 79.17% { transform: translate(116.6px, 78.6px) scale(0.88, 0.88); } 83.33% { transform: translate(132.0px, 80.4px) scale(0.90, 0.90); } 87.5% { transform: translate(145.3px, 83.3px) scale(0.92, 0.92); } 91.67% { transform: translate(155.4px, 87.0px) scale(0.94, 0.94); } 95.83% { transform: translate(161.8px, 91.3px) scale(0.75, 0.97); } 100.0% { transform: translate(164.0px, 96.0px) scale(0.00, 1.00); } }
-  .orn-cordev { animation: corVol 9s linear infinite, corDev 9s linear infinite; } .orn-corder { animation: corVol 9s linear infinite, corDer 9s linear infinite; }
-  @keyframes corDev { 0%, 49.9% { opacity: 1; } 50%, 99.9% { opacity: 0; } 100% { opacity: 1; } } @keyframes corDer { 0%, 49.9% { opacity: 0; } 50%, 99.9% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes corVol { 0.0% { transform: translate(156.0px, 34.0px) scale(-0.00, 1.00); } 4.17% { transform: translate(154.1px, 36.6px) scale(-0.80, 1.03); } 8.33% { transform: translate(148.5px, 39.0px) scale(-1.05, 1.05); } 12.5% { transform: translate(139.6px, 41.1px) scale(-1.07, 1.07); } 16.67% { transform: translate(128.0px, 42.7px) scale(-1.09, 1.09); } 20.83% { transform: translate(114.5px, 43.7px) scale(-1.10, 1.10); } 25.0% { transform: translate(100.0px, 44.0px) scale(-1.10, 1.10); } 29.17% { transform: translate(85.5px, 43.7px) scale(-1.10, 1.10); } 33.33% { transform: translate(72.0px, 42.7px) scale(-1.09, 1.09); } 37.5% { transform: translate(60.4px, 41.1px) scale(-1.07, 1.07); } 41.67% { transform: translate(51.5px, 39.0px) scale(-1.05, 1.05); } 45.83% { transform: translate(45.9px, 36.6px) scale(-0.80, 1.03); } 50.0% { transform: translate(44.0px, 34.0px) scale(-0.00, 1.00); } 54.17% { transform: translate(45.9px, 31.4px) scale(0.76, 0.97); } 58.33% { transform: translate(51.5px, 29.0px) scale(0.95, 0.95); } 62.5% { transform: translate(60.4px, 26.9px) scale(0.93, 0.93); } 66.67% { transform: translate(72.0px, 25.3px) scale(0.91, 0.91); } 70.83% { transform: translate(85.5px, 24.3px) scale(0.90, 0.90); } 75.0% { transform: translate(100.0px, 24.0px) scale(0.90, 0.90); } 79.17% { transform: translate(114.5px, 24.3px) scale(0.90, 0.90); } 83.33% { transform: translate(128.0px, 25.3px) scale(0.91, 0.91); } 87.5% { transform: translate(139.6px, 26.9px) scale(0.93, 0.93); } 91.67% { transform: translate(148.5px, 29.0px) scale(0.95, 0.95); } 95.83% { transform: translate(154.1px, 31.4px) scale(0.76, 0.97); } 100.0% { transform: translate(156.0px, 34.0px) scale(0.00, 1.00); } }
+  .orn-corvol { animation: corVol 9s linear infinite; }
   body.calme .h-corps, body.calme .h-tete, body.calme .h-arme, body.calme .h-paup ellipse { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .h-corps, .h-tete, .h-arme, .h-paup ellipse { animation: none !important; } }
   .orn-flotte { animation: flotteC 3.2s ease-in-out infinite; } .orn-aura { animation: etinc 3.4s ease-in-out infinite; opacity: .8; } .orn-etinc { animation: etinc 2.4s ease-in-out infinite; }
@@ -3623,7 +3622,7 @@ function rodeuse(st, id, look) {
     jambes: '#4a3b36', cuir: '#5b3b26', cuirClair: '#7d5333', corde: '#c2a574',
     cape: '#9b2c2c', capeOmbre: '#6c1c1f', manteau: '#6e1a24', manteauOmbre: '#4e1119', or: '#d8a93e', orClair: '#f3d27a',
     bois: st >= 5 ? '#6b402b' : '#b07a44', boisClair: st >= 5 ? '#8a5638' : '#cf9a5e', corde2: '#ece4cf',
-    noir: '#1f1a28', noir2: '#3a3350', reflet: '#5d5480', cNoir: '#0b0a0e', cNoir2: '#16141b', cReflet: '#4b5468', cBord: '#3d3f4c'
+    noir: '#1f1a28', noir2: '#3a3350', reflet: '#5d5480', cNoir: '#0b0a0e', cNoir2: '#16141b', cReflet: '#4b5468', cBord: '#9aa6c4'
   };
   const yeux = st >= 7 ? '#efe0ff' : st >= 6 ? '#ffcf5a' : L.yeux;
   const lueur = st >= 7 ? '#c9a6ff' : st >= 6 ? '#ffb33a' : null;
@@ -3634,7 +3633,7 @@ function rodeuse(st, id, look) {
   // Il tourne au-dessus de sa tête (classe orn-corvol) en battant des ailes (orn-bat) ; mode calme : figé en vol, à droite de sa tête.
   const bordC = ailes ? '#8a74d6' : C.cBord;
   const aileC = (f, d) => `<g class="orn-bat" style="animation-delay:${d}s"><path d="M-5,0 Q-12,-11 -8,-24 L-4,-19 L-2,-27 L1.5,-20 L5,-26 L6.5,-18 L10.5,-21 Q10,-9 7,0Z" fill="${f}" stroke="${bordC}" stroke-width=".7"/><path d="M-3,-3 Q-6,-12 -4,-18 M2,-3 Q2,-12 3,-17" stroke="${C.cReflet}" stroke-width=".7" fill="none"/></g>`;
-  const oiseau = k => `<g transform="scale(${k})">
+  const oiseau = k => `<g transform="scale(${k})"><ellipse cx="2" cy="-8" rx="34" ry="24" fill="url(#rcl${id})"/>
     <g transform="translate(3,-3) scale(.86)">${aileC(C.cNoir, -.12)}</g>
     <path d="M-12,-1 L-27,-6 L-28.5,-1.5 L-25,0 L-28,2.6 L-12,2.4Z" fill="${C.cNoir}"/>
     <path d="M-14,0 Q-4,-6.5 10,-5 Q17,-4 19,-.5 Q15,4.5 4,5 Q-8,5 -14,0Z" fill="${C.cNoir2}" stroke="${bordC}" stroke-width=".7"/>
@@ -3654,6 +3653,7 @@ function rodeuse(st, id, look) {
     <linearGradient id="rman${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${C.manteau}"/><stop offset="100%" stop-color="${C.manteauOmbre}"/></linearGradient>
     <radialGradient id="rau${id}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${ailes ? '#8a5cff' : '#e0563a'}" stop-opacity="${ailes ? .5 : .32}"/><stop offset="65%" stop-color="${ailes ? '#8a5cff' : '#e0563a'}" stop-opacity=".08"/><stop offset="100%" stop-color="#e0563a" stop-opacity="0"/></radialGradient>
     <linearGradient id="rail${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2048"/><stop offset="100%" stop-color="#120e1e" stop-opacity=".9"/></linearGradient>
+    <radialGradient id="rcl${id}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${ailes ? '#fff3c4' : '#e8eeff'}" stop-opacity=".55"/><stop offset="55%" stop-color="#e8eeff" stop-opacity=".2"/><stop offset="100%" stop-color="#e8eeff" stop-opacity="0"/></radialGradient>
     <filter id="rfl${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>
   </defs>`;
   if (manteau) s += `<circle class="aura" cx="100" cy="150" r="${ailes ? 98 : 84}" fill="url(#rau${id})"/>`;
@@ -3679,9 +3679,8 @@ function rodeuse(st, id, look) {
   if (ronde) s += `<g class="spin" style="transform-origin:100px 150px">${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = i / 7 * Math.PI * 2, x = 100 + Math.cos(a) * 66, y = 150 + Math.sin(a) * 54;
     return plume(x.toFixed(1), y.toFixed(1), (a * 180 / Math.PI + 90).toFixed(0), 1.1, ailes ? '#2a2048' : C.noir); }).join('')}</g>`;
   s += `<ellipse cx="100" cy="240" rx="40" ry="6.5" fill="#000" opacity=".45"/>`;
-  // Le corbeau tourne autour d'elle : une copie passe derrière elle (orn-corder), l'autre devant (orn-cordev), chacune visible sur sa moitié du tour
-  const vol = c => `<g class="${c}" transform="translate(152,72) scale(-1,1)">${oiseau([0, 0, .56, .62, .68, .72, .76, .8][st])}</g>`;
-  if (corbeau) s += vol('orn-corvol orn-corder');
+  // Le corbeau tourne au-dessus de sa tête (Théo, 14/12), dans une lueur pâle qui le détache de tous les décors (forêt de nuit, donjon, temple…)
+  const vol = c => `<g class="${c}" transform="translate(146,38) scale(-1,1)">${oiseau([0, 0, .56, .62, .68, .72, .76, .8][st])}</g>`;
   s += '<g class="h-corps">';
   // Cape rouge (20+), derrière tout le corps
   if (cape) s += `<path d="M81,100 Q62,150 64,216 Q100,226 136,216 Q138,150 119,100Z" fill="${C.capeOmbre}"/>
@@ -3767,7 +3766,7 @@ function rodeuse(st, id, look) {
   if (plumes) s += plume(83.5, 63, -30, .95) + plume(80.5, 67.5, -52, .85);
   s += '</g>'; // fin h-tete
   // Corbeau qui vole autour d'elle : jeune à 10, adulte à 35, étoilé à 100
-  if (corbeau) s += vol('orn-corvol orn-cordev');
+  if (corbeau) s += vol('orn-corvol');
   return s + '</g></svg>';
 }
 
