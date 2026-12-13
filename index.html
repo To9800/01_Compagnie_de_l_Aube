@@ -7983,7 +7983,7 @@ function montrerLegende(c) {
 let legendeOuverte = false;
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.legende')) legendeOuverte = e.target.open; }, true);
 function blocLegende(s) {
-  const L = s.legende || {}, ks = Object.keys(L).map(Number).sort((a, b) => b - a);
+  const L = s.legende || {}, ks = Object.keys(L).map(Number).filter(k => k <= (Number(s.niveau) || 1)).sort((a, b) => b - a); // niveau annulé le jour même : le chapitre attend (Théo, 13/12)
   if (!ks.length) return '';
   return `<details class="legende" ${legendeOuverte ? 'open' : ''}><summary><div class="section"><h2>📖 Ta légende</h2><span>${ks.length} chapitre${ks.length > 1 ? 's' : ''} · toucher</span></div></summary>
     <div class="panel">${ks.map(k => `<div class="leg-c"><b>${esc(L[k].titre)}</b><span>niveau ${k} · ${esc(L[k].palier || '')}</span>${plie(L[k].texte, 'leg-t')}</div>`).join('')}</div></details>`;
