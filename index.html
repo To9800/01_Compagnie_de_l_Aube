@@ -6578,7 +6578,7 @@ function envoyerAttente(silencieux) {
     const res = etat.horsLigne || [];
     const traites = new Set(res.map(r => r.id));
     ecrireAttente(lireAttente().filter(x => !traites.has(x.id)));
-    const refus = res.filter(r => !r.ok);
+    const refus = res.filter(r => !r.ok && !/^Déjà (faite|notée)/.test(r.message || '')); // déjà enregistrée : rien de perdu, pas d'alerte (13/12)
     const ok = res.filter(r => r.ok && !r.deja).length;
     if (refus.length) toast(`${refus.length} saisie(s) hors connexion refusée(s) : ${refus[0].message}`);
     else if (ok && !silencieux) toast(`📶 De retour en ligne : ${ok} saisie${ok > 1 ? 's' : ''} envoyée${ok > 1 ? 's' : ''} au registre de la Compagnie`);
@@ -11134,7 +11134,7 @@ function agir(nom, statut) {
       return;
     }
     retirerEnVol(item.id);
-    { const m = e && e.message ? e.message : String(e); if (/^Déjà faite/.test(m)) toast('Déjà validée ce jour-là ✔ : une quête compte une seule fois par jour', 'info'); else if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
+    { const m = e && e.message ? e.message : String(e); if (/^Déjà faite/.test(m)) toast('Déjà validée ce jour-là ✔ : une quête compte une seule fois par jour', 'info'); else if (/^Déjà notée/.test(m)) toast('Déjà notée ce jour-là ✔', 'info'); else if (/^Express/.test(m)) toast(m, 'info'); else toast('Échec de l\'enregistrement : ' + m); } // refus normal du moteur pour l'express
     // On revient à la vérité du Sheet
     return api('getState').then(s => { if (envoisEnCours === 0) { state = avecAttente(s); confirme = null; } else confirme = s; render(); })
       .catch(() => { if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; render(); } });
