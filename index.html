@@ -7614,7 +7614,7 @@ function ouvrirAnnonceAventure() {
   let ov = document.getElementById('bossVue');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="annonce-boss"><div style="font-size:52px;text-align:center">🗺</div><h3>Nouveau : l'Aventure !</h3><p class="muted" style="margin:0 0 10px">Dans l'onglet Trésor</p>
-    ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['💎', 'Des surprises', 'sur le chemin et après chaque boss vaincu : des objets à porter, débloqués tout seuls.'],
+    ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['🎒', 'Des surprises', 'sur le chemin et après chaque boss vaincu : des objets à porter, débloqués tout seuls.'],
       ['🧥', 'Une garde-robe', 'touche ton personnage pour porter capes, couronnes, familiers, montures et décors.'], ['🏆', 'La salle des trophées', 'dans Héros → Exploits : chaque boss vaincu y devient une statuette.'],
       ['📖', 'Un livret des règles', 'tout est expliqué en 8 pages illustrées.']].map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" data-boss-fermer="1">Plus tard</button><button class="btn or" data-aventure-go="1">Voir l'Aventure</button></div></div>`;
@@ -10165,7 +10165,7 @@ function render() {
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
-      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>💎</span>Trésor${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
+      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎒</span>Trésor${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
       <button data-tab="stats" class="${onglet === 'stats' ? 'on' : ''}"><span>📊</span>Stats</button>
     </nav>`;
   if (onglet === 'compagnie' && compVue) {
