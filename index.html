@@ -7384,7 +7384,7 @@ function vueBilanDeux(s, B, chron) {
 /* ---------- Le camp de la Compagnie ---------- */
 let chroniqueDemandee = false, paroleDemandee = '', coachDemande = '';
 const textesClaude = {};
-function vueCamp(s) {
+function vueCamp(s, bilanHaut) {
   const C = s.camp; if (!C) return '';
   const jour = d => d === s.today ? 'aujourd\'hui' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const aujourdhui = C.aujourdhui.map(h => `<div class="camp-l">
@@ -7419,6 +7419,7 @@ function vueCamp(s) {
     ${attendPacte ? pacteBloc : ''}
     ${vueRetro(s)}
     ${vueSaga(s)}
+    ${bilanHaut || ''}
     <div class="section"><h2>Aujourd'hui au camp</h2><span>${soloConge(s) ? (C.ensemble > 1 ? `🔥 ${C.ensemble} jours d'affilée` : 'tu tiens le camp') : C.ensemble > 1 ? `🔥 ${C.ensemble} jours ensemble` : (C.aujourdhui || []).length > 2 ? 'agissez tous ensemble' : 'agissez tous les deux'}</span></div>
     <div class="panel camp">${aujourdhui}</div>
     ${attendPacte ? '' : pacteBloc}
@@ -10210,7 +10211,7 @@ function vueCompagnie(s, faits, total, part) { // part (refonte 13/12) : 'arene'
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
   const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
-  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}`;
+  if (part === 'ensemble') return `${carteApprentie(s, 'camp')}${vueCamp(s, haut)}`; // le bilan vient après ce qui attend une action (pacte, vote)
   return `
     ${part ? '' : haut}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
