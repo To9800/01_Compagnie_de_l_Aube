@@ -1797,6 +1797,8 @@
   details.mh-l { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: none !important; } details.mh-l:last-child { border-bottom: 0 !important; }
   details.mh-l > summary { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; font: 600 14px var(--f-lecture, var(--f-texte)) !important; color: var(--text) !important; }
   details.mh-l > summary::before { display: none !important; }
+  details.mh-verrou > summary { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; font: 600 14px var(--f-lecture, var(--f-texte)) !important; color: var(--text) !important; }
+  details.mh-verrou > summary::before { display: none !important; }
   .mh-l summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 14px; }
   .mh-l summary::-webkit-details-marker { display: none; }
   details.mh-l > summary::after { content: '▾' !important; display: inline !important; position: static !important; color: var(--muted); font-size: 11px; margin-left: 4px; transition: transform .2s; background: none !important; border: 0 !important; }
@@ -3252,6 +3254,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .rec-boite:has(> .rec-a) .ph-grim { left: 90px; }
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
 .gains .g.xpq small.bn { color: var(--gold); font-weight: 600; }
+.mh-verrou > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--muted); } .mh-verrou > summary::-webkit-details-marker { display: none; } .mh-verrou > summary b { font-weight: 600; } .mh-verrou > summary b { white-space: nowrap; } .mh-verrou > summary em { margin-left: auto; font-style: normal; font-size: 12px; white-space: nowrap; } .mh-verrou > summary::after { content: '▾'; color: var(--gold); } .mh-verrou[open] > summary::after { content: '▴'; }
 .card .name .q-cons { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font: 700 10.5px var(--f-texte); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); vertical-align: 2px; white-space: nowrap; }
 .gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
 .sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
@@ -10660,7 +10663,7 @@ function render() {
   const cl = s.classe || { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
   const pctBonus = Math.round((cl.bonus - 1) * 100);
   const CAP = s.capacites || { liste: [], restaurables: [], sortPrepare: '' };
-  const capas = CL.capacites.map(c => {
+  const capasL = CL.capacites.map(c => {
     const st = CAP.liste.find(x => x.n === c.n);
     const ok = st ? st.debloquee : s.niveau >= c.n;
     let actions = '';
@@ -10673,9 +10676,13 @@ function render() {
       actions = `<div class="cact">${CAP.restaurables.map(r => `<button class="btn mini or" data-pr="restaurer" data-q="${esc(r.quete)}">✨ ${esc(r.quete)} · ${dateCourte(r.date)}</button>`).join('')}</div>`;
     }
     const dispo = ok && st && ((st.action === 'preparer' && !CAP.sortPrepare) || (st.action === 'restaurer' && (CAP.restaurables || []).length)); // à utiliser aujourd'hui : ligne dorée (Théo, 13/12)
-    return `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${actions ? 'open' : ''}><summary><span class="lv">${ok ? '✦' : '🔒'} ${c.n}</span><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(st.statut)}</em>` : ''}</summary>
-    <div class="mh-d">${c.d}${actions}</div></details>`;
-  }).join('');
+    return { ok, n: c.n, html: `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${actions ? 'open' : ''}><summary><span class="lv">${ok ? '✦' : '🔒'} ${c.n}</span><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(st.statut)}</em>` : ''}</summary>
+    <div class="mh-d">${c.d}${actions}</div></details>` };
+  });
+  // Verrouillées regroupées et repliées en une ligne (Théo, feuille de route §3.10 : « des petites listes au lieu de tout d'un coup »)
+  const capasV = capasL.filter(c => !c.ok);
+  const capas = capasL.filter(c => c.ok).map(c => c.html).join('') + (capasV.length < 2 ? capasV.map(c => c.html).join('')
+    : `<details class="mh-verrou"><summary><span class="lv">🔒</span><b>${capasV.length} à débloquer</b><em>niv. ${capasV.map(c => c.n).join(' · ')}</em></summary>${capasV.map(c => c.html).join('')}</details>`);
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
   const aTenue = stAide('mh-tenue', esc(CL.paliers[pal].desc)), aCarac = stAide('mh-carac', `Chaque quête donne 100 % de son XP à sa carac. principale et 50 % en plus à la secondaire. Les scores de départ viennent de ta classe et de tes caractéristiques favorites (15 · 14 · 13 · 12 · 10 · 10 · 8, comme une répartition de D&D), puis +1 tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP, jusqu'à 20. Le petit chiffre (+2, −1…) est le bonus ajouté à ton d20. XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.`);
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
