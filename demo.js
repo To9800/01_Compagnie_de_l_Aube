@@ -50,6 +50,7 @@ window.demo = (() => {
   // Camp et Saga (duo seulement, même forme que le moteur : camp_ et mjPublic_) : le script de publication contrôle ainsi
   // les rappels en haut de Quêtes (pacte à proposer, chapitre à voter) et l'onglet Compagnie (24/11)
   let pacteDemo = null, voteDemo = null;
+  const maqEns = () => { try { return localStorage.getItem('maqEns') === 'scelle'; } catch (e) { return false; } }; // maquette (13/12) : semaine en cours, pacte scellé, chapitre décidé
   // #trois (08/12) : la Compagnie à trois, la 3e héroïne (Lyra) APPRENTIE jusqu'au 31/12 (comme le moteur : hors camp, pacte, votes, boss)
   // #troisjanvier : la même Compagnie après le 01/01, Lyra n'est plus apprentie (Lien d'armes, votes, pacte et boss à trois)
   const trois = () => location.hash === '#trois' || location.hash === '#troisjanvier', duo = () => location.hash === '#duo' || location.hash === '#rattrape' || location.hash === '#solo' || location.hash === '#prevu' || trois(), enRodage = () => location.hash === '#trois',
@@ -58,8 +59,11 @@ window.demo = (() => {
   const moiDemo = () => lyraMoi() ? 'Lyra' : herosActif === 'Kael' ? 'Kael' : 'Theron Corvane', autreDemo = () => moiDemo() === 'Kael' ? 'Theron Corvane' : 'Kael';
   const MODELES_PACTE = [{ id: 'zero_rate', texte: 'Zéro raté dans toute la Compagnie cette semaine' }, { id: 'chaque_jour', texte: 'Chacun valide au moins une quête chaque jour (vacances exceptées)' },
     { id: 'annexes', texte: 'Au moins 3 quêtes annexes chacun' }, { id: 'boss', texte: 'Abattre le boss de la semaine avant dimanche soir' }];
-  const campDemo = () => !duo() ? null : { aujourdhui: estLyra() ? [{ nom: 'Theron Corvane', faits: 1, moi: false }, { nom: 'Kael', faits: 0, moi: false }] : [{ nom: moiDemo(), faits: 1, moi: true }, { nom: autreDemo(), faits: 0, moi: false }].concat(trois() && !enRodage() && !lyraMoi() ? [{ nom: 'Lyra', faits: 2, moi: false }] : lyraMoi() ? [{ nom: 'Theron Corvane', faits: 2, moi: false }] : []), ensemble: 1,
-    fil: [{ date: lundi, texte: '🔥 ' + autreDemo().split(' ')[0] + ' : série 7 jours sur « Lecture »' }], pacte: pacteDemo, pactePrecedent: null, modeles: MODELES_PACTE, lundi, encourage: false,
+  const campDemo = () => !duo() ? null : { aujourdhui: estLyra() ? [{ nom: 'Theron Corvane', faits: 1, moi: false }, { nom: 'Kael', faits: 0, moi: false }] : [{ nom: moiDemo(), faits: 1, moi: true }, { nom: autreDemo(), faits: 0, moi: false }].concat(trois() && !enRodage() && !lyraMoi() ? [{ nom: 'Lyra', faits: 2, moi: false }] : lyraMoi() ? [{ nom: 'Theron Corvane', faits: 2, moi: false }] : []), ensemble: maqEns() ? 3 : 1,
+    fil: maqEns() ? [[0, '⚔ Kael frappe la Liche du Scroll : −268 PV'], [0, '🔥 Kael : série 7 jours sur « Lecture »'], [-1, '🤝 Pacte scellé : « Au moins 3 quêtes annexes chacun »'], [-1, '📜 Chapitre 4 : la Compagnie traverse le gué'], [-2, '🏆 Theron passe niveau 12'], [-3, '⚔ La Harpie du Bruit est vaincue']].map(([k, texte]) => ({ date: ilYa(-k), texte }))
+      : [{ date: lundi, texte: '🔥 ' + autreDemo().split(' ')[0] + ' : série 7 jours sur « Lecture »' }],
+    pacte: maqEns() ? { id: 'annexes', texte: 'Au moins 3 quêtes annexes chacun', par: autreDemo(), accepte: true, ok: false, detail: 'toi 1/3 · Kael 0/3' } : pacteDemo,
+    pactePrecedent: maqEns() ? { texte: 'Abattre le boss de la semaine avant dimanche soir', statut: 'Tenu' } : null, modeles: MODELES_PACTE, lundi, encourage: false,
     messages: ['Courage, on lâche rien ! ⚔️', 'Bien joué aujourd\'hui ! 👏', 'Le boss tremble, continue ! 🐉', 'Fier de toi, compagnon. 🌅'],
     recap: { lundi: ilYa((now.getDay() + 6) % 7 + 7), heros: [{ nom: estLyra() ? 'Theron Corvane' : moiDemo(), xp: 1240, faits: 12 }, { nom: estLyra() ? 'Kael' : autreDemo(), xp: 860, faits: 9 }], chronique: '', pacte: null, bilan: bilanDemo() } };
   // Bilan de la Compagnie du lundi (moteur 6.44, même forme que bilanDeuxEtat_) : en haut de l'onglet jusqu'au mercredi (dans l'aperçu : toute la semaine)
@@ -71,8 +75,8 @@ window.demo = (() => {
       commun: { faites: 31, prevues: 40, pct: 78, lien: 6, lienSur: 7, boss: { nom: 'La Liche du Scroll', vaincu: true, pv: 0, pvMax: 3200, justesse: false }, pacte: { texte: 'Au moins 3 quêtes annexes chacun', tenu: true, xp: 150 }, xpEnsemble: 5230 } }; }
   const mjDemo = () => !duo() ? { lundi, pret: false } : { lundi, pret: true, numero: 4, titre: 'Le gué des brumes',
     texte: 'La Compagnie atteint un gué noyé de brume. Une voix propose un passage sûr, contre une promesse. Il faut choisir avant la nuit.',
-    choix: [{ texte: 'Accepter la promesse et traverser', effet: 'tout', effetTexte: 'XP ×1,1 sur toutes les quêtes' }, { texte: 'Chercher un autre passage', effet: 'joker', effetTexte: '+1 joker cette semaine' }],
-    monVote: voteDemo == null ? undefined : voteDemo, votes: voteDemo == null ? {} : { [moiDemo()]: voteDemo }, decision: null, parMJ: false, destin: null, rebond: null, rebondPossible: false };
+    choix: [{ texte: 'Accepter la promesse et traverser', effet: maqEns() ? 'carac_Endurance' : 'tout', effetTexte: maqEns() ? 'XP ×1,2 sur les quêtes d\'Endurance' : 'XP ×1,1 sur toutes les quêtes' }, { texte: 'Chercher un autre passage', effet: 'carac_Sagesse', effetTexte: 'XP ×1,2 sur les quêtes de Sagesse' }],
+    monVote: maqEns() ? 0 : voteDemo == null ? undefined : voteDemo, votes: maqEns() ? { [moiDemo()]: 0, [autreDemo()]: 0 } : voteDemo == null ? {} : { [moiDemo()]: voteDemo }, decision: maqEns() ? 0 : null, parMJ: false, destin: null, rebond: null, rebondPossible: false };
   /* Scores de l'aperçu : répartition de classe (15 · 14 · 13 · 12 · 10 · 10 · 8, favorites d'abord) + 1 point par tranche de XP, comme le Sheet ;
    * talents à 12/15/18 et défaut à 8, comme le moteur (TALENTS_ de Boss.js, dates fictives : éveillés il y a un mois) */
   const scoresDemo = fav => { const ordre = [fav.fav1, fav.fav2].concat(['Endurance', 'Volonté', 'Agilité', 'Sagesse', 'Intelligence', 'Charisme', 'Force'].filter(c => c !== fav.fav1 && c !== fav.fav2)), base = [15, 14, 13, 12, 10, 10, 8];
@@ -573,8 +577,9 @@ window.demo = (() => {
       records: { semaineXp: { lundi: best.lundi, xp: best.xp }, semaineFaites: { lundi: best.lundi, faites: best.faites }, solides: 2, solidesRecord: 4, annexes: { lundi: best.lundi, n: 6 } },
       annexes: [['Taverne de la Compagnie', 6, 810], ['Déchiffrer un grimoire', 4, 720], ['L\'Alchimie des fourneaux', 3, 339], ['Entraînement de Force', 2, 260]].map(([quete, n, xp]) => ({ quete, n, xp })),
       quetes: [['La Course des Éclaireurs', 15, 5], ['Le Couvre-feu du Mage', 27, 13], ['Maîtrise de la Langue Ancienne', 14, 4], ['Forger l\'armure', 6, 2]].map(([quete, faites, ratees]) => ({ quete, faites, ratees, taux: Math.round(100 * faites / (faites + ratees)) })),
-      boss: [['semaine', 'Le Troll de la Flemme', 'vaincu', 'samedi', -7], ['mois', 'La Dissipation', 'vaincu', 'jour 26/30', -13], ['semaine', 'La Harpie du Doomscroll', 'vaincu', 'dimanche', -14],
-        ['semaine', 'Le Golem de l\'Écran', 'enfui', '', -21], ['semaine', 'L\'Hydre des Notifications', 'vaincu', 'vendredi', -28]].map(([type, nom, issue, jour, k]) => ({ type, nom, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })) };
+      boss: [['semaine', 'La Harpie du Bruit', 'vaincu', 'samedi', -7, 'harpie'], ['mois', 'La Procrastination', 'vaincu', 'jour 24/30', -13, 'procrastination'], ['semaine', 'Le Spectre du « Demain »', 'enfui', '', -14, 'spectre'],
+        ['semaine', 'Le Basilic de la Malbouffe', 'vaincu', 'vendredi', -21, 'basilic'], ['semaine', 'Le Troll des Nuits Blanches', 'vaincu', 'dimanche', -28, 'troll'], ['semaine', 'Le Golem de la Flemme', 'vaincu', 'jeudi', -35, 'golem']].map(([type, nom, issue, jour, k, visuel]) => ({ type, nom, visuel, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })),
+      compagnie: { pactes: { tenus: 5, sur: 7 }, ensembleRecord: 9, bossVaincus: { semaine: 5, mois: 1 } } };
   };
   demo.carnetEtat = () => {
     const logs = {}, str = {}, sess = [];
