@@ -1735,17 +1735,9 @@
   .mh-liens { display: flex; gap: 8px; margin: 0 0 12px; }
   .mh-liens button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 13.5px var(--f-texte); cursor: pointer; }
   .bd-action { margin: 10px 0 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 9%, var(--panel)); overflow: hidden; }
-  .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
+  .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
   .bd-action button + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
   .bd-action .ic { font-size: 16px; width: 20px; text-align: center; }
-  .bd-plie > summary { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; list-style: none; cursor: pointer; font: 600 14px var(--f-texte); color: var(--text); }
-  .bd-plie > summary::-webkit-details-marker { display: none; }
-  html .bd-plie > summary { text-transform: none !important; letter-spacing: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
-  html .bd-plie > summary::after, html .bd-plie > summary::before { display: none !important; }
-  .bd-plie > summary > span:nth-child(2) { flex: 1; }
-  .bd-plie > summary b { color: var(--gold); }
-  .bd-plie[open] > summary b { transform: rotate(180deg); }
-  .bd-plie > summary + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
   .bd-action button > span:nth-child(2) { flex: 1; }
   .bd-action b { color: var(--gold, #e7c36a); font-size: 20px; }
   .sous-onglets { display: flex; gap: 6px; margin: 14px 0 10px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
@@ -3089,33 +3081,15 @@ html.th-olympe .jour-seg button.on { background: linear-gradient(180deg,#232b45,
 html.th-egypte .jour-seg, html.th-egypte .bandeau-hier { border-radius: 6px; }
 html.th-egypte .jour-seg { background: #160e0a; border-color: #46291a; }
 html.th-egypte .jour-seg button.on { background: linear-gradient(180deg,#4a2414,#351a0e); color: #fff0da; box-shadow: inset 0 0 0 1px rgba(226,169,74,.65); }
-/* Bascule Aujourd'hui / Hier, thème Olympe : frise grecque + laurier sous le jour choisi (DA 13/12) */
-html.th-olympe .jour-seg { position: relative; gap: 0; margin: 16px 0 8px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
-html.th-olympe .jour-seg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .35; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' viewBox='0 0 14 7'%3E%3Cpath d='M0 6.5 H14 M2 6.5 V.5 H11 V4.5 H6 V2.5 H8.5' fill='none' stroke='%23e0b866' stroke-width='1'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x; }
-html.th-olympe .jour-seg button { min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none;
-  font: 600 15px/1.1 Cinzel, Georgia, serif; letter-spacing: .04em; color: #9aa1b8; }
-html.th-olympe .jour-seg button.on { color: #f4ecd8; box-shadow: none;
-  background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
-html.th-olympe .jour-seg button.on::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 72px; height: 14px; margin-left: -36px; z-index: 1; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 14'%3E%3Cg fill='%23e0b866'%3E%3Cpath d='M36 11.5 Q18 12.5 3 6' fill='none' stroke='%23b88a3a' stroke-width='1'/%3E%3Cellipse cx='28' cy='9.5' rx='3.4' ry='1.5' transform='rotate(28 28 9.5)'/%3E%3Cellipse cx='26.5' cy='13.5' rx='3' ry='1.3' transform='rotate(-24 26.5 13.5)'/%3E%3Cellipse cx='21' cy='9.0' rx='3.4' ry='1.5' transform='rotate(40 21 9.0)'/%3E%3Cellipse cx='19.5' cy='13.0' rx='3' ry='1.3' transform='rotate(-12 19.5 13.0)'/%3E%3Cellipse cx='14' cy='7.8' rx='3.4' ry='1.5' transform='rotate(50 14 7.8)'/%3E%3Cellipse cx='12.5' cy='11.8' rx='3' ry='1.3' transform='rotate(-2 12.5 11.8)'/%3E%3Cellipse cx='8' cy='5.9' rx='3.4' ry='1.5' transform='rotate(58 8 5.9)'/%3E%3Cellipse cx='6.5' cy='9.9' rx='3' ry='1.3' transform='rotate(6 6.5 9.9)'/%3E%3Cellipse cx='1.7999999999999972' cy='5' rx='2.8' ry='1.3' transform='rotate(40 1.7999999999999972 5)'/%3E%3Cpath d='M36 11.5 Q54 12.5 69 6' fill='none' stroke='%23b88a3a' stroke-width='1'/%3E%3Cellipse cx='44' cy='9.5' rx='3.4' ry='1.5' transform='rotate(-28 44 9.5)'/%3E%3Cellipse cx='45.5' cy='13.5' rx='3' ry='1.3' transform='rotate(24 45.5 13.5)'/%3E%3Cellipse cx='51' cy='9.0' rx='3.4' ry='1.5' transform='rotate(-40 51 9.0)'/%3E%3Cellipse cx='52.5' cy='13.0' rx='3' ry='1.3' transform='rotate(12 52.5 13.0)'/%3E%3Cellipse cx='58' cy='7.8' rx='3.4' ry='1.5' transform='rotate(-50 58 7.8)'/%3E%3Cellipse cx='59.5' cy='11.8' rx='3' ry='1.3' transform='rotate(2 59.5 11.8)'/%3E%3Cellipse cx='64' cy='5.9' rx='3.4' ry='1.5' transform='rotate(-58 64 5.9)'/%3E%3Cellipse cx='65.5' cy='9.9' rx='3' ry='1.3' transform='rotate(-6 65.5 9.9)'/%3E%3Cellipse cx='70.2' cy='5' rx='2.8' ry='1.3' transform='rotate(-40 70.2 5)'/%3E%3C/g%3E%3Ccircle cx='36' cy='11.5' r='1.6' fill='%23f6dc9c'/%3E%3C/svg%3E") center/72px 14px no-repeat, radial-gradient(closest-side, #0e1220 70%, transparent); }
-html.th-olympe .jour-seg i.pastille { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 2px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px;
-  font: 800 11px Manrope, system-ui, sans-serif; letter-spacing: 0; background: #e0b866; color: #1a1206; box-shadow: none; }
 /* Crayon « Mes quêtes » : médaillon rond, or sur nuit, pastille = simple point */
-html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: flex-start; margin-top: 16px;
+html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: center; margin-top: 0;
   background: rgba(255,255,255,.03); border: 1px solid rgba(224,184,102,.45); color: #e0b866; font-size: 19px; }
 html.th-olympe .mq-crayon .pastille { top: 0; right: 0; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; background: #c9302c; box-shadow: 0 0 0 2px #0e1220; }
-/* Sous-onglets Compagnie : même langage que la bascule */
-html.th-olympe .sous-onglets { position: relative; gap: 0; margin: 14px 0 12px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
-html.th-olympe .sous-onglets::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .35; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' viewBox='0 0 14 7'%3E%3Cpath d='M0 6.5 H14 M2 6.5 V.5 H11 V4.5 H6 V2.5 H8.5' fill='none' stroke='%23e0b866' stroke-width='1'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x; }
-html.th-olympe .sous-onglets button { min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none; font: 600 15px/1.1 Cinzel, Georgia, serif; letter-spacing: .04em; color: #9aa1b8; }
-html.th-olympe .sous-onglets button.on { color: #f4ecd8; box-shadow: none; background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
-html.th-olympe .sous-onglets button.on::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 72px; height: 14px; margin-left: -36px; z-index: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 14'%3E%3Cg fill='%23e0b866'%3E%3Cpath d='M36 11.5 Q18 12.5 3 6' fill='none' stroke='%23b88a3a' stroke-width='1'/%3E%3Cellipse cx='28' cy='9.5' rx='3.4' ry='1.5' transform='rotate(28 28 9.5)'/%3E%3Cellipse cx='26.5' cy='13.5' rx='3' ry='1.3' transform='rotate(-24 26.5 13.5)'/%3E%3Cellipse cx='21' cy='9.0' rx='3.4' ry='1.5' transform='rotate(40 21 9.0)'/%3E%3Cellipse cx='19.5' cy='13.0' rx='3' ry='1.3' transform='rotate(-12 19.5 13.0)'/%3E%3Cellipse cx='14' cy='7.8' rx='3.4' ry='1.5' transform='rotate(50 14 7.8)'/%3E%3Cellipse cx='12.5' cy='11.8' rx='3' ry='1.3' transform='rotate(-2 12.5 11.8)'/%3E%3Cellipse cx='8' cy='5.9' rx='3.4' ry='1.5' transform='rotate(58 8 5.9)'/%3E%3Cellipse cx='6.5' cy='9.9' rx='3' ry='1.3' transform='rotate(6 6.5 9.9)'/%3E%3Cellipse cx='1.7999999999999972' cy='5' rx='2.8' ry='1.3' transform='rotate(40 1.7999999999999972 5)'/%3E%3Cpath d='M36 11.5 Q54 12.5 69 6' fill='none' stroke='%23b88a3a' stroke-width='1'/%3E%3Cellipse cx='44' cy='9.5' rx='3.4' ry='1.5' transform='rotate(-28 44 9.5)'/%3E%3Cellipse cx='45.5' cy='13.5' rx='3' ry='1.3' transform='rotate(24 45.5 13.5)'/%3E%3Cellipse cx='51' cy='9.0' rx='3.4' ry='1.5' transform='rotate(-40 51 9.0)'/%3E%3Cellipse cx='52.5' cy='13.0' rx='3' ry='1.3' transform='rotate(12 52.5 13.0)'/%3E%3Cellipse cx='58' cy='7.8' rx='3.4' ry='1.5' transform='rotate(-50 58 7.8)'/%3E%3Cellipse cx='59.5' cy='11.8' rx='3' ry='1.3' transform='rotate(2 59.5 11.8)'/%3E%3Cellipse cx='64' cy='5.9' rx='3.4' ry='1.5' transform='rotate(-58 64 5.9)'/%3E%3Cellipse cx='65.5' cy='9.9' rx='3' ry='1.3' transform='rotate(-6 65.5 9.9)'/%3E%3Cellipse cx='70.2' cy='5' rx='2.8' ry='1.3' transform='rotate(-40 70.2 5)'/%3E%3C/g%3E%3Ccircle cx='36' cy='11.5' r='1.6' fill='%23f6dc9c'/%3E%3C/svg%3E") center/72px 14px no-repeat, radial-gradient(closest-side, #0e1220 70%, transparent); }
 html .sous-onglets i.pastille.point { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 3px; }
 /* Bandeau d'action */
 html.th-olympe .bd-action { background: #151a2b; border: 1px solid rgba(224,184,102,.45); }
 html.th-olympe .bd-action .ic { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(2deg) brightness(1.05); }
-html.th-olympe .bd-action button + button, html.th-olympe .bd-plie > summary + button { border-top: 1px solid #2c3450; }
+html.th-olympe .bd-action button + button { border-top: 1px solid #2c3450; }
 html.th-olympe .bd-action b { color: #9aa1b8; font-size: 16px; font-weight: 600; }
 /* Détails du boss : un simple lien replié, pas une boîte */
 details.bf-details { margin: 10px 0 0; padding: 4px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
@@ -3124,7 +3098,6 @@ details.bf-details > summary { justify-content: flex-start; gap: 6px; padding: 0
 html.th-olympe .mh-liens { gap: 22px; margin: -2px 0 14px; }
 html.th-olympe .mh-liens button { flex: none; padding: 0; background: none; border: 0; color: #e0b866; font: 600 14px Manrope, system-ui, sans-serif; }
 html.th-olympe .mh-liens button::after { content: ' ›'; }
-html.th-olympe .bd-nb { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e0b866; color: #1a1206; font: 800 12px/22px Manrope, system-ui, sans-serif; text-align: center; }
 /* Carte du boss épurée (DA 13/12) : la phrase du rythme et le coup de demain en simples lignes, sans cadre */
 html.th-olympe .bf-compteur, html.th-olympe .bf-coup { background: none !important; border: 0 !important; box-shadow: none !important; padding-left: 0; padding-right: 0; }
 html .bk-note b { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; color: #e2715a; }
@@ -7303,8 +7276,9 @@ window.carteBoss = function (b, s) {
 };
 
 window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes reste aux quêtes (le joueur, 19/11)
-  const b = s.boss && s.boss.semaine; if (!b) return '';
-  if (b.statut !== 'En cours') return ''; // rien à faire contre lui (vaincu, enfui, à venir, trêve) : pas de bandeau (le joueur, 19/11) ; la barre du bas garde le rappel
+  let b = s.boss && s.boss.semaine;
+  // boss de la semaine pas en combat (vaincu, enfui, à venir, trêve) : le boss du mois prend la ligne s'il se bat (Théo, 13/12) ; sinon pas de bandeau (le joueur, 19/11)
+  if (!b || b.statut !== 'En cours') { const m = s.boss && s.boss.mois; if (m && m.statut === 'En cours') b = m; else return ''; }
   const c = bossChiffres(b, s), vaincu = b.statut === 'Vaincu';
   let l;
   if (vaincu) l = `<span class="bfm-t bm-ok">⚔ Vaincu · 🏆</span>`;
@@ -7313,7 +7287,7 @@ window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes 
   else if (b.statut === 'Trêve') l = '<span class="bfm-t">Trêve</span>';
   else { const br = b.coupDuJour && b.coupDuJour.brise && b.coupDuJour.breche; // seule la brèche (rare, pousse à agir) ; le reste est dans Combat (critique)
     l = `${barreVie(c, 'bfm-vie')}<span class="bfm-p">${c.pct}&nbsp;%</span>${br ? '<span class="bfm-c" aria-label="Brèche : ${txtBreche()} de dégâts">✨</span>' : ''}${armureActive(b, s) ? '<span class="bfm-a" aria-label="Armure : vos coups comptent moitié">🛡</span>' : ''}<span class="bfm-j${c.j ? '' : ' urg'}">${c.j ? c.j + '&nbsp;j' : 'Auj.'}</span>${compteurBoss(b, s, true)}`; }
-  return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}${/bfm-proj/.test(l) ? ' avec-proj' : ''}" data-tab="combat" aria-label="Boss de la semaine : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
+  return `<button class="boss-mini bfm ${vaincu ? 'vaincu' : ''}${/bfm-proj/.test(l) ? ' avec-proj' : ''}" data-tab="combat" aria-label="Boss ${b.type === 'mois' ? 'du mois' : 'de la semaine'} : ${esc(b.nomStade || b.nom)}, ouvrir le combat" style="--aura-c:${BOSS_AURA[b.visuel] || '255,120,90'}">
     <div class="bm-av">${bossSvg(b.visuel, 'mini', b)}</div><strong>${nomBoss(b)}</strong>${l}<span class="bm-go">›</span></button>`;
 };
 })();
@@ -9851,7 +9825,7 @@ function render() {
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
       ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
-      ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>` : ''}
+      ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
       <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
     </nav>`;
   if (onglet === 'compagnie' && compVue) {
@@ -10286,14 +10260,11 @@ function actionsDuJour(s) {
   if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer cette semaine', 'sort']);
   return L;
 }
-var bandeauOuvert = false; // reste déplié d'un rafraîchissement à l'autre
-document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('bd-plie')) bandeauOuvert = e.target.open; }, true);
 function bandeauAction(s) {
   const L = actionsDuJour(s); if (!L.length) return '';
   const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span>${esc(t)}</span><b>›</b></button>`;
-  if (L.length < 3) return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
-  // 3 actions ou plus : une seule ligne qui se déplie (ergonome 13/12 : garder une quête visible à 360 × 640)
-  return `<details class="bd-action bd-plie"${bandeauOuvert ? ' open' : ''}><summary><span class="bd-nb" aria-hidden="true">${L.length}</span><span>choses t'attendent</span><b>▾</b></summary>${L.map(ligne).join('')}</details>`;
+  // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
+  return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
