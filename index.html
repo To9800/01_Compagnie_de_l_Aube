@@ -8164,7 +8164,7 @@ function chargerStats() {
   }).catch(() => { if (stx.heros === h) stx.etat = stx.data ? 'copie' : 'ko'; }).then(fin, fin);
 }
 const moisCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
-const jmCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
+const jmCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '').replace(/^1 /, '1er ');
 const mmss = sec => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 /** Courbe (aire) : points du plus ancien au plus récent ; ref = ligne pointillée (ex. 1 500 XP) ; inverse = plus bas c'est mieux (allure). */
 function stCourbe(pts, o) {
@@ -8214,7 +8214,7 @@ function vueStatsCompagnie(s) {
     ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
     ${stTuile('🏆', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
-  const axp = stAide('xp', 'Pointillés : une semaine parfaite de quêtes du jour (1 500 XP). Au-dessus, ce sont tes annexes, boss et bonus.');
+  const axp = stAide('xp', 'Pointillés : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP). Au-dessus, ce sont tes annexes, boss et bonus.');
   const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
     ${stCourbe(chrono.map(w => ({ x: jmCourt(w.lundi), v: w.xp })), { ref: 1500, refTxt: '1 500', titre: 'XP par semaine', min: 0 })}</div>`;
   const b12 = chrono.slice(-12);
@@ -8238,7 +8238,7 @@ function vueStatsCompagnie(s) {
     <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const boss = (d.boss || []).length ? `<div class="panel st-bloc"><div class="st-t"><b>Derniers boss</b><span>${d.boss.filter(b => b.issue === 'vaincu').length}/${d.boss.length} vaincus</span></div>
-    ${d.boss.map(b => `<div class="st-boss ${b.issue}"><span class="st-bi">${b.issue === 'vaincu' ? '⚔' : '💨'}</span><span class="st-bn">${esc(b.nom)}<small>${b.type === 'mois' ? 'boss du mois' : 'semaine du ' + jmCourt(b.debut)}</small></span><b>${b.issue === 'vaincu' ? esc(b.jour || 'vaincu') : 'enfui · ' + (b.pvMax ? Math.round(100 * b.pvReste / b.pvMax) : 0) + ' %'}</b></div>`).join('')}</div>` : '';
+    ${d.boss.map(b => `<div class="st-boss ${b.issue}"><span class="st-bi">${b.issue === 'vaincu' ? '⚔' : '💨'}</span><span class="st-bn">${esc(b.nom)}<small>${b.type === 'mois' ? 'boss du mois' : 'semaine du ' + jmCourt(b.debut)}</small></span><b>${b.issue === 'vaincu' ? 'vaincu' + (b.jour ? ' ' + esc(/^jour/.test(b.jour) ? b.jour.replace(/^jour (\d+)\/\d+$/, 'le $1e jour') : b.jour) : '') : 'enfui · ' + (b.pvMax ? Math.round(100 * b.pvReste / b.pvMax) : 0) + ' %'}</b></div>`).join('')}</div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   return tuiles + xp + quetes + parQuete + annexes + epiques + des + boss + copie;
 }
@@ -8248,10 +8248,10 @@ function stConseilAnnexes(s, nA4) {
   const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3 }, ch = soloConge(s) ? '' : ' chacun';
   const b = s.boss && s.boss.semaine, cpt = b && b.statut === 'En cours' && window.compteurBossTexte ? window.compteurBossTexte(b, s) : '';
   const moy = Math.round(nA4 / 4 * 10) / 10, REP = 6, max = Math.max(8, moy * 1.15), pc = v => Math.min(100, Math.round(100 * v / max));
-  const a = stAide('annexes', `Repère : 6 annexes${ch} par semaine (5 avec l'express), si presque toutes ${ch ? 'vos' : 'tes'} quêtes du jour sont réussies : le boss tombe alors le plus souvent samedi ou dimanche.<br>Chaque jour, tes ${J.max} premières annexes rapportent XP et coups ; au-delà, PV seulement (express et entraînement à part) : mieux vaut une par jour.<br>Un boss abattu avant samedi revient un peu plus fort la semaine suivante.`);
+  const a = stAide('annexes', `Repère : 6 annexes${ch} par semaine (5 avec l'express), si presque toutes ${ch ? 'vos' : 'tes'} quêtes du jour sont réussies : le boss tombe alors le plus souvent samedi ou dimanche.<br>Chaque jour, tes ${J.max} premières annexes rapportent XP et coups ; au-delà, PV seulement (express et entraînement à part) : mieux vaut une par jour.<br>Abattre le boss avant samedi donne un peu plus de PV au boss de la semaine suivante ; samedi ou dimanche, rien ne change.`);
   return `<div class="st-t st-t2"><b>Ce qu'il te faut${a.q}</b><span>annexes / semaine</span></div>${a.t}
     <div class="st-jauge" role="img" aria-label="Tu en fais ${decFr(moy)} par semaine, repère ${REP}"><div class="st-jb"><i class="${moy >= REP ? 'ok' : ''}" style="width:${pc(moy)}%"></i><em style="left:${pc(REP)}%"></em></div>
-      <div class="st-jl"><span>Toi : <b>${decFr(moy)}</b></span><span>Repère : <b>${REP}</b>${ch}</span></div></div>
+      <div class="st-jl"><span>Toi : <b>${decFr(moy)}</b></span><span>Repère habituel : <b>${REP}</b>${ch}</span></div></div>
     ${cpt ? `<div class="st-cpt">${cpt}</div>` : ''}`;
 }
 /** Quêtes épiques : avancée, rythme tenu contre rythme nécessaire, date d'arrivée à ce rythme (calcul de l'app, sur s.objectifs). */
@@ -8320,7 +8320,7 @@ function vueStatsCarnet(s) {
     const plusLongue = avecKm.slice().sort((a, b) => km(b) - km(a))[0], plusRapide = avecKm.filter(l => km(l) >= 3 && Number(l.allure) > 150).sort((a, b) => a.allure - b.allure)[0];
     corps = `<div class="st-tuiles">
       ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'en 4 semaines', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
-      ${stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) + (D.ref ? ' · fait ' + esc(D.ref) : '') : '')}
+      ${stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) + (D.ref ? ' · ton chrono ' + esc(D.ref) : '') : '')}
       ${stTuile('📅', D.courses.filter(l => l.date >= sem(3)).length, 'sorties', '4 dernières semaines')}
       ${stTuile('🔥', suite(D.courses), 'semaines d\'affilée', 'avec au moins une sortie')}
     </div>
@@ -8381,7 +8381,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 11.5px; color: var(--muted); } .st-leg span { display: inline-flex; align-items: center; gap: 5px; }
 .st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
 .st-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.st-q { display: grid; grid-template-columns: minmax(0, 1fr) 90px 40px; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
+.st-q { display: grid; grid-template-columns: minmax(0, 1fr) clamp(60px, 20vw, 90px) 40px; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
 .st-qn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-qb { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; } .st-qb i { display: block; height: 100%; background: linear-gradient(90deg, #7fd3a0, var(--gold)); border-radius: 4px; }
 .st-q b { text-align: right; font-size: 12.5px; }
 .st-des { display: flex; align-items: center; gap: 14px; } .st-anneau { width: 86px; flex: none; } .st-an { font: 800 15px var(--f-texte); fill: var(--text); }
@@ -8405,6 +8405,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-jb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #a78be0; } .st-jb i.ok { background: #7fd3a0; }
 .st-jb em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--gold); border-radius: 1px; }
 .st-jl { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--muted); } .st-jl b { color: var(--text); }
+@media (max-width: 380px) { html.ygg .tabs button, html.th-egypte .tabs button { letter-spacing: 0; font-size: 11px; } }
 .st-conseil { margin: 6px 0; font-size: 13.5px; line-height: 1.45; } .st-bilan { margin: 10px 2px 8px; color: var(--muted); } .st-bilan b { color: var(--text); } .st-cpt .bf-compteur { margin: 6px 0; } .st-en { fill: #5cc8c0; } .st-leg i.st-en { background: #5cc8c0; }
 .st-vide { color: var(--muted); font-size: 13.5px; text-align: center; padding: 18px 12px; }
 `; const st = document.createElement('style'); st.id = 'stStyle'; st.textContent = css; document.head.appendChild(st); })();
@@ -11991,14 +11992,14 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
     // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss · Ensemble)
-    const sous = onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : [];
+    const sous = onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
     if (sous.length) { const i = sous.findIndex(b => b.classList.contains('on')), j = i + sens; if (i >= 0 && j >= 0 && j < sous.length) { sous[j].click(); return true; } }
     const tabs = [...document.querySelectorAll('nav.tabs [data-tab]')].filter(b => b.offsetParent !== null);
     const i = tabs.findIndex(b => b.classList.contains('on')), j = i + sens; // l'onglet affiché (Trésor = onglet « heros » + Aventure)
     if (i < 0 || j < 0 || j >= tabs.length) return false;
     tabs[j].click();
     // on arrive dans Compagnie par la gauche : Arène ; par la droite : Ensemble (comme on tourne des pages)
-    if (tabs[j].dataset.tab === 'compagnie') { const ss = [...document.querySelectorAll('.sous-onglets [data-sous-comp]')]; if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); } }
+    if (tabs[j].dataset.tab === 'compagnie' || tabs[j].dataset.tab === 'stats') { const ss = [...document.querySelectorAll(tabs[j].dataset.tab === 'stats' ? '.sous-onglets [data-sous-stats]' : '.sous-onglets [data-sous-comp]')]; if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); } }
     return true;
   };
 })();
