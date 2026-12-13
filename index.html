@@ -8153,8 +8153,9 @@ const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
 function chargerStats() {
   const h = cleStx();
   if (stx.heros !== h) { stx = { heros: h, data: null, le: '', etat: 'rien' }; try { const c = JSON.parse(localStorage.getItem(h) || 'null'); if (c && c.data && c.data.semaines) Object.assign(stx, { data: c.data, le: c.le || '', etat: 'copie' }); } catch (e) {} }
-  if (stxEnCours) return;
-  stxEnCours = true; if (!stx.data) stx.etat = 'charge';
+  // une seule demande, puis pas avant 10 min (1 min après un échec) : le rendu qui suit la réponse ne relance rien (gardien, 13/12 : boucle sans fin)
+  if (stxEnCours || (stx.demandeLe && Date.now() - stx.demandeLe < (stx.etat === 'ok' ? 6e5 : 6e4))) return;
+  stxEnCours = true; stx.demandeLe = Date.now(); if (!stx.data) stx.etat = 'charge';
   const fin = () => { stxEnCours = false; if (onglet === 'stats') render(); };
   api('statsHeros').then(d => {
     if (!d || !d.semaines) throw new Error('stats vides');
