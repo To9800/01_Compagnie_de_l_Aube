@@ -314,6 +314,8 @@
   .more { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: transparent;
     color: var(--muted); font-size: 20px; cursor: pointer; }
   .more:active { background: color-mix(in srgb, var(--gold) 8%, var(--card)); }
+  .q-carnet { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: transparent; font-size: 18px; cursor: pointer; opacity: .85; }
+  .q-carnet:active { background: color-mix(in srgb, var(--gold) 8%, var(--card)); }
 
   /* Quêtes épiques */
   .epic { padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #2a1f3a, #221b2b);
@@ -3081,8 +3083,26 @@ html.th-olympe .jour-seg button.on { background: linear-gradient(180deg,#232b45,
 html.th-egypte .jour-seg, html.th-egypte .bandeau-hier { border-radius: 6px; }
 html.th-egypte .jour-seg { background: #160e0a; border-color: #46291a; }
 html.th-egypte .jour-seg button.on { background: linear-gradient(180deg,#4a2414,#351a0e); color: #fff0da; box-shadow: inset 0 0 0 1px rgba(226,169,74,.65); }
+/* Bascule Aujourd'hui / Hier, thème Olympe : frise grecque, un trait d'or sous le jour choisi (DA 13/12 ; laurier retiré par Théo) */
+html.th-olympe .jour-seg { position: relative; gap: 0; margin: 16px 0 8px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
+html.th-olympe .jour-seg::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .35; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' viewBox='0 0 14 7'%3E%3Cpath d='M0 6.5 H14 M2 6.5 V.5 H11 V4.5 H6 V2.5 H8.5' fill='none' stroke='%23e0b866' stroke-width='1'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x; }
+html.th-olympe .jour-seg button { min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none;
+  font: 600 15px/1.1 Cinzel, Georgia, serif; letter-spacing: .04em; color: #9aa1b8; }
+html.th-olympe .jour-seg button.on { color: #f4ecd8; box-shadow: none;
+  background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
+html.th-olympe .jour-seg i.pastille { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 2px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px;
+  font: 800 11px Manrope, system-ui, sans-serif; letter-spacing: 0; background: #e0b866; color: #1a1206; box-shadow: none; }
+/* Sous-onglets Compagnie : même langage que la bascule */
+html.th-olympe .sous-onglets { position: relative; gap: 0; margin: 14px 0 12px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; }
+html.th-olympe .sous-onglets::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .35; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' viewBox='0 0 14 7'%3E%3Cpath d='M0 6.5 H14 M2 6.5 V.5 H11 V4.5 H6 V2.5 H8.5' fill='none' stroke='%23e0b866' stroke-width='1'/%3E%3C/svg%3E") 0 0/14px 7px repeat-x; }
+html.th-olympe .sous-onglets button { min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none; font: 600 15px/1.1 Cinzel, Georgia, serif; letter-spacing: .04em; color: #9aa1b8; }
+html.th-olympe .sous-onglets button.on { color: #f4ecd8; box-shadow: none; background: radial-gradient(55% 75% at 50% 70%, rgba(224,184,102,.16), transparent 72%); }
+/* Le jour ou le sous-onglet choisi : un simple trait d'or (Théo, 13/12 : pas de laurier) */
+html.th-olympe .jour-seg button, html.th-olympe .sous-onglets button { position: relative; }
+html.th-olympe .jour-seg button.on::after, html.th-olympe .sous-onglets button.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 44px; height: 2px; margin-left: -22px; border-radius: 2px; background: #e0b866; pointer-events: none; }
 /* Crayon « Mes quêtes » : médaillon rond, or sur nuit, pastille = simple point */
-html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: center; margin-top: 0;
+html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: flex-start; margin-top: 16px;
   background: rgba(255,255,255,.03); border: 1px solid rgba(224,184,102,.45); color: #e0b866; font-size: 19px; }
 html.th-olympe .mq-crayon .pastille { top: 0; right: 0; min-width: 0; width: 10px; height: 10px; padding: 0; font-size: 0; background: #c9302c; box-shadow: 0 0 0 2px #0e1220; }
 html .sous-onglets i.pastille.point { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 3px; }
@@ -7312,7 +7332,7 @@ function afficherCarnet(oui) {
   box.style.bottom = Math.max(56, nav ? nav.offsetHeight : 0) + 'px';
   if (!box.querySelector('iframe')) {
     box.innerHTML = `<div class="ld">Ouverture du carnet…</div><iframe title="Carnet de quêtes" src="carnet.html?v=${VERSION_CARNET}" allow="autoplay; microphone; screen-wake-lock"></iframe>`;
-    box.querySelector('iframe').onload = () => { const l = box.querySelector('.ld'); if (l) l.remove(); };
+    box.querySelector('iframe').onload = () => { const l = box.querySelector('.ld'); if (l) l.remove(); envoyerEcranCarnet(); };
   }
   box.hidden = false;
 }
@@ -7322,7 +7342,7 @@ window.addEventListener('message', e => {
   const m = e.data || {};
   if (m.t === 'compagnie-erreur') { signaler({ ou: 'carnet', msg: m.msg, detail: m.detail }); return; }
   if (m.t === 'carnet-clavier') { document.body.classList.toggle('clavier-carnet', !!m.ouvert && onglet === 'carnet'); return; }
-  if (m.t === 'carnet-glisser') { if (window.glisserOnglet) glisserOnglet(m.sens > 0 ? 1 : -1); return; } // bout des onglets du Carnet : onglet voisin de l'appli
+  if (m.t === 'carnet-glisser') return; // le Carnet n'est plus un onglet (13/12) : pas d'onglet voisin // bout des onglets du Carnet : onglet voisin de l'appli
   if (m.t === 'compagnie-retour') { onglet = 'quetes'; try { localStorage.setItem('onglet', onglet); } catch (err) {} render(); window.scrollTo(0, 0); return; }
   if (m.t !== 'compagnie-etat' || !m.etat) return;
   const avant = state; saisieLe = Date.now();
@@ -9435,9 +9455,23 @@ function carteHabitude(h, petite) {
     </div>
     ${droite ? `<div class="right">${droite}</div>` : ''}
     ${h.jour.fait ? `<span class="sceau ${sceauxFrais[h.nom] && Date.now() - sceauxFrais[h.nom] < 2500 ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
+    ${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}
     <button class="more" data-more="${esc(h.nom)}" aria-label="Plus d'options">⋯</button>
   </div>`;
 }
+/** Carnet de quêtes (titulaire seulement) : ouvert par 📖 (à côté du ✎ et sur les cartes course, renfo, anglais), plus d'onglet (Théo, 13/12) */
+function carnetDispo(s) { return !!(distant && s && s.carnet); }
+function ecranCarnet(nom) { const n = String(nom || ''); return /^course/i.test(n) ? 'run' : /^renfo/i.test(n) ? 'str' : /^anglais/i.test(n) ? 'en' : ''; } // mêmes règles que CARNET_QUETES du moteur
+let carnetEcranVoulu = '';
+function ouvrirCarnet(ecran) {
+  onglet = 'carnet'; carnetEcranVoulu = ecran || 'auj'; try { localStorage.setItem('onglet', onglet); } catch (e) {}
+  render(); window.scrollTo(0, 0); envoyerEcranCarnet();
+}
+function envoyerEcranCarnet() {
+  const fr = document.querySelector('#carnetBox iframe'); if (!fr || !carnetEcranVoulu) return;
+  try { fr.contentWindow.postMessage({ t: 'carnet-ouvrir', ecran: carnetEcranVoulu }, location.origin); } catch (e) {}
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-carnet-ouvrir]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ouvrirCarnet(b.dataset.carnetOuvrir); }, true);
 
 /* Aperçu des annexes qui ouvrent bientôt (« Disponible dès le » dans les 14 jours), regroupées par date d'ouverture */
 function aVenirHTML(s) {
@@ -9742,7 +9776,7 @@ function render() {
     ${effetsActifs(s)}
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
-    <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button></div>
+    <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
@@ -9823,7 +9857,6 @@ function render() {
   const nav = `
     <nav class="tabs">
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${duJour.length - faits > 0 && !s.vacances ? `<i>${duJour.length - faits}</i>` : ''}</button>
-      ${distant && s.carnet ? `<button data-tab="carnet" class="carn ${onglet === 'carnet' ? 'on' : ''}"><span>📖</span>Carnet</button>` : ''}
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : onglet !== 'compagnie' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>` : ''}
       <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎁</span>Trésor${s.armurerie && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>

@@ -3402,6 +3402,8 @@ function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
   ["auj","prog","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);try{localStorage.setItem("quetes-tab",t)}catch(e){}}
 document.querySelectorAll(".nav3 button").forEach(b=>b.onclick=()=>setTab(b.dataset.nav));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* L'app ouvre le Carnet sur un écran précis (📖 des cartes course, renfo, anglais ; 13/12) */
+window.addEventListener("message",e=>{if(e.origin!==location.origin||window.parent===window||e.source!==window.parent)return;const d=e.data||{};if(d.t==="carnet-ouvrir"&&["auj","en","run","str"].includes(d.ecran))setTab(d.ecran)});
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{setTab(b.dataset.go);requestAnimationFrame(()=>{const c=document.querySelector("#p-"+b.dataset.go+" .prochaine, #p-"+b.dataset.go+" .card");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})})});
 document.addEventListener("click",e=>{const n=e.target.closest("[data-next]");if(!n)return;const t=document.getElementById(n.dataset.next);if(t){t.scrollIntoView({block:"center"});t.click()}});
 $("#gear").onclick=()=>setTab(tab==="set"?lastTab:"set");
