@@ -5156,28 +5156,46 @@ function sacGarde(s) {
   const A = s.armurerie; if (!A) return '';
   const orn = ornementsDe(s) || {}, CL = classeDe(s), pal = palierDe(s.niveau, CL), souv = new Set(A.souvenirsRodage || []);
   const visible = x => cosmPossede(x.id) || (!souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
-  const liste = cosmListe(s).filter(visible);
+  const tout = cosmListe(s), liste = tout.filter(visible);
   const objets = slot => liste.filter(x => x.slot === slot);
+  const secrets = slot => tout.filter(x => x.slot === slot && !visible(x) && !souv.has(x.id)).length;
   const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
+  const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
-  const neufs = nouveauxCosm(s);
-  const rangs = GARDE_ROBE.map(([id, ic, nom]) => {
-    const cos = objets(id), pe = petits(id);
-    const tuiles = cos.filter(x => cosmPossede(x.id)).map(x => { const eq = orn[id] === x.id || (id === 'repaire' && !orn.repaire && repaireDe(s) === x.id);
-      return `<button class="sac-o r-${x.rarete} ${eq ? 'eq' : ''}" data-orn="${id}|${eq ? '' : x.id}" data-id="${x.id}" aria-label="${esc(x.nom)}${eq ? ' (porté)' : ''}"><span class="orn-ic">${apercuCosm(x)}</span>${neufs.indexOf(x.id) >= 0 ? '<i class="sac-neuf" aria-hidden="true"></i>' : ''}</button>`; })
-      .concat(pe.filter(o => ornementDebloque(s, o)).map(o => { const eq = id === 'poche' ? pocheActuel === o.id : orn[id] === o.id;
-        return `<button class="sac-o ${eq ? 'eq' : ''}" data-orn="${id}|${eq ? '' : o.id}" aria-label="${esc(o.nom)}${eq ? ' (porté)' : ''}"><span class="orn-ic">${miniOrnement(o)}</span></button>`; }));
-    if (id === 'sceau') tuiles.unshift(`<button class="sac-o ${orn.sceau ? '' : 'eq'}" data-orn="sceau|" aria-label="Sceau de base"><span class="orn-ic"><span class="ap-sc">${sceauSvg({ classe: s.classe })}</span></span></button>`);
-    if (!tuiles.length) return '';
-    const reste = cos.filter(x => !cosmPossede(x.id)).length + pe.filter(o => !ornementDebloque(s, o)).length;
-    const porte = (cos.find(x => orn[id] === x.id) || pe.find(o => (id === 'poche' ? pocheActuel : orn[id]) === o.id) || {}).nom;
-    return `<div class="sac-r"><div class="sac-rt"><span aria-hidden="true">${ic}</span><b>${nom}</b><small>${porte ? esc(NOM_COURT[(cos.find(x => x.nom === porte) || {}).id] || porte) : id === 'sceau' && !orn.sceau ? 'de base' : 'rien'}</small></div>
-      <div class="sac-l">${tuiles.join('')}${reste ? `<span class="sac-o lock" aria-label="${reste} à gagner">🔒<small>${reste}</small></span>` : ''}</div></div>`;
-  }).join('');
-  return `<div class="sac"><div class="sac-tete"><div class="sac-perso" data-vitrine="1" role="button" aria-label="Voir ton héros en grand"><span class="perso-fond">${repaireSvg(repaireDe(s), 'sf')}</span>${avatar(pal, 'sac', s)}<span class="loupe">⤢</span></div>
-    <div class="sac-nom"><b>${esc(String(s.heros || '').split(' ')[0])}</b><small>touche un objet pour le porter</small></div></div>
-    <div class="sac-rangs">${rangs}</div></div>`;
+  const neufs = nouveauxCosm(s).concat((A.ramasse || (!distant && !ramasseVuApercu ? (etapesParcours(s) || []).filter(e => e.it).slice(0, 2).map(e => ({ item: e.r.item })) : [])).map(r => r.item));
+  const slots = GARDE_ROBE.filter(([id]) => compte(id)[1] || id === 'sceau');
+  if (!slots.some(g => g[0] === slotGarde)) slotGarde = (slots.find(g => compte(g[0])[0]) || slots[0] || ['cape'])[0];
+  const tot = slots.reduce((a, g) => { const [x, y] = compte(g[0]); return [a[0] + x, a[1] + y]; }, [0, 0]);
+  const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = objets(id).some(x => neufs.indexOf(x.id) >= 0);
+    return `<button class="sac-p ${slotGarde === id ? 'on' : ''}" data-sac-slot="${id}" aria-pressed="${slotGarde === id}"><span><i aria-hidden="true">${ic}</i> ${nom}</span><small>${a} / ${b}</small>${nf ? '<em class="sac-neuf" aria-label="nouveau"></em>' : ''}</button>`; }).join('');
+  const E = slotGarde, rar = r => `<i class="sac-rar" style="background:${COUL_RARETE[r] || 'transparent'}" aria-hidden="true"></i>`;
+  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'}">
+      <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-lock="1"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ' (porté)' : o.ok ? '' : ' (pas encore gagné)'}">
+        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.rar ? rar(o.rar) : ''}${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${o.neuf ? '<em class="sac-neuf" aria-label="nouveau"></em>' : ''}</button>
+      <button class="sac-q" ${o.cosm ? `data-cosm-info="${o.id}"` : `data-orn-info="${o.id}"`} aria-label="D'où vient ${esc(o.nom)} ?">?</button></div>`;
+  const L = [];
+  if (E === 'sceau') L.push({ id: '', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>` });
+  objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, rar: x.rarete, neuf: ok && neufs.indexOf(x.id) >= 0,
+    eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x) }); });
+  petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o) }); });
+  L.sort((a, b) => (b.ok - a.ok));
+  const sec = secrets(E);
+  const grille = L.map(tuile).join('') + (sec ? `<div class="sac-t lock secret"><span class="sac-tb"><span class="sac-ic">?</span><b>???</b><span class="sac-cad" aria-hidden="true">🔒</span></span></div>` : '');
+  const nomH = String(s.heros || '').split(' ')[0];
+  return `<div class="sac">
+    <div class="sac-scene" data-vitrine="1" role="button" aria-label="Voir ${esc(nomH)} en grand">
+      <div class="sac-fond">${repaireSvg(repaireDe(s), 'sf')}</div><div class="sac-perso">${avatar(pal, 'sac', s)}</div>
+      <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
+      <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
+    <div class="sac-puces">${puces}</div>
+    <div class="orn-info" id="info-cosm"></div><div class="orn-info" id="info-${E}"></div>
+    <div class="sac-grille">${grille}</div>
+    <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir d'où il vient.</p></div>`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; render(); return; }
+  const l = e.target.closest('[data-sac-lock]'); if (l) { const q = l.parentNode.querySelector('.sac-q'); if (q) q.click(); }
+});
 /** Petite image d'un objet pour les tuiles */
 function apercuCosm(x) {
   const p = 'ap' + x.id;
@@ -8275,7 +8293,7 @@ function vueStatsCompagnie(s) {
     ${stTuile('🎯', t4 == null ? '—' : t4 + '&nbsp;%' + stFleche(t4, t4p), 'quêtes du jour réussies', t4p == null ? '4 dernières semaines' : 'avant : ' + t4p + ' %')}
     ${stTuile('🛡️', R.solides || 0, (R.solides || 0) > 1 ? 'semaines solides d\'affilée' : 'semaine solide d\'affilée', 'record : ' + (R.solidesRecord || 0) + ' · 90 % ou plus')}
     ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
-    ${stTuile('🏆', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
+    ${stTuile('⭐', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
   const axp = stAide('xp', 'Pointillés : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP). Au-dessus, ce sont tes annexes, boss et bonus.');
   const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
@@ -8317,10 +8335,10 @@ function stSemaine(s) {
   const chron = R ? R.chronique || textesClaude['chronique|' + R.lundi] || '' : '';
   let passe = '';
   const repli = (k, titre, sous, corps) => `<button class="st-passe" data-st-aide="${k}" aria-expanded="${stAideOuv.has(k)}"><b>${titre}</b><span>${sous}</span></button><div class="st-passe-c" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${corps}</div>`;
-  if (B) { const k = 'passe|' + B.lundi; if (bilanEnHaut(s) && !stAideOuv.has('vu|' + k)) { stAideOuv.add(k); stAideOuv.add('vu|' + k); } if (bilanEnHaut(s) && onglet === 'stats') bilanVu(s); // déplié du lundi au mercredi
-    passe = repli(k, 'Semaine dernière', 'du ' + jmCourt(B.lundi) + ' · bilan', vueBilanDeux(s, B, chron ? plie(chron, 'chronique') : '').replace(/<div class="section" id="ancre-bilan">[\s\S]*?<\/div>/, '')); }
-  else if (R && R.heros && R.heros.some(h => h.faits > 0)) passe = repli('passe|' + R.lundi, 'Semaine dernière', 'du ' + jmCourt(R.lundi), `<div class="panel">${R.heros.map(h => `<div class="camp-l"><b>${esc(h.nom.split(' ')[0])}</b><span>${h.faits} quêtes · ${nbF(h.xp)} XP</span></div>`).join('')}${chron ? plie(chron, 'chronique') : ''}</div>`);
-  return `<h3 class="st-bt" id="ancre-bilan">Cette semaine</h3><div class="st-minis">${mini(nbF(xpE), comp.length ? 'XP ensemble' : 'XP')}${mini(bt, b && b.statut === 'Vaincu' ? 'boss vaincu' : 'PV restants au boss')}${P && P.accepte ? mini(P.ok ? '<span class="st-ok">✓</span>' : '<span class="st-ko">✗</span>', P.ok ? 'pacte en route' : 'pacte compromis') : mini(C.ensemble > 1 ? '🔥 ' + C.ensemble : '—', 'jours ensemble')}</div>${passe}`;
+  if (B) { const k = 'passe|' + B.lundi; if (bilanAVoir(s) && !stAideOuv.has('vu|' + k)) { stAideOuv.add(k); stAideOuv.add('vu|' + k); } if (bilanEnHaut(s) && onglet === 'stats') bilanVu(s); // déplié tant qu'il n'est pas vu, replié ensuite
+    passe = repli(k, 'Le bilan', 'du ' + jmCourt(B.lundi) + ' au ' + jmCourt(isoPlus(B.lundi, 6)), vueBilanDeux(s, B, chron ? plie(chron, 'chronique') : '').replace(/<div class="section" id="ancre-bilan">[\s\S]*?<\/div>/, '')); }
+  else if (R && R.heros && R.heros.some(h => h.faits > 0)) passe = repli('passe|' + R.lundi, 'Le récap', 'du ' + jmCourt(R.lundi) + ' au ' + jmCourt(isoPlus(R.lundi, 6)), `<div class="panel">${R.heros.map(h => `<div class="camp-l"><b>${esc(h.nom.split(' ')[0])}</b><span>${h.faits} quêtes · ${nbF(h.xp)} XP</span></div>`).join('')}${chron ? plie(chron, 'chronique') : ''}</div>`);
+  return `<h3 class="st-bt" id="ancre-bilan">Cette semaine</h3><div class="st-minis">${mini(nbF(xpE), comp.length ? 'XP ensemble' : 'XP')}${mini(bt, b && b.statut === 'Vaincu' ? 'boss vaincu' : 'PV au boss')}${P && P.accepte ? mini(P.ok ? '<span class="st-ok">✓</span>' : '<span class="st-ko">✗</span>', P.ok ? 'pacte en route' : 'pacte compromis') : mini('—', 'pas de pacte')}</div>${passe ? `<h3 class="st-bt">Semaine dernière</h3>${passe.replace('class="st-passe"', 'class="st-passe st-passe0"')}` : ''}`;
 }
 /** Bloc « La Compagnie » : ce qui se fait à deux (boss vaincus, pactes tenus, jours ensemble). Moteur : statsHeros.compagnie (à ajouter) ; sinon trophées et état du camp. */
 function stCompagnie(s, d) {
@@ -8332,7 +8350,7 @@ function stCompagnie(s, d) {
     ${stTuile('🏆', V, V > 1 ? 'boss vaincus' : 'boss vaincu', (Vm ? `dont ${Vm} du mois · ` : '') + T.length + ' trophée' + (T.length > 1 ? 's' : ''))}
     ${L.length ? stTuile('⚔️', nv + '/' + L.length, 'derniers boss abattus', L.length - nv ? (L.length - nv) + ' enfui' + (L.length - nv > 1 ? 's' : '') : 'aucun enfui') : ''}
     ${K.pactes ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'depuis le début') : ''}
-    ${stTuile('🔥', C.ensemble || 0, 'jours ensemble d\'affilée', K.ensembleRecord ? 'record : ' + K.ensembleRecord : '')}
+    ${K.ensembleRecord ? stTuile('🔥', K.ensembleRecord, 'jours ensemble', 'ton record d\'affilée') : ''}
   </div>`;
 }
 /** « Ce qu'il te faut » (Théo, 13/12 : « combien il m'en faut pour améliorer mon XP et battre plus facilement les boss… plus t'en fais, moins ça rapporte ») :
@@ -8464,33 +8482,52 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
 .ens-ic { font-size: 18px; width: 24px; text-align: center; flex: none; } .ens-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; } .ens-c small.ens-ben { color: var(--gold); }
+.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ens-c small.ens-ben { color: var(--gold); }
+.ens-titre { max-width: 100%; } .ens-titre b { min-width: 0; }
 .ens-titre { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -6px 0 -8px; } .ens-titre i { font-style: normal; font-size: 11px; color: var(--muted); }
 .ens-st { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.ens-st.ok { color: #7fd3a0; border-color: color-mix(in srgb, #7fd3a0 45%, transparent); } .ens-st.ko { color: #e08a7a; border-color: color-mix(in srgb, #e08a7a 45%, transparent); }
+.ens-st.ok { color: #7fd3a0; border-color: color-mix(in srgb, #7fd3a0 45%, transparent); } .ens-st.ko { color: var(--muted); } .ens-st.ko.alerte { color: #e08a7a; border-color: color-mix(in srgb, #e08a7a 45%, transparent); }
 .ens-st.a-faire { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
 .ens-btn { flex: none; min-height: 40px; }
 .ens-l.calme .ens-c b { font-weight: 600; color: var(--muted); }
-.ens-choix { display: grid; gap: 6px; padding: 0 0 10px 34px; } .ens-choix .pacte-m { margin: 0; min-height: 40px; padding: 8px 12px; font-size: 13.5px; text-align: left; }
+.ens-choix { display: grid; gap: 6px; padding: 0 0 10px 0; } .ens-choix .pacte-m { margin: 0; min-height: 40px; padding: 7px 12px; font-size: 13px; text-align: left; }
 .ens-choix .ens-vote { margin: 0; min-height: 44px; padding: 7px 12px; } .ens-choix .ens-vote span { font-size: 12px; }
 .ens .ens-texte { margin: -2px 0 10px 34px; font-size: 13px; line-height: 1.45; color: var(--text); opacity: .9; } .ens .st-aide-txt.st-note:not(.ens-texte) { margin: -4px 0 10px 34px; }
 .ens-sec { margin-top: 16px; }
-.sac { margin: 10px 0 12px; padding: 10px 12px 6px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
-.sac-tete { display: flex; align-items: center; gap: 12px; }
-.sac-perso { position: relative; width: 104px; height: 120px; flex: none; border-radius: 14px; overflow: hidden; cursor: pointer; background: rgba(0,0,0,.18); }
-.sac-perso .perso-fond { position: absolute; inset: 0; opacity: .55; } .sac-perso .perso-fond svg { width: 100%; height: 100%; }
-.sac-perso > svg { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 116px; width: auto; }
-.sac-perso .loupe { position: absolute; right: 4px; bottom: 4px; font-size: 11px; padding: 1px 5px; border-radius: 6px; background: rgba(0,0,0,.45); color: #fff; }
-.sac-nom { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .sac-nom b { font: 700 18px var(--f-titre); } .sac-nom small { font-size: 12.5px; color: var(--muted); }
-.sac-rangs { margin-top: 6px; } .sac-r { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); }
-.sac-rt { display: flex; flex-direction: column; align-items: flex-start; gap: 0; font-size: 12px; line-height: 1.2; } .sac-rt span { font-size: 15px; } .sac-rt b { font-size: 12px; font-weight: 600; color: var(--muted); } .sac-rt small { display: none; }
-.sac-l { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 7px 6px 3px 1px; } .sac-l::-webkit-scrollbar { display: none; }
-.sac-o { position: relative; flex: none; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; padding: 0; background: rgba(255,255,255,.04); border: 1.5px solid var(--line); cursor: pointer; }
-.sac-o .orn-ic { display: grid; place-items: center; width: 38px; height: 38px; overflow: hidden; } .sac-o .orn-ic svg { max-width: 38px; max-height: 38px; }
-.sac-o.eq { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 25%, transparent); }
-.sac-o.eq::after { content: '✓'; position: absolute; right: -5px; top: -6px; width: 17px; height: 17px; border-radius: 50%; background: var(--gold); color: #1a1410; font: 800 11px/17px var(--f-texte); text-align: center; }
-.sac-o.lock { cursor: default; border-style: dashed; color: var(--muted); font-size: 13px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; opacity: .8; } .sac-o.lock small { font-size: 11px; }
-.sac-neuf { position: absolute; left: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #e0524a; }
+.sac { margin: 8px 0 12px; }
+.sac-scene { position: relative; height: 236px; border-radius: 20px; overflow: hidden; cursor: pointer; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%), var(--panel); }
+.sac-fond { position: absolute; inset: 0; opacity: .7; } .sac-fond svg { width: 100%; height: 100%; } .sac-fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,24,.78), rgba(8,10,24,.25) 26%, transparent 40%, transparent 70%, rgba(0,0,0,.45)); }
+.sac-perso { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); height: 214px; } .sac-perso > svg { height: 214px; width: auto; display: block; }
+.sac-nom { position: absolute; left: 14px; top: 12px; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0,0,0,.6); } .sac-nom b { font: 700 20px var(--f-titre); color: #fff; } .sac-nom small { font-size: 12.5px; color: rgba(255,255,255,.8); }
+.sac-cpt { position: absolute; right: 14px; top: 12px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
+.sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
+.sac-puces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 12px 0 10px; }
+.sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 52px; padding: 6px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; }
+.sac-p span { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } .sac-p span i { font-style: normal; }
+.sac-p small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
+.sac-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sac-t { position: relative; }
+.sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; aspect-ratio: 1 / 1.12; border-radius: 16px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px 7px; position: relative; transition: transform .12s; }
+.sac-tb:active { transform: scale(.96); }
+.sac-ic { width: 44px; height: 40px; display: grid; place-items: center; overflow: hidden; font: 800 26px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 44px; max-height: 40px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 40px; height: 40px; }
+.sac-tb b { font-size: 11.5px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sac-rar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 34%; height: 3px; border-radius: 3px 3px 0 0; }
+.sac-t.eq .sac-tb { border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 6px; top: 4px; font: 800 15px var(--f-texte); color: var(--gold); }
+.sac-t.lock .sac-ic { filter: grayscale(1) brightness(.75); opacity: .5; } .sac-t.lock .sac-tb b { color: var(--muted); }
+.sac-cad { position: absolute; right: 22%; top: 36%; font-size: 15px; }
+.sac-t.secret .sac-tb { cursor: default; border-style: dashed; }
+.sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -4px; top: -4px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 12px var(--f-texte); color: var(--muted); }
+.sac-q::before { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
+.sac-neuf { position: absolute; left: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
+.sac-t.eq .sac-neuf { left: 22px; } .sac-p .sac-neuf { left: auto; right: 5px; top: 5px; width: 9px; height: 9px; }
+.sac-aide { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
+.sac .orn-info { margin: 0 0 8px; }
+/* la route sous la garde-robe : mêmes tuiles (Théo : « la façon dont c'est entouré ne donne pas envie de cliquer ») */
+.sac-route .ram-porter { display: none; }
+.sac-route .ph-grille { gap: 8px; } .sac-route .ph-c { border-radius: 16px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); box-shadow: none; }
+.sac-route .ph-c.proch { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); } .sac-route .ph-c .ph-v { border: 0; background: none; box-shadow: none; }
 .sac-route .ph-actions { display: none; }
 .sac-route .ph-grille > .ph-c:nth-of-type(n+4) { display: none; } /* Sac (13/12 soir) : la route en plus court, les 3 prochaines ; « Tout le chemin » pour le reste */
 .da { padding: 2px 12px 0; } .da-l { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -8499,10 +8536,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .da-n { flex: 1; min-width: 0; display: flex; flex-direction: column; } .da-n b { font-size: 14px; line-height: 1.25; } .da-n small { font-size: 12px; color: var(--muted); }
 .da-et { color: var(--gold); font-size: 11px; letter-spacing: 1px; }
 .da-i { flex: none; text-align: right; font-size: 13px; font-weight: 700; color: #7fd3a0; display: flex; flex-direction: column; } .da-i small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
-.da-l.enfui .da-i { color: var(--muted); }
+.da-l.enfui .da-i { color: var(--muted); font-weight: 600; }
 .da-pied { display: flex; align-items: center; } .da-pied .ens-tout { border-top: 0; flex: 1; } .da-pied .st-qm { margin-left: auto; }
 .da .st-aide-txt { margin: 0 0 10px; }
-.ens-fil { padding: 4px 12px 0; margin-top: 12px; } .ens-ft { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 0 2px; } .ens-fil .fil-l { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.ens-fil { padding: 4px 12px 0; margin-top: 12px; } .ens-ft { font: 700 13px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); padding: 10px 0 2px; } .ens-fil .fil-l { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
 .ens-fil .fil-l:last-of-type { border-bottom: 0; } .ens-fil .fil-l span { min-width: 0; } .ens-fil .fil-l small { flex: none; font-size: 11.5px; color: var(--muted); }
 .ens-tout { all: unset; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gold); border-top: 1px solid var(--line); }
 .st-page { padding-bottom: 8px; }
@@ -8510,7 +8547,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-bt .st-qm { margin-left: 2px; }
 .st-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .st-mini { padding: 9px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .st-mini b { font: 800 19px/1.2 var(--f-texte); color: var(--text); white-space: nowrap; } .st-mini small { font-size: 11.5px; color: var(--muted); }
-.st-passe { all: unset; box-sizing: border-box; cursor: pointer; margin-top: 8px; width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.st-passe { all: unset; box-sizing: border-box; cursor: pointer; margin-top: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .st-passe b { font: 700 14px var(--f-texte); color: var(--text); } .st-passe span { font-size: 12px; color: var(--muted); } .st-passe span::after { content: ' ▾'; } .st-passe[aria-expanded="true"] span::after { content: ' ▴'; }
 .st-passe-c > .panel { margin-top: 6px; } .st-ok { color: #7fd3a0; } .st-ko { color: #e08a7a; } .st-titre { margin: 14px 2px 4px; font: 700 20px var(--f-titre); color: var(--text); }
 .st-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
@@ -9474,9 +9511,12 @@ function dejaAffrontes(s) {
   if (!L.length && !T.length) return '';
   const vis = L.length ? L : T.map(x => ({ type: x.type, nom: x.nom, visuel: x.visuel, issue: 'vaincu', victoire: x.date, jour: '' }));
   const etoiles = n => { const g = T.find(x => x.nom === n); return g && g.victoires > 1 ? ` <span class="da-et">${'★'.repeat(Math.min(5, g.victoires - 1))}</span>` : ''; };
+  const JS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const quand = b => b.victoire ? JS[indexJour(b.victoire)] : /^jour/.test(b.jour || '') ? '' : b.jour || '';
+  const nomB = n => esc(n).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»');
   const ligne = (b, i) => `<div class="da-l ${b.issue}"><span class="da-v">${b.visuel ? bossSvg(b.visuel, 'da' + i) : b.issue === 'vaincu' ? '🏆' : '💨'}</span>
-    <span class="da-n"><b>${esc(b.nom)}${etoiles(b.nom)}</b><small>${b.type === 'mois' ? 'boss du mois' : 'boss de la semaine'}${b.debut ? ' · ' + jmCourt(b.debut) : ''}</small></span>
-    <span class="da-i">${b.issue === 'vaincu' ? '✓ vaincu' + (b.jour ? `<small>${esc(/^jour/.test(b.jour) ? b.jour.replace(/^jour (\d+)\/\d+$/, 'le $1e jour') : b.jour)}</small>` : '') : 'enfui<small>revanche possible</small>'}</span></div>`;
+    <span class="da-n"><b>${nomB(b.nom)}${etoiles(b.nom)}</b><small>${b.type === 'mois' ? 'boss du mois' : 'boss de la semaine'}</small></span>
+    <span class="da-i">${b.issue === 'vaincu' ? '✓ vaincu' + (quand(b) ? `<small>${quand(b)}</small>` : '') : 'enfui<small>revanche possible</small>'}</span></div>`;
   const nv = vis.filter(b => b.issue === 'vaincu').length, montres = affrontesTout ? vis : vis.slice(0, 3);
   const a = stAide('affrontes', 'Les boss terminés, du plus récent au plus ancien. Un boss <b>enfui</b> peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée.');
   return `<div class="section da-sec"><h2>Déjà affrontés</h2><span>${nv} vaincu${nv > 1 ? 's' : ''} sur ${vis.length}</span></div>
@@ -10740,12 +10780,12 @@ function areneEnsemble(s) {
   const aP = stAide('pacte', (C.solo ? 'Ton défi de la semaine, scellé dès que tu le choisis.' : 'Un défi commun pour la semaine, scellé quand vous êtes d\'accord.') + ' Tenu dimanche : <b>+150 XP chacun</b>, comptés le lundi, donc aussi en dégâts sur le nouveau boss.' + pp);
   let pacte;
   if (hc) pacte = ligne('🤝', P ? `<b>« ${esc(P.texte)} »</b><small>${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</small>` : `<b>Pacte de la semaine</b><small>tu en proposeras dès le lundi 4 janvier</small>`, '', aP);
-  else if (!P) pacte = ligne('🤝', `<b>Pacte de la semaine</b><small>${C.solo ? 'choisis-en un' : 'proposez-vous un défi'}</small>`, '<span class="ens-st a-faire">à choisir</span>', aP, 'action', 'ancre-pacte')
+  else if (!P) pacte = ligne('🤝', `<b>Pacte de la semaine</b>`, '<span class="ens-st a-faire">à choisir</span>', aP, 'action', 'ancre-pacte')
     + `<div class="ens-choix">${(C.modeles || []).map(x => `<button class="pacte-m" data-pacte="${x.id}">${esc(x.texte)}</button>`).join('')}</div>`;
   else if (!P.accepte) pacte = P.par === s.heros
     ? ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>en attente de ${nV > 1 ? 'l\'un de tes compagnons' : esc(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</small>`, '<span class="ens-st">proposé</span>', aP, '', 'ancre-pacte')
     : ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>proposé par ${esc(nomCompagnon(P.par))}</small>`, '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, 'action', 'ancre-pacte');
-  else pacte = ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>pacte${P.detail ? ' · ' + esc(P.detail) : ''}</small>`, `<span class="ens-st ${P.ok ? 'ok' : 'ko'}">${P.ok ? '✓ en route' : '✗ compromis'}</span>`, aP, '', 'ancre-pacte');
+  else pacte = ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>pacte${P.detail ? ' · ' + esc(P.detail) : ''}</small>`, `<span class="ens-st ${P.ok ? 'ok' : 'ko'}${!P.ok && indexJour(s.today) === 6 ? ' alerte' : ''}">${P.ok ? '✓ en route' : '✗ compromis'}</span>`, aP, '', 'ancre-pacte');
   // --- Chapitre de la semaine (Saga)
   let saga = '';
   if (m && !m.pret) saga = ligne('📜', '<b>Chapitre de la semaine</b><small>le Maître du Jeu l\'écrit…</small>', '', null, 'calme');
@@ -10754,7 +10794,7 @@ function areneEnsemble(s) {
     const elu = m.decision != null ? m.choix[m.decision] : null;
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti));
     const regle = hc ? `Tu voteras dès le lundi 4 janvier.` : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nV ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
-    const aS = stAide('saga', 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire. Votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
+    const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ×1,2 : /, 'XP ×1,2 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
     const sous = elu ? `<small class="ens-ben">✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
       voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
@@ -10765,7 +10805,7 @@ function areneEnsemble(s) {
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
-  const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">📯 Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
+  const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
   return `${vueRetro(s)}<div class="panel ens">${pacte}${saga}</div>${fil}`;
 }
