@@ -1737,6 +1737,15 @@
   .bf-details > summary::after { content: '▾'; margin-left: 6px; }
   .bf-details[open] > summary::after { content: '▴'; }
 
+
+  .mh-fixe { position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 8px 16px 6px; background: color-mix(in srgb, var(--bg, #14101c) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .mh-fixe .mh-tete { margin: 4px 0 6px; } .mh-fixe .mh-xp { margin-bottom: 8px; } .mh-sous { margin: 0 !important; }
+  .mh-sec-carac { align-items: center; } .mh-etoile-mini { margin-left: auto; width: 64px; height: 64px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; overflow: hidden; display: grid; place-items: center; }
+  .mh-etoile-mini .etoile { display: block; margin: 0; padding: 0; } .mh-etoile-mini .etoile > :not(svg) { display: none; } .mh-etoile-mini svg { display: block; width: 60px !important; height: 60px !important; max-width: none; margin: 0; }
+  .mh-etoile-mini text { display: none; }
+  #mhEtoileOv { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(8,6,14,.78); padding: 18px; }
+  #mhEtoileOv.on { display: grid; } .mh-et-box { position: relative; width: min(420px, 100%); background: var(--card, #1f1829); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .mh-et-box h3 { margin: 0 0 6px; font: 600 17px var(--f-titre, inherit); color: var(--gold); } .mh-et-box svg { width: 100%; height: auto; }
   /* Mon héros compact (13/12) */
   .mh-xp { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
   .mh-xp .t { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; display: block; }
@@ -10264,8 +10273,21 @@ function render() {
     ${parcoursHTML(s)}
     </div>`
     : `
-    <div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div><button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button></div>
+    <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
     ${s.xpSuivant != null ? `<div class="mh-xp"><i class="t"><i style="width:${Math.round((s.progression || 0) * 100)}%"></i></i><em><b>${xpFr(s.xpSuivant)}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>` : ''}
+    <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🏅', 'Exploits']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
+    ${sousMH === 'carac' ? `
+    <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
+    <div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
+    ${talentsCompact(s)}`
+    : sousMH === 'exploits' ? `
+    ${blocTitres(s)}
+    <div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div>
+    <div class="mh-series">${series}</div>
+    ${calendrierHTML(s)}
+    ${blocLegende(s)}
+    <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>`
+    : `
     <div class="mh-carte">
       <div class="hero-perso mh-perso" data-vitrine="1" role="button" aria-label="Ouvrir ta garde-robe"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">🧥 Garde-robe</span></div>
       <div class="mh-id">
@@ -10281,16 +10303,7 @@ function render() {
     <div class="section"><h2>Capacités</h2><span>${CL === CLASSES.Apprentie ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${CL === CLASSES.Apprentie && !(CL.capacites || []).length ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : capas}</div>
     ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
-    ${blocBilanGarde(s)}
-    ${blocTitres(s)}
-    <div class="section"><h2>Caractéristiques${aCarac.q}</h2><span>score · bonus au d20</span></div>${aCarac.t}
-    <div class="panel mh-carac">${etoileStats(s, couleurClasse((s.classe || {}).nom))}<div class="mh-stats">${statsCompact(s)}</div></div>
-    ${talentsCompact(s)}
-    <div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div>
-    <div class="mh-series">${series}</div>
-    ${calendrierHTML(s)}
-    ${blocLegende(s)}
-    <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>
+    ${blocBilanGarde(s)}`}
     `);
 
   const coop = (s.compagnons || []).length > 0 || soloConge(s); // seul en jeu, compagnons en congé (09/12) : l'onglet Compagnie reste (pacte, bilan, fil)
@@ -10412,6 +10425,17 @@ function etoileStats(s, coul) {
     <p class="et-leg"><span><i class="et-k i"></i>talents 12 · 15 · 18</span><span><i class="et-k def"></i>défaut sous 8</span><span class="faible">● à entraîner</span></p></div>`;
 }
 /* Caractéristiques d'un héros (soi ou compagnon) */
+/** Mon héros en 3 sous-onglets Héros · Carac. & talents · Exploits (Théo, 13/12 : « une seule page, on va jamais jusqu'au bout… des sous-onglets… et en slide passer d'un onglet à l'autre ») */
+let sousMH = 'heros';
+document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mh]'); if (!b) return; sousMH = b.dataset.sousMh; render(); window.scrollTo(0, 0); });
+/** L'étoile des caractéristiques : petite à côté du titre, en grand au toucher (Théo, 13/12) */
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-mh-etoile]')) { let ov = document.getElementById('mhEtoileOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'mhEtoileOv'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="mh-et-box" role="dialog" aria-label="Étoile des caractéristiques"><button class="vit-x" data-mh-etoile-x="1" aria-label="Fermer">✕</button><h3>Caractéristiques</h3>${etoileStats(state, couleurClasse((state.classe || {}).nom))}</div>`;
+    ov.classList.add('on'); document.body.classList.add('bloque'); return; }
+  const ov = document.getElementById('mhEtoileOv');
+  if (ov && ov.classList.contains('on') && (e.target.closest('[data-mh-etoile-x]') || e.target === ov)) { ov.classList.remove('on'); document.body.classList.remove('bloque'); }
+});
 /** Mon héros compact (Théo, 13/12 : « le plus optimisé possible pour garder toutes les informations ») : 7 caractéristiques sur 2 colonnes. */
 function statsCompact(s) {
   return (s.stats || []).map(st => {
@@ -12243,14 +12267,14 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
     // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss)
-    const sous = onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
+    const sous = onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'heros' && typeof sousHeros !== 'undefined' && sousHeros !== 'aventure' ? [...document.querySelectorAll('.sous-onglets [data-sous-mh]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
     if (sous.length) { const i = sous.findIndex(b => b.classList.contains('on')), j = i + sens; if (i >= 0 && j >= 0 && j < sous.length) { sous[j].click(); return true; } }
     const tabs = [...document.querySelectorAll('nav.tabs [data-tab]')].filter(b => b.offsetParent !== null);
     const i = tabs.findIndex(b => b.classList.contains('on')), j = i + sens; // l'onglet affiché (Trésor = onglet « heros » + Aventure)
     if (i < 0 || j < 0 || j >= tabs.length) return false;
     tabs[j].click();
     // on arrive dans Compagnie par la gauche : Arène ; par la droite : Boss (comme on tourne des pages)
-    if (tabs[j].dataset.tab === 'compagnie' || tabs[j].dataset.tab === 'stats') { const ss = [...document.querySelectorAll(tabs[j].dataset.tab === 'stats' ? '.sous-onglets [data-sous-stats]' : '.sous-onglets [data-sous-comp]')]; if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); } }
+    if (tabs[j].dataset.tab === 'compagnie' || tabs[j].dataset.tab === 'stats' || tabs[j].dataset.tab === 'heros') { const ss = [...document.querySelectorAll(tabs[j].dataset.tab === 'stats' ? '.sous-onglets [data-sous-stats]' : tabs[j].dataset.tab === 'heros' ? '.sous-onglets [data-sous-mh]' : '.sous-onglets [data-sous-comp]')]; if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); } }
     return true;
   };
 })();
