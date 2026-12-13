@@ -7021,7 +7021,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const b = state && state.boss && state.boss.semaine, enCombat = b && b.statut === 'En cours';
   const R = (state && state.boss && state.boss.regles) || {}, mage = state && estMage(state);
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
-    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}` : r ? ` · 🧱 ${pc(R.resiste || 0.8)}` : ''}</span>`; };
+    return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}" role="img" aria-label="${esc(c)} +${v}" title="${esc(c)}">${ICONES[c] || '⭐'}<b>+${v}</b>${f ? ` · ⚡ ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}` : r ? ` · 🧱 ${pc(R.resiste || 0.8)}` : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
   const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.bonus && rq.xp ? ' <small class="bn">· bonus</small>' : ''}${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
   return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
@@ -8571,7 +8571,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
 .ens-ic { font-size: 18px; width: 24px; text-align: center; flex: none; } .ens-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small.ens-ben { color: var(--gold); }
+.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small.ens-ben { color: var(--gold); -webkit-line-clamp: 4; line-clamp: 4; } .ef-qui { display: block; }
 .ens-titre { max-width: 100%; } .ens-titre b { min-width: 0; }
 .ens-titre { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -6px 0 -8px; } .ens-titre i { font-style: normal; font-size: 11px; color: var(--muted); }
 .ens-st { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
@@ -9996,7 +9996,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.jet-q[data-jet-reveler]')) { e.preventDefault(); revelerJet(e.target.dataset.jetReveler); } });
 
 function carteHabitude(h, petite) {
-  const rythme = (h.type === 'Routine' ? joursOrdre(h.jours).toLowerCase() : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // lun → dim, comme dans le Grimoire
+  const jo = joursOrdre(h.jours), rythme = (h.type === 'Routine' ? (jo.split(',').length === 7 ? 'chaque jour' : jo.toLowerCase()) : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // 7 jours = « chaque jour » (cartes compactes, 13/12) // lun → dim, comme dans le Grimoire
   const okSem = h.semaine >= h.objectif;
   const libre = !h.jour.fait && !h.jour.rate && !h.jour.repos;
   const droite = petite && libre ? `<span class="chip n">${prochaine(h)}</span>`
@@ -10879,7 +10879,12 @@ function effetLisible(s, effet, texte) {
   const L = quetesDeCarac(s, c[1]);
   const ins = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1'); // « 22 h 30 », « 20 min » ne se coupent pas
   const k = /×\s?([\d,]+)/.exec(String(texte || '')); // le chiffre du moteur (bénédiction ×1,1, rebondissement ×1,2), jamais supposé (maître du jeu 13/12)
-  return 'XP ' + (k ? pc(k[1]) : '+20 %') + ' : ' + (L.length ? L.slice(0, 3).map(ins).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : '') : 'aucune de tes quêtes (' + esc(c[1]) + ')');
+  const liste = Q => Q.slice(0, 3).map(ins).join(', ') + (Q.length > 3 ? ' +' + (Q.length - 3) : '');
+  // pour chacun (Théo, 13/12 : « dire quelles quêtes sont impactées pour chacun ») : moteur 6.81 envoie compagnons[].quetes
+  const autres = (s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => { const Q = x.quetes.filter(q => q.carac === c[1] || q.carac2 === c[1]).map(q => q.nom);
+    return `<span class="ef-qui">${esc(String(nomAmbiance(x.nom, s) || x.nom).split(' ')[0])} : ${Q.length ? liste(Q) : 'aucune'}</span>`; });
+  const tx = 'XP ' + (k ? pc(k[1]) : '+20 %') + ' : ';
+  return autres.length ? tx + `<span class="ef-qui">Toi : ${L.length ? liste(L) : 'aucune'}</span>` + autres.join('') : tx + (L.length ? liste(L) : 'aucune de tes quêtes (' + esc(c[1]) + ')');
 }
 /** État d'un pacte scellé (ergonome + avocat 13/12) : « 3 annexes » et « boss » ne sont pas « compromis » le lundi : « en cours » (neutre)
  *  jusqu'à ce qu'ils soient tenus ; rouge seulement s'ils sont vraiment perdus (un raté, un jour manqué) ou si c'est dimanche. */

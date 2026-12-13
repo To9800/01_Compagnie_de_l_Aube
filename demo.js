@@ -149,8 +149,8 @@ window.demo = (() => {
       classe: classeD,
       look: herosActif === 'Kael' ? '#c99a74,#2b1d14,#3d6e9e' : '',
       compagnie: duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', moi: moiDemo() === 'Theron Corvane' }, { nom: 'Kael', classe: 'Voleur assassin', moi: moiDemo() === 'Kael' }].concat(trois() ? [{ nom: 'Lyra', classe: 'Apprentie', moi: lyraMoi(), apprenti: enRodage() }] : []) : [{ nom: 'Ton nom de héros', classe: 'Magicien' }],
-      compagnons: !duo() ? [] : [{ nom: 'Theron Corvane', classe: 'Magicien', look: '', niveau: 14, titre: 'le Vagabond', palierSaison: 5, pv: 85, faitsAujourdhui: 2, quetesDuJour: 4, xpSemaine: 1240 },
-        { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 70, faitsAujourdhui: 0, quetesDuJour: 3, xpSemaine: 860 }]
+      compagnons: !duo() ? [] : [{ nom: 'Theron Corvane', classe: 'Magicien', look: '', niveau: 14, titre: 'le Vagabond', palierSaison: 5, pv: 85, faitsAujourdhui: 2, quetesDuJour: 4, quetes: [{ nom: 'Lire 15 min', carac: 'Sagesse', carac2: '' }, { nom: 'Séance de sport', carac: 'Force', carac2: 'Endurance' }, { nom: 'Coucher avant 23 h', carac: 'Endurance', carac2: 'Volonté' }, { nom: 'Méditer', carac: 'Volonté', carac2: '' }], xpSemaine: 1240 },
+        { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 70, faitsAujourdhui: 0, quetesDuJour: 3, quetes: [{ nom: 'Lecture', carac: 'Sagesse', carac2: '' }, { nom: 'Pompes', carac: 'Force', carac2: 'Endurance' }, { nom: 'Marche 30 min', carac: 'Endurance', carac2: 'Agilité' }], xpSemaine: 860 }]
         .concat(trois() ? [LYRA] : []).filter(c => c.nom !== moiDemo()),
       camp: campDemo(), mj: mjDemo(),
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris
