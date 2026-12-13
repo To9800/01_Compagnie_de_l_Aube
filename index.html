@@ -8659,7 +8659,7 @@ function donneesCarnet() {
   const deck = ((st.en || {}).deck || []).filter(c => c && c.en), mots = deck.length ? { total: deck.length, acquis: deck.filter(c => (Number(c.reps) || Number(c.box) || 0) >= 3).length } : null; // ancré : revu 3 fois ou plus
   return { courses, renfos, anglais, mots, ref: run.ref || '', but: run.goal || '' };
 }
-let sousCarnetSt = 'tout'; // Global d'abord (Théo, 13/12)
+let sousCarnetSt = 'en'; // Global à la fin (Théo, 14/12 : « garde-le, mais mets-le à la fin ») ; on arrive sur Anglais
 function vueStatsCarnet(s) {
   const D = donneesCarnet();
   if (!D || !(D.courses.length + D.renfos.length + D.anglais.length)) return '<div class="panel st-vide">📖 Ouvre ton Carnet une fois sur ce téléphone : ses séances apparaîtront ici.</div>';
@@ -8667,7 +8667,7 @@ function vueStatsCarnet(s) {
   const parSem = (L, f) => { const o = []; for (let k = 11; k >= 0; k--) { const a = sem(k), b = isoPlus(a, 6); o.push({ x: jmCourt(a), v: L.filter(l => l.date >= a && l.date <= b).reduce((t, l) => t + f(l), 0) }); } return o; };
   const somme = (L, f, k0, k1) => L.filter(l => l.date >= sem(k1) && l.date < (k0 ? sem(k0 - 1) : '9999')).reduce((t, l) => t + f(l), 0); // semaines k0 (récente) à k1 (ancienne)
   const suite = L => { let n = 0; for (let k = 1; k < 60; k++) { const a = sem(k), b = isoPlus(a, 6); if (L.some(l => l.date >= a && l.date <= b)) n++; else break; } return n + (L.some(l => l.date >= lun) ? 1 : 0); };
-  const sous = [['tout', '📋', 'Global'], ['en', '🗣️', 'Anglais'], ['run', '🏃', 'Course'], ['str', '💪', 'Renfo']];
+  const sous = [['en', '🗣️', 'Anglais'], ['run', '🏃', 'Course'], ['str', '💪', 'Renfo'], ['tout', '📋', 'Global']];
   const barre = `<div class="st-puces">${sous.map(([k, ic, t]) => `<button class="${sousCarnetSt === k ? 'on' : ''}" data-st-carnet="${k}">${ic} ${t}</button>`).join('')}</div>`;
   const minEn = x => Number(x.min) || 0, avecKm = D.courses.filter(l => Number(l.km) > 0), km = l => Number(l.km) || 0;
   let corps = '';
