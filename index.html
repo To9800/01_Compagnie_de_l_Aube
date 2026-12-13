@@ -12324,17 +12324,19 @@ const SIL_RESERVE = '<svg class="rc-sil" viewBox="0 0 52 52" aria-hidden="true" 
 const choixReserve = r => `${r.creation.devise ? `<p>« ${esc(r.creation.devise)} »</p>` : ''}${r.creation.look && r.creation.look.style ? `<p>🎨 ${esc(r.creation.look.style)}</p>` : ''}<p>⭐ ${(r.creation.favs || []).map(esc).join(' · ')}</p><p>⚔️ ${(r.creation.quetes || []).map(q => esc(q.nom) + ' <small>(' + esc(q.niveau) + ')</small>').join(' · ')}</p>${(r.creation.annexes || []).length ? `<p>🗺️ ${r.creation.annexes.map(esc).join(' · ')}</p>` : ''}${(r.creation.epiques || []).length ? `<p>🏔️ ${r.creation.epiques.map(esc).join(' · ')}</p>` : ''}${r.creation.serment ? `<p>📜 « ${esc(r.creation.serment)} »</p>` : ''}`;
 /* Faire entrer (Théo, 13/12 : « date d'entrée maintenant… tu peux le faire ? ») : aperçu du moteur (rien d'écrit), puis confirmation.
  *  Caractéristique de chaque quête devinée d'après son nom (elle peut la changer dans ✎ Mes quêtes). Moteur : entreeReserve (1er héros seulement). */
-const boutonEntree = r => r.entree || !r.creation || r.creation.etat !== 'pret' ? '' : `<button class="btn ghost entree-b" data-entree="${esc(r.nom)}">🚪 Faire entrer ${esc(String(r.creation.nomHeros || r.nom).split(' ')[0])} aujourd'hui</button><div class="entree-ap" data-entree-ap="${esc(r.nom)}"></div>`;
+const boutonEntree = r => r.entree || !r.creation || r.creation.etat !== 'pret' ? '' : `<button class="btn ghost entree-b" data-entree="${esc(r.nom)}">🚪 Faire entrer ${esc(String(r.creation.nomHeros || r.nom).split(' ')[0])}</button><div class="entree-ap" data-entree-ap="${esc(r.nom)}"></div>`;
 function apercuEntree(a) {
   const jour = j => j === 'Lun, Mar, Mer, Jeu, Ven, Sam, Dim' ? 'chaque jour' : esc(j);
   const q = a.quetes.map(x => `<li><b>${esc(x.nom)}</b> · ${ICONES[x.carac] || ''} ${esc(x.carac)}${x.devinee ? ' <small class="muted">(devinée)</small>' : ''} · ${jour(x.jours)} · niveau ${x.dd}</li>`).join('');
   const an = a.annexes.map(x => `<li>${esc(x.nom)} · ${ICONES[x.carac] || ''} ${esc(x.carac)}</li>`).join('');
   return `<div class="panel entree-p"><p><b>${esc(a.nomHeros)}</b> · ${esc(a.classe)} · ⭐ ${a.favs.map(esc).join(' · ')}</p>
-    <p class="muted">Entrée le ${esc(a.date.split('-').reverse().join('/'))} · apprentie jusqu'au 31/12 (hors boss et pacte), puis la Saison 1 avec vous deux.</p>
+    <p class="muted">Apprentie jusqu'au 31/12 (elle joue pour de vrai, hors boss et pacte), puis la Saison 1 avec vous deux.</p>
+    <p><b>Scores de départ</b> <small class="muted">(15 et 14 pour ses favorites, puis selon sa classe)</small><br>${a.scores.map(([k, v]) => `${ICONES[k] || ''} ${esc(k.slice(0, 3))} ${v}`).join(' · ')}</p>
     <p><b>Quêtes du jour</b></p><ul>${q}</ul>${an ? `<p><b>Annexes</b></p><ul>${an}</ul>` : ''}
     ${a.epiques.length ? `<p class="muted">Grands objectifs (${a.epiques.map(esc).join(' · ')}) : elle les crée elle-même dans l'app, en quêtes épiques.</p>` : ''}
     <p class="muted">Rappel par e-mail : ${a.rappel ? 'oui' : 'non'}. Elle pourra changer la caractéristique d'une quête dans ✎ Mes quêtes.</p>
-    ${a.manques.length ? `<p class="err">Il manque : ${a.manques.map(esc).join(' ; ')}.</p>` : `<button class="btn" data-entree-ok="${esc(a.nom)}">✅ Oui, elle entre aujourd'hui</button>`}</div>`;
+    ${a.manques.length ? `<p class="err">Il manque : ${a.manques.map(esc).join(' ; ')}.</p>` : `<button class="btn" data-entree-ok="${esc(a.nom)}" data-entree-date="${esc(a.demain)}">✅ Elle entre demain matin (conseillé)</button>
+    <button class="btn ghost" data-entree-ok="${esc(a.nom)}" data-entree-date="aujourdhui">Ce soir même <small>(ses quêtes du jour non faites comptent comme ratées)</small></button>`}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-entree]'), ok = e.target.closest('[data-entree-ok]');
@@ -12342,9 +12344,10 @@ document.addEventListener('click', e => {
     const nom = b.dataset.entree, zone = document.querySelector(`[data-entree-ap="${CSS.escape(nom)}"]`); b.disabled = true;
     api('entreeReserve', nom, false, null).then(a => { if (zone) zone.innerHTML = apercuEntree(a); b.remove(); }).catch(err => { b.disabled = false; toast(String(err && err.message || err), 'info'); });
   } else if (ok) {
-    const nom = ok.dataset.entreeOk; ok.disabled = true; ok.textContent = 'Elle entre…';
-    api('entreeReserve', nom, true, null).then(a => { toast('🎉 ' + a.nomHeros + ' entre dans la Compagnie !', 'ok'); return api('getState').then(s => { state = avecAttente(s); render(); }); })
-      .catch(err => { ok.disabled = false; ok.textContent = '✅ Oui, elle entre aujourd\'hui'; toast(String(err && err.message || err), 'info'); });
+    const nom = ok.dataset.entreeOk, d = ok.dataset.entreeDate, j = new Date(), auj = `${j.getFullYear()}-${String(j.getMonth() + 1).padStart(2, '0')}-${String(j.getDate()).padStart(2, '0')}`;
+    document.querySelectorAll('[data-entree-ok]').forEach(x => { x.disabled = true; }); ok.textContent = 'Elle entre… (jusqu\'à une minute)';
+    api('entreeReserve', nom, true, d === 'aujourdhui' ? auj : d).then(a => { toast('🎉 ' + a.nomHeros + (a.date > auj ? ' entre dans la Compagnie demain matin !' : ' entre dans la Compagnie !'), 'ok'); return api('getState').then(s => { state = avecAttente(s); render(); }); })
+      .catch(err => { document.querySelectorAll('[data-entree-ok]').forEach(x => { x.disabled = false; }); ok.textContent = 'Réessayer'; toast(String(err && err.message || err), 'info'); });
   }
 });
 const carteReserve = r => `<div class="comp reserve-carte">${SIL_RESERVE}<div class="comp-txt">
