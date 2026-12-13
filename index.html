@@ -56,6 +56,7 @@
   .hx-med svg[aria-label="Voleur assassin, palier 1"] { width: 132px; top: -24px; } /* tête nue : cheveux entiers */
   .hx-med svg[aria-label="Voleur assassin, palier 8"] { top: -20px; } /* 100 : il lévite */
   .hx-med .aura, .hx-med .p, .hx-med .spin { display: none; }
+  .hx-med .orn-corvol, .hx-med .orn-bat, .evo-t .orn-corvol, .evo-t .orn-bat { animation: none; } /* corbeau de la Rôdeuse : figé dans les petits portraits (ergonome, 14/12) */
   .hx-lvl { font: italic 900 44px/.8 var(--f-titre); color: var(--xp2); text-shadow: 0 0 18px rgba(242,165,65,.35); cursor: pointer; }
   .hx-txt { flex: 1; min-width: 0; cursor: pointer; } .hx-txt .hero-name { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
    /* une seule ligne : le surnom seul s'il existe, sinon le titre */
@@ -1129,7 +1130,7 @@
   .hero-perso .h-arme.lant, .vit-perso .h-arme.lant, .cfu .dl-niche .h-arme.lant { transform-origin: 121.5px 128px; animation: hLant 3.2s ease-in-out infinite; }
   @keyframes hLant { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-4deg); } }
   /* Corbeau de la Rôdeuse (14/12) : il tourne au-dessus de sa tête en battant des ailes ; mode calme et mouvement réduit : figé (règles orn-) */
-  .orn-bat { transform-origin: 0 0; animation: corBat .42s ease-in-out infinite alternate; }
+  .orn-bat { transform-origin: 0 0; animation: corBat .6s ease-in-out infinite alternate; }
   @keyframes corBat { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
   @keyframes corVol { 0.0% { transform: translate(156.0px, 38.0px) scale(-0.00, 1.00); } 4.17% { transform: translate(154.1px, 40.3px) scale(-0.80, 1.03); } 8.33% { transform: translate(148.5px, 42.5px) scale(-1.05, 1.05); } 12.5% { transform: translate(139.6px, 44.4px) scale(-1.07, 1.07); } 16.67% { transform: translate(128.0px, 45.8px) scale(-1.09, 1.09); } 20.83% { transform: translate(114.5px, 46.7px) scale(-1.10, 1.10); } 25.0% { transform: translate(100.0px, 47.0px) scale(-1.10, 1.10); } 29.17% { transform: translate(85.5px, 46.7px) scale(-1.10, 1.10); } 33.33% { transform: translate(72.0px, 45.8px) scale(-1.09, 1.09); } 37.5% { transform: translate(60.4px, 44.4px) scale(-1.07, 1.07); } 41.67% { transform: translate(51.5px, 42.5px) scale(-1.05, 1.05); } 45.83% { transform: translate(45.9px, 40.3px) scale(-0.80, 1.03); } 50.0% { transform: translate(44.0px, 38.0px) scale(-0.00, 1.00); } 54.17% { transform: translate(45.9px, 35.7px) scale(0.76, 0.97); } 58.33% { transform: translate(51.5px, 33.5px) scale(0.95, 0.95); } 62.5% { transform: translate(60.4px, 31.6px) scale(0.93, 0.93); } 66.67% { transform: translate(72.0px, 30.2px) scale(0.91, 0.91); } 70.83% { transform: translate(85.5px, 29.3px) scale(0.90, 0.90); } 75.0% { transform: translate(100.0px, 29.0px) scale(0.90, 0.90); } 79.17% { transform: translate(114.5px, 29.3px) scale(0.90, 0.90); } 83.33% { transform: translate(128.0px, 30.2px) scale(0.91, 0.91); } 87.5% { transform: translate(139.6px, 31.6px) scale(0.93, 0.93); } 91.67% { transform: translate(148.5px, 33.5px) scale(0.95, 0.95); } 95.83% { transform: translate(154.1px, 35.7px) scale(0.76, 0.97); } 100.0% { transform: translate(156.0px, 38.0px) scale(0.00, 1.00); } }
   .orn-corvol { animation: corVol 9s linear infinite; }
@@ -4016,7 +4017,7 @@ const CLASSES = {
     passif: () => 'Passif Opportuniste : quêtes annexes +10&nbsp;%' },
   // Rôdeuse (13/12) : Whyness, 3e héroïne ; capacités à concevoir avec le maître du jeu (le moteur n'en a aucune pour l'instant)
   'Rôdeuse': { paliers: PALIERS_RODEUSE, dessin: (st, id, look) => rodeuse(st, id, look), capacites: [],
-    passif: () => 'Rôdeuse : son corbeau veille sur elle' },
+    passif: (cl, s) => Number((s || {}).niveau) >= 10 ? 'Rôdeuse : son corbeau veille sur elle' : 'Rôdeuse : son corbeau la rejoindra au niveau 10' },
   // Apprentie (08/12) : héroïne arrivée en cours de route, en attendant sa vraie classe (créée avec elle) : une seule tenue, aucun pouvoir
   'Apprentie': { paliers: [{ n: 1, titre: "l'Apprentie", desc: 'Tunique de voyage, écharpe mauve, la lanterne de l\'Aube.' }], dessin: (st, id, look) => apprentie(st, id, look), capacites: [],
     passif: () => 'Apprentie : la lanterne de l\'Aube t\'accompagne' }
@@ -10614,13 +10615,13 @@ function render() {
         <div class="classe-sub" style="color:var(--gold)">${CL === CLASSES.Apprentie ? 'Apprentie de l\'Aube' : CL === CLASSES['Rôdeuse'] ? 'Veilleuse de l\'Aube' : 'Veilleur de l\'Aube'}</div>
         ${aTenue.t}
         <div class="mh-bonus"><span>★</span> ${esc(cl.fav1)} et ${esc(cl.fav2)} : +${pctBonus}&nbsp;% d'XP</div>
-        <div class="mh-bonus"><span>✦</span> ${CL.passif(cl)}</div>
+        <div class="mh-bonus"><span>✦</span> ${CL.passif(cl, s)}</div>
         ${prochain ? `<div class="next-evo mh-evo">${avatar(pal + 1, 'n', s)}<div>Niv. <b>${prochain.n}</b> · ${String(prochain.titre).replace(' ', ' ')}</div></div>`
           : CL === CLASSES.Apprentie ? '<div class="next-evo mh-evo">Ta vraie tenue arrive avec ta classe.</div>' : '<div class="next-evo mh-evo">Forme ultime atteinte</div>'}
       </div>
     </div>
-    <div class="section"><h2>Capacités</h2><span>${CL === CLASSES.Apprentie ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
-    <div class="panel mh-liste">${CL === CLASSES.Apprentie && !(CL.capacites || []).length ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : capas}</div>
+    <div class="section"><h2>Capacités</h2><span>${!(CL.capacites || []).length ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
+    <div class="panel mh-liste">${!(CL.capacites || []).length ? (CL === CLASSES.Apprentie ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : '<p class="muted" style="margin:0;font-size:13.5px">🏹 Les pouvoirs de la Rôdeuse arrivent bientôt : l\'Œil du corbeau t\'attend au niveau 5.</p>') : capas}</div>
     ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
     <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>
     ${blocBilanGarde(s)}`}
