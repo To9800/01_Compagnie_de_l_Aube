@@ -1720,16 +1720,32 @@
   .mq-tete { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
   .mq-tete h2 { margin: 0; font: 700 20px var(--f-titre, inherit); color: var(--text); }
   .mq-retour, .mq-crayon { min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 14px var(--f-texte); cursor: pointer; }
-  .mq-ligne { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
-  .mq-crayon { position: relative; color: var(--muted); }
+  .jour-ligne { display: flex; align-items: center; gap: 8px; }
+  .jour-ligne > :first-child { flex: 1; }
+  .mq-crayon { position: relative; color: var(--muted); width: 48px; min-width: 48px; padding: 0; font-size: 20px; }
+  .mq-crayon .pastille { position: absolute; top: -7px; right: -4px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
   .bf-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
   .bf-details > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font: 600 13.5px var(--f-texte); list-style: none; }
   .bf-details > summary::after { content: '▾'; margin-left: 6px; }
   .bf-details[open] > summary::after { content: '▴'; }
+  .mh-tete { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
+  .mh-tete > div { flex: 1; display: flex; flex-direction: column; }
+  .mh-tete b { font: 700 20px var(--f-titre, inherit); color: var(--text); }
+  .mh-tete span { color: var(--muted); font-size: 13.5px; }
+  .mh-liens { display: flex; gap: 8px; margin: 0 0 12px; }
+  .mh-liens button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 600 13.5px var(--f-texte); cursor: pointer; }
   .bd-action { margin: 10px 0 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 9%, var(--panel)); overflow: hidden; }
   .bd-action button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 14px; border: 0; background: transparent; color: var(--text); font: 600 14px var(--f-texte); text-align: left; cursor: pointer; }
   .bd-action button + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
   .bd-action .ic { font-size: 16px; width: 20px; text-align: center; }
+  .bd-plie > summary { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; list-style: none; cursor: pointer; font: 600 14px var(--f-texte); color: var(--text); }
+  .bd-plie > summary::-webkit-details-marker { display: none; }
+  html .bd-plie > summary { text-transform: none !important; letter-spacing: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+  html .bd-plie > summary::after, html .bd-plie > summary::before { display: none !important; }
+  .bd-plie > summary > span:nth-child(2) { flex: 1; }
+  .bd-plie > summary b { color: var(--gold); }
+  .bd-plie[open] > summary b { transform: rotate(180deg); }
+  .bd-plie > summary + button { border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
   .bd-action button > span:nth-child(2) { flex: 1; }
   .bd-action b { color: var(--gold, #e7c36a); font-size: 20px; }
   .sous-onglets { display: flex; gap: 6px; margin: 14px 0 10px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
@@ -5644,7 +5660,7 @@ function parcoursHTML(s) {
     <div class="rec-boite${fini ? '' : ' avec-grim'}">${recompHTML(s, P, S, E, fini, () => `<button class="ph-ligne ph-proch${fini ? ' fini' : ''}" data-parcours="1" aria-expanded="${parcoursOuvert}">${fini ? '<span class="ph-lt"><b>Chemin terminé, bravo !</b></span>' : `<span class="ph-v ph-mini">${vignetteEtape(P, 30)}</span><span class="ph-lt"><small>Prochaine récompense · palier ${P.n}</small><b>${esc(P.nom)}</b>
       <span class="ph-jauge" role="progressbar" aria-label="XP vers ce palier" aria-valuemin="0" aria-valuemax="${S.cout}" aria-valuenow="${S.dansPalier}"><i style="width:${Math.max(2, Math.min(100, S.dansPalier / S.cout * 100)).toFixed(1)}%"></i></span>
 </span>`}${'<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'}</button>`)}
-    ${fini ? '' : `<button class="ph-grim" data-grimoire="1" aria-label="${xpFr(S.dansPalier)} sur ${xpFr(S.cout)} XP vers ce palier : voir d'où vient ton XP dans le Grimoire">📒 d'où vient ton XP ›</button>`}</div>
+    ${fini ? '' : `<button class="ph-grim" data-grimoire="1" aria-label="${xpFr(S.dansPalier)} sur ${xpFr(S.cout)} XP vers ce palier : voir d'où vient ton XP dans Mes quêtes">📒 d'où vient ton XP ›</button>`}</div>
     ${coffres ? `<button class="btn ph-geste" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
     <div class="ph-actions"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe${nouveauxCosm(s).length ? `<i class="gr-neufs">${nouveauxCosm(s).length} nouveau${nouveauxCosm(s).length > 1 ? 'x' : ''}</i>` : ''}</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
     ${corps}
@@ -5970,10 +5986,10 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée d'au moins 2 quêtes (l'express ne compte pas), sans raté ni joker : <b>+10</b> le lendemain.`,
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
-        '🎲 Un raté : ton <b>jet de sauvegarde</b> est lancé automatiquement ; touche le dé dans « Ratées » pour voir le résultat (page « Les talents »).',
+        '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ne vaut que <b>×' + virT(s.malus || 0.85) + '</b>. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
-        '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir le Grimoire).',
-        '📜 Tes <b>annexes</b>, tu les crées toi-même dans le Grimoire (Modifier mes quêtes) : elles comptent dès aujourd\'hui. Au plus <b>3 par jour</b> rapportent XP et coups ; les suivantes, seulement les PV.',
+        '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
+        '📜 Tes <b>annexes</b>, tu les crées toi-même dans ✎ Mes quêtes : elles comptent dès aujourd\'hui. Au plus <b>3 par jour</b> rapportent XP et coups ; les suivantes, seulement les PV.',
         '🏔️ Une <b>quête épique</b>, c\'est un grand objectif de 1 à 12 mois porté par une de tes quêtes. Sa prime (250 à 3 000 XP) se calcule toute seule selon la durée, le niveau et la régularité ; elle peut baisser, jamais monter.',
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
   { t: 'Le chemin', get s() { return rgSchema('chemin'); },
@@ -6001,7 +6017,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
           + ' <b>Bonus plafonnés</b> : les bonus du jour (d20, faiblesse, capacités, roublard, Lien d\'armes, événements…) ensemble ne dépassent jamais ×1,2, en XP comme en dégâts (' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche d\'un coup contré, +25 %, et ton talent Coup puissant (ce coup-là monte jusqu\'à ×1,3, Brèche en plus)' : 'seule la Brèche d\'un coup contré s\'y ajoute : +25 %') + ') ; tes bonus de toujours (favorites, passif de ta classe, talent de Sagesse) sont déjà dans l\'XP de base. Une capacité n\'est jamais gâchée au plafond ; une quête ne se valide qu\'une fois par jour.',
         '<b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + '). Sous 30 % il est <b>Enragé</b>, sous 20 % il tente un <b>dernier recours</b>.',
         'Une quête oubliée, saisie dans les 7 jours, compte encore. Un oubli d\'hier ? Onglet « Hier », à côté d\'« Aujourd\'hui » : un toucher, et ça compte pour hier. Si un boss vient de s\'enfuir, ça peut encore l\'abattre : il est rattrapé.' + (['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) // Carapace retirée des boss du 14/12 : on n'en parle que si un boss en cours l'a encore
-          ? ' Ce boss a une <b>Carapace</b> : touche son coup dans l\'onglet Combat pour savoir comment la briser.' : '')]; } },
+          ? ' Ce boss a une <b>Carapace</b> : touche son coup dans Compagnie › Boss pour savoir comment la briser.' : '')]; } },
   { get t() { return soloConge(state) ? 'En solo' : (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return soloConge(state) || String((state || {}).today || '') > '2026-12-28' ? '' : rgSchema('deux'); }, // schéma de décembre : jusqu'au 28/12 (fin de la carte de l'Avent)
     get p() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length, j = String(s.today || '');
       const avent = j <= '2026-12-28', treve = ' <b>Trêve des fêtes</b>, chaque année du 24 décembre au 1er janvier : les boss qui couvrent ces jours ont moins de PV (ces jours comptent pour moitié).'; // tous les ans (moteur treveB_, calendrier figé du 09/12)
@@ -6030,7 +6046,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
         'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, il reste.',
         // Jet de sauvegarde (25/11 ; lancé automatiquement, révélé au toucher, depuis le 04/12) : 2 lignes
-        '🎲 <b>Jet de sauvegarde</b> : à chaque raté, ton dé de sauvegarde est lancé automatiquement : touche-le dans « Ratées » pour découvrir le résultat.',
+        '🎲 <b>Jet de sauvegarde</b> : à chaque raté, ton dé de sauvegarde se lance tout seul : rien à faire, les PV sont comptés aussitôt.',
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
@@ -7392,15 +7408,21 @@ function vueCamp(s) {
   const B = bilanDe(s), chronB = s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '';
   const bilan = B ? vueBilanDeux(s, B, chronB) : '', enHaut = B && bilanEnHaut(s);
   if (B && onglet === 'compagnie') bilanVu(s);
+  const attendPacte = actionsEnsemble(s).some(x => x !== 'vote'); // refonte 13/12 : ce qui attend une action passe en tête (feuille de route 3.3)
+  const pacteBloc = `
+    <div class="section" id="ancre-pacte"><h2>Pacte de la semaine</h2><span>${P && P.accepte ? (P.seul ? 'scellé · en solo' : 'scellé') : C.solo ? 'en solo' : (s.compagnie || []).filter(c => !c.apprenti).length > 2 ? 'à trois' : 'à deux'}</span></div>
+    <div class="panel">${pacte}${pp}</div>
+`;
+  const filL = C.fil.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('');
+  const filBloc = filL || nouvellesHTML ? `<details class="fil-plie" id="ancre-fil"><summary><div class="section"><h2>Le fil de la Compagnie</h2><span>toucher pour lire</span></div></summary>${filL ? `<div class="panel fil">${filL}</div>` : ''}${nouvellesHTML || ''}</details>` : '';
   return `
+    ${attendPacte ? pacteBloc : ''}
     ${vueRetro(s)}
     ${vueSaga(s)}
     <div class="section"><h2>Aujourd'hui au camp</h2><span>${soloConge(s) ? (C.ensemble > 1 ? `🔥 ${C.ensemble} jours d'affilée` : 'tu tiens le camp') : C.ensemble > 1 ? `🔥 ${C.ensemble} jours ensemble` : (C.aujourdhui || []).length > 2 ? 'agissez tous ensemble' : 'agissez tous les deux'}</span></div>
     <div class="panel camp">${aujourdhui}</div>
-    <div class="section" id="ancre-pacte"><h2>Pacte de la semaine</h2><span>${P && P.accepte ? (P.seul ? 'scellé · en solo' : 'scellé') : C.solo ? 'en solo' : (s.compagnie || []).filter(c => !c.apprenti).length > 2 ? 'à trois' : 'à deux'}</span></div>
-    <div class="panel">${pacte}${pp}</div>
-    ${C.fil.length ? `<div class="section"><h2>Le fil de la Compagnie</h2><span>14 derniers jours</span></div>
-    <div class="panel fil">${C.fil.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('')}</div>` : ''}
+    ${attendPacte ? '' : pacteBloc}
+    ${filBloc}
     ${B ? (enHaut ? '' : bilan) : fait ? `<details class="recap"><summary><div class="section"><h2>Récap de la semaine</h2><span>du ${dateCourte(R.lundi)} · toucher</span></div></summary>
     <div class="panel">${R.heros.map(h => `<div class="camp-l"><b>${esc(h.nom.split(' ')[0])}</b><span>${h.faits} quêtes · ${h.xp.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</span></div>`).join('')}
       ${s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '<p class="muted" style="font-size:13px">La chronique de la semaine s\'écrit…</p>'}</div></details>` : ''}`;
@@ -7516,7 +7538,7 @@ const AVENTURE_NOUVELLE_JUSQUA = '2026-11-25';
 function ouvrirAnnonceAventure() {
   let ov = document.getElementById('bossVue');
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
-  ov.innerHTML = `<div class="annonce-boss"><div style="font-size:52px;text-align:center">🗺</div><h3>Nouveau : l'Aventure !</h3><p class="muted" style="margin:0 0 10px">Dans l'onglet Héros → Aventure</p>
+  ov.innerHTML = `<div class="annonce-boss"><div style="font-size:52px;text-align:center">🗺</div><h3>Nouveau : l'Aventure !</h3><p class="muted" style="margin:0 0 10px">Dans l'onglet Trésor</p>
     ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['🎁', 'Des coffres', 'sur le chemin et après chaque boss vaincu, avec des objets à porter.'],
       ['🧥', 'Une garde-robe', 'touche ton personnage pour porter capes, couronnes, familiers, montures et décors.'], ['🏆', 'La salle des trophées', 'dans Héros → Exploits : chaque boss vaincu y devient une statuette.'],
       ['📖', 'Un livret des règles', 'tout est expliqué en 8 pages illustrées.']].map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
@@ -7621,7 +7643,7 @@ const ANNONCE_BOSS = [
 function annonceBossLignes() {
   const B = (state && state.boss) || {}, neuf = ['semaine', 'mois'].some(k => B[k] && (B[k].regulateur || B[k].renforce));
   if (!neuf) return ANNONCE_BOSS;
-  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : les quêtes annexes font la différence. L\'écran Combat vous dit, jour après jour, combien d\'annexes il vous manque pour l\'abattre' + sfxExpress(state) + '.'],
+  return [['🎯', 'Des PV qui demandent vos annexes', 'une semaine parfaite de quêtes du jour ne suffit pas : les quêtes annexes font la différence. L\'écran Compagnie › Boss vous dit, jour après jour, combien d\'annexes il vous manque pour l\'abattre' + sfxExpress(state) + '.'],
     ['🛡', 'Armure', 'le lundi et le mardi, le boss de la semaine est bien protégé : vos coups comptent moitié. Il ne tombe jamais avant mercredi.'],
     ANNONCE_BOSS[1],
     ['🧠', 'Le boss apprend', 'tombé tôt, le suivant arrive plus solide ; s\'il vous échappe, le suivant ne prend pas ce renfort ; après deux défaites d\'affilée, il arrive affaibli. Une quête oubliée, saisie dans les 7 jours, compte encore.']];
@@ -7860,14 +7882,14 @@ function demanderLegende(p, afficher) {
     if (!c || !state) return;
     state.legende = Object.assign({}, state.legende, { [p.n]: c });
     // la fenêtre ne s'ouvre d'elle-même qu'au moment de l'évolution ; sinon, un simple signal
-    if (afficher && !document.querySelector('.sheet.on')) montrerLegende(c); else toast('📖 Ta légende a un nouveau chapitre (onglet Héros)');
+    if (afficher && !document.querySelector('.sheet.on')) montrerLegende(c); else toast('📖 Ta légende a un nouveau chapitre (onglet Mon héros)');
     if (onglet === 'heros') render();
   }).catch(() => {});
 }
 function montrerLegende(c) {
   const el = document.getElementById('sheetPal');
   el.innerHTML = `<h3>📖 ${esc(c.titre)}</h3><p style="font-family:var(--f-lecture, var(--f-recit));line-height:1.55;font-size:14.5px;color:#eadfc6;margin:6px 0 10px">${esc(c.texte)}</p>
-    <p class="muted" style="font-size:12px;margin:0">Nouveau chapitre de ta légende · ${esc(c.palier || '')}. Tu le retrouves dans l'onglet Héros.</p>
+    <p class="muted" style="font-size:12px;margin:0">Nouveau chapitre de ta légende · ${esc(c.palier || '')}. Tu le retrouves dans l'onglet Mon héros.</p>
     <button class="cancel" data-pal-close="1">Fermer</button>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
@@ -8005,7 +8027,7 @@ function nouvellesDe(s, dimanche) {
   }
   ((s.reglages && s.reglages.montre) || []).forEach(mo => { const x = texteMontre(mo); L.push({ id: 'montre|' + mo.id, g: 'info', ic: '⌚', t: `${mo.type === 'renfo' ? 'Renfo' : 'Course'} reçue · <span class="nf-nw">${dateCourte(mo.date)}</span>`, d: x.detail + ' · ' + x.statut }); });
   if (s.defi && Array.isArray(s.defi.cases) && s.today <= '2026-12-07') L.push({ id: 'annonceAvent1', g: 'info', ic: '🎄', t: 'Le Défi de l\'Avent commence', d: 'Une case par jour où vous jouez tous les deux : 18 sur 24 = un coffre chacun', act: 'data-tab="quetes"' });
-  if (s.armurerie && s.today <= AVENTURE_NOUVELLE_JUSQUA) L.push({ id: 'annonceAventure1', g: 'info', ic: '🗺', t: 'Nouveau : l\'Aventure', d: 'Chemin, coffres, garde-robe et trophées, dans Héros → Aventure', act: 'data-annonce-aventure="1"' });
+  if (s.armurerie && s.today <= AVENTURE_NOUVELLE_JUSQUA) L.push({ id: 'annonceAventure1', g: 'info', ic: '🗺', t: 'Nouveau : l\'Aventure', d: 'Chemin, coffres, garde-robe et trophées, dans l\'onglet Trésor', act: 'data-annonce-aventure="1"' });
   if (s.today <= '2026-12-07') L.push({ id: 'annonceBoss2026', g: 'info', ic: '⚔', t: s.today >= '2026-11-23' ? 'Les boss ont changé' : 'Les boss changent le <span class="nf-nw">23 novembre</span>', d: 'PV à votre mesure, coups spéciaux à contrer, 3 stades d\'évolution', act: 'data-annonce-boss="1"' });
   const X = expressQ(s); // express du jour accomplie (moteur 6.42) : « le boss l'a sentie passer » seulement s'il y a un boss à frapper
   if (X && X.jour.fait) L.push({ id: 'express|' + s.today, g: 'info', ic: '⏱️', t: ['semaine', 'mois'].some(k => s.boss && s.boss[k] && s.boss[k].statut === 'En cours') ? 'L\'express du jour est accomplie : le boss l\'a sentie passer.' : 'L\'express du jour est accomplie.',
@@ -8065,7 +8087,7 @@ function effetsActifs(s) {
   if (m && m.rebond) p.push('⚡ ' + m.rebond.effetTexte.replace(/ jusqu'à dimanche/, ''));
   if (E) p.push('✨ ' + (E.effetTexte || E.nom));
   if (!p.length) return '';
-  return `<button class="effets" data-sous="nouvelles">${p.map(x => `<span>${esc(x)}</span>`).join('')}</button>`;
+  return `<button class="effets" data-action-cible="ensemble" data-ancre="ancre-fil">${p.map(x => `<span>${esc(x)}</span>`).join('')}</button>`;
 }
 document.addEventListener('click', e => {
   const h = e.target.closest('[data-sous-heros]');
@@ -8260,7 +8282,7 @@ function blocJournal(s) {
 /* ----- Le Grimoire ----- */
 function vueGrimoire(s) {
   const M = s.mesQuetes, J = blocJournal(s);
-  if (!M) return J || '<div class="empty grim-doux">📒 Le Grimoire s\'ouvre très bientôt.</div>';
+  if (!M) return J || '<div class="empty grim-doux">📒 Mes quêtes s\'ouvre très bientôt.</div>';
   const props = (M.propositions || []).map(p => {
     const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today), g = p.galon;
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
@@ -8325,7 +8347,7 @@ function vueEditeurQuetes(s) {
   const plein = M.limite && M.limite.utilisees >= M.limite.max;
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
-    <button class="lien retour" data-grim-retour="1">‹ Grimoire</button>
+    <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
     <div class="section ge-sec"><h2>Mes quêtes</h2></div>
     <p class="ge-chap">Tes quêtes du jour, réglées par toi. Un changement compte à partir du lundi que tu choisis, jamais au milieu d'une semaine. Annexes et quêtes épiques : tout de suite.</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
@@ -8714,15 +8736,15 @@ function ouvrirAnnonceRegles() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   const depuis = state && state.today >= '2026-12-14';
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
-    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → Grimoire → ✎ Modifier mes quêtes. Un changement compte au lundi que tu choisis (une pause pour blessure : tout de suite).'],
+    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → ✎ Mes quêtes → Modifier mes quêtes. Un changement compte au lundi que tu choisis (une pause pour blessure : tout de suite).'],
       ['⚖️', 'Chaque quête a son niveau, et c\'est toi qui le règles', 'chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = 1&nbsp;500&nbsp;XP pour chacun. Tu vois ce que vaut chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
-      ['🎚', 'Le mode de jeu (Détendu / Normal / Héroïque) disparaît', 'tout le monde joue pareil. La difficulté se règle quête par quête, dans le Grimoire.' + (depuis ? '' : ' (Dès le 14 décembre.)')],
+      ['🎚', 'Le mode de jeu (Détendu / Normal / Héroïque) disparaît', 'tout le monde joue pareil. La difficulté se règle quête par quête, dans ✎ Mes quêtes.' + (depuis ? '' : ' (Dès le 14 décembre.)')],
       ['🎖', 'Tes quêtes prennent du rang', 'une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang. Pour l\'honneur : pas d\'XP.'],
       ['🎯', 'Ton objectif s\'ajuste', 'après trois semaines solides, ou si ça coince, l\'app te propose un nouvel objectif, ou de baisser le niveau d\'une quête devenue facile. C\'est toi qui dis oui : jamais imposé.'],
       ['🛡️', 'Les boss ont changé', 'voir le livret, page Les boss.']]
       .map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
-    <p class="ar-pied">Ton Grimoire montre d'où vient chaque point d'XP.</p>
-    <div class="ar-bt"><button class="btn" data-boss-fermer="1">C'est compris</button><button class="btn or" data-grimoire="1">Ouvrir le Grimoire</button></div></div>`;
+    <p class="ar-pied">✎ Mes quêtes montre d'où vient chaque point d'XP.</p>
+    <div class="ar-bt"><button class="btn" data-boss-fermer="1">C'est compris</button><button class="btn or" data-grimoire="1">Ouvrir Mes quêtes</button></div></div>`;
   ov.dataset.annonce = 'regles';
   ov.classList.add('on'); document.body.classList.add('bloque');
 }
@@ -9706,8 +9728,7 @@ function render() {
     ${effetsActifs(s)}
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
-    ${enteteJour(s)}
-    ${vueJourHier(s) ? '' : `<div class="mq-ligne"><button class="mq-crayon" data-grimoire="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎ Mes quêtes${nbProp ? ` <i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder">${nbProp}</i>` : ''}</button></div>`}
+    <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder">${nbProp}</i>` : ''}</button></div>
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
@@ -9719,7 +9740,7 @@ function render() {
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
     <div class="list">${epiques.map(carteEpique).join('')}</div>` : ''}
-    ${!vueJourHier(s) && enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} · gérer dans le Grimoire → Mes quêtes</button>` : ''}`}`;
+    ${!vueJourHier(s) && enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} · gérer dans ✎ Mes quêtes</button>` : ''}`}`;
 
   const CL = classeDe(s), pal = palierDe(s.niveau, CL), prochain = CL.paliers[pal + 1];
   const cl = s.classe || { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
@@ -9748,6 +9769,8 @@ function render() {
     ${parcoursHTML(s)}
     </div>${salleTrophees(s)}`
     : `
+    <div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div><button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button></div>
+    <div class="mh-liens"><button data-tab="profil" data-mode="profil">🗓 Ma life grid</button><button data-grimoire="1">📒 Journal de l'XP</button></div>
     <div class="hero-card">
       <div class="hero-perso" data-vitrine="1" role="button" aria-label="Voir ton personnage en grand"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">⤢ Vitrine</span></div>
       <div>
@@ -10187,7 +10210,7 @@ function vueCompagnie(s, faits, total, part) { // part (refonte 13/12) : 'arene'
   // Bilan de la Compagnie (01/12) : tout en haut de l'onglet du lundi au mercredi (ensuite à la place de l'ancien récap, dans le camp)
   const B = bilanDe(s), C = s.camp, chron = C && C.recap ? C.recap.chronique || textesClaude['chronique|' + C.recap.lundi] || '' : '';
   const haut = B && bilanEnHaut(s) ? vueBilanDeux(s, B, s.mj && s.mj.pret ? '<p class="muted" style="font-size:13px">📜 Votre semaine est racontée dans le chapitre de la Saga, en haut du camp.</p>' : chron ? plie(chron, 'chronique') : '') : '';
-  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}${nouvellesHTML ? `<div class="section"><h2>Nouvelles</h2><span>le fil de la Compagnie</span></div>${nouvellesHTML}` : ''}`;
+  if (part === 'ensemble') return `${haut}${carteApprentie(s, 'camp')}${vueCamp(s)}`;
   return `
     ${part ? '' : haut}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, !!haut)
@@ -10207,25 +10230,30 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
   const dispo = [coop && ['arene', '⚔️', 'Arène'], aBoss && ['boss', '🐉', 'Boss'], coop && ['ensemble', '🤝', 'Ensemble']].filter(Boolean);
   if (!dispo.some(x => x[0] === sousComp)) sousComp = dispo[0][0];
   const attend = actionsEnsemble(s).length;
-  const barre = dispo.length > 1 ? `<div class="sous-onglets ${dispo.length === 3 ? 'trois' : ''}">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'ensemble' && attend && sousComp !== k ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
+  const barre = dispo.length > 1 ? `<div class="sous-onglets ${dispo.length === 3 ? 'trois' : ''}">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'ensemble' && attend && sousComp !== k ? '<i class="pastille point" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
   return barre + (sousComp === 'boss' ? vueCombat(s) : vueCompagnie(s, faits, total, sousComp));
 }
 /** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
 function actionsDuJour(s) {
   const L = [], A = actionsEnsemble(s), nb = ((s.armurerie || {}).coffres || []).length, m = s.mj || {};
-  if (A.includes('proposer')) L.push(['🤝', 'Pacte de la semaine : propose-le', 'ensemble']);
-  if (A.includes('choisir')) L.push(['🤝', 'Pacte de la semaine : choisis-le', 'ensemble']);
-  if (A.includes('pacte')) L.push(['🤝', 'Un pacte t\'attend : scelle-le', 'ensemble']);
-  if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} : choisis la suite`, 'ensemble']);
-  if (nb) L.push(['🎁', nb > 1 ? `${nb} récompenses à ramasser` : 'Une récompense à ramasser', 'tresor']);
+  if (A.includes('proposer')) L.push(['🤝', 'Pacte de la semaine : propose-le', 'ensemble', 'ancre-pacte']);
+  if (A.includes('choisir')) L.push(['🤝', 'Pacte de la semaine : choisis-le', 'ensemble', 'ancre-pacte']);
+  if (A.includes('pacte')) L.push(['🤝', 'Un pacte t\'attend : scelle-le', 'ensemble', 'ancre-pacte']);
+  if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} : choisis la suite`, 'ensemble', 'ancre-saga']);
+  if (nb) L.push(['🎁', nb > 1 ? `${nb} coffres à ouvrir` : 'Un coffre à ouvrir', 'tresor']);
   const CAP = s.capacites || {}, st = (CAP.liste || []).find(x => x.debloquee && x.action === 'preparer');
   if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer cette semaine', 'sort']);
   return L;
 }
+var bandeauOuvert = false; // reste déplié d'un rafraîchissement à l'autre
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('bd-plie')) bandeauOuvert = e.target.open; }, true);
 function bandeauAction(s) {
   const L = actionsDuJour(s); if (!L.length) return '';
-  return `<div class="bd-action">${L.map(([ic, t, c]) => `<button data-action-cible="${c}"><span class="ic">${ic}</span><span>${esc(t)}</span><b>›</b></button>`).join('')}</div>`;
+  const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span>${esc(t)}</span><b>›</b></button>`;
+  if (L.length < 3) return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
+  // 3 actions ou plus : une seule ligne qui se déplie (ergonome 13/12 : garder une quête visible à 360 × 640)
+  return `<details class="bd-action bd-plie"${bandeauOuvert ? ' open' : ''}><summary><span class="ic">${L[0][0]}</span><span>${L.length} choses t'attendent</span><b>▾</b></summary>${L.map(ligne).join('')}</details>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
@@ -10235,6 +10263,7 @@ document.addEventListener('click', e => {
   else if (c === 'sort') { onglet = 'heros'; sousHeros = 'perso'; }
   render(); window.scrollTo(0, 0);
   if (c === 'tresor') { centrerPlateau(state); animerPlateau(state); }
+  const ancre = b.dataset.ancre && document.getElementById(b.dataset.ancre); if (ancre) setTimeout(() => (ancre.tagName === 'DETAILS' && (ancre.open = true), ancre).scrollIntoView({ block: 'start', behavior: 'instant' }), 30);
   if (c === 'sort') setTimeout(() => { const x = document.getElementById('sortQ'); x && x.scrollIntoView({ block: 'center' }); }, 50);
 });
 /** Ce qui attend une action dans Ensemble : pacte à accepter, vote du chapitre ouvert (pas « vu » : FAIT). */
@@ -10317,7 +10346,7 @@ function vueProfil(s) {
   const nomJour = d => (d === s.today ? 'aujourd\'hui' : JOURS_LONGS[indexJour(d)]) + ' ' + versDate(d).getDate();
   // Une seule façon de mettre une quête en pause (ergonome, 09/12) : le Grimoire → Mes quêtes, avec une date de reprise
   const nbPause = s.habitudes.filter(h => h.enPause).length;
-  const regPause = `<button class="reg reg-lien" data-grimoire="1" data-grim-mes="1" data-grim-aide="1"><span>⏸️</span><div><b>Mettre une quête en pause</b><small>${nbPause ? `<b>${nbPause} en pause</b> · ` : ''}Dans le Grimoire → Mes quêtes, avec une date de reprise</small></div><i>›</i></button>`;
+  const regPause = `<button class="reg reg-lien" data-grimoire="1" data-grim-mes="1" data-grim-aide="1"><span>⏸️</span><div><b>Mettre une quête en pause</b><small>${nbPause ? `<b>${nbPause} en pause</b> · ` : ''}Dans ✎ Mes quêtes (onglet Quêtes), avec une date de reprise</small></div><i>›</i></button>`;
   const voy = R.voyages || [];
   const regVoyage = regPlie('voy', '✈️', 'Voyage', voy.length ? `<b>${voy.length > 1 ? voy.length + ' voyages prévus' : 'Du ' + dateCourte(voy[0].debut) + ' au ' + dateCourte(voy[0].fin)}</b> · toucher pour gérer` : 'Mettre en pause certaines quêtes seulement', `<div class="reg"><h3>✈️ Voyage</h3>
       <div class="aide">Plutôt que les vacances : tu choisis les quêtes à mettre en pause pendant le voyage (sans raté, séries gelées), les autres continuent et tu gardes le combat avec ta Compagnie. Pour des quêtes de voyage, ajoute des quêtes annexes dans le tableau, avec « Disponible dès le » et une échéance.</div>
@@ -11646,16 +11675,15 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   }, { passive: true });
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
-    const sous = onglet === 'quetes' ? [...document.querySelectorAll('.sous-onglets [data-sous]')] : onglet === 'heros' ? [...document.querySelectorAll('.sous-onglets [data-sous-heros]')] : [];
+    // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss · Ensemble)
+    const sous = onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : [];
     if (sous.length) { const i = sous.findIndex(b => b.classList.contains('on')), j = i + sens; if (i >= 0 && j >= 0 && j < sous.length) { sous[j].click(); return true; } }
     const tabs = [...document.querySelectorAll('nav.tabs [data-tab]')].filter(b => b.offsetParent !== null);
-    const i = tabs.findIndex(b => b.dataset.tab === onglet), j = i + sens;
+    const i = tabs.findIndex(b => b.classList.contains('on')), j = i + sens; // l'onglet affiché (Trésor = onglet « heros » + Aventure)
     if (i < 0 || j < 0 || j >= tabs.length) return false;
     tabs[j].click();
-    // on arrive par la gauche : premier sous-onglet ; par la droite : dernier (comme on tourne des pages)
-    const cible = tabs[j].dataset.tab;
-    const ss = cible === 'quetes' ? [...document.querySelectorAll('.sous-onglets [data-sous]')] : cible === 'heros' ? [...document.querySelectorAll('.sous-onglets [data-sous-heros]')] : [];
-    if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); }
+    // on arrive dans Compagnie par la gauche : Arène ; par la droite : Ensemble (comme on tourne des pages)
+    if (tabs[j].dataset.tab === 'compagnie') { const ss = [...document.querySelectorAll('.sous-onglets [data-sous-comp]')]; if (ss.length) { const b = sens > 0 ? ss[0] : ss[ss.length - 1]; if (!b.classList.contains('on')) b.click(); } }
     return true;
   };
 })();
