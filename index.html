@@ -3037,6 +3037,8 @@ body.calme .hxt-d { animation: none; } @media (prefers-reduced-motion: reduce) {
 @container (max-width: 40px) { .hxt-d > * { visibility: hidden; } } /* le titre d'abord : moins de 40 px pour la devise, elle se cache (elle reste dans la feuille) */
 @keyframes hxtFond { from { opacity: 0; transform: translateY(3px); } }
 .hxc-l1 .joker { margin-left: auto !important; align-self: center; }
+.hx-act { all: unset; cursor: pointer; flex: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 1px; min-width: 40px; min-height: 40px; margin: -12px -6px -12px 0; font: 700 13px/1 var(--f-texte); color: var(--gold); }
+.hx-act b { font-size: 10.5px; } .hxt .hx-act:first-of-type { margin-left: auto; } .hxt .hx-act ~ .joker { margin-left: 0 !important; }
 #sheetPal.ttr .ttr-aide { margin: 8px 0 10px; font-size: 12px; color: var(--muted); }
 #sheetPal.ttr .ttr-b small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
 #sheetPal.ttr .ttr-b { position: relative; padding-right: 44px; }
@@ -10292,7 +10294,7 @@ function render() {
         const jxp = `<div class="hxc-j"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
         const reglages = `<button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button>`, joker = `<span class="joker" title="Jokers de la semaine">🃏 ${s.jokersRestants}/${s.jokersParSemaine}</span>`;
         const flamme = serie ? `<span class="hxs" title="Meilleure série en cours : ${serie} validations d'affilée"><i>🔥</i><b>${serie}</b></span>` : '';
-        const l1A = l1.replace('JOKER_L1', joker), l1B = l1.replace('JOKER_L1', '');
+        const l1A = l1.replace('JOKER_L1', iconesHeros(s) + joker), l1B = l1.replace('JOKER_L1', '');
         return `<div class="hx-row hxc hxa">
         ${medaille}
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
@@ -10932,13 +10934,17 @@ function actionsDuJour(s) {
   if (A.includes('choisir')) L.push(['🤝', 'Pacte à choisir', 'ensemble', 'ancre-pacte']);
   if (A.includes('pacte')) L.push(['🤝', 'Pacte à sceller', 'ensemble', 'ancre-pacte']);
   if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} à voter`, 'ensemble', 'ancre-saga']);
-  if (nb) L.push(['🎁', nb > 1 ? `${nb} coffres` : '1 coffre', 'tresor', 'ancre-coffre']);
+  if (nb) L.push(['🎁', nb > 1 ? `${nb} coffres` : '1 coffre', 'tresor', 'ancre-coffre', String(nb)]); // 5e champ : icône seule sur la ligne du héros (Théo, 13/12)
   const CAP = s.capacites || {}, st = (CAP.liste || []).find(x => x.debloquee && x.action === 'preparer');
-  if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer', 'sort']);
+  if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer', 'sort', '', '']);
   return L;
 }
+/** Icônes seules sur la ligne du héros (Théo, 13/12 : « ok pour les icônes seules ») : coffres à ouvrir, sort à préparer ; toucher = le bon écran. */
+function iconesHeros(s) {
+  return actionsDuJour(s).filter(x => x.length >= 5).map(([ic, t, c, an, n]) => `<button class="hx-act" data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''} aria-label="${esc(t)}">${ic}${n ? `<b>${n}</b>` : ''}</button>`).join('');
+}
 function bandeauAction(s) {
-  const L = actionsDuJour(s); if (!L.length) return '';
+  const L = actionsDuJour(s).filter(x => x.length < 5); if (!L.length) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
   const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
   return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
@@ -12043,7 +12049,7 @@ document.addEventListener('click', e => {
     if (confirm(msg)) regler('toggleVacances');
     return;
   }
-  const t = e.target.closest('[data-tab]');
+  const t = !e.target.closest('[data-action-cible]') && e.target.closest('[data-tab]'); // une icône de la ligne du héros n'ouvre pas le profil
   if (t) {
     let cible = t.dataset.tab;
     // refonte (13/12) : Combat est dans Compagnie › Boss ; Trésor = l'ancienne Aventure ; Mon héros = Personnage + Exploits
