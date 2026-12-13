@@ -4020,7 +4020,7 @@ const CAPACITES_VOLEUR = [
 const CAPACITES_RODEUSE = [ // Rôdeuse (Théo, 13-14/12) : son corbeau guette, rapporte, et la Pluie de flèches frappe le boss
   { n: 5, nom: 'Œil du corbeau', d: 'Chaque lundi, ton corbeau repère ta quête du jour la moins réussie la semaine d\'avant : chacune de ses réussites jusqu\'à dimanche rapporte +20 %.' },
   { n: 20, nom: 'Le corbeau rapporte', d: 'Deux fois par mois, un raté d\'hier s\'efface tout seul si tu refais cette quête aujourd\'hui : il ne compte plus (ni PV perdus, ni série cassée).' },
-  { n: 50, nom: 'Pluie de flèches', d: 'Le jour où tu termines toutes tes quêtes du jour (au moins 2), tous tes coups de la journée sur le boss font +10 % (dans la limite du plafond de +20 %).' },
+  { n: 50, nom: 'Pluie de flèches', d: 'Le jour où tu termines toutes tes quêtes du jour (au moins 2), tes quêtes annexes de la journée frappent le boss +10 % (dans la limite du plafond de +20 %).' },
   { n: 100, nom: 'Envol', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
 ];
 
@@ -4032,7 +4032,7 @@ const CLASSES = {
     passif: () => 'Passif Opportuniste : quêtes annexes +10&nbsp;%' },
   // Rôdeuse (13/12) : Whyness, 3e héroïne ; pouvoirs validés par Théo le 14/12 (moteur 6.83 : RODEUSE_)
   'Rôdeuse': { paliers: PALIERS_RODEUSE, dessin: (st, id, look) => rodeuse(st, id, look), capacites: CAPACITES_RODEUSE,
-    passif: () => 'Passif Pisteuse : quêtes du jour +5&nbsp;%' },
+    passif: () => 'Passif Pisteuse : quêtes du jour +5&nbsp;% d\'XP' },
   // Apprentie (08/12) : héroïne arrivée en cours de route, en attendant sa vraie classe (créée avec elle) : une seule tenue, aucun pouvoir
   'Apprentie': { paliers: [{ n: 1, titre: "l'Apprentie", desc: 'Tunique de voyage, écharpe mauve, la lanterne de l\'Aube.' }], dessin: (st, id, look) => apprentie(st, id, look), capacites: [],
     passif: () => 'Apprentie : la lanterne de l\'Aube t\'accompagne' }
@@ -7688,7 +7688,7 @@ const noteRiposte = c => c.rip ? `<div class="bk-note"><b>↺ +${nbF(c.rip)} PV 
 /** Pluie de flèches (Rôdeuse, 14/12, Théo : « une pluie dorée sur le boss ce jour-là ») : un coup du jour porte c.pluie (moteur coupsDuCombat_). */
 function pluieBoss(b, s) {
   if (!b || b.statut !== 'En cours' || !(b.coups || []).some(c => c && c.pluie && c.date === s.today)) return '';
-  return `<span class="bf-pluie" aria-label="Pluie de flèches : coups +10 % aujourd'hui">${Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + i * 11}%;animation-delay:${(i * 0.37 % 1.3).toFixed(2)}s"></i>`).join('')}</span>`;
+  return `<span class="bf-pluie" aria-label="Pluie de flèches : annexes +10 % sur le boss aujourd'hui">${Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + i * 11}%;animation-delay:${(i * 0.37 % 1.3).toFixed(2)}s"></i>`).join('')}</span>`;
 }
 window.carteBoss = function (b, s) {
   if (!b) return '';
@@ -8539,6 +8539,10 @@ function stBarres(cols, legende) {
 }
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
+/** Légende des pastilles de quête (Théo, 14/12 : « une petite légende… un point d'interrogation à côté des quêtes du jour ») */
+const legendeCaracs = () => stAide('legende-caracs', `<b>Ce que rapporte une quête</b> : chaque pastille est une caractéristique qui gagne de l'XP.<br>`
+  + Object.keys(ICONES).map(c => `${ICONES[c]} ${c}`).join(' · ')
+  + `<br>1re pastille : sa caractéristique principale (toute l'XP) ; 2e : la secondaire (50 % en plus).<br>⚡ faiblesse du boss : tes coups comptent plus · 🧱 il y résiste : tes coups comptent moins.`);
 const stAide = (k, html) => ({ q: `<button class="st-qm" data-st-aide="${k}" aria-label="Explication" aria-expanded="${stAideOuv.has(k)}"></button>`, t: `<p class="st-note st-aide-txt" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${html}</p>` });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-aide]'); if (!b) return; const k = b.dataset.stAide, p = document.querySelector(`[data-aide-txt="${k}"]`); if (!p) return;
   p.hidden = !p.hidden; if (p.hidden) stAideOuv.delete(k); else stAideOuv.add(k); b.setAttribute('aria-expanded', String(!p.hidden)); });
@@ -10587,7 +10591,8 @@ function render() {
     ${carteDefi(s)}
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
-    <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
+    ${(L => `<div class="jour-ligne">${enteteJour(s)}${L.q}`)(legendeCaracs())}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
+    ${legendeCaracs().t}
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
@@ -12671,6 +12676,9 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   }, { passive: true });
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
+    // Stats › Carnet (Théo, 14/12 : « quand je le slide, que ça change d'onglet ») : Global · Anglais · Course · Renfo d'abord ; aux bouts, les onglets de Stats
+    if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
+      if (i >= 0 && j >= 0 && j < p.length) { p[j].click(); return true; } }
     // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss)
     const sous = onglet === 'compagnie' && compVue ? [...document.querySelectorAll('.sous-onglets [data-sous-cv]')] : onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'heros' && typeof sousHeros !== 'undefined' && sousHeros !== 'aventure' ? [...document.querySelectorAll('.sous-onglets [data-sous-mh]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
     if (sous.length) { const i = sous.findIndex(b => b.classList.contains('on')), j = i + sens; if (i >= 0 && j >= 0 && j < sous.length) { sous[j].click(); return true; } }
