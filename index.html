@@ -3224,6 +3224,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ph-grim { position: absolute; left: 24px; bottom: 0; min-height: 40px; padding: 0 8px 4px 0; background: none; border: 0; color: var(--gold); font: 600 13px var(--f-texte); cursor: pointer; display: flex; align-items: center; }
 .rec-boite:has(> .rec-a) .ph-grim { left: 90px; }
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
+.gains .g.xpq .bn { font-style: normal; font-size: 11px; margin-left: 2px; }
 .gains .g.xpq.part { color: var(--muted); }
 #sheetPal.mq::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px auto 10px; }
 #sheetPal.mq h3 { margin: 0 0 6px; font: 700 18px var(--f-titre); }
@@ -4025,7 +4026,7 @@ function ouvrirBilanRodage(B, revoir) {
       ${lui ? `<div class="bl-cmp bl-in">${lignes}</div>` : ''}
       <p class="bl-txt bl-in">${lui ? 'Deux mois côte à côte. Le premier chapitre est écrit : il est <b>à vous deux, pour&nbsp;toujours</b>.' : 'Le premier chapitre est écrit : il est <b>à toi, pour&nbsp;toujours</b>.'}</p>
       <div class="bl-act bl-in">${revoir ? '<button class="btn bl-or bl-go" data-bilan-fin="1">Fermer</button>'
-        : `<button class="btn bl-garde" data-bilan-garder="1" ${deja ? 'disabled' : ''}>${deja ? '✓ Gardé dans Exploits' : '📜 Garder ce bilan'}</button><button class="btn bl-or bl-go" data-bilan-fin="1">Continuer</button>`}</div>
+        : `<button class="btn bl-garde" data-bilan-garder="1" ${deja ? 'disabled' : ''}>${deja ? '✓ Gardé dans Mon héros' : '📜 Garder ce bilan'}</button><button class="btn bl-or bl-go" data-bilan-fin="1">Continuer</button>`}</div>
     </div>`;
   ov._bilan = B;
   ov.classList.add('on'); document.body.classList.add('bloque'); ov.scrollTop = 0;
@@ -4054,7 +4055,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-bilan-garder]');
   if (g) { if (!ov.classList.contains('vite') && !ov.classList.contains('calme')) passerBilan(ov);
     try { localStorage.setItem('bilanRodageGarde', JSON.stringify(ov._bilan)); } catch (err) {}
-    g.disabled = true; g.textContent = '✓ Gardé dans Exploits'; vib([20]); toast('📜 Bilan gardé : Héros → Exploits pour le revoir.'); return; }
+    g.disabled = true; g.textContent = '✓ Gardé dans Mon héros'; vib([20]); toast('📜 Bilan gardé : Mon héros → Héros pour le revoir.'); return; }
   if (e.target.closest('[data-bilan-fin]')) { fermerBilan(ov); return; } // l'ouverture de la Saison 1 (le 01/01) prend le relais toute seule
   if (!ov.classList.contains('vite') && !ov.classList.contains('calme')) passerBilan(ov);
 });
@@ -7018,7 +7019,7 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const chip = (c, v, prim) => { if (!c) return ''; const f = enCombat && c === b.faible && prim, r = enCombat && c === b.resiste && prim;
     return `<span class="g ${prim ? 'p' : ''} ${f ? 'f' : ''} ${r ? 'r' : ''}">${ICONES[c] || '⭐'} ${esc(c)} <b>+${v}</b>${f ? ` · ⚡ ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}` : r ? ` · 🧱 ${pc(R.resiste || 0.8)}` : ''}</span>`; };
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
-  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
+  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}">+${xpFr(rq.xp)} XP${rq.bonus && rq.xp ? ' <i class="bn" role="img" aria-label="bonus de la semaine compris">🎁</i>' : ''}${rq.raison ? ` <small>· ${esc(rq.raison)}</small>` : ''}</span>` : '';
   return `<div class="gains">${xq}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
 }
 
@@ -7699,7 +7700,7 @@ function ouvrirAnnonceAventure() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="annonce-boss"><div style="font-size:52px;text-align:center">🗺</div><h3>Nouveau : l'Aventure !</h3><p class="muted" style="margin:0 0 10px">Dans l'onglet Sac</p>
     ${[['🗺', 'Un chemin', 'tes quêtes te font avancer, étape après étape, jusqu\'au château, aux côtés de ton compagnon d\'armes.'], ['🎒', 'Des surprises', 'sur le chemin et après chaque boss vaincu : des objets à porter, débloqués tout seuls.'],
-      ['🧥', 'Une garde-robe', 'touche ton personnage pour porter capes, couronnes, familiers, montures et décors.'], ['🏆', 'La salle des trophées', 'dans Héros → Exploits : chaque boss vaincu y devient une statuette.'],
+      ['🧥', 'Une garde-robe', 'touche ton personnage pour porter capes, couronnes, familiers, montures et décors.'], ['🏆', 'La salle des trophées', 'dans Compagnie → Boss : chaque boss vaincu y devient une statuette.'],
       ['📖', 'Un livret des règles', 'tout est expliqué en 8 pages illustrées.']].map(l => `<div class="ab-l"><span>${l[0]}</span><div><b>${l[1]}</b> : ${l[2]}</div></div>`).join('')}
     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" data-boss-fermer="1">Plus tard</button><button class="btn or" data-aventure-go="1">Voir l'Aventure</button></div></div>`;
   ov.classList.add('on'); document.body.classList.add('bloque');
@@ -8222,15 +8223,6 @@ document.addEventListener('click', e => {
   const v = montreVus(); v.push(b.dataset.montreVu); try { localStorage.setItem(cleMontreVus(), JSON.stringify(v.slice(-40))); } catch (err) {}
   render();
 });
-/** Une ligne de pastilles sur l'écran des quêtes : les bonus en cours, sans les textes (toucher → Nouvelles). */
-function effetsActifs(s) {
-  const p = [], B = beneditionActive(s), m = s.mj, E = s.evenement && s.evenement.actuel;
-  if (B) p.push('🎁 ' + B.texte);
-  if (m && m.rebond) p.push('⚡ ' + m.rebond.effetTexte.replace(/ jusqu'à dimanche/, ''));
-  if (E) p.push('✨ ' + (E.effetTexte || E.nom));
-  if (!p.length) return '';
-  return `<button class="effets" data-action-cible="ensemble" data-ancre="ancre-saga">${p.map(x => `<span>${esc(x)}</span>`).join('')}</button>`;
-}
 document.addEventListener('click', e => {
   const h = e.target.closest('[data-sous-heros]');
   if (h) { sousHeros = h.dataset.sousHeros; try { localStorage.setItem('sousHeros', sousHeros); } catch (err) {} if (sousHeros === 'aventure') prepPlateau(state); render(); window.scrollTo(0, 0); if (sousHeros === 'aventure') { centrerPlateau(state); animerPlateau(state); } }
@@ -8742,7 +8734,7 @@ function xpReussite(h) {
   let xp = q.xpProchaine != null ? Number(q.xpProchaine) : q.xpParReussite != null ? Number(q.xpParReussite) : Number(h.xp) || 0, raison = q.xpProchaine != null ? q.raison || '' : '';
   if (q.horsEnveloppe && q.xpProchaine == null) { xp = 0; raison = 'pas d\'XP avant lundi (PV et série comptent)'; }
   const m = multsXp(s, h);
-  return { xp: Math.round(xp * m.autres * m.epuise), raison };
+  return { xp: Math.round(xp * m.autres * m.epuise), raison, bonus: multEvt(s, h, false) > 1 }; // 🎁 : un bonus de la semaine est compris (Théo, 13/12)
 }
 /* ----- Rangs des quêtes (Théo, 01/12/2026, « oui aux trois ») : Novice · Aguerri · Chevronné · Émérite, pour l'honneur (pas d'XP).
  * Le moteur envoie h.galon = { niveau, nom, record, unite, depuis, max, constance, prevu } (null : quête commune). Rien n'est montré pour Novice. ----- */
@@ -10331,7 +10323,6 @@ function render() {
     ${bandeauRappels(s)}
     ${carteApprentie(s, 'quetes')}
     ${carteDefi(s)}
-    ${effetsActifs(s)}
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
@@ -10380,7 +10371,7 @@ function render() {
     : `
     <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
     ${s.xpSuivant != null ? `<div class="mh-xp"><i class="t"><i style="width:${Math.round((s.progression || 0) * 100)}%"></i></i><em><b>${xpFr(s.xpSuivant)}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>` : ''}
-    <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🏅', 'Exploits']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
+    <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
@@ -10390,8 +10381,7 @@ function render() {
     <div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div>
     <div class="mh-series">${series}</div>
     ${calendrierHTML(s)}
-    ${blocLegende(s)}
-    <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>`
+    ${blocLegende(s)}`
     : `
     <div class="mh-carte">
       <div class="hero-perso mh-perso" data-vitrine="1" role="button" aria-label="Ouvrir ta garde-robe"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">🧥 Garde-robe</span></div>
@@ -10408,6 +10398,7 @@ function render() {
     <div class="section"><h2>Capacités</h2><span>${CL === CLASSES.Apprentie ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${CL === CLASSES.Apprentie && !(CL.capacites || []).length ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : capas}</div>
     ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
+    <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>
     ${blocBilanGarde(s)}`}
     `);
 
@@ -10810,7 +10801,7 @@ function ouvrirFeuilleTitre() {
   P.innerHTML = `<h3>Ton titre</h3><p class="ttr-aide">Affiché sous ton nom, sur la plaque et dans la Compagnie.</p>
     <button class="ttr-b ${!T.choisi ? 'on' : ''}" data-titre="">⚔️ ${esc(s.titre)}<small class="niv">titre de niveau</small></button>
     ${gagnes.map(t => `<button class="ttr-b ${t.id === T.choisi ? 'on' : ''}" data-titre="${esc(t.id)}">🏅 ${esc(t.nom)}<small>${esc(t.desc || '')}</small></button>`).join('')}
-    ${gagnes.length ? '' : '<p class="ttr-aide">Aucun titre gagné pour l’instant : ils se débloquent dans Héros → Exploits.</p>'}
+    ${gagnes.length ? '' : '<p class="ttr-aide">Aucun titre gagné pour l’instant : ils se débloquent dans Mon héros → Parcours.</p>'}
     <h3 class="ttr-h">Ta devise</h3><div class="devise ${dv ? '' : 'vide'}">${dv ? '« ' + esc(dv) + ' »' : 'Pas encore de devise personnelle.'}</div>
     <button class="ttr-b ttr-ecrire" data-pr="devise">✎ ${dv ? 'Modifier ma devise' : 'Écrire ma devise'}</button>
     ${dv ? '<button class="ttr-b ttr-eff" data-ttr-eff="1">Effacer ma devise</button>' : ''}
