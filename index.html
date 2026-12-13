@@ -8249,7 +8249,7 @@ document.addEventListener('click', e => {
 /* ---------- Onglet Stats (Théo, 13/12/2026 : « un onglet stats tout au bout… à la Garmin… affichées par catégorie, Compagnie ou Carnet ») ----------
  * Compagnie : api statsHeros (moteur 6.76, lecture pure, dernière copie gardée sur le téléphone par héros).
  * Carnet : calculé ici depuis la sauvegarde du Carnet sur ce téléphone (localStorage « quetes-state »), rien n'est envoyé. */
-let sousStats = 'compagnie';
+let sousStats = 'moi'; // Stats scindées (Théo, 13/12) : Moi · Ensemble · Carnet
 let stx = { heros: null, data: null, le: '', etat: 'rien' }, stxEnCours = false;
 const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
 function chargerStats() {
@@ -8302,9 +8302,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-st-a
   p.hidden = !p.hidden; if (p.hidden) stAideOuv.delete(k); else stAideOuv.add(k); b.setAttribute('aria-expanded', String(!p.hidden)); });
 const stTuile = (ic, val, lab, sous) => `<div class="st-tuile"><b>${val}</b><span class="st-lab"><span class="st-ic">${ic}</span> ${lab}</span>${sous ? `<small>${sous}</small>` : ''}</div>`;
 const stFleche = (a, b) => a == null || b == null || a === b ? '' : a > b ? '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
-function vueStatsCompagnie(s) {
+function vueStatsCompagnie(s, part) {
   chargerStats();
-  const d = stx.data, sem = stSemaine(s);
+  const seul = !vueCoteDispo(s), d = stx.data, sem = part === 'ensemble' || seul ? stSemaine(s) : ''; // seul : pas d'onglet Ensemble, tout sur une page
   if (!d) return sem + (stx.etat === 'ko' ? '<div class="panel st-vide">📡 Les stats demandent le réseau la première fois. Réessaie tout à l\'heure.</div>' : '<div class="panel st-vide">Les scribes comptent tes exploits…</div>');
   const W = d.semaines, finies = W.slice(1), tauxDe = L => { const f = L.reduce((a, w) => a + w.faites, 0), r = L.reduce((a, w) => a + w.ratees, 0); return f + r ? Math.round(100 * f / (f + r)) : null; };
   const t4 = tauxDe(finies.slice(0, 4)), t4p = tauxDe(finies.slice(4, 8)), sv = d.sauvegarde || {}, R = d.records || {};
@@ -8340,7 +8340,9 @@ function vueStatsCompagnie(s) {
     <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
-  return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
+  if (part === 'ensemble') return sem + stCompagnie(s, d) + (vueCoteDispo(s) ? vueCote(s) : '') + copie;
+  if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
+  return tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
 }
 /** Bloc « Cette semaine » : la semaine en cours en 3 chiffres, puis le bilan (récap) de la semaine passée, déplié du lundi au mercredi. */
 function stSemaine(s) {
@@ -8486,11 +8488,12 @@ function vueStatsCarnet(s) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); });
 function vueStats(s) {
-  const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat), cote = (s.compagnons || []).length > 0 || (s.reserveHeros || []).length > 0;
-  if ((sousStats === 'carnet' && !carnet) || (sousStats === 'cote' && !cote)) sousStats = 'compagnie';
-  const ong = [['compagnie', '⚔️', 'Compagnie'], cote && ['cote', '👥', 'Côte à côte'], carnet && ['carnet', '📖', 'Carnet']].filter(Boolean);
+  const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
+  const ens = vueCoteDispo(s);
+  if ((sousStats === 'carnet' && !carnet) || (sousStats === 'ensemble' && !ens)) sousStats = 'moi';
+  const ong = [['moi', '🧍', 'Moi'], ens && ['ensemble', '🤝', 'Ensemble'], carnet && ['carnet', '📖', 'Carnet']].filter(Boolean);
   const barre = ong.length > 1 ? `<div class="sous-onglets${ong.length > 2 ? ' trois' : ''}">${ong.map(([k, ic, t]) => `<button class="${sousStats === k ? 'on' : ''}" data-sous-stats="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>` : '';
-  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : sousStats === 'cote' ? vueCote(s) : vueStatsCompagnie(s)}</div>`;
+  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : vueStatsCompagnie(s, sousStats)}</div>`;
 }
 /** Stats › Côte à côte (Théo, 13/12 : « comparer… nous trois », la 3e héroïne est d'accord) : les héros en colonnes, 5 chiffres,
  *  les progrès plutôt qu'un classement (aucun rang, aucune couronne). Moteur : statsCote (6.80, lecture seule). */
@@ -8498,7 +8501,7 @@ let cote = { data: null, le: 0, enCours: false };
 function chargerCote() {
   if (cote.enCours || (cote.le && Date.now() - cote.le < (cote.data ? 6e5 : 6e4))) return;
   cote.enCours = true; cote.le = Date.now();
-  api('statsCote').then(d => { if (d && d.heros) cote.data = d; }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'cote') render(); });
+  api('statsCote').then(d => { if (d && d.heros) cote.data = d; }).catch(() => {}).finally(() => { cote.enCours = false; if (onglet === 'stats' && sousStats === 'ensemble') render(); });
 }
 /** Courbe au doigt (Côte à côte v2, puis toutes les Stats) : une ligne par série, le doigt (ou la souris) montre les valeurs de la semaine touchée. */
 function courbeDoigt(id, etiquettes, series, fmt) {
@@ -8537,6 +8540,7 @@ function meilleurDe(h) {
   if ((h.epiques || []).some(e => e.faites > 0)) { const e = h.epiques.find(e => e.faites > 0); return `${e.faites}/${e.visees} sur « ${esc(e.nom)} »`; }
   return w.faites ? `${w.faites} quête${w.faites > 1 ? 's' : ''} du jour cette semaine` : 'la semaine ne fait que commencer';
 }
+const vueCoteDispo = s => (s.compagnons || []).length > 0 || (s.reserveHeros || []).length > 0;
 function vueCote(s) {
   chargerCote();
   const D = cote.data;
@@ -12077,7 +12081,7 @@ document.addEventListener('click', e => {
     else if (cible === 'compagnie') sousComp = t.dataset.ancre ? 'arene' : t.closest('nav.tabs') ? 'arene' : sousComp;
     if (cible === 'tresor') { cible = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
     else if (cible === 'heros') sousHeros = 'perso';
-    if (cible === 'stats' && bilanAVoir(state)) sousStats = 'compagnie'; // la pastille « bilan à voir » mène au bilan (ergonome 13/12)
+    if (cible === 'stats' && bilanAVoir(state)) sousStats = 'ensemble'; // la pastille « bilan à voir » mène au bilan, rangé dans Ensemble (13/12)
     if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
