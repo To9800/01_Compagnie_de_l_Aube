@@ -3590,6 +3590,158 @@ function apprentie(st, id, look) {
   return s + '</g></svg>';
 }
 
+/* ====================== Rôdeuse : 8 paliers d'évolution (3e héroïne, 13/12) ======================
+ * Théo, 13/12 : « cheveux bouclés roux avec des vêtements rouges, un corbeau noir de compagnie et un arc ; elle commence avec rien ».
+ * Même gabarit que apprentie() (tête nue à tous les paliers : capuche toujours baissée, coiffes et auras s'y posent sans réglage).
+ * Les cheveux restent roux quel que soit le réglage « Apparence » (c'est la Rôdeuse décrite par elle) ; peau et yeux suivent la fiche.
+ */
+const PALIERS_RODEUSE = [
+  { n: 1, titre: "l'Apprentie", desc: 'Tunique rouge délavée, corde à la taille, rien d\'autre que ses boucles rousses.' },
+  { n: 5, titre: "l'Aventurière", desc: 'Son premier arc, petit et taillé à la main ; une vraie ceinture de cuir.' },
+  { n: 10, titre: 'la Vagabonde', desc: 'Un jeune corbeau noir se pose sur son épaule et ne la quitte plus.' },
+  { n: 20, titre: 'la Chevalière', desc: 'Cape rouge, capuche rabattue, carquois dans le dos, grand arc et bottes hautes.' },
+  { n: 35, titre: 'la Championne', desc: 'Le corbeau a grandi ; des plumes noires dans les cheveux et sur ses flèches.' },
+  { n: 50, titre: "l'Héroïne", desc: 'Manteau rouge sombre doublé d\'or, arc gravé.' },
+  { n: 75, titre: 'la Légendaire', desc: 'Des plumes noires tournent autour d\'elle, son regard s\'allume.' },
+  { n: 100, titre: "l'Ascendante", desc: 'Le corbeau ouvre des ailes d\'ombre et d\'étoiles ; arc de lumière.' }
+];
+
+function rodeuse(st, id, look) {
+  st = Math.max(0, Math.min(7, Number(st) || 0));
+  const L = Object.assign({ peau: '#eac0a0', peauOmbre: '#c99c80', yeux: '#6f7a70' }, look || {});
+  L.cheveux = '#c4532c'; // roux, toujours (voir plus haut)
+  const H = { base: L.cheveux, clair: '#e47c43', ombre: '#8e3519' };
+  const C = {
+    tunique: ['#b8766c', '#b8463e', '#b5423b', '#b03b37', '#ab3535', '#a52d35', '#a22a36', '#aa3040'][st],
+    tuniqueOmbre: ['#93594f', '#8c2f2b', '#88302b', '#842a28', '#7f2627', '#781f27', '#731d28', '#7a2030'][st],
+    jambes: '#4a3b36', cuir: '#5b3b26', cuirClair: '#7d5333', corde: '#c2a574',
+    cape: '#9b2c2c', capeOmbre: '#6c1c1f', manteau: '#6e1a24', manteauOmbre: '#4e1119', or: '#d8a93e', orClair: '#f3d27a',
+    bois: st >= 5 ? '#6b402b' : '#b07a44', boisClair: st >= 5 ? '#8a5638' : '#cf9a5e', corde2: '#ece4cf',
+    noir: '#1f1a28', noir2: '#3a3350', reflet: '#5d5480'
+  };
+  const yeux = st >= 7 ? '#efe0ff' : st >= 6 ? '#ffcf5a' : L.yeux;
+  const lueur = st >= 7 ? '#c9a6ff' : st >= 6 ? '#ffb33a' : null;
+  const arc = st >= 1, corbeau = st >= 2, cape = st >= 3, carquois = st >= 3, plumes = st >= 4, manteau = st >= 5, ronde = st >= 6, ailes = st >= 7;
+
+  // Corbeau tourné vers elle (vers la gauche), pattes à l'origine ; étoiles sur les plumes au palier 100
+  const oiseau = (tx, ty, k) => `<g transform="translate(${tx},${ty}) scale(${k})">${ailes ? '<circle cx="-3" cy="-9" r="11" fill="#fff3c4" opacity=".18"/>' : ''}
+    <path d="M5,-5 L17,6 L13,6.5 L11,4.5 L12,8 L4,-1Z" fill="${C.noir}"/>
+    <ellipse cx="1.5" cy="-8" rx="8" ry="6" transform="rotate(-22 1.5 -8)" fill="${C.noir2}" stroke="#8f7fc4" stroke-width=".9"/>
+    <path d="M-2,-10 Q6,-12 11,-4 Q5,-2 -2,-6Z" fill="${C.noir}"/><path d="M0,-9.5 Q6,-10.5 9.5,-5" stroke="${C.reflet}" stroke-width="1" fill="none"/>
+    <circle cx="-6" cy="-14" r="4.6" fill="${C.noir2}" stroke="#8f7fc4" stroke-width=".9"/>
+    <path d="M-9.8,-15 L-15.5,-12.6 L-9.6,-11.8Z" fill="#7a7284"/>
+    <circle cx="-7" cy="-15" r="1.15" fill="${ailes ? '#fff3c4' : '#e8c86a'}"/><circle cx="-7.3" cy="-15.4" r=".4" fill="#fff"/>
+    <path d="M0,-3 L-1,1 M3,-3 L3,1" stroke="#46404f" stroke-width="1.2" stroke-linecap="round"/>
+    ${ailes ? '<circle cx="2" cy="-9" r=".7" fill="#fff3c4"/><circle cx="6" cy="-6" r=".6" fill="#fff3c4"/><circle cx="-1" cy="-6" r=".5" fill="#fff3c4"/>' : ''}</g>`;
+  const plume = (x, y, a, k, f) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${k || 1})"><path d="M0,-8 Q3.4,-1 0,8 Q-3.4,-1 0,-8Z" fill="${f || C.noir}" stroke="${C.reflet}" stroke-width=".6"/><path d="M0,-6 L0,9" stroke="${C.reflet}" stroke-width=".6"/></g>`;
+
+  let s = `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rôdeuse, palier ${st + 1}">
+  <defs>
+    <clipPath id="rfc${id}"><path d="M86,72 Q86,57 100,57 Q114,57 114,72 Q114,82 109.5,88 Q105,94 100,94 Q95,94 90.5,88 Q86,82 86,72Z"/></clipPath>
+    <linearGradient id="rvis${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".12"/><stop offset="45%" stop-color="#fff" stop-opacity="0"/><stop offset="70%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="rtun${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${C.tunique}"/><stop offset="100%" stop-color="${C.tuniqueOmbre}"/></linearGradient>
+    <linearGradient id="rman${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${C.manteau}"/><stop offset="100%" stop-color="${C.manteauOmbre}"/></linearGradient>
+    <radialGradient id="rau${id}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${ailes ? '#8a5cff' : '#e0563a'}" stop-opacity="${ailes ? .5 : .32}"/><stop offset="65%" stop-color="${ailes ? '#8a5cff' : '#e0563a'}" stop-opacity=".08"/><stop offset="100%" stop-color="#e0563a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rail${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2048"/><stop offset="100%" stop-color="#120e1e" stop-opacity=".9"/></linearGradient>
+    <filter id="rfl${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter>
+  </defs>`;
+  if (manteau) s += `<circle class="aura" cx="100" cy="150" r="${ailes ? 98 : 84}" fill="url(#rau${id})"/>`;
+  // 100 : ailes d'ombre et d'étoiles du corbeau, grandes ouvertes derrière elle
+  if (ailes) {
+    const aile = sens => { const x = v => 100 + sens * v;
+      return `<path d="M${x(14)},112 Q${x(40)},66 ${x(86)},42 Q${x(94)},50 ${x(87)},58 Q${x(95)},67 ${x(86)},75 Q${x(93)},85 ${x(82)},91 Q${x(87)},103 ${x(74)},107 Q${x(75)},121 ${x(60)},121 L${x(22)},140Z" fill="url(#rail${id})" stroke="#6b55b0" stroke-width="1.2"/>
+        <path d="M${x(22)},118 Q${x(48)},86 ${x(80)},56 M${x(24)},128 Q${x(52)},104 ${x(78)},92" stroke="#4a3c80" stroke-width="1.2" fill="none"/>`; };
+    s += `<g class="h-ailes">${aile(-1)}${aile(1)}</g><g class="orn-etinc">${[[40, 62], [58, 50], [30, 92], [62, 86], [150, 58], [166, 74], [140, 88], [172, 100], [48, 112], [154, 116]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? .9 : 1.4}" fill="#fff3c4"/>`).join('')}</g>`;
+  }
+  // 75 : ronde de plumes noires (tourne ; arrêtée en mode calme)
+  if (ronde) s += `<g class="spin" style="transform-origin:100px 150px">${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = i / 7 * Math.PI * 2, x = 100 + Math.cos(a) * 66, y = 150 + Math.sin(a) * 54;
+    return plume(x.toFixed(1), y.toFixed(1), (a * 180 / Math.PI + 90).toFixed(0), 1.1, ailes ? '#2a2048' : C.noir); }).join('')}</g>`;
+  s += `<ellipse cx="100" cy="240" rx="40" ry="6.5" fill="#000" opacity=".45"/>`;
+  s += '<g class="h-corps">';
+  // Cape rouge (20+), derrière tout le corps
+  if (cape) s += `<path d="M81,100 Q62,150 64,216 Q100,226 136,216 Q138,150 119,100Z" fill="${C.capeOmbre}"/>
+    <path d="M70,150 Q68,186 70,214 M130,150 Q132,186 130,214" stroke="#000" stroke-opacity=".18" stroke-width="1.6" fill="none"/>${manteau ? `<path d="M64,216 Q100,226 136,216" stroke="${C.or}" stroke-width="2" fill="none"/>` : ''}`;
+  // Boucles rousses (masse arrière, jusqu'aux épaules)
+  s += `<path d="M82,70 Q80,50 100,49 Q120,50 118,70 Q124,92 124,114 Q112,120 104,112 L96,112 Q88,120 76,114 Q76,92 82,70Z" fill="${H.ombre}"/>
+    ${[[80, 80, 8], [78, 95, 8], [80, 109, 7.5], [120, 80, 8], [122, 95, 8], [120, 109, 7.5], [86, 57, 8], [114, 57, 8], [100, 52, 7.6], [82, 68, 7], [118, 68, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H.base}"/><path d="M${x - r * .5},${y - r * .1} q${r * .35},${-r * .55} ${r * .75},${-r * .1}" stroke="${H.clair}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}`;
+  // Carquois (20+) : dans le dos, flèches au-dessus de l'épaule gauche (à l'écran) ; empennage noir dès 35
+  if (carquois) {
+    const emp = plumes ? C.noir2 : '#e9e1cc', emp2 = plumes ? C.noir : '#c4532c';
+    s += `<path d="M68,148 L81,92 L91,95 L79,151Z" fill="${C.cuir}"/><path d="M80,96 L90,99" stroke="${manteau ? C.or : C.cuirClair}" stroke-width="2.4"/>
+      ${[[80, 84, -16], [85.5, 82, -10], [90, 85, -4]].map(([x, y, a]) => `<g transform="translate(${x},${y}) rotate(${a})"><path d="M0,0 L0,12" stroke="${C.boisClair}" stroke-width="1.2"/><path d="M0,-1 L-2.6,-6 L-2.6,3 L0,6Z" fill="${emp}"/><path d="M0,-1 L2.6,-6 L2.6,3 L0,6Z" fill="${emp2}"/></g>`).join('')}`;
+  }
+  // Jambes : pantalon et chaussures souples (1 à 10), bottes hautes (20+)
+  s += `<path d="M87,180 Q85,204 84,226 L97,226 Q97.5,206 99.4,186Z M100.6,186 Q102.5,206 103,226 L116,226 Q115,204 113,180Z" fill="${C.jambes}"/>`;
+  s += cape
+    ? `<path d="M83,204 L97,204 L97,233 Q97,238 91,238 L78,238 Q76,234 82,231Z M103,204 L117,204 L118,231 Q124,234 122,238 L109,238 Q103,238 103,233Z" fill="${C.cuir}"/>
+      <path d="M82.5,205.5 L97.5,205.5 M102.5,205.5 L117.5,205.5" stroke="${manteau ? C.or : C.cuirClair}" stroke-width="2.4"/>`
+    : `<path d="M84,226 L97,226 L97,233 Q97,238 91,238 L79,238 Q77,234 83,231Z M103,226 L116,226 L117,231 Q123,234 121,238 L109,238 Q103,238 103,233Z" fill="${st ? C.cuir : C.cuirClair}"/>`;
+  // Tunique rouge : buste ajusté, jupe fendue jusqu'aux genoux
+  s += `<path d="M82,102 Q100,96 118,102 L116,138 Q100,143 84,138Z" fill="url(#rtun${id})"/>
+    <path d="M84,140 Q100,145 116,140 L125,194 Q100,202 75,194Z" fill="url(#rtun${id})"/>
+    <path d="M100,146 L100,198" stroke="${C.tuniqueOmbre}" stroke-width="1.4"/>
+    <path d="M92,150 Q89,172 86,196 M108,150 Q111,172 114,196" stroke="${C.tuniqueOmbre}" stroke-width="1.1" opacity=".8" fill="none"/>
+    <path d="M94,101 Q100,111 106,101" fill="none" stroke="${C.tuniqueOmbre}" stroke-width="1.6"/>
+    ${st === 0 ? `<path d="M77,186 l3,6 M90,196 l2,5 M110,196 l-1,5 M121,186 l-2,6" stroke="${C.tuniqueOmbre}" stroke-width="1.2"/>` : `<path d="M75,194 Q100,202 125,194" stroke="${manteau ? C.or : C.tuniqueOmbre}" stroke-width="2" fill="none"/>`}`;
+  // Manteau rouge sombre doublé d'or (50+) : deux pans ouverts jusqu'aux genoux
+  if (manteau) s += `<path d="M82,102 Q75,150 70,206 Q82,210 92,204 Q93,152 96,108Z" fill="url(#rman${id})"/><path d="M118,102 Q125,150 130,206 Q118,210 108,204 Q107,152 104,108Z" fill="url(#rman${id})"/>
+    <path d="M96,108 Q93,152 92,204 M104,108 Q107,152 108,204" stroke="${C.or}" stroke-width="2.2" fill="none"/>
+    <path d="M70,206 Q82,210 92,204 M108,204 Q118,210 130,206" stroke="${C.orClair}" stroke-width="1.4" fill="none"/>`;
+  // Taille : corde (1) ou ceinture de cuir à boucle (5+)
+  s += st === 0
+    ? `<path d="M83,135 Q100,141 117,135" stroke="${C.corde}" stroke-width="3" fill="none"/><path d="M106,140 Q107,150 105,158 M109,139 Q111,148 110,156" stroke="${C.corde}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : `<path d="M83,133 Q100,139 117,133 L117,141 Q100,147 83,141Z" fill="${C.cuir}"/><rect x="96" y="136.5" width="8" height="7" rx="1.2" fill="none" stroke="${manteau ? C.or : '#b9a27a'}" stroke-width="1.8"/>`;
+  // Sangle du carquois en travers du buste
+  if (carquois) s += `<path d="M86,103 L116,136" stroke="${C.cuir}" stroke-width="3.4" stroke-linecap="round"/>${manteau ? `<circle cx="101" cy="119.5" r="2" fill="${C.or}"/>` : ''}`;
+  // Capuche baissée sur les épaules (20+), agrafe dorée à 50
+  if (cape) s += `<path d="M82,101 Q100,112 118,101 Q121,94 114,92 Q100,103 86,92 Q79,94 82,101Z" fill="${C.cape}"/><path d="M84,99 Q100,108 116,99" stroke="${C.capeOmbre}" stroke-width="1.2" fill="none"/>${manteau ? `<circle cx="100" cy="106" r="2.6" fill="${C.or}" stroke="${C.orClair}" stroke-width=".8"/>` : ''}`;
+  // Pèlerine de plumes noires sur les épaules (75+)
+  if (ronde) s += `<g>${[[84, 101, -60], [91, 104, -30], [100, 105.5, 0], [109, 104, 30], [116, 101, 60]].map(([x, y, a]) => plume(x, y, a, 1.05, ailes ? '#2a2048' : C.noir)).join('')}</g>`;
+  // Bras : manches, brassard du tireur (10+) sur le bras de l'arc
+  const manche = manteau ? C.manteau : C.tunique;
+  s += `<path d="M82,103 Q71,122 71,146 L80,148 Q81,128 87,112Z" fill="${manche}"/>
+    <path d="M118,103 Q129,122 129,146 L120,148 Q119,128 113,112Z" fill="${manche}"/>
+    <ellipse cx="75.5" cy="150" rx="5" ry="5.4" fill="${L.peau}"/>`;
+  if (corbeau) s += `<path d="M119.5,134 L129.5,133 L130,145 L120,146Z" fill="${C.cuir}"/><path d="M120,138 L130,137 M120,142 L130,141" stroke="${manteau ? C.or : C.cuirClair}" stroke-width="1"/>`;
+  // Arc (5+) tenu dans la main droite (à l'écran) : petit arc de bois, grand arc (20+), gravé d'or (50+), de lumière (100)
+  if (arc) {
+    const [h0, h1, b] = cape ? [96, 206, 150] : [118, 182, 142];
+    const lum = ailes ? `<path d="M125,${h0} Q${b},151 125,${h1}" stroke="#ffe9a8" stroke-width="7" fill="none" opacity=".55" filter="url(#rfl${id})" class="orn-aura"/>` : '';
+    s += `<g class="h-arme">${lum}<path d="M125,${h0 + 2} L125,${h1 - 2}" stroke="${ailes ? '#fff6d6' : C.corde2}" stroke-width=".9"/>
+      <path d="M125,${h0} Q${b},151 125,${h1}" stroke="${ailes ? '#fff1b8' : C.bois}" stroke-width="${cape ? 3.4 : 3}" fill="none" stroke-linecap="round"/>
+      ${manteau && !ailes ? `<path d="M${(125 + (b - 125) * .3).toFixed(1)},${h0 + 22} Q${b - 6},151 ${(125 + (b - 125) * .3).toFixed(1)},${h1 - 22}" stroke="${C.or}" stroke-width="1" fill="none" stroke-dasharray="4 2.5"/>` : ''}
+      ${cape ? `<path d="M125,${h0} q-3,-2 -3,-5 M125,${h1} q-3,2 -3,5" stroke="${manteau ? C.or : C.boisClair}" stroke-width="2" fill="none" stroke-linecap="round"/>` : ''}
+      <path d="M129,145 L131,145 L131.6,156 L129.4,156Z" fill="${ailes ? '#fff1b8' : C.boisClair}"/>
+      <ellipse cx="128.5" cy="150" rx="5" ry="5.4" fill="${L.peau}"/></g>`;
+  } else s += `<ellipse cx="124.5" cy="150" rx="5" ry="5.4" fill="${L.peau}"/>`;
+  s += '<g class="h-tete">';
+  // Cou, visage, taches de rousseur
+  s += `<path d="M94.5,86 L105.5,86 L106.5,100 Q100,103.5 93.5,100Z" fill="${L.peauOmbre}"/>
+    <path d="M86,72 Q86,57 100,57 Q114,57 114,72 Q114,82 109.5,88 Q105,94 100,94 Q95,94 90.5,88 Q86,82 86,72Z" fill="${L.peau}"/>
+    <g clip-path="url(#rfc${id})"><rect x="84" y="56" width="32" height="40" fill="url(#rvis${id})"/></g>
+    <ellipse cx="91" cy="83" rx="3.2" ry="1.7" fill="#d4736a" opacity=".24"/><ellipse cx="109" cy="83" rx="3.2" ry="1.7" fill="#d4736a" opacity=".24"/>
+    <g fill="#b8694a" opacity=".55">${[[90, 81], [92.6, 82.4], [94.2, 80.6], [88.8, 83.2], [110, 81], [107.4, 82.4], [105.8, 80.6], [111.2, 83.2], [99, 81.8], [101.2, 81.4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55"/>`).join('')}</g>
+    <path d="M88.6,71.6 Q92.8,69.4 97.2,71.4" stroke="${H.ombre}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <path d="M102.8,71.4 Q107.2,69.4 111.4,71.6" stroke="${H.ombre}" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
+  const oeil = (cx, sens) => { const a = cx - 4.6 * sens, b = cx + 4.6 * sens;
+    return (lueur ? `<ellipse cx="${cx}" cy="77" rx="5.4" ry="3.4" fill="${lueur}" opacity=".55" filter="url(#rfl${id})"/>` : '') + `<path d="M${a},77.2 Q${cx},73.2 ${b},76.6 Q${cx},80 ${a},77.2Z" fill="#f5f0ea"/>
+      <circle cx="${cx + .3 * sens}" cy="76.9" r="2.25" fill="${yeux}"/><circle cx="${cx + .3 * sens}" cy="76.9" r="1.05" fill="${lueur ? '#fff8e6' : '#0e0b0a'}"/><circle cx="${cx + .9 * sens}" cy="76.1" r=".65" fill="#fff"/>
+      <path d="M${a - .3 * sens},77.3 Q${cx},72.6 ${b + .6 * sens},76.2 " stroke="#5a2e1e" stroke-width="1" fill="none" stroke-linecap="round"/>`; };
+  s += oeil(93.3, -1) + oeil(106.7, 1);
+  s += `<g class="h-paup"><ellipse cx="93.3" cy="76.6" rx="4.9" ry="3.3" fill="${L.peau}"/><ellipse cx="106.7" cy="76.6" rx="4.9" ry="3.3" fill="${L.peau}"/></g>
+    <path d="M100.4,78.5 L99.2,84 Q100.3,85.2 101.8,84.4" stroke="${L.peauOmbre}" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M96.6,88.4 Q100,90.6 103.8,88" stroke="#a8544e" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  // Frange bouclée et boucles qui encadrent le visage
+  s += `<path d="M85,74 Q83,55 100,54 Q117,55 115,74 Q112,63 104,61 Q99,66 93,62 Q88,66 85,74Z" fill="${H.base}"/>
+    ${[[88, 62, 5.6], [95, 57.5, 6], [103, 56.5, 6], [110.5, 60, 5.6], [86, 69, 4.4], [114.5, 68, 4.4], [83.6, 79, 4.2], [116.4, 79, 4.2], [83, 89, 4], [117, 89, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${H.base}"/><path d="M${x - r * .55},${y + r * .1} q${r * .4},${-r * .7} ${r * .9},${-r * .2}" stroke="${H.clair}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`).join('')}`;
+  // Plumes noires glissées dans les boucles (35+)
+  if (plumes) s += plume(83.5, 63, -30, .95) + plume(80.5, 67.5, -52, .85);
+  s += '</g>'; // fin h-tete
+  // Corbeau sur l'épaule droite (à l'écran) : jeune à 10, adulte à 35, étoilé à 100
+  if (corbeau) s += `<g class="h-corbeau">${oiseau(123, 101, st >= 4 ? (ailes ? 1.25 : 1.15) : 1)}</g>`;
+  return s + '</g></svg>';
+}
+
 function voleur(st, id, look) {
   const L = Object.assign({ peau: '#d6a47c', peauOmbre: '#b9825e', cheveux: '#221a16', yeux: '#4f8a63' }, look || {});
   const C = {
@@ -3825,6 +3977,9 @@ const CLASSES = {
     passif: cl => `Passif Érudit : quêtes épiques +${Math.round(((cl.epiques || 1.2) - 1) * 100)}&nbsp;%` },
   'Voleur assassin': { paliers: PALIERS_VOLEUR, dessin: (st, id, look) => voleur(st, id, look), capacites: CAPACITES_VOLEUR,
     passif: () => 'Passif Opportuniste : quêtes annexes +10&nbsp;%' },
+  // Rôdeuse (13/12) : Whyness, 3e héroïne ; capacités à concevoir avec le maître du jeu (le moteur n'en a aucune pour l'instant)
+  'Rôdeuse': { paliers: PALIERS_RODEUSE, dessin: (st, id, look) => rodeuse(st, id, look), capacites: [],
+    passif: () => 'Rôdeuse : son corbeau la rejoindra en chemin' },
   // Apprentie (08/12) : héroïne arrivée en cours de route, en attendant sa vraie classe (créée avec elle) : une seule tenue, aucun pouvoir
   'Apprentie': { paliers: [{ n: 1, titre: "l'Apprentie", desc: 'Tunique de voyage, écharpe mauve, la lanterne de l\'Aube.' }], dessin: (st, id, look) => apprentie(st, id, look), capacites: [],
     passif: () => 'Apprentie : la lanterne de l\'Aube t\'accompagne' }
@@ -3833,7 +3988,7 @@ const CLASSES = {
 function classeDe(s) {
   const nom = String(((s || state || {}).classe || {}).nom || 'Magicien');
   // une classe encore sans dessin (Barde, Guérisseuse… : 3e héroïne, 08/12) porte la tenue d'apprentie, pas la robe du Magicien
-  return CLASSES[nom] || (/voleur|assassin|roublard/i.test(nom) ? CLASSES['Voleur assassin'] : /magicien|^\s*mage\s*$/i.test(nom) ? CLASSES.Magicien : CLASSES.Apprentie);
+  return CLASSES[nom] || (/voleur|assassin|roublard/i.test(nom) ? CLASSES['Voleur assassin'] : /r[ôo]deu/i.test(nom) ? CLASSES['Rôdeuse'] : /magicien|^\s*mage\s*$/i.test(nom) ? CLASSES.Magicien : CLASSES.Apprentie);
 }
 function palierDe(niveau, cls) {
   let i = 0;
@@ -6553,12 +6708,13 @@ function orner(svg, orn, id, grand) {
   if (!orn || !svg) return svg;
   id = String(id || '').replace(/\W/g, '');
   // compagnon de poche : l'ancien petit familier (luciole, corbeau…), posé de l'autre côté du héros
-  const pocheId = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier), fam = ORN_SVG[pocheId], sol = ORN_SVG[orn.sol], emb = ORN_SVG[orn.embleme];
+  // la Rôdeuse a déjà son corbeau dès le niveau 10 : pas de 2e corbeau de poche (DA, 13/12)
+  const pocheId = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier), fam = pocheId === 'corbeau' && /aria-label="Rôdeuse, palier [3-8]"/.test(svg) ? null : ORN_SVG[pocheId], sol = ORN_SVG[orn.sol], emb = ORN_SVG[orn.embleme];
   if (orn.lueur && ORN_LUEURS[orn.lueur]) svg = svg.replace('<svg ', `<svg data-lueur="${orn.lueur}" `);
   // Vitrine : de la place au-dessus de la tête, emblème en grand, familier plus gros
   if (grand) svg = svg.replace('viewBox="0 0 200 260"', orn.monture ? 'viewBox="-28 -16 256 298"' : 'viewBox="-24 -100 248 364"'); // marge pour l'emblème agrandi (flamme, lauriers) et le familier : plus rien de coupé (app 4.1)
   // découpe : en-tête et <defs> du héros | corps du héros | </svg>
-  const m = /aria-label="([^",]+), palier (\d+)"/.exec(svg), mage = !!(m && /Magicien/.test(m[1])), pal = m ? Number(m[2]) : 2;
+  const m = /aria-label="([^",]+), palier (\d+)"/.exec(svg), mage = !!(m && /Magicien/.test(m[1])), pal = m ? (/R[ôo]deuse/.test(m[1]) ? 1 : Number(m[2])) : 2; // Rôdeuse : tête nue à tous les paliers (capuche baissée)
   const k0 = svg.indexOf('</defs>'), i0 = k0 >= 0 ? k0 + 7 : svg.indexOf('>') + 1, j0 = svg.lastIndexOf('</svg>');
   const haut = svg.slice(0, i0), fin = svg.slice(j0);
   // Magicien couronné (couronne de lumière, fin de progression) : une coiffe la remplace au lieu de s'empiler dessus (galerie du 24/11)
