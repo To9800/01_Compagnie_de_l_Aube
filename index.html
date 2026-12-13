@@ -3252,6 +3252,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .rec-boite:has(> .rec-a) .ph-grim { left: 90px; }
 .gains .g.xpq { font-size: 12px; font-weight: 800; color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); } .gains .g.xpq small { font-weight: 600; color: var(--muted); font-size: 11px; }
 .gains .g.xpq small.bn { color: var(--gold); font-weight: 600; }
+.card .name .q-cons { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font: 700 10.5px var(--f-texte); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); vertical-align: 2px; white-space: nowrap; }
 .gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
 .sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
 .gains .g.xpq.part { color: var(--muted); }
@@ -10290,6 +10291,19 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.jet-q[data-jet-reveler]')) { e.preventDefault(); revelerJet(e.target.dataset.jetReveler); } });
 
+/** Quête conseillée du jour (Théo, feuille de route 15/12 §3.7) : parmi les quêtes encore à faire aujourd'hui (au moins 2), celle qui fait monter
+ *  ta caractéristique la plus basse (principale d'abord). Rien si toutes sont faites ou s'il n'en reste qu'une. */
+function queteConseillee(s) {
+  if (!s || s.vacances) return null;
+  const libres = (s.habitudes || []).filter(h => h.aFaire && !h.enPause && !h.jour.fait && !h.jour.rate && !h.jour.repos);
+  if (libres.length < 2) return null;
+  const stats = (s.stats || []).slice().sort((a, b) => Number(a.score) - Number(b.score));
+  for (const st of stats) {
+    const h = libres.find(x => x.carac === st.nom) || libres.find(x => x.carac2 === st.nom);
+    if (h) return { nom: h.nom, carac: st.nom, score: Number(st.score) };
+  }
+  return null;
+}
 function carteHabitude(h, petite) {
   const jo = joursOrdre(h.jours), rythme = (h.type === 'Routine' ? (jo.split(',').length === 7 ? 'chaque jour' : jo.toLowerCase()) : h.type === 'Semaine' ? `${h.tousLes}× par semaine` : `tous les ${h.tousLes} j`).replace(/ /g, '\u00a0'); // 7 jours = « chaque jour » (cartes compactes, 13/12) // lun → dim, comme dans le Grimoire
   const okSem = h.semaine >= h.objectif;
@@ -10302,7 +10316,7 @@ function carteHabitude(h, petite) {
   return `<div class="card ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(h.sous || h.nom)}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
+      <div class="name">${esc(h.sous || h.nom)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? '<span class="q-cons" aria-label="Quête conseillée : détail dans le menu ⋯">▲ conseillée</span>' : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
       <div class="meta">${h.serieNb > 0 && h.serie > 0 ? `${flammeQ(h)} · ` : ''}<span class="week ${okSem ? 'ok' : ''}"><b>${h.semaine}/${h.objectif}</b> sem.</span> · ${rythme}${h.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(h.nom)}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; return gains(h, r ? r.xp : null, r); })()}
       ${(h.decalages || []).map(x => `<span class="chip d">↔ séance du ${JOURS_LONGS[indexJour(x.de)]} déplacée au ${JOURS_LONGS[indexJour(x.a)]}</span>`).join(' ')}
@@ -12266,7 +12280,8 @@ function ouvrirMenu(nom) {
   document.getElementById('btnModifier').textContent = h && state.mesQuetes ? '📒 Modifier cette quête' : '✏️ Renommer la quête';
   document.getElementById('sheetTitle').textContent = nomVu(h || ((state && state.annexes) || []).find(x => x.nom === nom)) || nom;
   { const x = document.getElementById('sheetXp'), r = h && state.mesQuetes && !h.jour.fait && !h.jour.rate && !h.jour.repos ? xpReussite(h) : null;
-    x.hidden = !(r && r.det.length); if (r && r.det.length) x.innerHTML = `<b>+${xpFr(r.xp)} XP</b> à la prochaine réussite · ` + r.det.map(esc).join(' · '); }
+    const qc = queteConseillee(state), cons = qc && h && qc.nom === h.nom ? `<br>▲ <b>Conseillée</b> : elle fait monter ${esc(qc.carac)} (${qc.score}), ta caractéristique la plus basse.` : '';
+    x.hidden = !((r && r.det.length) || cons); x.innerHTML = (r && r.det.length ? `<b>+${xpFr(r.xp)} XP</b> à la prochaine réussite · ` + r.det.map(esc).join(' · ') : '') + (r && r.det.length ? cons : cons.replace(/^<br>/, '')); }
   document.getElementById('sheet').classList.add('on');
   document.getElementById('sheetBg').classList.add('on');
 }
