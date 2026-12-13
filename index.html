@@ -7300,6 +7300,7 @@ window.carteBoss = function (b, s) {
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
+window.compteurBossTexte = (b, s) => compteurBoss(b, s); // pour Stats › annexes (13/12)
 window.carteBossMini = function (s) { // bandeau d'une ligne : l'onglet Quêtes reste aux quêtes (le joueur, 19/11)
   let b = s.boss && s.boss.semaine;
   // boss de la semaine pas en combat (vaincu, enfui, à venir, trêve) : le boss du mois prend la ligne s'il se bat (Théo, 13/12) ; sinon pas de bandeau (le joueur, 19/11)
@@ -8223,7 +8224,7 @@ function vueStatsCompagnie(s) {
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']])}
     ${b12.some(w => w.xpAnnexes) ? `<div class="st-t st-t2"><b>XP des annexes</b><span>par semaine</span></div>${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.xpAnnexes || 0 })), { min: 0, h: 88, c: '#a78be0', titre: 'XP des annexes' })}` : ''}
     ${A.length ? `<div class="st-t st-t2"><b>Tes annexes préférées</b><span>8 semaines</span></div>${A.map(x => `<div class="st-ann"><span>${esc(x.quete)}</span><b>× ${x.n}</b><small>+${nbF(x.xp)} XP</small></div>`).join('')}` : ''}
-    ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}</div>` : '';
+    ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}${stConseilAnnexes(s, nA4)}</div>` : '';
   const epiques = stEpiques(s);
   const tot = (sv.critiques || 0) + (sv.reussies || 0) + (sv.ratees || 0);
   const des = tot ? `<div class="panel st-bloc"><div class="st-t"><b>Dés de sauvegarde</b><span>depuis le ${jmCourt(sv.depuis)}</span></div>
@@ -8234,6 +8235,16 @@ function vueStatsCompagnie(s) {
     ${d.boss.map(b => `<div class="st-boss ${b.issue}"><span class="st-bi">${b.issue === 'vaincu' ? '⚔' : '💨'}</span><span class="st-bn">${esc(b.nom)}<small>${b.type === 'mois' ? 'boss du mois' : 'semaine du ' + jmCourt(b.debut)}</small></span><b>${b.issue === 'vaincu' ? esc(b.jour || 'vaincu') : 'enfui · ' + (b.pvMax ? Math.round(100 * b.pvReste / b.pvMax) : 0) + ' %'}</b></div>`).join('')}</div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   return tuiles + xp + quetes + parQuete + annexes + epiques + des + boss + copie;
+}
+/** « Ce qu'il te faut » (Théo, 13/12 : « combien il m'en faut pour améliorer mon XP et battre plus facilement les boss… plus t'en fais, moins ça rapporte ») :
+ *  ton rythme des 4 semaines, le repère du livret (6 par semaine, 5 avec l'express), le compteur du boss de la semaine en cours, la règle des 3 annexes du jour. */
+function stConseilAnnexes(s, nA4) {
+  const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3 }, ch = soloConge(s) ? '' : ' chacun';
+  const b = s.boss && s.boss.semaine, cpt = b && b.statut === 'En cours' && window.compteurBossTexte ? window.compteurBossTexte(b, s) : '';
+  return `<div class="st-t st-t2"><b>Ce qu'il te faut</b><span>pour le boss</span></div>
+    <p class="st-conseil">Tu en fais <b>${decFr(Math.round(nA4 / 4 * 10) / 10)}</b> par semaine en ce moment. Repère : <b>6${ch} par semaine</b> (5 avec l'express) pour faire tomber le boss de la semaine avant dimanche.</p>
+    ${cpt ? `<div class="st-cpt">${cpt}</div>` : ''}
+    <p class="st-note">Chaque jour, tes <b>${J.max} premières annexes</b> rapportent XP et coups ; au-delà, PV seulement. Mieux vaut une par jour que tout le dimanche.</p>`;
 }
 /** Quêtes épiques : avancée, rythme tenu contre rythme nécessaire, date d'arrivée à ce rythme (calcul de l'app, sur s.objectifs). */
 function stEpiques(s) {
@@ -8266,7 +8277,7 @@ function donneesCarnet() {
   const deck = ((st.en || {}).deck || []).filter(c => c && c.en), mots = deck.length ? { total: deck.length, acquis: deck.filter(c => (Number(c.reps) || Number(c.box) || 0) >= 3).length } : null; // ancré : revu 3 fois ou plus
   return { courses, renfos, anglais, mots, ref: run.ref || '', but: run.goal || '' };
 }
-let sousCarnetSt = 'en';
+let sousCarnetSt = 'tout'; // Global d'abord (Théo, 13/12)
 function vueStatsCarnet(s) {
   const D = donneesCarnet();
   if (!D || !(D.courses.length + D.renfos.length + D.anglais.length)) return '<div class="panel st-vide">📖 Ouvre ton Carnet une fois sur ce téléphone : ses séances apparaîtront ici.</div>';
@@ -8274,7 +8285,7 @@ function vueStatsCarnet(s) {
   const parSem = (L, f) => { const o = []; for (let k = 11; k >= 0; k--) { const a = sem(k), b = isoPlus(a, 6); o.push({ x: jmCourt(a), v: L.filter(l => l.date >= a && l.date <= b).reduce((t, l) => t + f(l), 0) }); } return o; };
   const somme = (L, f, k0, k1) => L.filter(l => l.date >= sem(k1) && l.date < (k0 ? sem(k0 - 1) : '9999')).reduce((t, l) => t + f(l), 0); // semaines k0 (récente) à k1 (ancienne)
   const suite = L => { let n = 0; for (let k = 1; k < 60; k++) { const a = sem(k), b = isoPlus(a, 6); if (L.some(l => l.date >= a && l.date <= b)) n++; else break; } return n + (L.some(l => l.date >= lun) ? 1 : 0); };
-  const sous = [['en', '🗣️', 'Anglais'], ['run', '🏃', 'Course'], ['str', '💪', 'Renfo'], ['tout', '📋', 'Global']];
+  const sous = [['tout', '📋', 'Global'], ['en', '🗣️', 'Anglais'], ['run', '🏃', 'Course'], ['str', '💪', 'Renfo']];
   const barre = `<div class="st-puces">${sous.map(([k, ic, t]) => `<button class="${sousCarnetSt === k ? 'on' : ''}" data-st-carnet="${k}">${ic} ${t}</button>`).join('')}</div>`;
   const minEn = x => Number(x.min) || 0, avecKm = D.courses.filter(l => Number(l.km) > 0), km = l => Number(l.km) || 0;
   let corps = '';
@@ -8323,7 +8334,11 @@ function vueStatsCarnet(s) {
       ${stCourbe(parSem(D.renfos, mn), { min: 0, h: 92, c: '#a78be0', fmt: v => v + ' min', titre: 'renfo' })}</div>`;
   } else {
     const mn = l => Number(l.min) || 0, km4 = somme(avecKm, km, 0, 3);
-    corps = `<div class="st-tuiles">
+    const tous = [].concat(D.anglais, D.courses, D.renfos), nSem = k => tous.filter(l => l.date >= sem(k) && l.date <= isoPlus(sem(k), 6)).length;
+    const cette = nSem(0), moy4 = (nSem(1) + nSem(2) + nSem(3) + nSem(4)) / 4, nb = (L, k) => L.filter(l => l.date >= sem(k)).length;
+    let mieux = 0; for (let k = 1; k < 26 && nSem(k) < cette; k++) mieux = k; // meilleure semaine depuis k semaines
+    const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> (anglais ${nb(D.anglais, 0)}, course ${nb(D.courses, 0)}, renfo ${nb(D.renfos, 0)}) · d'habitude ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
+    corps = bilan + `<div class="st-tuiles">
       ${stTuile('🗣️', nbF(somme(D.anglais, minEn, 0, 3)) + '&nbsp;min', 'd\'anglais', '4 dernières semaines')}
       ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km', 'courus', '4 dernières semaines')}
       ${stTuile('💪', D.renfos.filter(l => l.date >= sem(3)).length, 'séances de renfo', '4 dernières semaines')}
@@ -8374,7 +8389,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-puces { display: flex; gap: 5px; margin: 10px 0 2px; } .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; font-size: 13px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--panel); color: var(--muted); font: 600 13px var(--f-texte); cursor: pointer; white-space: nowrap; }
 .st-puces button.on { color: var(--text); border-color: rgba(242,165,65,.55); background: rgba(242,165,65,.12); }
-.st-en { fill: #c9a0e8; } .st-leg i.st-en { background: #c9a0e8; }
+.st-conseil { margin: 6px 0; font-size: 13.5px; line-height: 1.45; } .st-bilan { margin: 10px 2px 8px; color: var(--muted); } .st-bilan b { color: var(--text); } .st-cpt .bf-compteur { margin: 6px 0; } .st-en { fill: #c9a0e8; } .st-leg i.st-en { background: #c9a0e8; }
 .st-vide { color: var(--muted); font-size: 13.5px; text-align: center; padding: 18px 12px; }
 `; const st = document.createElement('style'); st.id = 'stStyle'; st.textContent = css; document.head.appendChild(st); })();
 /* ---------- Grimoire (sous-onglet de Quêtes, décisions de Théo du 01/12/2026 : « il faut bien l'expliquer et que ce soit clair ») ----------
