@@ -4008,6 +4008,12 @@ const CAPACITES_VOLEUR = [
   { n: 50, nom: 'Pas de l\'ombre', d: 'Le 1er raté de chaque mois ne casse pas ta série (les PV sont perdus).' },
   { n: 100, nom: 'Assassinat', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
 ];
+const CAPACITES_RODEUSE = [ // Rôdeuse (Théo, 13-14/12) : son corbeau guette, rapporte, et la Pluie de flèches frappe le boss
+  { n: 5, nom: 'Œil du corbeau', d: 'Chaque lundi, ton corbeau repère ta quête du jour la moins réussie la semaine d\'avant : chacune de ses réussites jusqu\'à dimanche rapporte +20 %.' },
+  { n: 20, nom: 'Le corbeau rapporte', d: 'Deux fois par mois, un raté d\'hier s\'efface tout seul si tu refais cette quête aujourd\'hui : PV rendus et série intacte.' },
+  { n: 50, nom: 'Pluie de flèches', d: 'Le jour où tu termines toutes tes quêtes du jour, tous tes coups de la journée sur le boss font +20 % (dans la limite du plafond de +20 %).' },
+  { n: 100, nom: 'Envol', d: 'Une fois par semaine, toute la journée de ta première quête accomplie rapporte +20 %. Jamais gâché : si tes bonus atteignent déjà le plafond de +20 %, il attend.' }
+];
 
 /* ---------- Classes jouables : dessin, évolutions, passif, capacités ---------- */
 const CLASSES = {
@@ -4015,9 +4021,9 @@ const CLASSES = {
     passif: cl => `Passif Érudit : quêtes épiques +${Math.round(((cl.epiques || 1.2) - 1) * 100)}&nbsp;%` },
   'Voleur assassin': { paliers: PALIERS_VOLEUR, dessin: (st, id, look) => voleur(st, id, look), capacites: CAPACITES_VOLEUR,
     passif: () => 'Passif Opportuniste : quêtes annexes +10&nbsp;%' },
-  // Rôdeuse (13/12) : Whyness, 3e héroïne ; capacités à concevoir avec le maître du jeu (le moteur n'en a aucune pour l'instant)
-  'Rôdeuse': { paliers: PALIERS_RODEUSE, dessin: (st, id, look) => rodeuse(st, id, look), capacites: [],
-    passif: (cl, s) => Number((s || {}).niveau) >= 10 ? 'Rôdeuse : son corbeau veille sur elle' : 'Rôdeuse : son corbeau la rejoindra au niveau 10' },
+  // Rôdeuse (13/12) : Whyness, 3e héroïne ; pouvoirs validés par Théo le 14/12 (moteur 6.83 : RODEUSE_)
+  'Rôdeuse': { paliers: PALIERS_RODEUSE, dessin: (st, id, look) => rodeuse(st, id, look), capacites: CAPACITES_RODEUSE,
+    passif: () => 'Passif Pisteuse : quêtes du jour +5&nbsp;%' },
   // Apprentie (08/12) : héroïne arrivée en cours de route, en attendant sa vraie classe (créée avec elle) : une seule tenue, aucun pouvoir
   'Apprentie': { paliers: [{ n: 1, titre: "l'Apprentie", desc: 'Tunique de voyage, écharpe mauve, la lanterne de l\'Aube.' }], dessin: (st, id, look) => apprentie(st, id, look), capacites: [],
     passif: () => 'Apprentie : la lanterne de l\'Aube t\'accompagne' }
@@ -7240,7 +7246,8 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
 
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
-const sortSur = nom => state && state.capacites && state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP +20 % à la validation</span>` : '';
+const sortSur = nom => !state || !state.capacites ? '' : state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP +20 % à la validation</span>`
+  : state.capacites.oeil === nom ? ` · <span class="sort">🪶 œil du corbeau : XP +20 % à la validation</span>` : ''; // Rôdeuse (14/12)
 /* ---------- Annexe express du jour (Théo, 01/12/2026 ; moteur 6.42, dès le lundi 07/12) ----------
  * s.express = { date, carac, nom (« Express de Force »), texte (l'idée du jour), xp, fait, idees, dd } ; absent ou null : rien ne s'affiche.
  * Une petite annexe de 5 minutes : un toucher la valide ; ignorée, elle ne coûte rien (jamais de raté ni de joker) ; soigne +4 PV ;
@@ -9186,6 +9193,8 @@ function blocAnnexesEpiques(s) {
     <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>
     <div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
     <div class="ge-liste">${ep.map(ligneE).join('') || '<div class="empty">Aucune quête épique pour l\'instant.</div>'}</div>
+    ${(E.creation || []).length && nbE < maxE ? `<div class="ge-liste">${E.creation.map(t => `<div class="ge-q epic"><div class="ge-l"><button class="ge-b" data-ed-ep="" data-ep-titre="${esc(t)}"><span class="ge-ic" aria-hidden="true">💡</span>
+    <span class="ge-t"><b>${esc(t)}</b><small>choisie à ta création · toucher pour la lancer</small></span></button></div></div>`).join('')}</div>` : ''}
     <button class="btn contour plein" data-ed-ep="" ${nbE >= maxE ? 'disabled' : ''}>+ Nouvelle quête épique</button>
     ${nbE >= maxE ? `<p class="muted ge-note">${maxE} quêtes épiques en cours : termines-en ou abandonnes-en une avant d'en lancer une nouvelle.</p>` : ''}`;
 }
@@ -9256,7 +9265,7 @@ function validerFormAnnexe(retirer) {
   if (pris) { toast('Une quête porte déjà ce nom', 'info'); return; }
   regler('modifierAnnexe', { action: a ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => { if (ok) { fermerMenu(); toast(a ? 'C\'est noté ! ✏️' : '📜 Nouvelle annexe : à toi de jouer !'); } });
 }
-function ouvrirFormEpique(nom) {
+function ouvrirFormEpique(nom, titre) { // titre : grand objectif choisi à la création (14/12), prérempli
   const s = state, E = (s.mesQuetes || {}).edition; if (!E) return;
   const e = nom ? (E.epiques || []).find(x => x.nom === nom) : null; if (nom && !e) return;
   edForm = { type: 'ep', nom: nom || null };
@@ -9273,7 +9282,7 @@ function ouvrirFormEpique(nom) {
       ${commencee && !gele ? '<p class="mq-aide">Elle a commencé : son début et sa quête ne changent plus.</p>' : ''}
       <p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l'épique avance. Au bout, une grosse prime d'XP.</p>
       ${gele ? `<p class="mq-carnet">🔒 Les ${B.gelFin} derniers jours, une quête épique ne se modifie plus : tu peux seulement l'abandonner.</p>` : ''}
-      <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
+      <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : titre || '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
       <label class="mq-l">Quelle quête la fait avancer ?<select id="epHab" ${gele || commencee ? 'disabled' : ''}>${e ? '' : opt('', '', 'Choisis…')}${(E.liables || []).map(n => opt(n, x.habitude, nomLieeQ(s, n))).join('')}</select></label>
       <div class="mq-2"><label class="mq-l">Début<input type="date" id="epDeb" value="${esc(x.debut)}" min="${esc(e ? '' : s.today)}" ${commencee || gele ? 'disabled' : ''}></label>
         <label class="mq-l">Échéance<input type="date" id="epEch" value="${esc(x.echeance)}" min="${esc(isoPlus(x.debut > s.today ? x.debut : s.today, 1))}" ${gele ? 'disabled' : ''}></label></div>
@@ -9479,7 +9488,7 @@ document.addEventListener('click', e => {
   const gp = e.target.closest('[data-grim-pause]'); if (gp) { ouvrirFormQuete(gp.dataset.grimPause, 'pause'); return; }
   if (e.target.closest('[data-grim-ajout]')) { ouvrirFormQuete(null); return; }
   const ea = e.target.closest('[data-ed-an]'); if (ea && !ea.closest('#sheetPal')) { ouvrirFormAnnexe(ea.dataset.edAn || null); return; }
-  const ee = e.target.closest('[data-ed-ep]'); if (ee && !ee.closest('#sheetPal')) { ouvrirFormEpique(ee.dataset.edEp || null); return; }
+  const ee = e.target.closest('[data-ed-ep]'); if (ee && !ee.closest('#sheetPal')) { ouvrirFormEpique(ee.dataset.edEp || null, ee.dataset.epTitre || ''); return; }
   const an = e.target.closest('[data-grim-annul]'); if (an) { regler('annulerChangement', an.dataset.grimAnnul).then(ok => ok && toast('Changement annulé', 'info')); return; }
   const pr = e.target.closest('[data-grim-prop]');
   if (pr) { const oui = pr.dataset.oui === 'niveau' ? 'niveau' : pr.dataset.oui === '1', l1 = ((state.mesQuetes || {}).prochainsLundis || [])[0];
