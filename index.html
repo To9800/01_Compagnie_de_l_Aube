@@ -8193,6 +8193,11 @@ function stBarres(cols, legende) {
   const etq = [0, n - 1].map(i => `<text x="${(4 + lw * i + lw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${i ? 'end' : 'start'}" class="st-ax">${esc(cols[i].x)}</text>`).join('');
   return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="quêtes par semaine">${barres}${etq}</svg><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
 }
+/** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
+const stAideOuv = new Set();
+const stAide = (k, html) => ({ q: `<button class="st-qm" data-st-aide="${k}" aria-label="Explication" aria-expanded="${stAideOuv.has(k)}"></button>`, t: `<p class="st-note st-aide-txt" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${html}</p>` });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st-aide]'); if (!b) return; const k = b.dataset.stAide, p = document.querySelector(`[data-aide-txt="${k}"]`); if (!p) return;
+  p.hidden = !p.hidden; if (p.hidden) stAideOuv.delete(k); else stAideOuv.add(k); b.setAttribute('aria-expanded', String(!p.hidden)); });
 const stTuile = (ic, val, lab, sous) => `<div class="st-tuile"><b>${val}</b><span class="st-lab"><span class="st-ic">${ic}</span> ${lab}</span>${sous ? `<small>${sous}</small>` : ''}</div>`;
 const stFleche = (a, b) => a == null || b == null || a === b ? '' : a > b ? '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
 function vueStatsCompagnie(s) {
@@ -8209,9 +8214,9 @@ function vueStatsCompagnie(s) {
     ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
     ${stTuile('🏆', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
-  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine</b><span>${chrono.length} semaines</span></div>
-    ${stCourbe(chrono.map(w => ({ x: jmCourt(w.lundi), v: w.xp })), { ref: 1500, refTxt: '1 500', titre: 'XP par semaine', min: 0 })}
-    <p class="st-note">Pointillés : une semaine parfaite de quêtes du jour (1 500 XP). Au-dessus, ce sont tes annexes, boss et bonus.</p></div>`;
+  const axp = stAide('xp', 'Pointillés : une semaine parfaite de quêtes du jour (1 500 XP). Au-dessus, ce sont tes annexes, boss et bonus.');
+  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
+    ${stCourbe(chrono.map(w => ({ x: jmCourt(w.lundi), v: w.xp })), { ref: 1500, refTxt: '1 500', titre: 'XP par semaine', min: 0 })}</div>`;
   const b12 = chrono.slice(-12);
   const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']] })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']])}
@@ -8242,11 +8247,12 @@ function vueStatsCompagnie(s) {
 function stConseilAnnexes(s, nA4) {
   const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3 }, ch = soloConge(s) ? '' : ' chacun';
   const b = s.boss && s.boss.semaine, cpt = b && b.statut === 'En cours' && window.compteurBossTexte ? window.compteurBossTexte(b, s) : '';
-  return `<div class="st-t st-t2"><b>Ce qu'il te faut</b><span>pour le boss</span></div>
-    <p class="st-conseil">Tu en fais <b>${decFr(Math.round(nA4 / 4 * 10) / 10)}</b> par semaine en ce moment (sans l'express). Repère : <b>6${ch} par semaine</b> (5 avec l'express), si presque toutes ${ch ? 'vos' : 'tes'} quêtes du jour sont réussies : le boss tombe alors le plus souvent samedi ou dimanche.</p>
-    ${cpt ? `<div class="st-cpt">${cpt}</div>` : ''}
-    <p class="st-note">Chaque jour, tes <b>${J.max} premières annexes</b> rapportent XP et coups ; au-delà, PV seulement (l'express et l'entraînement ne comptent pas dans les 3). Mieux vaut une par jour que tout le dimanche.</p>
-    <p class="st-note">Bon à savoir : un boss abattu avant samedi revient un peu plus fort la semaine suivante ; tombé samedi ou dimanche, il ne bouge pas.</p>`;
+  const moy = Math.round(nA4 / 4 * 10) / 10, REP = 6, max = Math.max(8, moy * 1.15), pc = v => Math.min(100, Math.round(100 * v / max));
+  const a = stAide('annexes', `Repère : 6 annexes${ch} par semaine (5 avec l'express), si presque toutes ${ch ? 'vos' : 'tes'} quêtes du jour sont réussies : le boss tombe alors le plus souvent samedi ou dimanche.<br>Chaque jour, tes ${J.max} premières annexes rapportent XP et coups ; au-delà, PV seulement (express et entraînement à part) : mieux vaut une par jour.<br>Un boss abattu avant samedi revient un peu plus fort la semaine suivante.`);
+  return `<div class="st-t st-t2"><b>Ce qu'il te faut${a.q}</b><span>annexes / semaine</span></div>${a.t}
+    <div class="st-jauge" role="img" aria-label="Tu en fais ${decFr(moy)} par semaine, repère ${REP}"><div class="st-jb"><i class="${moy >= REP ? 'ok' : ''}" style="width:${pc(moy)}%"></i><em style="left:${pc(REP)}%"></em></div>
+      <div class="st-jl"><span>Toi : <b>${decFr(moy)}</b></span><span>Repère : <b>${REP}</b>${ch}</span></div></div>
+    ${cpt ? `<div class="st-cpt">${cpt}</div>` : ''}`;
 }
 /** Quêtes épiques : avancée, rythme tenu contre rythme nécessaire, date d'arrivée à ce rythme (calcul de l'app, sur s.objectifs). */
 function stEpiques(s) {
@@ -8306,9 +8312,11 @@ function vueStatsCarnet(s) {
       ${conv.length ? `<p class="st-note">🎙️ ${conv.length} conversation${conv.length > 1 ? 's' : ''} à l'oral depuis le début.</p>` : ''}</div>`;
   } else if (sousCarnetSt === 'run') {
     const kmSem = parSem(avecKm, km), km4 = kmSem.slice(-4).reduce((a, p) => a + p.v, 0), km4p = kmSem.slice(-8, -4).reduce((a, p) => a + p.v, 0);
+    const nMain = D.courses.length - avecKm.length;
     const allures = avecKm.filter(l => Number(l.allure) > 150 && Number(l.allure) < 600).sort((a, b) => a.date < b.date ? -1 : 1).slice(-12);
     // 10 km estimé (formule de Riegel, T2 = T1 × (10 / d)^1,06) d'après la meilleure sortie d'au moins 3 km des 8 dernières semaines : prudent (souvent des sorties faciles)
     const rec = avecKm.filter(l => l.date >= sem(7) && km(l) >= 3 && Number(l.min) > 0).map(l => ({ l, t: Number(l.min) * 60 * Math.pow(10 / km(l), 1.06) })).sort((a, b) => a.t - b.t)[0];
+    const aRun = stAide('run', (rec ? '10 km estimé d\'après ta meilleure sortie de 3 km ou plus (8 dernières semaines) : prudent, tes sorties faciles le tirent vers le bas.' : 'Kilomètres lus sur ta montre.') + (nMain > 0 ? `<br>${nMain} sortie${nMain > 1 ? 's' : ''} cochée${nMain > 1 ? 's' : ''} à la main, sans la montre : comptée${nMain > 1 ? 's' : ''} dans les sorties, pas dans les km.` : ''));
     const plusLongue = avecKm.slice().sort((a, b) => km(b) - km(a))[0], plusRapide = avecKm.filter(l => km(l) >= 3 && Number(l.allure) > 150).sort((a, b) => a.allure - b.allure)[0];
     corps = `<div class="st-tuiles">
       ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'en 4 semaines', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
@@ -8316,12 +8324,11 @@ function vueStatsCarnet(s) {
       ${stTuile('📅', D.courses.filter(l => l.date >= sem(3)).length, 'sorties', '4 dernières semaines')}
       ${stTuile('🔥', suite(D.courses), 'semaines d\'affilée', 'avec au moins une sortie')}
     </div>
-    <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine</b><span>12 semaines</span></div>
+    <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
       ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']])}
       ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
-      ${rec ? '<p class="st-note">10 km estimé d\'après ta meilleure sortie de 3 km ou plus (8 dernières semaines) : prudent, tes sorties faciles le tirent vers le bas.</p>' : ''}
-      ${avecKm.length < D.courses.length ? `<p class="st-note">${D.courses.length - avecKm.length} sortie(s) cochée(s) à la main, sans la montre : comptées dans les sorties, pas dans les km.</p>` : ''}</div>`;
+    </div>`;
   } else if (sousCarnetSt === 'str') {
     const n4 = D.renfos.filter(l => l.date >= sem(3)).length, n4p = D.renfos.filter(l => l.date >= sem(7) && l.date < sem(3)).length, mn = l => Number(l.min) || 0;
     corps = `<div class="st-tuiles">
@@ -8337,9 +8344,9 @@ function vueStatsCarnet(s) {
   } else {
     const mn = l => Number(l.min) || 0, km4 = somme(avecKm, km, 0, 3);
     const tous = [].concat(D.anglais, D.courses, D.renfos), nSem = k => tous.filter(l => l.date >= sem(k) && l.date <= isoPlus(sem(k), 6)).length;
-    const cette = nSem(0), moy4 = (nSem(1) + nSem(2) + nSem(3) + nSem(4)) / 4, nb = (L, k) => L.filter(l => l.date >= sem(k)).length;
+    const cette = nSem(0), moy4 = (nSem(1) + nSem(2) + nSem(3) + nSem(4)) / 4;
     let mieux = 0; for (let k = 1; k < 26 && nSem(k) < cette; k++) mieux = k; // meilleure semaine depuis k semaines
-    const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> (anglais ${nb(D.anglais, 0)}, course ${nb(D.courses, 0)}, renfo ${nb(D.renfos, 0)}) · d'habitude ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
+    const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> · d'habitude ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
     corps = bilan + `<div class="st-tuiles">
       ${stTuile('🗣️', nbF(somme(D.anglais, minEn, 0, 3)) + '&nbsp;min', 'd\'anglais', '4 dernières semaines')}
       ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km', 'courus', '4 dernières semaines')}
@@ -8391,6 +8398,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-puces { display: flex; gap: 5px; margin: 10px 0 2px; } .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; font-size: 13px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--panel); color: var(--muted); font: 600 13px var(--f-texte); cursor: pointer; white-space: nowrap; }
 .st-puces button.on { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
+.st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
+.st-qm[aria-expanded="true"]::before { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.st-aide-txt { margin: 2px 0 8px; } .st-jauge { margin: 8px 0 4px; } .st-jb { position: relative; height: 10px; border-radius: 99px; background: rgba(255,255,255,.07); }
+.st-jb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #a78be0; } .st-jb i.ok { background: #7fd3a0; }
+.st-jb em { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--gold); border-radius: 1px; }
+.st-jl { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--muted); } .st-jl b { color: var(--text); }
 .st-conseil { margin: 6px 0; font-size: 13.5px; line-height: 1.45; } .st-bilan { margin: 10px 2px 8px; color: var(--muted); } .st-bilan b { color: var(--text); } .st-cpt .bf-compteur { margin: 6px 0; } .st-en { fill: #5cc8c0; } .st-leg i.st-en { background: #5cc8c0; }
 .st-vide { color: var(--muted); font-size: 13.5px; text-align: center; padding: 18px 12px; }
 `; const st = document.createElement('style'); st.id = 'stStyle'; st.textContent = css; document.head.appendChild(st); })();
