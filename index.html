@@ -1719,6 +1719,10 @@
   .comp-av { position: relative; cursor: pointer; } .comp-av .loupe { position: absolute; right: 0; bottom: 2px; font-size: 10px; padding: 1px 5px; border-radius: 99px; background: rgba(0,0,0,.5); color: var(--gold); }
   .gains { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .gains .g .gf { font-style: normal; margin-left: 3px; font-size: 10px; }
+  .cv-fixe .retour { margin: 0 0 6px; } .cv-id { display: flex; gap: 12px; align-items: center; } .cv-av { width: 56px; height: 72px; flex: none; overflow: hidden; border-radius: 12px; } .cv-av svg { width: 100% !important; height: 100% !important; } .cv-fixe .mh-sous { margin-top: 8px; }
+  .cv-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cv-t > b { font-family: var(--f-titre); font-size: 18px; } .cv-t > span { font-size: 12.5px; color: var(--muted); }
+  .cv-pv .t > i, html[class] .cv-pv .t > i { background: linear-gradient(90deg, var(--hp, #c9584b), var(--hp2, #e07a5f)); } .cv-d { display: flex; gap: 6px; align-items: center; flex: none; }
+  .cv-l > div > span { font-size: 12px; }
   .gains .g { font-size: 10.5px; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
   .gains .g b { color: var(--text); font-weight: 700; } .gains .g.p { color: var(--text); }
   .gains .g.f { border-color: rgba(242,165,65,.55); background: rgba(242,165,65,.12); color: var(--gold); } .gains .g.f b { color: var(--gold); }
@@ -10533,7 +10537,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 /** L'étoile des caractéristiques : petite à côté du titre, en grand au toucher (Théo, 13/12) */
 document.addEventListener('click', e => {
   if (e.target.closest('[data-mh-etoile]')) { let ov = document.getElementById('mhEtoileOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'mhEtoileOv'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="mh-et-box" role="dialog" aria-label="Étoile des caractéristiques"><button class="vit-x" data-mh-etoile-x="1" aria-label="Fermer">✕</button><h3>Caractéristiques</h3>${etoileStats(state, couleurClasse((state.classe || {}).nom))}</div>`;
+    ov.innerHTML = `<div class="mh-et-box" role="dialog" aria-label="Étoile des caractéristiques"><button class="vit-x" data-mh-etoile-x="1" aria-label="Fermer">✕</button><h3>Caractéristiques</h3>${(S => etoileStats(S, couleurClasse(S.classe && S.classe.nom ? S.classe.nom : S.classe)))(typeof compVue !== 'undefined' && compVue && e.target.closest('.cv') ? compVue : state)}</div>`; // fiche du compagnon : son étoile
     ov.classList.add('on'); document.body.classList.add('bloque'); return; }
   const ov = document.getElementById('mhEtoileOv');
   if (ov && ov.classList.contains('on') && (e.target.closest('[data-mh-etoile-x]') || e.target === ov)) { ov.classList.remove('on'); document.body.classList.remove('bloque'); }
@@ -10595,30 +10599,37 @@ let lgOuverte = true; // Grille de vie ouverte par défaut sur l'année en cours
 let lgVie = false; // vue « toute ta vie » (80 ans) en option
 document.addEventListener('click', e => { if (e.target.closest('[data-lg-vie]')) { lgVie = !lgVie; dernierHtml = ''; render(); dessinerGrille(); } });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.lg')) lgOuverte = e.target.open; }, true);
+/** Fiche du compagnon au format Mon héros (Théo, 13/12) : haut fixe, sous-onglets Quêtes · Carac. & talents · Parcours, lecture seule. */
+let sousCV = 'quetes';
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
-  const etat = h => h.jour.fait ? '<span class="chip f">✓ Fait</span>' : h.jour.rate ? '<span class="chip r">Raté</span>' : h.jour.repos ? '<span class="chip p">Repos</span>' : '<span class="chip n">à faire</span>';
-  const ligne = (h, droite) => `<div class="cl"><div><b>${esc(h.nom)}${badgeGalon(h, true)}</b><span>${ICONES[h.carac] || '⭐'} ${caracs(h)}${h.serieNb > 0 && h.serie > 0 ? ` · ${flammeQ(h)}` : ''}</span></div>${droite}</div>`;
-  const auj = c.habitudes.filter(h => !h.enPause && (h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos));
-  const sem = c.habitudes.filter(h => !h.enPause);
+  const etat = h => h.jour.fait ? '<span class="chip f">✓</span>' : h.jour.rate ? '<span class="chip r">raté</span>' : h.jour.repos ? '<span class="chip p">repos</span>' : h.aFaire ? '<span class="chip n">à faire</span>' : '';
+  const ico = h => `${ICONES[h.carac] || '⭐'}${h.carac2 ? ICONES[h.carac2] || '' : ''}`;
+  const ligne = (h, droite) => `<div class="cl cv-l"><div><b>${esc(nomVu(h))}${badgeGalon(h, true)}</b><span>${ico(h)}${h.serieNb > 0 && h.serie > 0 ? ` · ${flammeQ(h)}` : ''}</span></div>${droite}</div>`;
+  const sem = c.habitudes.filter(h => !h.enPause), auj = sem.filter(h => h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos);
   const ann = c.annexes.filter(a => a.jour.fait || a.fois);
   const pv = Math.max(0, Math.min(100, c.pv / (c.pvMax || 100) * 100));
-  return `<div class="comp-detail">
-    <button class="lien retour" data-retour="1">‹ La Compagnie</button>
-    <div class="comp moi"><div class="comp-av" data-vitrine-comp="1" role="button" aria-label="Voir en grand">${orner(cl.dessin(pal, 'cd', lookDe(c.look)), ornCompagnon(c), 'cd')}</div>
-      <div class="comp-txt"><b>${esc(c.heros)}</b><span class="tt">${[c.titre, 'niveau ' + c.niveau, (c.classe || {}).nom].filter(Boolean).map(esc).join(' · ')}</span>
-        <div class="bar pv"><i style="width:${pv}%"></i></div><span>${c.pv} PV · ${Math.round(Number(c.xpTotale)).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP${c.d20 ? ` · 🎲 ${c.d20.de} (${esc(c.d20.titre)})` : ''}</span></div></div>
-    <div class="section"><h2>Aujourd'hui</h2><span>${auj.filter(h => h.jour.fait).length}/${auj.length}</span></div>
-    <div class="panel">${auj.length ? auj.map(h => ligne(h, etat(h))).join('') : '<div class="muted">Rien d\'obligatoire aujourd\'hui.</div>'}</div>
-    <div class="section"><h2>Cette semaine</h2><span>objectifs</span></div>
-    <div class="panel">${sem.map(h => ligne(h, `<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span>`)).join('')}</div>
+  if (!['quetes', 'carac', 'parcours'].includes(sousCV)) sousCV = 'quetes';
+  const tete = `<div class="mh-fixe cv-fixe"><button class="lien retour" data-retour="1">‹ La Compagnie</button>
+    <div class="cv-id"><div class="comp-av cv-av" data-vitrine-comp="1" role="button" aria-label="Voir en grand">${orner(cl.dessin(pal, 'cd', lookDe(c.look)), ornCompagnon(c), 'cd')}</div>
+      <div class="cv-t"><b>${esc(c.heros)}</b><span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
+        <div class="mh-xp cv-pv"><i class="t"><i style="width:${pv}%;background:linear-gradient(90deg,#c9584b,#e07a5f)"></i></i><em><b>${c.pv}</b> PV${c.d20 ? ` · 🎲 ${c.d20.de}` : ''}</em></div></div></div>
+    <div class="sous-onglets trois mh-sous">${[['quetes', '⚔️', 'Quêtes'], ['carac', '✦', 'Carac. & talents'], ['parcours', '🧭', 'Parcours']].map(([k, ic, tt]) => `<button class="${sousCV === k ? 'on' : ''}" data-sous-cv="${k}"><span class="ic">${ic} </span>${tt}</button>`).join('')}</div></div>`;
+  const quetes = `<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
+    <div class="panel">${sem.length ? sem.map(h => ligne(h, `<span class="cv-d">${etat(h)}<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span></span>`)).join('') : '<div class="muted">Aucune quête du jour.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>déjà accomplies</span></div>
-    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ aujourd\'hui' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}
-    ${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}
-    ${sem.some(h => h.serieNb > 0 && h.serie > 0) ? `<div class="section"><h2>Séries</h2><span>record</span></div><div class="panel">${[...sem].filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie).map(h => `<div class="serie-row"><span>${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span>${flammeQ(h)}<span class="muted"> · record&nbsp;${h.record || 0}</span></span></div>`).join('')}</div>` : ''}
-    ${(c.stats || []).length ? `<div class="section"><h2>Caractéristiques</h2><span>score · modificateur</span></div><div class="panel">${etoileStats(c, couleurClasse(c.classe && c.classe.nom ? c.classe.nom : c.classe))}${statsDe(c)}</div>` : ''}${talentsHtml(c, true)}
+    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}`;
+  const carac = (c.stats || []).length ? `<div class="section mh-sec-carac"><h2>Caractéristiques</h2>${(c.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(c, couleurClasse(c.classe && c.classe.nom ? c.classe.nom : c.classe))}</button>` : ''}</div>
+    <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsHtml(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
+  const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
+    <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
+  const parcours = `${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}
+    ${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
+    <div class="aide-coop">${Math.round(Number(c.xpTotale) || 0).toLocaleString('fr-FR').replace(/ /g, ' ')} XP au total.</div>`;
+  return `<div class="comp-detail cv">${tete}${sousCV === 'carac' ? carac : sousCV === 'parcours' ? parcours : quetes}
     <div class="aide-coop">Lecture seule : chacun valide ses propres quêtes avec sa clé.</div></div>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-sous-cv]'); if (!b) return; sousCV = b.dataset.sousCv; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-vitrine-nom]')) {
     const nom = e.target.closest('[data-vitrine-nom]').dataset.vitrineNom;
