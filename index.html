@@ -7672,6 +7672,9 @@ const CHACUN_SOLO = [[/\+20 XP chacun/g, '+20 XP'], [/Une quête de chacun de vo
   [/par vos ratés/g, 'par les ratés'], [/Sans vos ratés/g, 'Sans les ratés'], [/Vos ratés l'ont/g, 'Les ratés l\'ont']]; // boss commencé à plusieurs : des ratés d'avant le congé peuvent être ceux du compagnon (pas « tes ») ; la projection ne compte que les héros présents
 const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, [r, v]) => x.replace(r, v), h) : h; return soloConge(s) ? CHACUN_SOLO.reduce((x, [r, v]) => x.replace(r, v), t) : t; };
 /** « ≈ N XP de quêtes à faire » sous les PV (Théo, 14/12 : « il faut combien d'XP pour battre un boss ?… visible pour l'ensemble des boss ») : 1 XP ≈ 1 dégât */
+/** Annexes +30 % : EN ATTENTE (maître du jeu, 14/12 : le boss du mois sort des seuils) ; date de bascule à fixer avec Théo, vide = +50 % */
+const ANNEXES_30_DEPUIS = '';
+const annexes30 = s => !!ANNEXES_30_DEPUIS && String(s && s.today || '') >= ANNEXES_30_DEPUIS;
 function xpAFaire(pv, s) { pv = Math.max(0, Math.round(Number(pv) || 0)); return pv ? `<div class="bf-xpf"><span class="bf-regle">⚔ 1 XP = 1 PV en moins</span> encore <b>≈ ${nbF(pv)} XP</b> de quêtes${s && (s.compagnons || []).length ? ' à vous tous' : ''}</div>` : ''; }
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
@@ -9262,7 +9265,7 @@ function vueGrimoire(s) {
     `Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP. Le niveau se règle quête par quête, ici (+${pct}&nbsp;% sur tes favorites).`
       // avant le 14/12 : « Dès le 14 décembre » porte sur les trois règles (maître du jeu, 09/12), d'où les points-virgules
       + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : au-delà de ton rythme, 25&nbsp;%&nbsp;; quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite)&nbsp;; avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'
-        : 'Au-delà de ton rythme, 25&nbsp;%. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
+        : 'Au-delà de ton rythme : un quart de l\'XP habituelle (100 XP → 25 XP). Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).</small>'
@@ -9399,7 +9402,7 @@ function majFormAnnexe() {
   document.querySelectorAll('#sheetPal [data-an-niv]').forEach(b => { const on = niveauQ(d) === niveauQ(Number(b.dataset.anNiv)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const c = (document.getElementById('anCarac') || {}).value || '';
   const K = (state && state.classe) || {}, fav = c && favQ(state, c); // même calcul que le moteur (xpHeros_) : DD × 15 × favorite × bonus d'annexes de la classe (MJ, 10/12)
-  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 10 * (String(state && state.today || '') >= '2026-12-21' ? 1.3 : 1.5) * (fav ? Number(K.bonus) || 1.1 : 1) * (Number(K.annexes) || 1))} XP</b>${fav ? ' (favorite ★)' : ''}, et elle frappe le boss.`;
+  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 10 * (annexes30(state) ? 1.3 : 1.5) * (fav ? Number(K.bonus) || 1.1 : 1) * (Number(K.annexes) || 1))} XP</b>${fav ? ' (favorite ★)' : ''}, et elle frappe le boss.`;
 }
 function validerFormAnnexe(retirer) {
   const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, a = nom ? (E.annexes || []).find(x => x.nom === nom) : null;
@@ -10755,7 +10758,7 @@ function render() {
     ${(L => `<button class="leg-lien" data-st-aide="legende-caracs" aria-expanded="${stAideOuv.has('legende-caracs')}">❔ Légende des pastilles</button>${L.t}`)(legendeCaracs())}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
-    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : (String(s.today || '') >= '2026-12-21' ? 'rapportent 30 % d\'XP en plus' : 'rapportent 50 % d\'XP en plus'))(quotaAnnexes(s))}</span></div>
+    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : (annexes30(s) ? 'rapportent 30 % d\'XP en plus' : 'rapportent 50 % d\'XP en plus'))(quotaAnnexes(s))}</span></div>
     <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
