@@ -3298,6 +3298,9 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .annonce-regles .ar-bt { position: sticky; bottom: -18px; margin: 10px -16px -18px; padding: 10px 16px 14px; background: var(--panel); border-radius: 0 0 16px 16px; } /* 360 × 640 : les boutons restent visibles */
 #sheetPal.mq > button { text-align: center; } .annonce-regles h3 { color: var(--gold) !important; }
 .annonce-regles .ar-pied { text-align: center; font-size: 13px; margin: 10px 0 0 !important; color: var(--text) !important; }
+.sheet-xp .fq-l { display: block; padding: 2px 0; } .sheet-xp .fq-l + .fq-l { border-top: 1px solid color-mix(in srgb, var(--line, #333) 60%, transparent); }
+.sheet-xp .fq-xp { color: var(--gold); }
+.leg-lien { display: block; margin: 4px auto 0; min-height: 40px; padding: 0 14px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline dotted; cursor: pointer; }
 .ar-bt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; } .ar-bt .btn { flex: 1 1 130px; }
 </style>
 </head>
@@ -8560,7 +8563,7 @@ function stBarres(cols, legende) {
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
 /** Légende des pastilles de quête (Théo, 14/12 : « une petite légende… un point d'interrogation à côté des quêtes du jour ») */
-const legendeCaracs = () => stAide('legende-caracs', `<b>Ce que rapporte une quête</b> : chaque pastille est une caractéristique qui gagne de l'XP.<br>`
+const legendeCaracs = () => stAide('legende-caracs', `<b>Ce que rapporte une quête</b> : chaque pastille est une caractéristique qui gagne de l'XP (le détail de chaque quête : son menu ⋯).<br>`
   + Object.keys(ICONES).map(c => `${ICONES[c]} ${c}`).join(' · ')
   + `<br>1re pastille : sa caractéristique principale (toute l'XP) ; 2e : la secondaire (50 % en plus).<br>⚡ faiblesse du boss : tes coups comptent plus · 🧱 il y résiste : tes coups comptent moins.`);
 const stAide = (k, html) => ({ q: `<button class="st-qm" data-st-aide="${k}" aria-label="Explication" aria-expanded="${stAideOuv.has(k)}"></button>`, t: `<p class="st-note st-aide-txt" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${html}</p>` });
@@ -9022,6 +9025,27 @@ function xpReussite(h) {
   // ▲ / ▼ à côté de l'XP, le détail dans le menu « ⋯ » (Théo, feuille de route §3.6 : « reste épuré, et si on veut du détail on clique »)
   const capa = s.capacites || {}, propre = capXp(s, [capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // effets propres à CETTE quête (ergonome C1)
   return { xp: Math.round(xp * f), raison, det, sens: raison || propre < 0.999 ? 'bas' : propre > 1.001 ? 'haut' : '' };
+}
+/** Fiche technique d'une quête du jour, en haut du menu « ⋯ » (Théo, 14/12 : « au tout début, mettre la légende… ce que tu gagnes avec la quête…
+ *  si on l'a fait plusieurs fois, ça baisse… plus de visibilité sur le long terme ») : rien de nouveau, seulement les règles du moteur dites en clair. */
+function ficheQuete(s, h) {
+  const q = mqDe(s, h.nom) || {}, part = Math.round(((s.regles && s.regles.partSec) || 0.5) * 100), L = [];
+  const nomC = c => `${ICONES[c] || '⭐'} ${esc(c)}`;
+  if (h.carac) L.push(`<b>Fait monter</b> ${nomC(h.carac)} (toute l'XP)${h.carac2 ? ` · ${nomC(h.carac2)} (+${part}&nbsp;%)` : ''}`);
+  const b = s.boss && s.boss.semaine;
+  if (b && b.statut === 'En cours' && h.carac) {
+    if (h.carac === b.faible) L.push(`⚡ <b>Faiblesse</b> de ${esc(b.nomStade || b.nom)} : tes coups comptent plus`);
+    else if (h.carac === b.resiste) L.push(`🧱 ${esc(b.nomStade || b.nom)} y <b>résiste</b> : tes coups comptent moins`); }
+  const dd = q.dd != null ? ddQ(q) : null, base = q.xpParReussite != null ? Number(q.xpParReussite) : null;
+  if (dd != null || base != null) L.push(`<b>Niveau</b> ${dd != null ? esc(ddTxt(dd)) : ''}${base != null ? `${dd != null ? ' · ' : ''}≈&nbsp;${xpFr(base)}&nbsp;XP la réussite` : ''}`);
+  const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0;
+  const regle = h.type === 'Semaine' ? `${N} fois par semaine, quand tu veux. La ${N}<sup>e</sup> : ${pc(1.5)} (objectif tenu) ; au-delà, 25&nbsp;% de l'XP, une par jour`
+    : h.type === 'Rythme' ? `tous les ${T} jours. Plein tarif une fois tous les ${T} jours ; plus souvent, 25&nbsp;% de l'XP`
+    : `${N >= 7 ? 'chaque jour' : N + ' jours par semaine'}. Au-delà des jours prévus, 25&nbsp;% de l'XP`;
+  L.push(`<b>Rythme</b> ${regle} · cette semaine ${Number(h.semaine) || 0}/${N}`);
+  L.push(`<b>PV</b> réussie +4 · ratée −8 (ton dé de sauvegarde peut en rendre)`);
+  const g = h.galon; if (g && Number(g.niveau) > 0) L.push(`<b>Rang</b> ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}`);
+  return L.map(t => `<span class="fq-l">${t}</span>`).join('');
 }
 /** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
 function detailXp(s, h, raison) {
@@ -10668,12 +10692,12 @@ function render() {
     ${carteDefi(s)}
     ${carteBossMini(s)}
     ${bandeauBossHier(s)}
-    ${(L => `<div class="jour-ligne">${enteteJour(s)}${L.q}`)(legendeCaracs())}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
-    ${legendeCaracs().t}
+    <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
     ${carteExpress(s)}
+    ${(L => `<button class="leg-lien" data-st-aide="legende-caracs" aria-expanded="${stAideOuv.has('legende-caracs')}">❔ Légende des pastilles</button>${L.t}`)(legendeCaracs())}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
     ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : 'rapportent 50 % d\'XP en plus')(quotaAnnexes(s))}</span></div>
@@ -12317,7 +12341,8 @@ function ouvrirMenu(nom) {
   document.getElementById('sheetTitle').textContent = nomVu(h || ((state && state.annexes) || []).find(x => x.nom === nom)) || nom;
   { const x = document.getElementById('sheetXp'), r = h && state.mesQuetes && !h.jour.fait && !h.jour.rate && !h.jour.repos ? xpReussite(h) : null;
     const qc = queteConseillee(state), cons = qc && h && qc.nom === h.nom ? `<br><b>Conseillée</b> : elle fait monter ${esc(qc.carac)} (${qc.score}), ta caractéristique la plus basse.` : '';
-    x.hidden = !((r && r.det.length) || cons); x.innerHTML = (r && r.det.length ? `<b>+${xpFr(r.xp)} XP</b> à la prochaine réussite · ` + r.det.map(esc).join(' · ') : '') + (r && r.det.length ? cons : cons.replace(/^<br>/, '')); }
+    const fiche = h ? ficheQuete(state, h) : '', prochaine = r ? `<span class="fq-l fq-xp"><b>+${xpFr(r.xp)} XP</b> à la prochaine réussite${r.det.length ? ' · ' + r.det.map(esc).join(' · ') : ''}</span>` : '';
+    x.hidden = !(fiche || prochaine || cons); x.innerHTML = prochaine + fiche + cons.replace(/^<br>/, '<span class="fq-l">') + (cons ? '</span>' : ''); }
   document.getElementById('sheet').classList.add('on');
   document.getElementById('sheetBg').classList.add('on');
 }
