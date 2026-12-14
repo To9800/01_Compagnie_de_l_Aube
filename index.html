@@ -11367,7 +11367,7 @@ function areneEnsemble(s) {
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
       voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
       + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
-      + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b><span>${effetLisible(s, c.effet, c.effetTexte)}</span></button>`).join('')}</div>` : '')
+      + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b></button>`).join('')}</div>` : '')
       + (m.rebond ? ligne('⚡', `<b>Rebondissement</b><small>${effetLisible(s, m.rebond.effet && m.rebond.effet.type === 'carac' ? 'carac_' + m.rebond.effet.carac : '', m.rebond.effetTexte)}</small>`, '', null, 'calme') : '');
   }
   // --- Fil de la Compagnie : ouvert, une ligne par événement
