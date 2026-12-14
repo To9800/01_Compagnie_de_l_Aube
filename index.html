@@ -10470,7 +10470,8 @@ function vueHier(s) {
     ${ann.length ? `<div class="section"><h2>Quêtes annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
 }
-/** Lundi : le boss de la semaine dernière a fui, mais une quête d'hier (dimanche) validée maintenant compte encore contre lui */
+/** Lundi : le boss de la semaine dernière a fui… Bandeau RETIRÉ de l'écran (Théo, 14/12 : « l'animation où il s'est enfui suffit… ça pollue et on peut pas l'enlever ») ;
+ *  la fonction reste pour mémoire, plus appelée. */
 function bandeauBossHier(s) {
   const b = s.boss && s.boss.semaine;
   if (!s.hierDate || vueJour === 'hier' || indexJour(s.today) !== 0 || !b || !/^fuite/.test(b.enhardi || '')) return '';
@@ -10691,7 +10692,6 @@ function render() {
     ${carteApprentie(s, 'quetes')}
     ${carteDefi(s)}
     ${carteBossMini(s)}
-    ${bandeauBossHier(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
