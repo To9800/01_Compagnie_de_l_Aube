@@ -35,7 +35,7 @@
     --gold: #d39a5c; --xp: #d39a5c; --xp2: #f3c88c; --pv: #e8604f; --ok: #63e6ad;
     --warn: #e0a040; --rest: #6fb3ff; --epic: #a98bff; --wax: #a3382f; --wax2: #e8604f;
     --theron: #6fb3ff; --allie: #55e3c2; --troisieme: #c79bff; /* 3e héros : mauve (Théo, 08/12) */
-    --haut: #0f2230; --f-titre: 'IM Fell English SC', Georgia, serif; --f-recit: Vollkorn, Georgia, serif; --f-texte: Vollkorn, Georgia, serif; /* le joueur (19/11) : « Grimoire chaleureux » choisi en conseil */
+    --haut: #0f2230; --f-titre: 'Ygg chiffres', 'IM Fell English SC', Georgia, serif; --f-recit: Vollkorn, Georgia, serif; --f-texte: Vollkorn, Georgia, serif; /* le joueur (19/11) : « Grimoire chaleureux » choisi en conseil */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
@@ -2328,6 +2328,8 @@ html.th-olympe .jour::after { content:''; position:absolute; right:64px; top:8px
   body.calme.th-olympe::before, html.th-olympe body.calme::before { animation: none; } @media (prefers-reduced-motion: reduce) { html.th-olympe body::before { animation: none; } } /* grille, critère 4 : mode calme = 0 animation */
   /* ===== Thème « Égypte » (Tombeau de lumière, Théo 01/12 : habillage seulement, les décors suivent la saison) ===== */
   /* chiffres dans la police du texte (Marcellus SC les a trop fins) : même fichier que Manrope, téléchargé seulement si ce thème est choisi */
+  @font-face { font-family: 'Ygg chiffres'; font-style: normal; font-weight: 400 800; font-display: swap; unicode-range: U+0030-0039; /* DA 15/12 : IM Fell dessine « 1 » comme « I » */
+    src: url(https://fonts.gstatic.com/s/vollkorn/v30/0ybgGDoxxrvAnPhYGzMlQLzuMasz6Df2sHaeHmmc.woff2) format('woff2'); }
   @font-face { font-family: 'Egypte chiffres'; font-style: normal; font-weight: 400 800; font-display: swap; unicode-range: U+0030-0039;
     src: url(https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2) format('woff2'); }
 html.th-egypte { font-synthesis:none; --f-lecture: Manrope, system-ui, sans-serif; }
@@ -3210,6 +3212,26 @@ html.th-olympe .sous-onglets button.on { color: #f4ecd8; box-shadow: none; backg
 /* Le jour ou le sous-onglet choisi : un petit losange d'or au-dessus de la frise (Théo, 13/12 : pas de laurier, la frise jamais cachée) */
 html.th-olympe .jour-seg button, html.th-olympe .sous-onglets button { position: relative; }
 html.th-olympe .jour-seg button.on::after, html.th-olympe .sous-onglets button.on::after { content: ''; position: absolute; left: 14%; right: 14%; top: 2px; bottom: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgba(224,184,102,.36), rgba(224,184,102,.12) 60%, transparent); pointer-events: none; } /* Théo (13/12) : plus de losange, un halo doré en fondu derrière le mot */
+/* Yggdrasil et Égypte : même langage qu'Olympe pour les bascules et les titres (DA, 15/12 : « Olympe le plus beau », la recette appliquée aux deux autres) */
+html.ygg .jour-seg, html.ygg .sous-onglets, html.th-egypte .jour-seg, html.th-egypte .sous-onglets { position: relative; gap: 0; margin: 6px 0 8px; padding: 0 0 4px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+html.ygg .sous-onglets, html.th-egypte .sous-onglets { margin: 14px 0 12px; }
+html.ygg .jour-seg::after, html.ygg .sous-onglets::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .45; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7' viewBox='0 0 16 7'%3E%3Cpath d='M0 6.5 H16 M8 1 L10.5 3.5 L8 6 L5.5 3.5 Z' fill='none' stroke='%23b97d45'/%3E%3C/svg%3E") 0 0/16px 7px repeat-x; }
+html.th-egypte .jour-seg::after, html.th-egypte .sous-onglets::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .45; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7' viewBox='0 0 16 7'%3E%3Cpath d='M0 6.5 H16' stroke='%23e2a94a'/%3E%3Cpath d='M4 5.5 V2 H12 V5.5' fill='none' stroke='%23c0582c'/%3E%3C/svg%3E") 0 0/16px 7px repeat-x; }
+html.ygg .jour-seg button, html.ygg .sous-onglets button, html.th-egypte .jour-seg button, html.th-egypte .sous-onglets button { position: relative; min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none; letter-spacing: .04em; }
+html.ygg .jour-seg button, html.ygg .sous-onglets button { font: 400 16px/1.1 var(--f-titre); color: #88a2b0; }
+html.th-egypte .jour-seg button, html.th-egypte .sous-onglets button { font: 400 16px/1.1 'Egypte chiffres', 'Marcellus SC', Georgia, serif; color: #c4a68a; }
+html.ygg .jour-seg button.on, html.ygg .sous-onglets button.on { color: #f3f8fa; background: none; box-shadow: none; text-shadow: 0 0 12px rgba(99,230,173,.45); }
+html.th-egypte .jour-seg button.on, html.th-egypte .sous-onglets button.on { color: #fff0da; background: none; box-shadow: none; text-shadow: 0 0 12px rgba(245,207,134,.5); }
+html.ygg .jour-seg button.on::after, html.ygg .sous-onglets button.on::after { content: ''; position: absolute; left: 14%; right: 14%; top: 2px; bottom: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgba(99,230,173,.28), rgba(99,230,173,.08) 60%, transparent); pointer-events: none; }
+html.th-egypte .jour-seg button.on::after, html.th-egypte .sous-onglets button.on::after { content: ''; position: absolute; left: 14%; right: 14%; top: 2px; bottom: 6px; border-radius: 50%; background: radial-gradient(closest-side, rgba(226,169,74,.3), rgba(226,169,74,.1) 60%, transparent); pointer-events: none; }
+html.ygg .jour-seg i.pastille, html.th-egypte .jour-seg i.pastille { position: static; display: inline-block; margin: 0 0 0 6px; vertical-align: 2px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; font: 800 11px var(--f-texte); letter-spacing: 0; box-shadow: none; }
+html.ygg .section { position: relative; padding-bottom: 9px; }
+html.ygg .section::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; opacity: .4; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7' viewBox='0 0 16 7'%3E%3Cpath d='M0 6.5 H16 M8 1 L10.5 3.5 L8 6 L5.5 3.5 Z' fill='none' stroke='%23b97d45'/%3E%3C/svg%3E") 0 0/16px 7px repeat-x; -webkit-mask: linear-gradient(90deg, #000 40%, transparent); mask: linear-gradient(90deg, #000 40%, transparent); }
+html.ygg .section h2 { font-size: 19px; -webkit-text-stroke: .3px currentColor; text-shadow: 0 0 12px rgba(99,230,173,.22); }
+html.ygg .boss-card, html.ygg .jour { box-shadow: inset 0 0 0 4px #102029, inset 0 0 0 5px rgba(185,125,69,.25); }
+html[class].th-egypte .tabs button { font-size: 12.5px; letter-spacing: .02em; white-space: nowrap; }
+html.th-egypte .section h2, html.th-egypte .boss-card .bf-id > b { -webkit-text-stroke: .4px currentColor; text-shadow: 0 0 12px rgba(226,169,74,.35); }
+html.th-egypte .card { border-top-color: rgba(192,88,44,.85); }
 /* Crayon « Mes quêtes » : médaillon rond, or sur nuit, pastille = simple point */
 html.th-olympe .mq-crayon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: 50%; align-self: flex-start; margin-top: 16px;
   background: rgba(255,255,255,.03); border: 1px solid rgba(224,184,102,.45); color: #e0b866; font-size: 19px; }
@@ -9101,13 +9123,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 12px 2px 4px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
 .sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
-.sac-tb b { overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sac-tb b { padding-top: 2px; overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
 .sac-t.sel .sac-tb { border-color: var(--text); }
 .sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(.6px); opacity: .7; } .sac-t.lock .sac-tb b { color: var(--muted); }
 .sac-cad { position: absolute; left: calc(50% + 11px); top: 28px; font-size: 10px; } /* DA 15/12 : sous l'image à droite, jamais sur le nom */
-.sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-tb { border-style: dashed; opacity: .6; }
+.sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-tb { border-style: dashed; } .sac-t.perdu .sac-ic { opacity: .45; }
 .sac-livret { display: block; margin: 8px 0 0 auto; min-height: 40px; padding: 0 4px; font-size: 13px; color: var(--gold); } .sac-livret.nouveau::after { content: ' •'; color: var(--pv); } /* la route partie (Sac v2), le livret de la saison se rouvre ici (répétition générale, 15/12) */
 .sac-presque.debut .sac-pq { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
 .sac-myst { font: 700 20px Georgia, serif; color: var(--muted); } .sac-team { color: var(--gold); font-size: 12.5px; white-space: nowrap; }
