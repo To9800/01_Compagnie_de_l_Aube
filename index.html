@@ -5544,6 +5544,7 @@ function sacGarde(s) {
       <div class="sac-fond">${repaireSvg(repaireDe(s), 'sf')}</div><div class="sac-perso">${avatar(pal, 'sac', s)}</div>
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
+    ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
     ${presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
@@ -5555,7 +5556,7 @@ let sacOuvert = '';
 function hautFait(s, id) { const H = s.armurerie && s.armurerie.hautsFaits; return H && H.objets ? H.objets[id] || null : null; }
 function avanceSac(s, id) {
   const h = hautFait(s, id); if (h) return h.s || h.mystere ? null : [h.f, h.n];
-  const A = s.armurerie, S = A && A.saison; if (!S || !S.paliers) return null;
+  const A = s.armurerie, S = A && A.saison; if (!S || !S.paliers || A.hautsFaits) return null;
   const CC = s.catalogueCosm || {}, CH = (CC.chemins && CC.chemins[S.id]) || CC.chemin || CHEMIN_APP;
   const n = Object.keys(CH).map(Number).find(k => CH[k] && (CH[k].item === id || CH[k].item2 === id));
   return n ? [Math.min(S.palier, n), n] : null;
@@ -5564,8 +5565,8 @@ function avanceSac(s, id) {
 function presqueSac(s, tout) {
   const A = s.armurerie, S = A && A.saison; if (!S) return '';
   const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
-  const H = !!A.hautsFaits;
-  const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && (H ? o.a[0] > 0 && o.a[0] < o.a[1] : o.a[1] > S.palier))
+  const H = !!A.hautsFaits, finS = S.fin || (S.id === 'pre' ? '2026-12-31' : ''), atteignable = H || !finS || !s.today ? 99 : Math.ceil(Math.max(0, ecartJours(s.today, finS) + 1) / 7 * 2);
+  const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && (H ? o.a[0] > 0 && o.a[0] < o.a[1] : o.a[1] > S.palier && o.a[1] - S.palier <= atteignable))
     .sort((a, b) => H ? b.a[0] / b.a[1] - a.a[0] / a.a[1] : a.a[1] - b.a[1]).slice(0, 3);
   if (!P.length) return '';
   return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
@@ -5579,7 +5580,7 @@ function detailSac(s, o, col, slot) {
   else if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.hf) { const h = o.hf;
-    corps = h.mystere ? `<p>À gagner : vaincre le boss du mois qui arrive. Son nom apparaît le jour où il arrive.</p>`
+    corps = h.mystere ? `<p>À gagner : « ${esc(h.t)} » (boss d'un mois à venir : son nom apparaît le jour où il arrive).</p>`
       : h.s ? `<p>🤫 Défi secret : il se révèle le jour où tu le relèves.</p>`
       : `<p>À gagner : « ${esc(h.t)} »${h.c ? ' <span class="sac-team">🤝 avec la Compagnie</span>' : ''}</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, h.f / h.n) * 100)}%"></i></div><p class="sac-d-s">${h.f} / ${h.n}${h.c ? ' · ne comptent que les héros présents : en vacances ou en congé, tu ne bloques personne' : ''}</p>`; }
   else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
@@ -6512,11 +6513,11 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
   { t: 'Le chemin', get s() { return rgSchema('chemin'); },
     p: ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
-      'Les paliers donnent un objet ou une <b>surprise</b> ; entre les deux, de simples étapes. Touche une étape pour voir sa récompense ; <b>⛰️ 3D</b> pour marcher sur ta route.',
+      'Les paliers donnent un objet ou une <b>surprise</b> ; entre les deux, de simples étapes. Dans le 🎒 <b>Sac</b>, « ? » sur un objet dit à quel palier il t\'attend.',
       'Chaque semaine, un <b>entraînement</b> (quête annexe) travaille ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.',
       'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.'] },
   { t: 'Les surprises', // Trésor sans coffres (Théo, 13/12/2026) : plus de coffre à ouvrir, ni éclats, ni marchand (= Armurerie.js sansCoffres_)
-    p: ['Une case <b>?</b> sur le chemin est une <b>surprise</b> : en la passant, un objet que tu n\'as pas encore se <b>débloque tout seul</b>. Les boss vaincus et le Défi de l\'Avent en débloquent aussi ; seul le <b>boss du mois</b> donne <b>sa panoplie</b>.',
+    p: ['Certains paliers cachent une <b>surprise</b> : en avançant dans le Rodage, un objet que tu n\'as pas encore se <b>débloque tout seul</b>. Les boss vaincus et le Défi de l\'Avent en débloquent aussi ; seul le <b>boss du mois</b> donne <b>sa panoplie</b>.',
       '<b>Jamais de doublon</b> : une rareté complète monte d\'un cran, jusqu\'au légendaire. Quand tu as tout : « Collection complète ✓ ».'] },
   { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et surprise</small></div></div></div>`,
     get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 10000) / 100).replace('.', ',') : d; // décisions de Théo du 01/12 (moteur 6.401 : V4-A, filet)
@@ -6566,7 +6567,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
       const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
       if (sa === 'pre') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie <b>repart à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage s\'en vont avec lui, sauf ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b>, qui te suivent.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.', 'Tes récompenses du Rodage s\'ouvrent <b>toutes seules</b> : aucune ne reste fermée le 1er janvier.'];
-      if (sa === 's1') return ['Chaque saison a <b>son chemin</b>, <b>ses objets</b> et <b>ses boss</b>.', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
+      if (sa === 's1') return ['Plus de chemin : chaque objet de la saison se gagne par <b>son défi</b> (touche « ? » dans le 🎒 Sac).', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b>, tes <b>titres</b>, tes <b>caractéristiques</b> et tes <b>talents</b> restent.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
       if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu te débloque un <b>objet</b> du Rodage ou de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau et tes objets restent.', suite].filter(Boolean);
       // saison finie sans suivante (moteur 6.64) : les Revenants de la saison passée ; le nom vient du moteur
