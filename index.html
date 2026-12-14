@@ -7329,9 +7329,17 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
  *  puis « il faut le mettre lire 20 minutes, faire du piano 30 minutes » : dans le titre, plus de « · 🎯 » sur la ligne d'infos) */
 function cibleCarte(h) {
   const c = Number(h.cible) || 0, u = String(h.unite || '').trim(); if (!(c > 0)) return '';
-  const t = /^min/i.test(u) && c >= 60 ? Math.floor(c / 60) + ' h' + (c % 60 ? ' ' + String(c % 60).padStart(2, '0') : '') : decFr(c) + (u ? '\u00a0' + u : '');
-  const vu = String(h.sous || h.nom).replace(/\s/g, ''); if (vu.includes(String(c)) || vu.includes(t.replace(/\s/g, ''))) return '';
+  const t = /^min/i.test(u) && c >= 60 ? Math.floor(c / 60) + ' h' + (c % 60 ? ' ' + String(c % 60).padStart(2, '0') : '') : c.toLocaleString('fr-FR') + (u ? '\u00a0' + u : '');
+  if (RE_CIBLE_NOM.test(String(h.sous || h.nom))) return ''; // le nombre du nom est déjà remplacé par l'objectif (nomCarte)
   return ` <span class="cible-c">${esc(t)}</span>`;
+}
+/** « Lire 20 min » avec un objectif de 25 → « Lire 25 min » (maître du jeu, 14/12 : jamais « Lire 20 min 25 min ») ; même motif que cibleDepuisNom_ du moteur. */
+const RE_CIBLE_NOM = /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)\s*(minutes?|min|pages?|km|fois|pas)\b/i;
+function nomCarte(h) {
+  const n = String(h.sous || h.nom), c = Number(h.cible) || 0, m = RE_CIBLE_NOM.exec(n);
+  if (!m || !(c > 0)) return esc(n);
+  const u = m[2].toLowerCase(), t = /^min/.test(u) && c >= 60 ? Math.floor(c / 60) + ' h' + (c % 60 ? ' ' + String(c % 60).padStart(2, '0') : '') : c.toLocaleString('fr-FR') + ' ' + m[2];
+  return esc(n.slice(0, m.index)) + `<span class="cible-n">${esc(t)}</span>` + esc(n.slice(m.index + m[0].length));
 }
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
@@ -9408,7 +9416,7 @@ function vueEditeurQuetes(s) {
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
     <div class="section ge-sec"><h2>Mes quêtes</h2></div>
-    <p class="ge-chap">Tes quêtes du jour, réglées par toi. Le nom, l'objectif et les jours (au même nombre de fois) changent tout de suite ; le niveau, la caractéristique et le nombre de fois, au lundi que tu choisis. Annexes et quêtes épiques : tout de suite.</p>
+    <p class="ge-chap">Tes quêtes du jour, réglées par toi. Le nom, l'objectif, la 2e caractéristique et les jours (au même nombre de fois, sans t'en laisser moins à faire d'ici dimanche) changent tout de suite ; le niveau, la 1re caractéristique et le nombre de fois, au lundi que tu choisis. Annexes et quêtes épiques : tout de suite.</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
     <div class="ge-res">${resumeEnveloppe(s)}</div>
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
@@ -9807,7 +9815,7 @@ function ouvrirAnnonceRegles() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   const depuis = state && state.today >= '2026-12-14';
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
-    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → ✎ Mes quêtes → Modifier mes quêtes. Objectif et jours (au même nombre de fois) : tout de suite ; niveau, caractéristique et nombre de fois : au lundi que tu choisis (une pause pour blessure : tout de suite).'],
+    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → ✎ Mes quêtes → Modifier mes quêtes. Objectif, 2e caractéristique et jours (au même nombre de fois, sans t'en laisser moins à faire d'ici dimanche) : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi que tu choisis (une pause pour blessure : tout de suite).'],
       ['⚖️', 'Chaque quête a son niveau, et c\'est toi qui le règles', 'chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = 1&nbsp;500&nbsp;XP pour chacun. Tu vois ce que vaut chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
       ['🎚', 'Le mode de jeu (Détendu / Normal / Héroïque) disparaît', 'tout le monde joue pareil. La difficulté se règle quête par quête, dans ✎ Mes quêtes.' + (depuis ? '' : ' (Dès le 14 décembre.)')],
       ['🎖', 'Tes quêtes prennent du rang', 'une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang. Pour l\'honneur : pas d\'XP.'],
@@ -10512,7 +10520,7 @@ function carteHabitude(h, petite) {
   return `<div class="card ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(h.sous || h.nom)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
+      <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
       <div class="meta">${h.serieNb > 0 && h.serie > 0 ? `${flammeQ(h)} · ` : ''}<span class="week ${okSem ? 'ok' : ''}"><b>${h.semaine}/${h.objectif}</b> sem.</span> · ${rythme}${h.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(h.nom)}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; return gains(h, r ? r.xp : null, r); })()}
       ${(h.decalages || []).map(x => `<span class="chip d">↔ séance du ${JOURS_LONGS[indexJour(x.de)]} déplacée au ${JOURS_LONGS[indexJour(x.a)]}</span>`).join(' ')}
@@ -11472,7 +11480,7 @@ function areneEnsemble(s) {
     if (voter && !stAideOuv.has('vu|sagaTxt|' + m.numero)) { stAideOuv.add('sagaTxt'); stAideOuv.add('vu|sagaTxt|' + m.numero); } // vote ouvert : l'histoire se lit d'abord (ergonome 13/12)
     const elu = m.decision != null ? m.choix[m.decision] : null;
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && (Array.isArray(m.votants) ? m.votants.indexOf(n) >= 0 : !(s.compagnie || []).some(c => c.nom === n && c.apprenti)));
-    const regle = hs ? `Tu voteras dès le lundi 4 janvier.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
+    const regle = hs ? `Tu voteras dès le lundi ${m.voteDes ? esc(lundiLong(m.voteDes).replace(/^lundi /i, '')) : estApprentie(s) && s.today < '2026-12-21' ? '21 décembre' : '4 janvier'}.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
     const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ([+−][\d,]+\s?%) : /, 'XP $1 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
     const sous = elu ? `<small class="ens-ben ens-elu">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
