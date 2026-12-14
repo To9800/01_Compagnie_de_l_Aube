@@ -28,7 +28,9 @@ window.demo = (() => {
   ].map(x => Object.assign(x, { jour: vide() }));
   const objectifs = [
     { nom: 'Le Codex des Langues Oubliées', sous: 'Anglais : 60 séances avant fin mars', categorie: 'Perso', habitude: 'Maîtrise de la Langue Ancienne', debut: ilYa(20), echeance: ilYa(-140), visees: 60, recompense: 1500, faites: 9 },
-    { nom: 'La Traversée des Contrées', sous: 'Course : 70 sorties avant fin avril', categorie: 'Perso', habitude: 'La Course des Éclaireurs', debut: ilYa(20), echeance: ilYa(-170), visees: 70, recompense: 1500, faites: 7 }
+    { nom: 'La Traversée des Contrées', sous: 'Course : 70 sorties avant fin avril', categorie: 'Perso', habitude: 'La Course des Éclaireurs', debut: ilYa(20), echeance: ilYa(-170), visees: 70, recompense: 1500, faites: 7 },
+    { nom: 'La Bibliothèque des Sages', sous: 'Lecture : ma pile de livres en un an', categorie: 'Perso', habitude: 'Lire (20 min)', debut: ilYa(45), echeance: ilYa(-320), visees: 180, recompense: 2500, faites: 41,
+      livres: { estime: 2, minutes: 820, minParLivre: 360, corrige: '' } } // livres estimés (14/12/2026)
   ];
   const stats = { Force: 520, Endurance: 6300, 'Agilité': 1400, Intelligence: 2900, Sagesse: 1650, 'Volonté': 980, Charisme: 270 };
   const regDemo = { vacances: [], pauses: [], decalages: [], rappel: { actif: true, heure: 20, dimanche: true, quotidien: true },
