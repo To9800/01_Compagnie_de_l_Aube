@@ -11467,13 +11467,14 @@ function areneEnsemble(s) {
   let saga = '';
   if (m && !m.pret) saga = ligne('📜', '<b>Chapitre de la semaine</b><small>le Maître du Jeu l\'écrit…</small>', '', null, 'calme');
   else if (m && m.pret) {
-    const voter = m.decision == null && m.monVote == null && !hc;
+    const hs = horsSaga(s), nS = Array.isArray(m.votants) ? m.votants.filter(n => n !== s.heros).length : nV; // votants du chapitre (apprentie dès le 21/12)
+    const voter = m.decision == null && m.monVote == null && !hs;
     if (voter && !stAideOuv.has('vu|sagaTxt|' + m.numero)) { stAideOuv.add('sagaTxt'); stAideOuv.add('vu|sagaTxt|' + m.numero); } // vote ouvert : l'histoire se lit d'abord (ergonome 13/12)
     const elu = m.decision != null ? m.choix[m.decision] : null;
-    const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && !(s.compagnie || []).some(c => c.nom === n && c.apprenti));
-    const regle = hc ? `Tu voteras dès le lundi 4 janvier.` : nV > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nV ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
+    const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && (Array.isArray(m.votants) ? m.votants.indexOf(n) >= 0 : !(s.compagnie || []).some(c => c.nom === n && c.apprenti)));
+    const regle = hs ? `Tu voteras dès le lundi 4 janvier.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
     const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ([+−][\d,]+\s?%) : /, 'XP $1 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
-    const sous = elu ? `<small class="ens-ben">✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
+    const sous = elu ? `<small class="ens-ben ens-elu">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
       voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
       + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
@@ -11526,8 +11527,9 @@ document.addEventListener('click', e => {
 /** Ce qui attend une action dans l'Arène : pacte à accepter, vote du chapitre ouvert (pas « vu » : FAIT). */
 function actionsEnsemble(s) {
   const L = [], C = s.camp, P = C && C.pacte, m = s.mj;
-  if ((!(s.compagnons || []).length && !soloConge(s)) || horsCamp(s)) return L; // apprentie : ni pacte ni vote (08/12)
-  if (C && !P && (C.modeles || []).length) L.push(soloConge(s) ? 'choisir' : 'proposer');
+  if ((!(s.compagnons || []).length && !soloConge(s)) || horsSaga(s)) return L; // apprentie : ni pacte ni vote (08/12) ; vote du chapitre dès le 21/12 (14/12)
+  if (horsCamp(s)) {} // apprentie : pas encore de pacte
+  else if (C && !P && (C.modeles || []).length) L.push(soloConge(s) ? 'choisir' : 'proposer');
   else if (P && !P.accepte && P.par !== s.heros) L.push('pacte');
   if (m && m.pret && m.monVote == null && m.decision == null) L.push('vote');
   return L;
@@ -12122,6 +12124,8 @@ const prenomsEt = l => { const p = l.map(c => nomCompagnon(c)); return p.length 
 /** Hors de CE combat ? Le moteur (6.56) envoie `combattants` ; sans lui, l'apprentie est hors de tout combat (maître du jeu, 08/12). */
 const horsDuCombat = (s, b) => !!b && (Array.isArray(b.combattants) ? b.combattants.indexOf(s.heros) < 0 : estApprentie(s));
 /** Hors du pacte et des votes : l'apprentie, et du 01 au 03/01 qui n'est pas dans le boss de la semaine commencé en décembre (avocat, 08/12). */
+/** Hors du vote du chapitre : comme horsCamp, sauf si le moteur la compte parmi les votants (apprentie dès le 21/12, Théo 14/12). */
+const horsSaga = s => horsCamp(s) && !(s && s.mj && Array.isArray(s.mj.votants) && s.mj.votants.indexOf(s.heros) >= 0);
 const horsCamp = s => estApprentie(s) || !!(s && s.boss && s.boss.semaine && s.boss.semaine.statut === 'En cours' && horsDuCombat(s, s.boss.semaine));
 const finPhrase = d => /\.$/.test(d) ? d : d + '.';
 /* ---------- Congé d'un héros (Théo, 08/12 et 09/12 : « désactiver un ou 2 de mes compagnons, si jamais ils abandonnent et je joue seul ») ----------
