@@ -10698,7 +10698,7 @@ function carteAnnexe(a) {
     <div class="body">
       <div class="name">${esc(a.sous || a.nom)}</div>
       <div class="meta">${info}${a.jour.fait > 1 ? ` · <b class="ok-t" style="white-space:nowrap">×${a.jour.fait} aujourd'hui</b>` : ''}${a.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(a.nom)}</div>
-      ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span></div>` : gains(a)}
+      ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span></div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : undefined)}
     </div>
     ${a.jour.fait ? '' : `<div class="right">${chipJour(a.jour)}</div>`}
     ${a.jour.fait ? `<span class="sceau ${sceauxFrais[a.nom] && Date.now() - sceauxFrais[a.nom] < 2500 ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
