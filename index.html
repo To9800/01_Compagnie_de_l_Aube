@@ -7675,7 +7675,8 @@ const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, 
 /** Annexes +30 % : EN ATTENTE (maître du jeu, 14/12 : le boss du mois sort des seuils) ; date de bascule à fixer avec Théo, vide = +50 % */
 const ANNEXES_30_DEPUIS = '';
 const annexes30 = s => !!ANNEXES_30_DEPUIS && String(s && s.today || '') >= ANNEXES_30_DEPUIS;
-function xpAFaire(pv, s) { pv = Math.max(0, Math.round(Number(pv) || 0)); return pv ? `<div class="bf-xpf"><span class="bf-regle">⚔ 1 XP = 1 PV en moins</span> encore <b>≈ ${nbF(pv)} XP</b> de quêtes${s && (s.compagnons || []).length ? ' à vous tous' : ''}</div>` : ''; }
+/** « 1 XP = 1 PV en moins » dans les Détails, pas sur la carte (Théo, 14/12 : « ça fait trop, on prend par la main… le point d'interrogation l'explique bien ») */
+function regleXpPv(c, s) { const pv = Math.max(0, Math.round(Number(c && c.pv) || 0)); return `<p class="bf-xpf"><b>1 XP de quête = 1 PV en moins.</b> Sur sa faiblesse, tes coups comptent plus ; là où il résiste, moins ; lundi et mardi, son armure les divise par deux.${pv ? ` Il reste ≈ ${nbF(pv)} XP de quêtes${s && (s.compagnons || []).length ? ' à vous tous' : ''}.` : ''}</p>`; }
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
@@ -7757,12 +7758,12 @@ window.carteBoss = function (b, s) {
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
   else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${coups}`;
-  else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV, soit ≈ ${nbF(c.max)} XP de quêtes${(s.compagnons || []).length ? ' à vous tous' : ''} · ses PV tiennent compte de vos vacances.</span></div>`;
+  else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV · ses PV tiennent compte de vos vacances.</span></div>`;
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      ${xpAFaire(c.pv, s)}<div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
-      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
+      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${regleXpPv(c, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
