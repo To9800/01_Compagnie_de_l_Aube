@@ -6421,12 +6421,12 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
   { t: 'Ta journée', get s() { return rgSchema('aventure'); },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
       const MQ = s.mesQuetes; // Théo, 01/12, 23 h : chaque quête du jour garde son niveau (le « niveau unique », c'est l'application : plus de mode de jeu)
-      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, 25 %. ' : '')
+      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, un quart de l\'XP habituelle. ' : '')
         + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne. « +N XP · <b>bonus</b> » sur une quête : un bonus de la semaine (bénédiction, rebondissement, événement) est déjà compté, le détail est dans la Compagnie.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée d'au moins 2 quêtes (l'express ne compte pas), sans raté ni joker : <b>+10</b> le lendemain.`,
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
-        '📅 <b>Quand tu veux, N fois par semaine</b> (✎ Mes quêtes) : chaque fois compte, une par jour, et la dernière de ton objectif rapporte +50 % ; au-delà, 25 % de l\'XP. Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours : un oubli ce jour-là est un raté (jamais plusieurs d\'un coup).',
+        '📅 <b>Quand tu veux, N fois par semaine</b> (✎ Mes quêtes) : chaque fois compte, une par jour, et la dernière de ton objectif rapporte +50 % ; au-delà, un quart de l\'XP habituelle (100 XP → 25 XP). Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours : un oubli ce jour-là est un raté (jamais plusieurs d\'un coup).',
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
@@ -7603,17 +7603,41 @@ body.calme .bk-vie .r, body.calme .bf-bande { animation: none; }
 document.addEventListener('click', e => { const x = e.target.closest('[data-bf-butin]'); if (x) toast('🎁 ' + x.dataset.bfButin, 'ok'); });
 const st = document.createElement('style'); st.id = 'bkB'; st.textContent = css; document.head.appendChild(st);
 
+/** « quête d'Intelligence » → « quête 🧠 (Anglais, IA) » dans les coups du boss (Théo, 14/12 : « quête d'intelligence, pour moi, ça veut rien dire…
+ *  le petit cerveau et les quêtes impliquées… compact… pareil pour mon compagnon et ma compagnonne »). Rend du HTML échappé. */
+const CARACS_RE = 'Force|Endurance|Agilité|Intelligence|Sagesse|Volonté|Charisme';
+function quetesDuHeros(s, nom, c) {
+  if (!nom || nom === s.heros) return quetesDeCarac(s, c);
+  const x = (s.compagnons || []).find(y => y.nom === nom); return x && Array.isArray(x.quetes) ? x.quetes.filter(q => q.carac === c || q.carac2 === c).map(q => q.nom) : null;
+}
+const prenomQ = (s, nom) => nom === s.heros ? 'toi' : esc(String(nomAmbiance(nom, s) || nom).split(' ')[0]);
+const listeQC = Q => Q.slice(0, 3).map(esc).join(', ') + (Q.length > 3 ? ' +' + (Q.length - 3) : '');
+function qcTexte(s, texte) {
+  let t = esc(String(texte || '')), qui = '';
+  const IC = c => ICONES[c] || '⭐';
+  const pour = (nom, c) => { const Q = s ? quetesDuHeros(s, nom, c) : null; return Q == null ? '' : ' (' + (Q.length ? listeQC(Q) : 'aucune') + ')'; };
+  const tous = c => { if (!s) return ''; const L = [['toi', quetesDeCarac(s, c)]].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, c)]));
+    return L.length < 2 ? pour('', c) : ' (' + L.map(([n, Q]) => n + ' : ' + (Q.length ? listeQC(Q) : 'aucune')).join(' · ') + ')'; };
+  // « X fait une quête de C » : la quête de CE héros
+  t = t.replace(new RegExp('([^:.]*?) fait une quête d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, n, c) => { const nom = n.trim(); return prenomQ(s, nom) + ' : une quête ' + IC(c) + pour(nom, c); });
+  // « … maudit X : XP ×0,85 sur ses quêtes de C »
+  const mm = /maudit ([^:]+) :/.exec(String(texte || '')); if (mm) qui = mm[1].trim();
+  t = t.replace(new RegExp('ses quêtes d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, c) => 'ses quêtes ' + IC(c) + pour(qui, c));
+  // « une quête de C » (toute la Compagnie)
+  t = t.replace(new RegExp('une quête d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, c) => 'une quête ' + IC(c) + tous(c));
+  return t;
+}
 const joursTexte = c => c.j ? `Plus que ${c.j} jour${c.j > 1 ? 's' : ''}` : '<span class="urg">Dernier jour&nbsp;!</span>';
 const sansVerbe = t => String(t || '').replace(/^[^:]{0,24}:\s*/, '').replace(/\s*\(sa faiblesse\)/, '').replace(/\.$/, '');
 /** Coup du jour et de demain : une ligne chacun, l'annonce complète au toucher ; sbire sans mot orphelin */
 function coupLigneB(b) {
   if (!b.nouvellesRegles || b.statut !== 'En cours') return '';
   const c = b.coupDuJour, d = b.coupDemain; let h = '';
-  const ligne = (cls, ic, tete, suite, annonce, k = b.type + '|' + (cls === 'demain' ? 'demain' : 'jour') + '|' + annonce) => `<button class="bf-coup ${cls}${coupsOuverts.has(k) ? ' ouvert' : ''}" data-bk-coup="${esc(k)}" aria-expanded="${coupsOuverts.has(k)}"><span class="ic"><span>${ic}</span></span><span class="tx">${tete}${suite ? ' · <em>' + suite + '</em>' : ''}<small>${esc(annonce)}</small></span></button>`;
+  const ligne = (cls, ic, tete, suite, annonce, k = b.type + '|' + (cls === 'demain' ? 'demain' : 'jour') + '|' + annonce) => `<button class="bf-coup ${cls}${coupsOuverts.has(k) ? ' ouvert' : ''}" data-bk-coup="${esc(k)}" aria-expanded="${coupsOuverts.has(k)}"><span class="ic"><span>${ic}</span></span><span class="tx">${tete}${suite ? ' · <em>' + suite + '</em>' : ''}<small>${qcTexte(state, annonce)}</small></span></button>`;
   if (c) {
     const neutre = c.capacite === 'vol' || c.capacite === 'hurlement';
     const [cls, suite] = c.etourdi ? ['ok', '😵 étourdi, son coup échoue'] : neutre ? (c.brise ? ['ok', '🙏 aucun raté, tenez jusqu\'à minuit'] : ['ko', c.capacite === 'vol' ? '🃏 joker volé' : '📢 riposte ×2'])
-      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + esc(sansVerbe(c.contre))];
+      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + qcTexte(state, sansVerbe(c.contre))];
     h += ligne(cls, c.icone, `<b>${esc(c.nom)}</b>`, neutre && !c.brise && cls !== 'ko' ? '🙏 ne ratez rien' : suite, c.annonce + (c.brise ? '' : ' ' + c.contre));
   }
   if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, '', d.annonce + ' ' + d.contre);
@@ -7722,7 +7746,7 @@ window.carteBoss = function (b, s) {
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
       <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
-  const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
+  const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${ICONES[b.faible] ? ICONES[b.faible] + ' ' : ''}${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${ICONES[b.resiste] ? ICONES[b.resiste] + ' ' : ''}${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
@@ -7945,7 +7969,8 @@ function recapAller(i) {
 function fermerRecap() { const ov = document.getElementById('recapOv'); if (ov) ov.classList.remove('on'); document.body.classList.remove('bloque'); if (recapEtat) clearTimeout(recapEtat.t); recapEtat = null; }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-recap-fin]')) { fermerRecap(); return; }
-  if (e.target.closest('[data-recap]')) { ouvrirRecap(e.target.closest('[data-recap]').dataset.recap === 'prec'); return; }
+  if (e.target.closest('[data-recap]')) { const prec = e.target.closest('[data-recap]').dataset.recap === 'prec'; ouvrirRecap(prec);
+    const k = recapCle(state, prec); if (k) { try { localStorage.setItem(k, '1'); } catch (x) {} render(); } return; } // vu : la pastille de la ligne d'action s'en va
   const ov = e.target.closest('#recapOv'); if (!ov || !recapEtat || e.target.closest('button')) return;
   recapAller(e.clientX < window.innerWidth / 3 ? recapEtat.i - 1 : recapEtat.i + 1);
 });
@@ -7955,6 +7980,16 @@ document.addEventListener('click', e => {
 let dernierGeste = 0;
 ['pointerdown', 'click', 'keydown'].forEach(t => document.addEventListener(t, () => { dernierGeste = Date.now(); }, true));
 function joueurOccupe() { return Date.now() - dernierGeste < 4000 || !!document.querySelector('.sheet.on') || (typeof compVue !== 'undefined' && !!compVue); }
+/** Récap prêt et pas encore vu : dimanche dès 18 h (la semaine), le lundi (la semaine passée) ; sa pastille va sur la ligne d'action (Théo, 14/12 : « là où il y a le pacte à faire ») */
+const recapCle = (s, prec) => { const b = s && s.bilan; const L = prec ? b && b.precedente && b.precedente.lundi : b && b.semaine && b.semaine.lundi; return L ? 'recapVu|' + L : ''; };
+function recapPret(s) {
+  if (!s || !s.bilan || !s.bilan.semaine) return null;
+  const j = indexJour(s.today), prec = j === 0;
+  if (!(j === 6 && new Date().getHours() >= 18) && !prec) return null;
+  if (prec && !(s.bilan.precedente && s.bilan.precedente.faits)) return null;
+  const k = recapCle(s, prec); let vu = true; try { vu = !k || !!localStorage.getItem(k); } catch (e) {}
+  return vu ? null : (prec ? 'prec' : 'sem');
+}
 function recapAFaire() {
   const s = state; if (!s || !s.bilan || !s.bilan.semaine || !confort().animations) return;
   const j = indexJour(s.today), h = new Date().getHours();
@@ -8626,7 +8661,7 @@ function stSemaine(s) {
   const repli = (k, titre, sous, corps) => `<button class="st-passe" data-st-aide="${k}" aria-expanded="${stAideOuv.has(k)}"><b>${titre}</b><span>${sous}</span></button><div class="st-passe-c" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${corps}</div>`;
   if (B) { const k = 'passe|' + B.lundi; if (bilanAVoir(s) && !stAideOuv.has('vu|' + k)) { stAideOuv.add(k); stAideOuv.add('vu|' + k); } if (bilanEnHaut(s) && onglet === 'stats') bilanVu(s); // déplié tant qu'il n'est pas vu, replié ensuite
     passe = repli(k, 'Le bilan', 'du ' + jmCourt(B.lundi) + ' au ' + jmCourt(isoPlus(B.lundi, 6)), vueBilanDeux(s, B, chron ? plie(chron, 'chronique') : '').replace(/<div class="section" id="ancre-bilan">[\s\S]*?<\/div>/, '')); }
-  else if (R && R.heros && R.heros.some(h => h.faits > 0)) passe = repli('passe|' + R.lundi, 'Le récap', 'du ' + jmCourt(R.lundi) + ' au ' + jmCourt(isoPlus(R.lundi, 6)), `<div class="panel">${R.heros.map(h => `<div class="camp-l"><b>${esc(h.nom.split(' ')[0])}</b><span>${h.faits} quêtes · ${nbF(h.xp)} XP</span></div>`).join('')}${chron ? plie(chron, 'chronique') : ''}</div>`);
+  // Repli « Le récap » (quêtes · XP de la semaine passée) retiré (Théo, 14/12 : « ça prend de la place », déjà dans le tableau) ; le bilan reste.
   return `<h3 class="st-bt" id="ancre-bilan">Cette semaine</h3><div class="st-minis">${mini(nbF(xpE), comp.length ? 'XP ensemble' : 'XP')}${mini(bt, b && b.statut === 'Vaincu' ? 'boss vaincu' : 'PV restants au boss')}${P && P.accepte ? (E => mini(`<span class="st-${E.cls}">${E.c}</span>`, E.l))(etatPacte(s, P)) : mini('—', 'pas de pacte')}</div>${passe ? `<h3 class="st-bt">Semaine dernière</h3>${passe.replace('class="st-passe"', 'class="st-passe st-passe0"')}` : ''}`;
 }
 /** Bloc « La Compagnie » : ce que la Compagnie a accompli (victoires sur les boss, pactes tenus, jours ensemble). victoires : trophées ; pactes et record : statsHeros.compagnie (moteur 6.78). */
@@ -9056,9 +9091,9 @@ function ficheQuete(s, h) {
   const dd = q.dd != null ? ddQ(q) : null, base = q.xpParReussite != null ? Number(q.xpParReussite) : null;
   if (dd != null || base != null) L.push(`<b>Niveau</b> ${dd != null ? esc(ddTxt(dd)) : ''}${base != null ? `${dd != null ? ' · ' : ''}≈&nbsp;${xpFr(base)}&nbsp;XP la réussite` : ''}`);
   const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0;
-  const regle = h.type === 'Semaine' ? `${N} fois par semaine, quand tu veux. La ${N}<sup>e</sup> : ${pc(1.5)} (objectif tenu) ; au-delà, 25&nbsp;% de l'XP, une par jour`
-    : h.type === 'Rythme' ? `tous les ${T} jours. Plein tarif une fois tous les ${T} jours ; plus souvent, 25&nbsp;% de l'XP`
-    : `${N >= 7 ? 'chaque jour' : N + ' jours par semaine'}. Au-delà des jours prévus, 25&nbsp;% de l'XP`;
+  const regle = h.type === 'Semaine' ? `${N} fois par semaine, quand tu veux. La ${N}<sup>e</sup> : ${pc(1.5)} (objectif tenu) ; au-delà, un quart de l'XP habituelle (100 XP → 25 XP), une par jour`
+    : h.type === 'Rythme' ? `tous les ${T} jours. Plein tarif une fois tous les ${T} jours ; plus souvent, un quart de l'XP habituelle (100 XP → 25 XP)`
+    : `${N >= 7 ? 'chaque jour' : N + ' jours par semaine'}. Au-delà des jours prévus, un quart de l'XP habituelle (100 XP → 25 XP)`;
   L.push(`<b>Rythme</b> ${regle} · cette semaine ${Number(h.semaine) || 0}/${N}`);
   L.push(`<b>PV</b> réussie +4 · ratée −8 (ton dé de sauvegarde peut en rendre)`);
   const g = h.galon; if (g && Number(g.niveau) > 0) L.push(`<b>Rang</b> ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}`);
@@ -9361,7 +9396,7 @@ function majFormAnnexe() {
   document.querySelectorAll('#sheetPal [data-an-niv]').forEach(b => { const on = niveauQ(d) === niveauQ(Number(b.dataset.anNiv)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const c = (document.getElementById('anCarac') || {}).value || '';
   const K = (state && state.classe) || {}, fav = c && favQ(state, c); // même calcul que le moteur (xpHeros_) : DD × 15 × favorite × bonus d'annexes de la classe (MJ, 10/12)
-  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 15 * (fav ? Number(K.bonus) || 1.1 : 1) * (Number(K.annexes) || 1))} XP</b>${fav ? ' (favorite ★)' : ''}, et elle frappe le boss.`;
+  if (x) x.innerHTML = `Chaque fois : <b>≈ ${xpFr(d * 10 * (String(state && state.today || '') >= '2026-12-21' ? 1.3 : 1.5) * (fav ? Number(K.bonus) || 1.1 : 1) * (Number(K.annexes) || 1))} XP</b>${fav ? ' (favorite ★)' : ''}, et elle frappe le boss.`;
 }
 function validerFormAnnexe(retirer) {
   const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, a = nom ? (E.annexes || []).find(x => x.nom === nom) : null;
@@ -9541,7 +9576,7 @@ function majCalcQuete() {
   document.querySelectorAll('#sheetPal .mq-pm').forEach(b => { b.disabled = Number(b.dataset.mqDd) < 0 ? f.dd <= DD_MIN_Q : f.dd >= DD_MAX_Q; });
   // les jours grisés quand « tous les N jours » est choisi ; ce que donne N ; l'avertissement du Carnet si le rythme change
   document.querySelectorAll('#sheetPal .mq-j').forEach(b => { b.classList.toggle('off', rythme); b.setAttribute('aria-disabled', rythme); });
-  const ft = document.getElementById('mqFoisTxt'); if (ft) ft.textContent = f.type === 'Semaine' ? 'Une fois par jour au plus. ' + (f.tousLes >= 2 ? 'La ' + f.tousLes + 'e de la semaine rapporte +50 % ; ' : '') + 'au-delà, 25 % de l\'XP. Si tu tardes, elle devient obligatoire (un oubli = un raté).' : '';
+  const ft = document.getElementById('mqFoisTxt'); if (ft) ft.textContent = f.type === 'Semaine' ? 'Une fois par jour au plus. ' + (f.tousLes >= 2 ? 'La ' + f.tousLes + 'e de la semaine rapporte +50 % ; ' : '') + 'au-delà, un quart de l\'XP habituelle (100 XP → 25 XP). Si tu tardes, elle devient obligatoire (un oubli = un raté).' : '';
   const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.type === 'Rythme' && f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
   const cn = document.getElementById('mqCarnet');
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
@@ -10717,7 +10752,7 @@ function render() {
     ${(L => `<button class="leg-lien" data-st-aide="legende-caracs" aria-expanded="${stAideOuv.has('legende-caracs')}">❔ Légende des pastilles</button>${L.t}`)(legendeCaracs())}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
-    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : 'rapportent 50 % d\'XP en plus')(quotaAnnexes(s))}</span></div>
+    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : (String(s.today || '') >= '2026-12-21' ? 'rapportent 30 % d\'XP en plus' : 'rapportent 50 % d\'XP en plus'))(quotaAnnexes(s))}</span></div>
     <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
@@ -11354,10 +11389,11 @@ function iconesHeros(s) {
   return actionsDuJour(s).filter(x => x.length >= 5).map(([ic, t, c, an, n]) => `<button class="hx-act" data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''} aria-label="${esc(t)}">${ic}${n ? `<b>${n}</b>` : ''}</button>`).join('');
 }
 function bandeauAction(s) {
-  const L = actionsDuJour(s).filter(x => x.length < 5); if (!L.length) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
+  const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
   const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
-  return `<div class="bd-action">${L.map(ligne).join('')}</div>`;
+  const recap = rp ? `<button data-recap="${rp}"><span class="ic">🎬</span><span><i aria-hidden="true">🎬</i>Récap de la semaine</span><b>›</b></button>` : '';
+  return `<div class="bd-action">${recap}${L.map(ligne).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
