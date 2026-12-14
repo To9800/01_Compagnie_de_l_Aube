@@ -7515,7 +7515,7 @@ const css = `
 .bf-pv .bk-vie { height: 13px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 12px rgba(224,88,75,.16); }
 .bf-pv .bk-vie .v { background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 50%), linear-gradient(90deg, #8f2b24, var(--boss)); }
 .bf-pv .crans { position: absolute; inset: 0; pointer-events: none; border-radius: 7px; background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(0,0,0,.3) 0 25%, transparent 0 calc(50% - 1px), rgba(0,0,0,.3) 0 50%, transparent 0 calc(75% - 1px), rgba(0,0,0,.3) 0 75%, transparent 0); }
-.bf-xpf { font-size: 12.5px; color: var(--muted); margin: -2px 0 6px; line-height: 1.35; } .bf-xpf span { opacity: .75; }
+.bf-xpf { font-size: 13px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; } .bf-xpf b { color: var(--text); } .bf-regle { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); font-weight: 700; font-size: 12px; }
 .bk-vie { display: flex; overflow: hidden; background: rgba(0,0,0,.4); }
 .bk-vie i { display: block; height: 100%; transition: width .6s ease; }
 .bk-vie .v { background: linear-gradient(90deg, #8f2b24, var(--boss)); }
@@ -7672,7 +7672,7 @@ const CHACUN_SOLO = [[/\+20 XP chacun/g, '+20 XP'], [/Une quête de chacun de vo
   [/par vos ratés/g, 'par les ratés'], [/Sans vos ratés/g, 'Sans les ratés'], [/Vos ratés l'ont/g, 'Les ratés l\'ont']]; // boss commencé à plusieurs : des ratés d'avant le congé peuvent être ceux du compagnon (pas « tes ») ; la projection ne compte que les héros présents
 const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, [r, v]) => x.replace(r, v), h) : h; return soloConge(s) ? CHACUN_SOLO.reduce((x, [r, v]) => x.replace(r, v), t) : t; };
 /** « ≈ N XP de quêtes à faire » sous les PV (Théo, 14/12 : « il faut combien d'XP pour battre un boss ?… visible pour l'ensemble des boss ») : 1 XP ≈ 1 dégât */
-function xpAFaire(pv, s) { pv = Math.max(0, Math.round(Number(pv) || 0)); return pv ? `<div class="bf-xpf">≈ ${nbF(pv)} XP de quêtes à faire${s && (s.compagnons || []).length ? ' à vous tous' : ''} <span>(1 XP ≈ 1 dégât)</span></div>` : ''; }
+function xpAFaire(pv, s) { pv = Math.max(0, Math.round(Number(pv) || 0)); return pv ? `<div class="bf-xpf"><span class="bf-regle">⚔ 1 XP = 1 PV en moins</span> encore <b>≈ ${nbF(pv)} XP</b> de quêtes${s && (s.compagnons || []).length ? ' à vous tous' : ''}</div>` : ''; }
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
