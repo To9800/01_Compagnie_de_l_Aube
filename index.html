@@ -5548,6 +5548,7 @@ function sacGarde(s) {
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
     ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
     ${presqueSac(s, tout)}
+    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     ${sec ? `<p class="sac-sec">+ ${sec} objet${sec > 1 ? 's' : ''} à découvrir dans les saisons à venir</p>` : ''}
@@ -9107,6 +9108,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(.6px); opacity: .7; } .sac-t.lock .sac-tb b { color: var(--muted); }
 .sac-cad { position: absolute; left: calc(50% + 11px); top: 28px; font-size: 10px; } /* DA 15/12 : sous l'image à droite, jamais sur le nom */
 .sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-tb { border-style: dashed; opacity: .6; }
+.sac-livret { display: block; margin: 8px 0 0 auto; min-height: 40px; padding: 0 4px; font-size: 13px; color: var(--gold); } .sac-livret.nouveau::after { content: ' •'; color: var(--pv); } /* la route partie (Sac v2), le livret de la saison se rouvre ici (répétition générale, 15/12) */
 .sac-presque.debut .sac-pq { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
 .sac-myst { font: 700 20px Georgia, serif; color: var(--muted); } .sac-team { color: var(--gold); font-size: 12.5px; white-space: nowrap; }
 .sac-av { position: absolute; left: 4px; top: 4px; font: 700 9px/1 var(--f-texte); font-variant-numeric: tabular-nums; letter-spacing: -.2px; white-space: nowrap; color: var(--muted); }
