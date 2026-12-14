@@ -4348,6 +4348,8 @@ function blocBilanGarde(s) {
  * Dans render(), vueQuetes, juste après ${bandeauCoffresRodage(s)} :   ${carteDefi(s)}
  * Visible du début à la fin du défi ; réussi, encore 2 jours après (la récompense reste lisible). Toucher = l'objectif en clair. */
 /** Récompense du défi envoyée par le moteur (D.recompense, D.xp) : « Le Défi de l'Avent » (Rodage) ou « Les Premiers Pas » (Saison 1) */
+/** Gain du défi : objet surprise + XP, ou (Saison 1 aux défis, moteur 6.90) +XP et le Trophée seulement */
+const defiGain = (D, court) => D && D.recompense === '' ? `+${defiXp(D)} XP chacun et le Trophée` : court ? `Objet surprise ${defiCoffre(D)} + ${defiXp(D)} XP chacun` : `un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP`;
 const defiCoffre = D => /Rodage/.test(String((D && D.recompense) || '')) ? 'du Rodage' : 'de Saison 1';
 const defiXp = D => Number(D && D.xp) || 150;
 function carteDefi(s) {
@@ -4374,7 +4376,7 @@ function carteDefi(s) {
       <span class="dp-l1"><b>${esc(D.nom)}</b><span class="dp-n">${Math.min(n, obj)}<small>/${obj}</small></span>
         ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>
       <span class="dp-cal">${cal.join('')}</span>
-      <span class="dp-l3"><span class="dp-et3">${etoiles}</span> ${ok ? `🎁 <b>Objet surprise ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>`
+      <span class="dp-l3"><span class="dp-et3">${etoiles}</span> ${ok ? `🎁 <b>${defiGain(D, 1)}</b>`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(D.montreA || isoPlus(D.fin, 4))}</b>`
         : estApprentie(s) ? `🏮 Le défi de ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} : tu le regardes cette année`
         : `<i style="background:${cM}"></i>Toi ${pa} j${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${pb} j` : ''} · 🎁 +${defiXp(D)} XP`}</span>
@@ -4386,7 +4388,7 @@ function carteDefi(s) {
       <span class="dp-l1"><b>${esc(D.nom || 'Les Premiers Pas')}</b><span class="dp-n">${Math.min(fait, obj)}<small>/${obj}</small></span>
         ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>
       <span class="dp-bar"><i style="width:${wa}%;background:${cM}"></i>${lui ? `<i style="width:${wb}%;background:${cL}"></i>` : ''}</span>
-      <span class="dp-l3">${ok ? `🎁 <b>Objet surprise ${defiCoffre(D)} + ${defiXp(D)} XP chacun</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
+      <span class="dp-l3">${ok ? `🎁 <b>${defiGain(D, 1)}</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(isoPlus(D.fin, 6))}</b>`
         : `<i style="background:${cM}"></i>Toi ${a}${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${b}` : ''} · 🎁 +${defiXp(D)} XP`}</span>
     </span></button>`;
@@ -4396,9 +4398,9 @@ document.addEventListener('click', e => {
   const D = state && state.defi; if (!D) return;
   if (Array.isArray(D.cases)) return toast(D.reussi ? `🎄 Calendrier réussi : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
     : `🎄 Une case s'ouvre chaque jour où vous faites tous les deux au moins une quête. ${D.objectif} cases sur 24 d'ici le ${dateCourte(D.fin)} : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
-  toast(D.reussi ? `👣 Défi réussi : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
+  toast(D.reussi ? `👣 Défi réussi : ${defiGain(D)}, à vous.`
     : state.today > D.fin ? `👣 Défi terminé le ${dateCourte(D.fin)} : une quête oubliée de cette période compte encore si tu la saisis d'ici le ${dateCourte(isoPlus(D.fin, 6))}`
-    : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+    : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : ${defiGain(D)}.`);
 });
 /** Petite fête, une fois par téléphone, la première fois que la carte apparaît réussie (sur Quêtes, sans écran par-dessus) */
 let defiFetePrevue = false;
@@ -4410,7 +4412,7 @@ function defiFeteAFaire() {
     const c = document.querySelector('.defi.reussi');
     if (!c || document.body.classList.contains('bloque')) { if (state.today <= isoPlus(D.fin, 2)) setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
-    vib([30, 50, 30, 50, 90]); toast(`👣 ${D.nom || 'Les Premiers Pas'} : défi réussi ! Un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+    vib([30, 50, 30, 50, 90]); toast(`👣 ${D.nom || 'Les Premiers Pas'} : défi réussi ! ${defiGain(D)}.`);
     if (!confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     c.classList.add('fete'); setTimeout(() => c.classList.remove('fete'), 1800);
     const r = c.querySelector('.dp-pas').getBoundingClientRect(), lui = (state.compagnons || [])[0];
