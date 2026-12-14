@@ -10304,7 +10304,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
  *  ta caractéristique la plus basse (principale d'abord). Rien si toutes sont faites ou s'il n'en reste qu'une. */
 function queteConseillee(s) {
   if (!s || s.vacances) return null;
-  const libres = (s.habitudes || []).filter(h => h.aFaire && !h.enPause && !h.jour.fait && !h.jour.rate && !h.jour.repos);
+  const libres = (s.habitudes || []).filter(h => h.aFaire && !h.enPause && !h.jour.fait && !h.jour.rate && !h.jour.repos && !estNomExpress(h.nom)); // jamais l'express du jour
   if (libres.length < 2) return null;
   const stats = (s.stats || []).slice().sort((a, b) => Number(a.score) - Number(b.score));
   for (const st of stats) {
