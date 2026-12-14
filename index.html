@@ -9446,6 +9446,13 @@ function xpEpiqueQ(debut, echeance, visees, dd, plafond, fois) {
   if (plafond && plafond.xp > 0 && plafond.visees > 0) xp = Math.min(xp, Math.round(plafond.xp * Math.min(1, n / plafond.visees) / 50) * 50);
   return xp;
 }
+/** Séances à viser pour la prime pleine d'une épique (maître du jeu, 14/12 : « vise au moins 45 séances », plus parlant qu'une fraction ; Théo : « fais-le ») :
+ *  même seuil que xpEpique_ (une par mois, et dès le 15/12 la moitié des fois prévues de la quête liée). */
+const seancesPleine = (deb, jours, n, fois) => {
+  const mois = Math.min(12, Math.max(1, jours / 30.44)), f = String(deb || '') >= EPIQUE_REG_DEPUIS ? Number(fois) || 0 : 0;
+  const min = Math.ceil(Math.max(mois, f > 0 ? 0.5 * f * Math.max(1, jours) / 7 : 0) - 1e-9);
+  return n >= min ? ' <b>✓ Prime pleine.</b>' : ` Vise au moins <b>${min} séances</b> pour la prime pleine.`;
+};
 const foisLieeQ = (s, nom) => { const q = ((s.mesQuetes || {}).quetes || []).find(x => x.nom === nom); return !q ? 0 : q.type === 'Rythme' && Number(q.tousLes) > 0 ? Math.min(7, Math.round(7 / Number(q.tousLes))) : Math.min(7, foisQ(q)); }; // comme rythmeHebdo_ du moteur
 const ddLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return q ? ddQ(q) : a ? Number(a.dd) || 10 : 10; };
 const nomLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return (q && q.sous) || (a && a.sous) || nom; };
@@ -9578,7 +9585,7 @@ function majFormEpique() {
   const fond = !e || deb !== e.debut || ech !== e.echeance || n !== Number(e.visees) || hab !== e.habitude; // un simple renommage garde la prime (moteur)
   const xp = !fond ? e.recompense : xpEpiqueQ(deb, ech, n, ddLieeQ(s, hab), e && e.recompense > 0 ? { xp: e.recompense, visees: e.visees } : null, foisLieeQ(s, hab));
   const parSem = Math.round(n / (jours / 7) * 10) / 10;
-  c.innerHTML = `Prime à la fin : <b>${xpFr(xp)} XP</b> (calculée selon la durée, le niveau de la quête et la régularité${deb >= EPIQUE_REG_DEPUIS && foisLieeQ(s, hab) > 0 ? ' : pleine si tu vises au moins la moitié des fois prévues de ta quête' : ''}). Rythme : ${parSem < 0.1 ? 'moins d\'une séance par semaine' : String(parSem).replace('.', ',') + ' séance' + (parSem >= 2 ? 's' : '') + ' par semaine'}.`
+  c.innerHTML = `Prime à la fin : <b>${xpFr(xp)} XP</b> (calculée selon la durée, le niveau de la quête et la régularité)${seancesPleine(deb, jours, n, foisLieeQ(s, hab))}. Rythme : ${parSem < 0.1 ? 'moins d\'une séance par semaine' : String(parSem).replace('.', ',') + ' séance' + (parSem >= 2 ? 's' : '') + ' par semaine'}.`
     + (e && e.recompense > 0 && xp < e.recompense ? ` <br>Elle baisse de ${xpFr(e.recompense - xp)} XP : une prime ne remonte jamais.` : '');
 }
 function validerFormEpique(abandon) {
