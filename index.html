@@ -6454,12 +6454,12 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
   { t: 'Ta journée', get s() { return rgSchema('aventure'); },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
       const MQ = s.mesQuetes; // Théo, 01/12, 23 h : chaque quête du jour garde son niveau (le « niveau unique », c'est l'application : plus de mode de jeu)
-      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, un quart de l\'XP habituelle. ' : '')
+      return [(MQ ? 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun ; ' + (String(s.today || '') < '2026-12-14' ? 'dès le 14 décembre : ' : '') + 'au-delà de ton rythme, un quart de l\'XP habituelle' + txtEnPlus(s) + '. ' : '')
         + 'Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Un raté le soigne. « +N XP · <b>bonus</b> » sur une quête : un bonus de la semaine (bénédiction, rebondissement, événement) est déjà compté, le détail est dans la Compagnie.',
         `<b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b> (la quête qui suit un raté soigne double). Une journée d'au moins 2 quêtes (l'express ne compte pas), sans raté ni joker : <b>+10</b> le lendemain.`,
         ...(s.express ? ['⏱️ Chaque matin, une' // annexe express (moteur 6.42)
           + ' <b>annexe express</b> de 5 minutes t\'attend, une caractéristique différente chaque jour. Elle rapporte l\'XP d\'une petite annexe, soigne comme une quête du jour et frappe le boss. Ignorée, elle ne coûte rien : ni raté, ni joker. Elle ne compte ni pour le Défi de l\'Avent, ni pour un pacte.'] : []),
-        '📅 <b>Quand tu veux, N fois par semaine</b> (✎ Mes quêtes) : chaque fois compte, une par jour, et la dernière de ton objectif rapporte ' + (objectif25(s) ? '+25 % (jours fixes aussi : la réussite qui atteint ton nombre de jours de la semaine, ex. ta 3e pour 3 jours)' : '+50 %') + ' ; au-delà, un quart de l\'XP habituelle (100 XP → 25 XP). Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours : un oubli ce jour-là est un raté (jamais plusieurs d\'un coup).',
+        '📅 <b>Quand tu veux, N fois par semaine</b> (✎ Mes quêtes) : chaque fois compte, une par jour, et la dernière de ton objectif rapporte ' + (objectif25(s) ? '+25 % (jours fixes aussi : la réussite qui atteint ton nombre de jours de la semaine, ex. ta 3e pour 3 jours)' : '+50 %') + ' ; au-delà, un quart de l\'XP habituelle (100 XP → 25 XP)' + txtEnPlus(s) + '. Si tu tardes, elle devient obligatoire quand il ne reste plus assez de jours : un oubli ce jour-là est un raté (jamais plusieurs d\'un coup).',
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
@@ -7330,13 +7330,16 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
 function cibleCarte(h) {
   const c = Number(h.cible) || 0, u = String(h.unite || '').trim(); if (!(c > 0)) return '';
   const t = /^min/i.test(u) && c >= 60 ? Math.floor(c / 60) + ' h' + (c % 60 ? ' ' + String(c % 60).padStart(2, '0') : '') : c.toLocaleString('fr-FR') + (u ? '\u00a0' + u : '');
-  if (RE_CIBLE_NOM.test(String(h.sous || h.nom))) return ''; // le nombre du nom est déjà remplacé par l'objectif (nomCarte)
+  if (cibleDansNom(h)) return ''; // le nombre du nom est déjà remplacé par l'objectif (nomCarte)
   return ` <span class="cible-c">${esc(t)}</span>`;
 }
 /** « Lire 20 min » avec un objectif de 25 → « Lire 25 min » (maître du jeu, 14/12 : jamais « Lire 20 min 25 min ») ; même motif que cibleDepuisNom_ du moteur. */
 const RE_CIBLE_NOM = /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)\s*(minutes?|min|pages?|km|fois|pas)\b/i;
+const familleUnite = u => { u = String(u || '').toLowerCase().trim(); return /^min/.test(u) ? 'min' : /^h(eure)?s?$/.test(u) ? 'min' : /^page/.test(u) ? 'page' : u; };
+/** Le nom porte un nombre de la MÊME unité que l'objectif (« Lire 20 min » et un objectif en minutes) : gardien 14/12, « Pompes 10 min » visant 30 fois garde son nom. */
+const cibleDansNom = h => { const m = RE_CIBLE_NOM.exec(String(h.sous || h.nom)); return !!m && (!h.unite || familleUnite(h.unite) === familleUnite(m[2])) ? m : null; };
 function nomCarte(h) {
-  const n = String(h.sous || h.nom), c = Number(h.cible) || 0, m = RE_CIBLE_NOM.exec(n);
+  const n = String(h.sous || h.nom), c = Number(h.cible) || 0, m = cibleDansNom(h);
   if (!m || !(c > 0)) return esc(n);
   const u = m[2].toLowerCase(), t = /^min/.test(u) && c >= 60 ? Math.floor(c / 60) + ' h' + (c % 60 ? ' ' + String(c % 60).padStart(2, '0') : '') : c.toLocaleString('fr-FR') + ' ' + m[2];
   return esc(n.slice(0, m.index)) + `<span class="cible-n">${esc(t)}</span>` + esc(n.slice(m.index + m[0].length));
@@ -9125,6 +9128,9 @@ const joursOrdre = j => { const L = String(j || '').split(',').map(x => x.trim()
 const foisTxt = f => { if (!(f > 0)) return ''; const a = Math.floor(f + 1e-9), b = Math.ceil(f - 1e-9); return a === b ? a + ' fois par semaine' : 'environ ' + (a || 1) + ' ou ' + b + ' fois par semaine'; };
 /** Poids d'une quête dans l'enveloppe (comme calculerEnveloppe_) : « N fois par semaine » pèse N + 0,5 (bonus de l'objectif tenu pris dans les 1 500, MJ 14/12) */
 const objectif25 = s => String((s || state || {}).today || '') >= OBJECTIF_25_DEPUIS;
+const EN_PLUS_2_DEPUIS = '2026-12-21'; // moteur EN_PLUS_2_ : 2 passages en plus au plus par semaine et par quête payés un quart, ensuite PV seulement
+const enPlus2 = s => String((s || state || {}).today || '') >= EN_PLUS_2_DEPUIS;
+const txtEnPlus = s => enPlus2(s) ? ' (2 fois au plus par semaine, ensuite PV seulement)' : '';
 const pcObjectif = s => objectif25(s) ? '+25 %' : '+50 %';
 /** Objectif de la semaine tenu (comme bonusObjectif_ du moteur) : +50 % (« N fois », N ≥ 2) avant les semaines du 21/12, puis +25 % pour « N fois » et jours fixes (Théo, 14/12) */
 const OBJECTIF_25_DEPUIS = '2026-12-21';
@@ -9183,8 +9189,8 @@ function ficheQuete(s, h, r) {
     L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac || '')}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span><b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b></div>`);
   }
   L.push(`<small>📅 ${rythme} · ❤️ +4 PV, ou −8 si ratée</small>`);
-  const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP.`
-    : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP.`;
+  const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
+    : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
   const g = h.galon, rang = g && Number(g.niveau) > 0 ? ` Rang ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}.` : '';
   const det = r && r.det && r.det.length ? ` Aujourd'hui : ${r.det.map(esc).join(' · ')}.` : '';
   L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e progresse en plus, de la moitié` : ''}. ${quart}${det}${rang}</p></details>`);
@@ -9371,7 +9377,7 @@ function vueGrimoire(s) {
     `Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP. Le niveau se règle quête par quête, ici (+${pct}&nbsp;% sur tes favorites).`
       // avant le 14/12 : « Dès le 14 décembre » porte sur les trois règles (maître du jeu, 09/12), d'où les points-virgules
       + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : au-delà de ton rythme, 25&nbsp;%&nbsp;; quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite)&nbsp;; avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'
-        : 'Au-delà de ton rythme : un quart de l\'XP habituelle (100 XP → 25 XP). Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
+        : 'Au-delà de ton rythme : un quart de l\'XP habituelle (100 XP → 25 XP)' + txtEnPlus(state) + '. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
     'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP. Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).</small>'
@@ -9430,13 +9436,17 @@ function vueEditeurQuetes(s) {
 
 /* ----- Annexes et quêtes épiques modifiables (Théo, 10/12/2026 : « personne ne va aller sur le Google Sheet ») ----- */
 /** Prime d'une quête épique : même barème que le moteur (xpEpique_, maître du jeu 10/12) ; plafond = la prime ne peut que baisser. */
-function xpEpiqueQ(debut, echeance, visees, dd, plafond) {
+const EPIQUE_REG_DEPUIS = '2026-12-15'; // moteur EPIQUE_REG_ : épiques qui commencent dès le 15/12, régularité mesurée aux fois prévues de la quête liée
+function xpEpiqueQ(debut, echeance, visees, dd, plafond, fois) {
   const jours = debut && echeance ? Math.round((versDate(echeance) - versDate(debut)) / 864e5) : 0;
   const mois = Math.min(12, Math.max(1, jours / 30.44)), n = Math.max(1, Math.floor(Number(visees) || 0)), d = Math.min(22, Math.max(6, Number(dd) || 10));
-  let xp = Math.min(3000, Math.max(250, Math.round(250 * mois * ((d + 15) / 30) * (0.5 + 0.5 * Math.min(1, n / mois)) / 50) * 50));
+  let reg = Math.min(1, n / mois); const f = String(debut || '') >= EPIQUE_REG_DEPUIS ? Number(fois) || 0 : 0;
+  if (f > 0) reg = Math.min(reg, n / Math.max(1, 0.5 * f * Math.max(1, jours) / 7));
+  let xp = Math.min(3000, Math.max(250, Math.round(250 * mois * ((d + 15) / 30) * (0.5 + 0.5 * reg) / 50) * 50));
   if (plafond && plafond.xp > 0 && plafond.visees > 0) xp = Math.min(xp, Math.round(plafond.xp * Math.min(1, n / plafond.visees) / 50) * 50);
   return xp;
 }
+const foisLieeQ = (s, nom) => { const q = ((s.mesQuetes || {}).quetes || []).find(x => x.nom === nom); return !q ? 0 : q.type === 'Rythme' && Number(q.tousLes) > 0 ? Math.min(7, Math.round(7 / Number(q.tousLes))) : Math.min(7, foisQ(q)); }; // comme rythmeHebdo_ du moteur
 const ddLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return q ? ddQ(q) : a ? Number(a.dd) || 10 : 10; };
 const nomLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return (q && q.sous) || (a && a.sous) || nom; };
 function blocAnnexesEpiques(s) {
@@ -9566,9 +9576,9 @@ function majFormEpique() {
   const jours = Math.round((versDate(ech) - versDate(deb)) / 864e5), B = E.epiqueBornes || { dureeMin: 28, dureeMax: 366 };
   if (jours < B.dureeMin || jours > B.dureeMax) { c.innerHTML = `⚠ Une quête épique dure de ${B.dureeMin} jours à un an (là : ${jours} jours).`; return; }
   const fond = !e || deb !== e.debut || ech !== e.echeance || n !== Number(e.visees) || hab !== e.habitude; // un simple renommage garde la prime (moteur)
-  const xp = !fond ? e.recompense : xpEpiqueQ(deb, ech, n, ddLieeQ(s, hab), e && e.recompense > 0 ? { xp: e.recompense, visees: e.visees } : null);
+  const xp = !fond ? e.recompense : xpEpiqueQ(deb, ech, n, ddLieeQ(s, hab), e && e.recompense > 0 ? { xp: e.recompense, visees: e.visees } : null, foisLieeQ(s, hab));
   const parSem = Math.round(n / (jours / 7) * 10) / 10;
-  c.innerHTML = `Prime à la fin : <b>${xpFr(xp)} XP</b> (calculée selon la durée, le niveau de la quête et la régularité). Rythme : ${parSem < 0.1 ? 'moins d\'une séance par semaine' : String(parSem).replace('.', ',') + ' séance' + (parSem >= 2 ? 's' : '') + ' par semaine'}.`
+  c.innerHTML = `Prime à la fin : <b>${xpFr(xp)} XP</b> (calculée selon la durée, le niveau de la quête et la régularité${deb >= EPIQUE_REG_DEPUIS && foisLieeQ(s, hab) > 0 ? ' : pleine si tu vises au moins la moitié des fois prévues de ta quête' : ''}). Rythme : ${parSem < 0.1 ? 'moins d\'une séance par semaine' : String(parSem).replace('.', ',') + ' séance' + (parSem >= 2 ? 's' : '') + ' par semaine'}.`
     + (e && e.recompense > 0 && xp < e.recompense ? ` <br>Elle baisse de ${xpFr(e.recompense - xp)} XP : une prime ne remonte jamais.` : '');
 }
 function validerFormEpique(abandon) {
@@ -9689,7 +9699,7 @@ function majCalcQuete() {
   document.querySelectorAll('#sheetPal .mq-pm').forEach(b => { b.disabled = Number(b.dataset.mqDd) < 0 ? f.dd <= DD_MIN_Q : f.dd >= DD_MAX_Q; });
   // les jours grisés quand « tous les N jours » est choisi ; ce que donne N ; l'avertissement du Carnet si le rythme change
   document.querySelectorAll('#sheetPal .mq-j').forEach(b => { b.classList.toggle('off', rythme); b.setAttribute('aria-disabled', rythme); });
-  const ft = document.getElementById('mqFoisTxt'); if (ft) ft.textContent = f.type === 'Semaine' ? 'Une fois par jour au plus. ' + (objectif25(state) ? 'La ' + (f.tousLes > 1 ? f.tousLes + 'e' : 'réussite') + ' de la semaine rapporte +25 % ; ' : f.tousLes >= 2 ? 'La ' + f.tousLes + 'e de la semaine rapporte +50 % ; ' : '') + 'au-delà, un quart de l\'XP habituelle (100 XP → 25 XP). Si tu tardes, elle devient obligatoire (un oubli = un raté).' : '';
+  const ft = document.getElementById('mqFoisTxt'); if (ft) ft.textContent = f.type === 'Semaine' ? 'Une fois par jour au plus. ' + (objectif25(state) ? 'La ' + (f.tousLes > 1 ? f.tousLes + 'e' : 'réussite') + ' de la semaine rapporte +25 % ; ' : f.tousLes >= 2 ? 'La ' + f.tousLes + 'e de la semaine rapporte +50 % ; ' : '') + 'au-delà, un quart de l\'XP habituelle (100 XP → 25 XP)' + txtEnPlus(state) + '. Si tu tardes, elle devient obligatoire (un oubli = un raté).' : '';
   const tt = document.getElementById('mqTousTxt'); if (tt) tt.textContent = f.type === 'Rythme' && f.tousLes >= 1 ? foisTxt(7 / f.tousLes).replace(/^./, x => x.toUpperCase()) + ', le jour que tu veux.' : '';
   const cn = document.getElementById('mqCarnet');
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
