@@ -7676,7 +7676,7 @@ const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, 
 const ANNEXES_30_DEPUIS = '';
 const annexes30 = s => !!ANNEXES_30_DEPUIS && String(s && s.today || '') >= ANNEXES_30_DEPUIS;
 /** « 1 XP = 1 PV en moins » dans les Détails, pas sur la carte (Théo, 14/12 : « ça fait trop, on prend par la main… le point d'interrogation l'explique bien ») */
-function regleXpPv(c, s) { const pv = Math.max(0, Math.round(Number(c && c.pv) || 0)); return `<p class="bf-xpf"><b>1 XP de quête = 1 PV en moins.</b> Sur sa faiblesse, tes coups comptent plus ; là où il résiste, moins ; lundi et mardi, son armure les divise par deux.${pv ? ` Il reste ≈ ${nbF(pv)} XP de quêtes${s && (s.compagnons || []).length ? ' à vous tous' : ''}.` : ''}</p>`; }
+function regleXpPv() { return '<p class="bf-xpf"><b>1 XP = 1 PV en moins</b> · faiblesse +20 % · résiste −20 % · armure lun.–mar. −50 %</p>'; } // concis (Théo, 14/12 : « clair, concis, à l\'essentiel »)
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
@@ -7763,7 +7763,7 @@ window.carteBoss = function (b, s) {
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
       <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
-      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${regleXpPv(c, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
+      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${regleXpPv()}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
@@ -12087,6 +12087,9 @@ document.addEventListener('click', e => {
   regler('congeHeros', { nom, actif }).then(ok => ok && toast(actif ? (b.dataset.congeDirect ? '🏕️ Retour annulé : ' + nomCompagnon(nom) + ' reste en congé.' : '🏕️ ' + nomCompagnon(nom) + ' part en congé le ' + lundiLong(quand) + '.')
     : (b.dataset.congeDirect ? '🏕️ Congé annulé : ' + nomCompagnon(nom) + ' reste dans la Compagnie.' : '🌅 ' + nomCompagnon(nom) + ' revient le ' + lundiLong(quand) + '.'), 'ok'));
 });
+let apprentieCombatOk = false; const apprentieCombatVue = () => { if (apprentieCombatOk) return true; try { return !!localStorage.getItem('apprentieCombat|' + herosActif); } catch (e) { return false; } };
+document.addEventListener('click', e => { if (!e.target.closest('[data-apprentie-combat-ok]')) return; apprentieCombatOk = true;
+  try { localStorage.setItem('apprentieCombat|' + herosActif, '1'); } catch (x) {} const c = document.getElementById('carteApprentieCombat'); if (c) c.remove(); });
 let apprentieCompris = false; const apprentieVue = () => { if (apprentieCompris) return true; try { return !!localStorage.getItem('apprentieCompris|' + herosActif); } catch (e) { return false; } };
 function carteApprentie(s, ou) {
   if (ou === 'camp' && !estApprentie(s)) { // du 01 au 03/01 (avocat, 08/12) : pacte et vote de la semaine commencée en décembre, sans elle
@@ -12100,12 +12103,19 @@ function carteApprentie(s, ou) {
   }
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
-  if (ou === 'quetes') return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
-    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. Les boss, le pacte, les votes et l'Avent se jouent entre ${esc(eux)} : toi, tu t'entraînes.</p>
+  if (ou === 'quetes' && !(s.boss && s.boss.semaine && !horsDuCombat(s, s.boss.semaine))) return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
+    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. Le pacte, les votes et l'Avent se jouent entre ${esc(eux)}. Les boss : tu entres dans les combats le <b>lundi 21 décembre</b>.</p>
     <p>Le <b>1er janvier</b>, tu entres dans la Compagnie pour la Saison 1 : tout le monde repart au niveau 1, toi avec.</p>
     <button class="btn or" data-apprentie-ok="1">Compris</button></div>`;
+  const B = s.boss || {}, dansS = B.semaine && !horsDuCombat(s, B.semaine), dansM = B.mois && !horsDuCombat(s, B.mois);
+  if (ou === 'quetes' && dansS) return apprentieCombatVue() ? '' : `<div class="apprentie-c" id="carteApprentieCombat"><b>⚔ Tu entres dans les combats !</b>
+    <p>Dès cette semaine, tes quêtes frappent le boss avec ${esc(eux)} : il est calculé pour vous trois.${dansM ? '' : ' Le boss du mois de décembre finit sans toi ; tu frappes celui de janvier.'}</p>
+    <p>Le pacte et les votes : avec toute la Compagnie, le lundi 4 janvier.</p>
+    <button class="btn or" data-apprentie-combat-ok="1">En avant !</button></div>`;
+  if (ou === 'quetes') return '';
   return `<div class="apprentie-c petit"><b>🏮 Apprentie jusqu'au ${fin}</b> ${ou === 'combat'
-    ? 'Tu t\'entraînes pendant ce combat : tes quêtes ne touchent pas encore les boss. Tu frappes dès le boss du mois de janvier, et celui de la semaine dès le lundi 4 janvier.'
+    ? (dansS ? (dansM ? 'Tu frappes les boss avec toute la Compagnie.' : 'Tu frappes le boss de la semaine avec la Compagnie ; celui du mois de décembre finit sans toi, tu frappes celui de janvier.')
+      : 'Tu t\'entraînes pendant ce combat : tes quêtes ne touchent pas encore ce boss. Tu entres dans les combats le lundi 21 décembre.')
     : `Le pacte et les votes se décident entre ${esc(eux)}. Les tiens commencent le lundi 4 janvier, avec la Saison 1.`}</div>`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-apprentie-ok]')) return; apprentieCompris = true;
@@ -12769,7 +12779,7 @@ function apercuEntree(a) {
   const q = a.quetes.map(x => `<li><b>${esc(x.nom)}</b> · ${ICONES[x.carac] || ''} ${esc(x.carac)}${x.devinee ? ' <small class="muted">(devinée)</small>' : ''} · ${jour(x.jours)} · niveau ${x.dd}</li>`).join('');
   const an = a.annexes.map(x => `<li>${esc(x.nom)} · ${ICONES[x.carac] || ''} ${esc(x.carac)}</li>`).join('');
   return `<div class="panel entree-p"><p><b>${esc(a.nomHeros)}</b> · ${esc(a.classe)} · ⭐ ${a.favs.map(esc).join(' · ')}</p>
-    <p class="muted">Apprentie jusqu'au 31/12 (elle joue pour de vrai, hors boss et pacte), puis la Saison 1 avec vous deux.</p>
+    <p class="muted">Apprentie jusqu'au 31/12 (elle joue pour de vrai ; dans les combats dès le lundi 21/12, hors pacte et votes), puis la Saison 1 avec vous deux.</p>
     <p><b>Scores de départ</b> <small class="muted">(15 et 14 pour ses favorites, puis selon sa classe)</small><br>${a.scores.map(([k, v]) => `${ICONES[k] || ''} ${esc(k.slice(0, 3))} ${v}`).join(' · ')}</p>
     <p><b>Quêtes du jour</b></p><ul>${q}</ul>${an ? `<p><b>Annexes</b></p><ul>${an}</ul>` : ''}
     ${a.epiques.length ? `<p class="muted">Grands objectifs (${a.epiques.map(esc).join(' · ')}) : elle les crée elle-même dans l'app, en quêtes épiques.</p>` : ''}
