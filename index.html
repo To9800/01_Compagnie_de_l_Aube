@@ -7873,8 +7873,9 @@ function demandesClaude(s) {
     if (paroleDemandee !== k) { paroleDemandee = k; apiFond('paroleBoss', b.statut === 'Vaincu').then(t => { if (t) { textesClaude['boss|' + k] = t; if (onglet === 'compagnie') render(); } }).catch(() => {}); }
   }
   const pr = s.bilan && s.bilan.precedente;
-  if (onglet === 'heros' && pr && pr.total && coachDemande !== pr.lundi) {
-    coachDemande = pr.lundi; apiFond('motDuCoach').then(t => { if (t) { textesClaude['coach|' + pr.lundi] = t; if (onglet === 'heros') render(); } }).catch(() => {});
+  const vueMentor = onglet === 'heros' || (onglet === 'profil' && modeProfil === 'profil'); // aussi sur le profil (Théo, 14/12)
+  if (vueMentor && pr && pr.total && coachDemande !== pr.lundi) {
+    coachDemande = pr.lundi; apiFond('motDuCoach').then(t => { if (t) { textesClaude['coach|' + pr.lundi] = t; if (onglet === 'heros' || (onglet === 'profil' && modeProfil === 'profil')) render(); } }).catch(() => {});
   }
 }
 document.addEventListener('click', e => {
@@ -8988,6 +8989,22 @@ const decFr = v => String(Math.round(Number(v) * 100) / 100).replace('.', ',');
 const jourMois = iso => premier(versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }));
 const lundiTxt = iso => 'lundi ' + jourMois(iso);
 const UNITES_Q = ['min', 'pages', 'km', 'fois', 'pas'];
+/** Objectif en minutes : liste déroulante en chiffres ronds (Théo, 14/12 : « 20, 25, 30, 35… pas 21, 22… liste déroulante », heures possibles), toujours facultatif */
+const MINUTES_Q = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150, 180, 240];
+const libMin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+function champCible(unite, val) {
+  const v = Number(val) > 0 ? Number(val) : '';
+  if (unite !== 'min') return `<input type="number" id="mqCible" min="0" step="any" inputmode="decimal" value="${v}" placeholder="facultatif">`;
+  const L = v && !MINUTES_Q.includes(v) ? [...MINUTES_Q, v].sort((a, b) => a - b) : MINUTES_Q; // une valeur déjà là (ex. 21) reste choisie tant qu'on n'y touche pas
+  return `<select id="mqCible"><option value="">— facultatif</option>${L.map(m => `<option value="${m}" ${m === v ? 'selected' : ''}>${libMin(m)}</option>`).join('')}</select>`;
+}
+// changer d'unité : la case suit (liste en minutes, nombre libre sinon) ; un nom « … 20 min » règle l'objectif s'il est vide
+document.addEventListener('change', e => { if (e.target.id !== 'mqUnite') return; const c = document.getElementById('mqCible'); if (c) c.outerHTML = champCible(e.target.value, c.value); });
+document.addEventListener('input', e => {
+  if (e.target.id !== 'mqNom') return; const c = document.getElementById('mqCible'), u = document.getElementById('mqUnite'); if (!c || !u || c.value) return;
+  const m = /(\d+(?:[.,]\d+)?)\s*(min|h)\b/i.exec(e.target.value); if (!m) return;
+  const n = Math.max(5, Math.round(Number(m[1].replace(',', '.')) * (/h/i.test(m[2]) ? 60 : 1) / 5) * 5);
+  u.value = 'min'; c.outerHTML = champCible('min', n); });
 const CARACS_Q = Object.keys(ICONES);
 /** Réussites prévues par semaine (Routine : jours ; Rythme : 7 / tous les N jours), comme foisSemaine_ du moteur */
 const foisQ = q => q.type === 'Routine' ? String(q.jours || '').split(',').map(x => x.trim()).filter(Boolean).length : q.type === 'Semaine' ? Math.min(7, Number(q.tousLes) || 0) : q.type === 'Rythme' && Number(q.tousLes) > 0 ? 7 / Number(q.tousLes) : 0;
@@ -9466,7 +9483,7 @@ function ouvrirFormQuete(nom, vue) {
       ${q ? '' : `<p class="mq-aide">Une nouvelle quête : choisis son niveau selon ce qu'elle te demande. Elle rejoint ton aventure <span id="mqQuand">${lundiTxt(L[0])}</span>.</p>`}
       ${q && q.carnet && s.carnet !== false ? '<p class="mq-aide">📖 Reliée à ton Carnet.</p><p class="mq-carnet" id="mqCarnet" hidden>⚠ Ton Carnet garde ses jours de séance jusqu\'en janvier. Change les jours ici seulement si tu fais tes séances ces jours-là.</p>' : ''}
       <label class="mq-l">Nom affiché<input type="text" id="mqNom" maxlength="60" value="${esc(q ? q.sous || q.nom : '')}" placeholder="Ex. Lire 20 pages"></label>
-      <div class="mq-l">Objectif<div class="mq-obj"><input type="number" id="mqCible" min="0" step="any" inputmode="decimal" value="${Number(x.cible) > 0 ? x.cible : ''}" placeholder="30">
+      <div class="mq-l">Objectif (facultatif)<div class="mq-obj">${champCible(x.unite || '', x.cible)}
         <select id="mqUnite">${opt('', x.unite || '', '—')}${UNITES_Q.map(u => opt(u, x.unite || '', u)).join('')}</select></div></div>
       <div class="mq-l">Quand ?
         <label class="mq-r"><input type="radio" name="mqType" value="Routine" ${x.type !== 'Rythme' && x.type !== 'Semaine' ? 'checked' : ''}> Des jours précis</label>
@@ -10605,7 +10622,7 @@ function render() {
   bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
-  if (!recapPrevu) { recapPrevu = true; recapAFaire(); }
+  // récap animé : plus jamais tout seul, seulement au toucher de « ▶ Récap » (Théo, 14/12 : « garde le récap au toucher »)
   if (champActif()) { renduEnAttente = true; return; } // tu es en train d'écrire : on attend que tu aies fini
   const s = state;
   document.body.classList.toggle('calme', !confort().animations);
@@ -11666,6 +11683,9 @@ function vueProfil(s) {
         <button class="lien" data-pr="devise">✎ ${R.devise ? 'Modifier ma devise' : 'Écrire ma devise'}</button>
       </div>
     </div>
+    ${(pr => { const t = pr && textesClaude['coach|' + pr.lundi]; // le mot du mentor aussi sur le profil (Théo, 14/12) ; avant une 1re semaine complète, il l'annonce
+      return t ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(t)}</div>`
+        : !(pr && pr.total) ? '<div class="panel coach"><b>🧙 Le mot du mentor</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">Ton mentor te parlera lundi, après ta première semaine complète.</p></div>' : ''; })(s.bilan && s.bilan.precedente)}
     ${records ? `<div class="section"><h2>Records</h2><span>depuis le début de l'aventure</span></div>${records}` : ''}
     ${histoire ? `<div class="section"><h2>Ton histoire</h2></div>${histoire}` : ''}`;
 }
