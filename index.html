@@ -7319,7 +7319,9 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const pas = /10[ .\u202f\u00a0]?000 pas/i.test(q.nom) && state && state.reglages && state.reglages.pas != null ? state.reglages.pas : null;
   const fl = rq && rq.sens ? `<i class="xp-fl ${rq.sens}" aria-hidden="true">${rq.sens === 'haut' ? '▲' : '▼'}</i>` : '';
   // toucher la pastille ouvre le détail (menu ⋯), jamais la validation (ergonome B1, 14/12)
-  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}"${rq.sens ? ` data-more="${esc(q.nom)}" role="button" aria-label="+${xpFr(rq.xp)} XP, ${rq.sens === 'haut' ? 'avec un bonus' : 'réduite'} : voir le détail"` : ''}>+${xpFr(rq.xp)} XP${fl}</span>` : '';
+  // plus d'XP pour cette réussite (passages en plus épuisés, hors de ta part de la semaine) : on le dit simplement (Théo, 14/12 : « oui pour juste pour les PV »)
+  const pvSeul = rq && rq.xp === 0 && rq.raison, txq = pvSeul ? '💪 juste pour les PV' : `+${xpFr(rq ? rq.xp : 0)} XP`;
+  const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}"${rq.sens ? ` data-more="${esc(q.nom)}" role="button" aria-label="${txq}, ${pvSeul ? 'aucune XP' : rq.sens === 'haut' ? 'avec un bonus' : 'réduite'} : voir le détail"` : ''}>${txq}${pvSeul ? '' : fl}</span>` : '';
   const obj = rq && /objectif de la semaine tenu : (\+\d+ %)/.exec(rq.raison || ''); // « la prochaine vaut +25 % » (Théo, 14/12)
   const tObj = obj ? `<span class="g brise">🎯 objectif tenu ${obj[1].replace(' ', '\u00a0')}</span>` : '';
   return `<div class="gains">${xq}${tObj}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
