@@ -9571,7 +9571,7 @@ function vueEditeurQuetes(s) {
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
     <div class="section ge-sec"><h2>Mes quêtes</h2></div>
-    <p class="ge-chap">Tes quêtes du jour, réglées par toi. ${modifImm(s) ? 'Tout ce que tu changes compte dès aujourd\'hui (niveau, caractéristiques, jours, nombre de fois…) ; l\'XP déjà gagnée ne bouge pas, le reste de la semaine est repartagé. Une nouvelle quête commence au lundi que tu choisis.' : 'Le nom, l\'objectif, la 2e caractéristique et les jours (au même nombre de fois, sans t\'en laisser moins à faire d\'ici dimanche) changent tout de suite ; le niveau, la 1re caractéristique et le nombre de fois, au lundi que tu choisis.'} Annexes et quêtes épiques : tout de suite.</p>
+    <p class="ge-chap">Tes quêtes du jour, réglées par toi. ${modifImm(s) ? 'Tout ce que tu changes compte dès aujourd\'hui (niveau, caractéristiques, jours, nombre de fois…) ; l\'XP déjà gagnée ne bouge pas, et tes autres quêtes ne montent pas avant lundi (pour le boss et ta favorite ★, une nouvelle caractéristique compte dès lundi). Une nouvelle quête commence au lundi que tu choisis.' : 'Le nom, l\'objectif, la 2e caractéristique et les jours (au même nombre de fois, sans t\'en laisser moins à faire d\'ici dimanche) changent tout de suite ; le niveau, la 1re caractéristique et le nombre de fois, au lundi que tu choisis.'} Annexes et quêtes épiques : tout de suite.</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
     <div class="ge-res">${resumeEnveloppe(s)}</div>
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
@@ -9814,7 +9814,7 @@ function ouvrirFormQuete(nom, vue) {
         <input type="hidden" id="mqDd" value="${dd0}">
         <small class="mq-sous">Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP de la semaine. Une quête que tu réussis sans effort : mets-la en Facile.</small>
         <p class="mq-calc mq-calcniv" id="mqCalcNiv"></p></div>
-      ${q && modifImm(s) ? '<div class="mq-l">⚡ Tout change dès aujourd\'hui<small class="mq-sous">L\'XP déjà gagnée ne bouge pas. Ce qu\'il reste de tes 1&nbsp;500&nbsp;XP de la semaine est repartagé tout de suite entre les réussites qu\'il te reste d\'ici dimanche.</small></div>'
+      ${q && modifImm(s) ? '<div class="mq-l">⚡ Tout change dès aujourd\'hui<small class="mq-sous">L\'XP déjà gagnée ne bouge pas, et le prix d\'une réussite est recalculé tout de suite (jamais plus de 1&nbsp;500&nbsp;XP dans la semaine). Tes autres quêtes ne montent pas avant lundi. Une nouvelle caractéristique compte pour le boss et ta favorite ★ dès lundi.</small></div>'
         : `<div class="mq-l">${q ? 'Le niveau, la caractéristique et le nombre de fois changent le' : 'Ça commence le'}${lundis('mqEffet', false)}${q ? '<small class="mq-sous">Tout de suite : le nom, l\'objectif, la 2e caractéristique, et les jours si tu gardes le même nombre de fois (sans en laisser moins à faire d\'ici dimanche).</small>' : ''}</div>`}
       <p class="mq-calc" id="mqCalc"></p>
       <button class="btn or mq-ok" data-mq-ok="1">${q ? 'Valider le changement' : 'Ajouter la quête'}</button>
@@ -9864,7 +9864,7 @@ function majCalcQuete() {
   if (cn) cn.hidden = cleRythme(f) === grimForm.depart;
   // le niveau compte au lundi choisi, comme le reste (Théo, 02/12) : « ≈ N XP » se calcule à ce lundi-là ; dès le 14/12 avec les deux planchers,
   // avant (semaine du 07/12) avec l'ancienne répartition sans plancher (1 500 × niveau / poids)
-  const A = cumul(lundi), pl = lundi < dep ? 0 : plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, f.carac), b = ((s.classe || {}).bonus) || 1.1;
+  const A = cumul(lundi), pl = lundi < dep ? 0 : plancherPoids(M.enveloppe || M.enveloppeProchaine), fav = favQ(s, imm && moi && moi.carac ? moi.carac : f.carac), b = ((s.classe || {}).bonus) || 1.1; // favorite : carac du lundi jusqu'à lundi (maître du jeu, 15/12)
   // dès aujourd'hui (15/12) : jamais plus que ce qu'il reste des 1 500 XP, repartagé entre les réussites restantes (repartagePourApp_ du moteur)
   let prix = A.poids > 0 ? 1500 * f.dd / diviseurQ(A.poids, A.n, pl) : 0; const RP = imm && M.repartage, rq = RP && RP.q && RP.q[grimForm.nom];
   if (rq) { const reste = Math.max(0, rq.reste + (fq - rq.fois)), autres = Object.keys(RP.q).reduce((t, k) => k === grimForm.nom ? t : t + (RP.q[k].reste || 0) * (RP.q[k].dd || 0), 0), den = autres + reste * f.dd;
@@ -9989,7 +9989,7 @@ function ouvrirAnnonceRegles() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bossVue'; document.body.appendChild(ov); }
   const depuis = state && state.today >= '2026-12-14';
   ov.innerHTML = `<div class="annonce-boss annonce-regles"><div class="ar-ic" aria-hidden="true">📒</div><h3>Nouvelles règles de la Compagnie</h3><p class="muted" style="margin:0 0 10px">Ce qui change pour tes quêtes du jour :</p>
-    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → ✎ Mes quêtes → Modifier mes quêtes. ' + (modifImm(state) ? 'Tout ce que tu changes compte dès aujourd\'hui : l\'XP déjà gagnée ne bouge pas, le reste de la semaine est repartagé (une pause pour blessure : tout de suite aussi).' : 'Objectif, 2e caractéristique et jours (au même nombre de fois, sans t\'en laisser moins à faire d\'ici dimanche) : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi que tu choisis (une pause pour blessure : tout de suite).')],
+    ${[['🛠', 'Tes quêtes, c\'est toi qui les règles, dès maintenant', 'Quêtes → ✎ Mes quêtes → Modifier mes quêtes. ' + (modifImm(state) ? 'Tout ce que tu changes compte dès aujourd\'hui : l\'XP déjà gagnée ne bouge pas, tes autres quêtes ne montent pas avant lundi, et une nouvelle caractéristique compte pour le boss dès lundi (une pause pour blessure : tout de suite aussi).' : 'Objectif, 2e caractéristique et jours (au même nombre de fois, sans t\'en laisser moins à faire d\'ici dimanche) : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi que tu choisis (une pause pour blessure : tout de suite).')],
       ['⚖️', 'Chaque quête a son niveau, et c\'est toi qui le règles', 'chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = 1&nbsp;500&nbsp;XP pour chacun. Tu vois ce que vaut chaque quête (par exemple «&nbsp;+100&nbsp;XP&nbsp;»).'],
       ['🎚', 'Le mode de jeu (Détendu / Normal / Héroïque) disparaît', 'tout le monde joue pareil. La difficulté se règle quête par quête, dans ✎ Mes quêtes.' + (depuis ? '' : ' (Dès le 14 décembre.)')],
       ['🎖', 'Tes quêtes prennent du rang', 'une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang. Pour l\'honneur : pas d\'XP.'],
