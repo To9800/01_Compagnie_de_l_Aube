@@ -5595,10 +5595,11 @@ function presqueSac(s, tout) {
     .sort((a, b) => H ? b.a[0] / b.a[1] - a.a[0] / a.a[1] : a.a[1] - b.a[1]).slice(0, 3);
   // début de saison à défis (Théo, 15/12 : « carte Tes 3 premiers défis ») : rien d'entamé ou 1re semaine → les 3 défis les plus courts à relever
   let titre = '🎯 Presque !';
-  if (H && (!P.length || (s.today && S.debut && ecartJours(S.debut, s.today) < 7))) {
+  const sem1 = !!(s.today && S.debut && ecartJours(S.debut, s.today) < 7); // « premiers » seulement la 1re semaine (avocat, 15/12)
+  if (H && (!P.length || sem1)) {
     const Q = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[0] < o.a[1])
       .sort((a, b) => (a.a[1] - a.a[0]) - (b.a[1] - b.a[0]) || a.a[1] - b.a[1]).slice(0, 3);
-    if (Q.length) { P.splice(0, P.length, ...Q); titre = '🏅 Tes 3 premiers défis'; }
+    if (Q.length) { P.splice(0, P.length, ...Q); titre = sem1 ? '🏅 Tes 3 premiers défis' : '🎯 Les plus proches'; }
   }
   if (!P.length) return '';
   return `<div class="sac-presque${titre.includes('premiers') ? ' debut' : ''}"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
@@ -7661,7 +7662,7 @@ const css = `
 .bf-plaques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bf-plaques > button { min-height: 44px; align-items: center; font-size: 14px; border-radius: 10px; }
 .bf-plaques > button small { font-size: 10px; }
-.bf-plaques > button { position: relative; min-width: 0; overflow: hidden; padding: 3px 16px 3px 6px; gap: 3px; } .bf-plaques > button small { letter-spacing: 0; }
+.bf-plaques > button { position: relative; min-width: 0; flex-direction: column; justify-content: center; padding: 3px 18px 3px 6px; gap: 0; line-height: 1.15; white-space: nowrap; } .bf-plaques > button small { letter-spacing: .02em; display: block; } /* libellé au-dessus du nom : rien de coupé à 360 px (avocat, 15/12) */
 .bf-plaques > button i { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
 .bf-xpf b, .bf-plaque-d b, .bf-pvl b { font-family: var(--f-texte); font-variant-numeric: lining-nums tabular-nums; }
 .bf-proj { margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
@@ -7775,12 +7776,12 @@ function quetesDuHeros(s, nom, c) {
 }
 const prenomQ = (s, nom) => nom === s.heros ? 'toi' : esc(String(nomAmbiance(nom, s) || nom).split(' ')[0]);
 const listeQC = Q => Q.slice(0, 3).map(esc).join(', ') + (Q.length > 3 ? ' +' + (Q.length - 3) : '');
-function qcTexte(s, texte) {
+function qcTexte(s, texte, b) { // b : le boss, pour ne lister que les héros de CE combat (avocat, 15/12)
   let t = esc(String(texte || '')), qui = '';
   const IC = c => ICONES[c] || '⭐';
   const pour = (nom, c) => { const Q = s ? quetesDuHeros(s, nom, c) : null; return Q == null ? '' : ' (' + (Q.length ? listeQC(Q) : 'aucune') + ')'; };
-  const tous = c => { if (!s) return ''; const L = [['toi', quetesDeCarac(s, c)]].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, c)]));
-    return L.length < 2 ? pour('', c) : ' (' + L.map(([n, Q]) => n + ' : ' + (Q.length ? listeQC(Q) : 'aucune')).join(' · ') + ')'; };
+  const tous = c => { if (!s) return ''; const dans = n => !b || !Array.isArray(b.combattants) || b.combattants.indexOf(n) >= 0; const L = (b && horsDuCombat(s, b) ? [] : [['toi', quetesDeCarac(s, c)]]).concat((s.compagnons || []).filter(x => Array.isArray(x.quetes) && dans(x.nom)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, c)]));
+    return !L.length ? '' : L.length < 2 && L[0][0] === 'toi' ? pour('', c) : L.length < 2 ? ' (' + L[0][0] + ' : ' + (L[0][1].length ? listeQC(L[0][1]) : 'aucune') + ')' : ' (' + L.map(([n, Q]) => n + ' : ' + (Q.length ? listeQC(Q) : 'aucune')).join(' · ') + ')'; };
   // « X fait une quête de C » : la quête de CE héros
   t = t.replace(new RegExp('([^:.]*?) fait une quête d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, n, c) => { const nom = n.trim(); return (/^\s/.test(n) ? ' ' : '') + prenomQ(s, nom) + ', une quête ' + IC(c) + pour(nom, c); });
   // « … maudit X : XP ×0,85 sur ses quêtes de C »
@@ -7796,14 +7797,14 @@ const sansVerbe = t => String(t || '').replace(/^[^:]{0,24}:\s*/, '').replace(/\
 function coupLigneB(b) {
   if (!b.nouvellesRegles || b.statut !== 'En cours') return '';
   const c = b.coupDuJour, d = b.coupDemain; let h = '';
-  const ligne = (cls, ic, tete, suite, annonce, k = b.type + '|' + (cls === 'demain' ? 'demain' : 'jour') + '|' + annonce) => `<button class="bf-coup ${cls}${coupsOuverts.has(k) ? ' ouvert' : ''}" data-bk-coup="${esc(k)}" aria-expanded="${coupsOuverts.has(k)}"><span class="ic"><span>${ic}</span></span><span class="tx">${tete}${suite ? ' · <em>' + suite + '</em>' : ''}<small>${qcTexte(state, annonce)}</small></span></button>`;
+  const ligne = (cls, ic, tete, suite, annonce, k = b.type + '|' + (cls === 'demain' ? 'demain' : 'jour') + '|' + annonce) => `<button class="bf-coup ${cls}${coupsOuverts.has(k) ? ' ouvert' : ''}" data-bk-coup="${esc(k)}" aria-expanded="${coupsOuverts.has(k)}"><span class="ic"><span>${ic}</span></span><span class="tx">${tete}${suite ? ' · <em>' + suite + '</em>' : ''}<small>${qcTexte(state, annonce, b)}</small></span></button>`;
   if (c) {
     const neutre = c.capacite === 'vol' || c.capacite === 'hurlement';
     const [cls, suite] = c.etourdi ? ['ok', '😵 étourdi, son coup échoue'] : neutre ? (c.brise ? ['ok', '🙏 aucun raté, tenez jusqu\'à minuit'] : ['ko', c.capacite === 'vol' ? '🃏 joker volé' : '📢 riposte ×2'])
-      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + qcTexte(state, sansVerbe(c.contre))];
+      : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + qcTexte(state, sansVerbe(c.contre), b)];
     h += ligne(cls, c.icone, `<b>${esc(c.nom)}</b>`, neutre && !c.brise && cls !== 'ko' ? '🙏 ne ratez rien' : suite, c.annonce + (c.brise ? '' : ' ' + c.contre));
   }
-  if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, d.contre ? '🗡 ' + qcTexte(state, sansVerbe(d.contre)) : '', d.annonce + ' ' + d.contre); // maquette v3 : comment le briser, dès la veille
+  if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, d.contre ? '🗡 ' + qcTexte(state, sansVerbe(d.contre), b) : '', d.annonce + ' ' + d.contre); // maquette v3 : comment le briser, dès la veille
   if (b.sbire && !b.sbire.vaincu) h += `<div class="bf-sbire"><div class="hd"><span>👹 Sbire : <b>${nbF(b.sbire.pv)}</b> / ${nbF(b.sbire.pvMax)} PV</span><span class="m">frappé en premier</span></div><div class="bar sbire"><i style="width:${b.sbire.pvMax ? Math.max(0, Math.min(100, b.sbire.pv / b.sbire.pvMax * 100)) : 0}%"></i></div></div>`;
   else if (b.sbire && b.sbire.vaincu) h += '<div class="bf-sbire ok">👹 Sbire abattu : +20 XP chacun</div>';
   return h;
@@ -7906,8 +7907,9 @@ function pluieBoss(b, s) {
 /** Carte de boss, maquette v3 (Théo, 14/12) : « ? » à côté du ruban (règle, butin, prévision, détails) ; Faible / Résiste se touchent
  *  et disent quelles quêtes de chaque héros comptent plus ou moins. Quêtes : les siennes (state), celles des compagnons si leur fiche est sur le téléphone. */
 const aideBossOuverte = new Set(), plaqueBossOuverte = {};
-function quetesCarac(s, carac) { // mêmes listes que l'annonce des coups (qcTexte) : ses quêtes, celles des compagnons envoyées par le moteur
-  return [['Toi', quetesDeCarac(s, carac)]].concat((soloConge(s) ? [] : s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
+function quetesCarac(s, carac, b) { // mêmes listes que l'annonce des coups (qcTexte) ; seulement les héros de CE combat (avocat, 15/12)
+  const dans = n => !b || !Array.isArray(b.combattants) || b.combattants.indexOf(n) >= 0;
+  return (horsDuCombat(s, b) ? [] : [['Toi', quetesDeCarac(s, carac)]]).concat((soloConge(s) ? [] : s.compagnons || []).filter(x => Array.isArray(x.quetes) && dans(x.nom)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
     .map(([n, Q]) => [n.charAt(0).toUpperCase() + n.slice(1), Q.length ? listeQC(Q) : 'aucune']);
 }
 function plaquesBoss(b, s) {
@@ -7916,8 +7918,8 @@ function plaquesBoss(b, s) {
   let h = `<div class="bf-plaques">${pl('f', 'f', 'Faible', b.faible)}${pl('r', 'r', 'Résiste', b.resiste)}</div>`;
   if (ouv && b.statut !== 'Vaincu' && b.statut !== 'Enfui') {
     const f = ouv === 'f', carac = f ? b.faible : b.resiste, m = f ? ((estMage(s) ? R.faibleMage : R.faible) || 1.2) : (R.resiste || 0.8);
-    const L = quetesCarac(s, carac);
-    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec <span style="white-space:nowrap">${ICONES[carac] || ''} ${esc(carac)}</span> :${L.map(([qui, q]) => `<br>${qui} : ${q}`).join('')}</div>`;
+    const L = quetesCarac(s, carac, b);
+    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec <span style="white-space:nowrap">${ICONES[carac] || ''} ${esc(carac)}</span> :${L.length ? L.map(([qui, q]) => `<br>${qui} : ${q}`).join('') : '<br>aucune quête sur ce téléphone'}</div>`;
   }
   return h;
 }
