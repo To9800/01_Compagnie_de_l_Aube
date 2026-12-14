@@ -5570,8 +5570,15 @@ function presqueSac(s, tout) {
   const H = !!A.hautsFaits, finS = S.fin || (S.id === 'pre' ? '2026-12-31' : ''), atteignable = H || !finS || !s.today ? 99 : Math.ceil(Math.max(0, ecartJours(s.today, finS) + 1) / 7 * 2);
   const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && (H ? o.a[0] > 0 && o.a[0] < o.a[1] : o.a[1] > S.palier && o.a[1] - S.palier <= atteignable))
     .sort((a, b) => H ? b.a[0] / b.a[1] - a.a[0] / a.a[1] : a.a[1] - b.a[1]).slice(0, 3);
+  // début de saison à défis (Théo, 15/12 : « carte Tes 3 premiers défis ») : rien d'entamé ou 1re semaine → les 3 défis les plus courts à relever
+  let titre = '🎯 Presque !';
+  if (H && (!P.length || (s.today && S.debut && ecartJours(S.debut, s.today) < 7))) {
+    const Q = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[0] < o.a[1])
+      .sort((a, b) => (a.a[1] - a.a[0]) - (b.a[1] - b.a[0]) || a.a[1] - b.a[1]).slice(0, 3);
+    if (Q.length) { P.splice(0, P.length, ...Q); titre = '🏅 Tes 3 premiers défis'; }
+  }
   if (!P.length) return '';
-  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
+  return `<div class="sac-presque"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
     return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>encore ${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
