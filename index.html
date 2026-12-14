@@ -10439,7 +10439,7 @@ function ouvrirD20() {
   const s = state, ov = document.getElementById('d20ov');
   const carac = (s.classe && s.classe.fav1) || '';
   const deja = s.d20;
-  const stC = (s.stats || []).find(x => x.nom === carac), modC0 = stC ? Math.floor((Number(stC.score) - 10) / 2) : 0, modC = bonusD20App(modC0, talentDe(s, 'Intelligence')), tI = modC - modC0;
+  const stC = (s.stats || []).find(x => x.nom === carac), modC0 = stC ? Math.floor((Number(stC.score) - 10) / 2) : 0, modC = bonusD20App(modC0, talentDe(s, 'Intelligence')), tI = modC - Math.min(5, modC0);
   ov.innerHTML = `<div class="d20-box">
       <h2>🎲 Le d20 du jour</h2>
       <p class="d20-sub">Bonus ${carac ? (/^[AEIOUÉ]/i.test(carac) ? 'd\'' : 'de ') + esc(carac) : 'de caractéristique'} : <b>${modC >= 0 ? '+' : '−'}${Math.abs(modC)}</b>${tI ? ` <small>(dont ${talentDe(s, 'Intelligence').defaut ? 'Distrait' : 'Esprit vif'} ${tI > 0 ? '+' : '−'}${Math.abs(tI)})</small>` : ''}</p>
@@ -11000,7 +11000,7 @@ function render() {
   const capas = capasL.filter(c => c.ok).map(c => c.html).join('') + (capasV.length < 2 ? capasV.map(c => c.html).join('')
     : `<details class="mh-verrou"><summary><span class="lv">🔒</span><b>${capasV.length} à débloquer</b><em>niv. ${capasV.map(c => c.n).join(' · ')}</em></summary>${capasV.map(c => c.html).join('')}</details>`);
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
-  const aTenue = stAide('mh-tenue', esc(CL.paliers[pal].desc)), aCarac = stAide('mh-carac', `<b>Comment ça monte</b> : chaque réussite donne son XP à la <b>1re</b> caractéristique de la quête, et la <b>moitié en plus</b> à la 2e. ${(s.stats || []).some(x => x.bareme) ? `Un point coûte <b>2 000 XP jusqu'à 12</b>, puis de plus en plus cher (13 : 2 500 · 15 : 4 500 · 18 : 9 500 · 20 : 16 500 · 25 : 105 000), <b>jusqu'à 30</b>. La barre et « N XP → » disent ce qu'il te reste pour le prochain point.` : `Tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP dans une caractéristique : <b>+1 point</b> (jusqu'à 20). La barre montre où tu en es du prochain point.<br><b>Dès le 1er janvier</b> : un point coûte 2 000 XP jusqu'à 12 (tes points faibles remontent vite), puis de plus en plus cher, jusqu'à 30.`}<br><b>À quoi ça sert</b> : à <b>12, 15 et 18</b> points, tu gagnes un talent (I, II, III). Le petit chiffre (+1, +2…, jusqu'à +5) : celui de ta caractéristique favorite s'ajoute à ton d20 du jour, celui de la quête ratée à ton jet de sauvegarde. Ton départ vient de ta classe (15 · 14 · 13 · 12 · 10 · 10 · 8).<br><small>XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.</small>`);
+  const aTenue = stAide('mh-tenue', esc(CL.paliers[pal].desc)), aCarac = stAide('mh-carac', `<b>Comment ça monte</b> : chaque réussite donne son XP à la <b>1re</b> caractéristique de la quête, et la <b>moitié en plus</b> à la 2e. ${(s.stats || []).some(x => x.bareme) ? `Un point coûte <b>2 000 XP jusqu'à 12</b>, puis de plus en plus cher (le 13e point coûte 2 500 XP, le 15e 4 500, le 18e 9 500, le 20e 16 500, le 25e 105 000), <b>jusqu'à 30</b>. La barre et « N XP → » disent ce qu'il te reste pour le prochain point.` : `Tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP dans une caractéristique : <b>+1 point</b> (jusqu'à 20). La barre montre où tu en es du prochain point.<br><b>Dès le 1er janvier</b> : un point coûte 2 000 XP jusqu'à 12 (tes points faibles remontent vite), puis de plus en plus cher, jusqu'à 30.`}<br><b>À quoi ça sert</b> : à <b>12, 15 et 18</b> points, tu gagnes un talent (I, II, III). Le petit chiffre (+1, +2…, jusqu'à +5) : celui de ta caractéristique favorite s'ajoute à ton d20 du jour, celui de la quête ratée à ton jet de sauvegarde. Ton départ vient de ta classe (15 · 14 · 13 · 12 · 10 · 10 · 8).<br><small>XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.</small>`);
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
@@ -11145,7 +11145,7 @@ function joursRestantsSemaine() {
    Cercles : 8 (défaut en dessous), 12 / 15 / 18 (talents I / II / III) ; la plus faible est marquée (c'est elle qu'on entraîne). */
 function etoileStats(s, coul) {
   const L = (s && s.stats) || []; if (L.length < 3) return '';
-  const N = L.length, C = 120, R = 82, min = 6, max = 20, r = v => R * Math.max(0, Math.min(1, (v - min) / (max - min)));
+  const N = L.length, C = 120, R = 82, min = 6, max = Math.max(20, ...L.map(x => Number(x.score) || 0)), r = v => R * Math.max(0, Math.min(1, (v - min) / (max - min)));
   const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + Math.cos(a) * r(v), C + Math.sin(a) * r(v)]; };
   const poly = v => L.map((st, i) => pt(i, v === undefined ? Number(st.score) : v).map(x => x.toFixed(1)).join(',')).join(' ');
   const faible = L.reduce((a, b) => Number(b.score) < Number(a.score) ? b : a, L[0]).nom, c = coul || 'var(--gold)';
@@ -12501,11 +12501,11 @@ function predire(s, nom, statut) {
 let niveauCelebre = 0;
 function celebrerChangements(avant, apres) {
   if (!avant || !apres) return;
+  feteCarac(avant, apres); // aussi après une montée de niveau déjà fêtée (maître du jeu, 14/12)
   if (niveauCelebre && apres.niveau <= niveauCelebre) { celebrer(apres.nouveauxBonus); return; } // déjà fêté à la prédiction
   if (palierDe(apres.niveau, classeDe(apres)) > palierDe(avant.niveau, classeDe(apres))) setTimeout(() => evolution(apres.niveau, apres.titre, apres.titre !== avant.titre, avant), 500);
   else if (apres.niveau > avant.niveau) setTimeout(() => niveauSup(apres.niveau, apres.titre, apres.titre !== avant.titre, avant), 500);
   celebrer(apres.nouveauxBonus);
-  feteCarac(avant, apres);
 }
 /** Petite fête à chaque nouveau point de caractéristique (Théo, 14/12 : « B »), une seule par rafale ; jamais à la baisse (annulation, 01/01). */
 function feteCarac(avant, apres) {
@@ -12513,7 +12513,7 @@ function feteCarac(avant, apres) {
   const a = {}; (avant.stats || []).forEach(x => { a[x.nom] = Number(x.score) || 0; });
   const plus = (apres.stats || []).filter(x => a[x.nom] && Number(x.score) > a[x.nom]);
   if (!plus.length) return;
-  setTimeout(() => { toast(plus.map(x => `${ICONES[x.nom] || '✦'} ${x.nom} ${x.score}`).join(' · ') + ` : +${plus.length > 1 ? '1 point chacune' : '1 point'} !`, 'ok'); vib([20, 40, 20]); }, 900);
+  setTimeout(() => { toast(plus.map(x => `${ICONES[x.nom] || '✦'} ${x.nom} ${x.score}`).join(' · ') + (plus.length > 1 ? ' : nouveaux points !' : ` : +${Number(plus[0].score) - a[plus[0].nom]} point${Number(plus[0].score) - a[plus[0].nom] > 1 ? 's' : ''} !`), 'ok'); vib([20, 40, 20]); }, 900);
 }
 
 const dernierToucher = {};
