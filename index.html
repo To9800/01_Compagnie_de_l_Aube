@@ -7631,6 +7631,19 @@ const css = `
 .bf-plaques small { font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .bf-plaques .f { border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--gold); }
 .bf-plaques .x { color: var(--gold); flex-grow: 0; }
+.bf-tete { display: flex; align-items: center; gap: 2px; } .bf-tete .bf-ruban { margin-bottom: 0; }
+.bf-aide-b { flex: none; width: 44px; height: 44px; margin: -12px -8px -12px -6px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.bf-aide-b span { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--muted); color: var(--text); font: 700 12px/1 var(--f-texte); display: grid; place-items: center; }
+.bf-aide-b[aria-expanded="true"] span { border-color: var(--gold); color: var(--gold); }
+.bf-plaques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bf-plaques > button { min-height: 44px; align-items: center; font-size: 14px; border-radius: 10px; }
+.bf-plaques > button small { font-size: 10px; }
+.bf-plaques > button i { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+.bf-plaques > button.ouv { background: color-mix(in srgb, var(--gold) 12%, rgba(0,0,0,.28)); }
+.bf-plaques > button.r.ouv { background: color-mix(in srgb, var(--text) 8%, rgba(0,0,0,.28)); }
+.bf-plaque-d { margin-top: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.2); font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
+.bf-plaque-d.f { border-color: color-mix(in srgb, var(--gold) 35%, transparent); } .bf-plaque-d.f b { color: var(--gold); }
+.bf-aide { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
 .bf-pvl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 7px 0 3px; font-size: 12px; color: var(--muted); }
 .bf-pvl b { font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; } .bf-pvl b small { font-size: 12px; color: var(--muted); font-weight: 600; }
 .bf-pvl .urg { color: #ff8b8b; font-weight: 700; }
@@ -7764,7 +7777,7 @@ function coupLigneB(b) {
       : c.brise ? ['ok', '✨ contré' + (c.breche ? ', brèche ' + txtBreche() : '')] : ['', '🗡 ' + qcTexte(state, sansVerbe(c.contre))];
     h += ligne(cls, c.icone, `<b>${esc(c.nom)}</b>`, neutre && !c.brise && cls !== 'ko' ? '🙏 ne ratez rien' : suite, c.annonce + (c.brise ? '' : ' ' + c.contre));
   }
-  if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, '', d.annonce + ' ' + d.contre);
+  if (d) h += ligne('demain', d.icone, `Demain : <b>${esc(d.nom)}</b>`, d.contre ? '🗡 ' + qcTexte(state, sansVerbe(d.contre)) : '', d.annonce + ' ' + d.contre); // maquette v3 : comment le briser, dès la veille
   if (b.sbire && !b.sbire.vaincu) h += `<div class="bf-sbire"><div class="hd"><span>👹 Sbire : <b>${nbF(b.sbire.pv)}</b> / ${nbF(b.sbire.pvMax)} PV</span><span class="m">frappé en premier</span></div><div class="bar sbire"><i style="width:${b.sbire.pvMax ? Math.max(0, Math.min(100, b.sbire.pv / b.sbire.pvMax * 100)) : 0}%"></i></div></div>`;
   else if (b.sbire && b.sbire.vaincu) h += '<div class="bf-sbire ok">👹 Sbire abattu : +20 XP chacun</div>';
   return h;
@@ -7864,6 +7877,30 @@ function pluieBoss(b, s) {
   if (!b || b.statut !== 'En cours' || !(b.coups || []).some(c => c && c.pluie && c.date === s.today)) return '';
   return `<span class="bf-pluie" aria-label="Pluie de flèches : annexes +10 % sur le boss aujourd'hui">${Array.from({ length: 9 }, (_, i) => `<i style="left:${8 + i * 11}%;animation-delay:${(i * 0.37 % 1.3).toFixed(2)}s"></i>`).join('')}</span>`;
 }
+/** Carte de boss, maquette v3 (Théo, 14/12) : « ? » à côté du ruban (règle, butin, prévision, détails) ; Faible / Résiste se touchent
+ *  et disent quelles quêtes de chaque héros comptent plus ou moins. Quêtes : les siennes (state), celles des compagnons si leur fiche est sur le téléphone. */
+const aideBossOuverte = new Set(), plaqueBossOuverte = {};
+function quetesCarac(s, carac) { // mêmes listes que l'annonce des coups (qcTexte) : ses quêtes, celles des compagnons envoyées par le moteur
+  return [['Toi', quetesDeCarac(s, carac)]].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
+    .map(([n, Q]) => [n.charAt(0).toUpperCase() + n.slice(1), Q.length ? listeQC(Q) : 'aucune']);
+}
+function plaquesBoss(b, s) {
+  const R = (s.boss && s.boss.regles) || {}, ouv = plaqueBossOuverte[b.type], k = b.type;
+  const pl = (cle, cls, lib, carac) => `<button class="${cls}${ouv === cle ? ' ouv' : ''}" data-bf-plaque="${k}|${cle}" aria-expanded="${ouv === cle}"><small>${lib}</small>${ICONES[carac] ? ICONES[carac] + ' ' : ''}${esc(carac)}<i aria-hidden="true">${ouv === cle ? '▴' : '›'}</i></button>`;
+  let h = `<div class="bf-plaques">${pl('f', 'f', 'Faible', b.faible)}${pl('r', 'r', 'Résiste', b.resiste)}</div>`;
+  if (ouv && b.statut === 'En cours') {
+    const f = ouv === 'f', carac = f ? b.faible : b.resiste, m = f ? ((estMage(s) ? R.faibleMage : R.faible) || 1.2) : (R.resiste || 0.8);
+    const L = quetesCarac(s, carac);
+    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec ${ICONES[carac] || ''} ${esc(carac)} :${L.map(([qui, q]) => `<br>${qui} : ${q}`).join('')}</div>`;
+  }
+  return h;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-bf-aide]');
+  if (a) { const t = a.dataset.bfAide; if (aideBossOuverte.has(t)) aideBossOuverte.delete(t); else aideBossOuverte.add(t); render(); return; }
+  const p = e.target.closest('[data-bf-plaque]');
+  if (p) { const [t, c] = p.dataset.bfPlaque.split('|'); plaqueBossOuverte[t] = plaqueBossOuverte[t] === c ? '' : c; render(); }
+});
 window.carteBoss = function (b, s) {
   if (!b) return '';
   const mois = b.type === 'mois', vaincu = b.statut === 'Vaincu', enfui = b.statut === 'Enfui', c = bossChiffres(b, s), enCours = b.statut === 'En cours';
@@ -7871,9 +7908,9 @@ window.carteBoss = function (b, s) {
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
       <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${pluieBoss(b, s)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
-      <div class="bf-id"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
+      <div class="bf-id"><span class="bf-tete"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span>${enCours ? `<button class="bf-aide-b" data-bf-aide="${b.type}" aria-expanded="${aideBossOuverte.has(b.type)}" aria-label="Règles et détails du boss"><span>?</span></button>` : ''}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
-  const plaques = `<div class="bf-plaques"><span class="f" title="Sa faiblesse"><small>Faible</small>${ICONES[b.faible] ? ICONES[b.faible] + ' ' : ''}${esc(b.faible)}</span><span title="Il résiste à"><small>Résiste</small>${ICONES[b.resiste] ? ICONES[b.resiste] + ' ' : ''}${esc(b.resiste)}</span><button class="x" data-bf-butin="${esc(`Récompense : +${nbF(b.xp)} XP pour toi${mois ? ' et une relique (+1 joker le mois prochain)' : ''}.`)}" aria-label="Récompense">🎁 +${nbF(b.xp)} XP${mois ? ' ✦' : ''}</button></div>`;
+  const plaques = plaquesBoss(b, s);
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
@@ -7882,8 +7919,8 @@ window.carteBoss = function (b, s) {
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
-      ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${regleXpPv()}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${coupLigneB(b)}
+      ${aideBossOuverte.has(b.type) ? `<div class="bf-aide">${regleXpPv()}<p class="bf-xpf"><b>Butin +${nbF(b.xp)} XP</b>${mois ? ' et une relique (+1 joker le mois prochain)' : ''}</p>${compteurBoss(b, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}</div>` : ''}`; // maquette v3 (Théo, 14/12) : le « ? » du ruban ouvre la règle, le butin, la prévision et le détail des coups
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 

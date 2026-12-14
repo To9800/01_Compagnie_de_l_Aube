@@ -298,6 +298,8 @@ details.liste>summary,.set-plie>summary{min-height:44px;display:flex;align-items
 #setCompte>summary{list-style:none;justify-content:space-between}#setCompte>summary::-webkit-details-marker{display:none}
 #setCompte>summary::after{content:"›";font-size:1.4rem;color:var(--muted);transition:transform .2s}#setCompte[open]>summary::after{transform:rotate(90deg)}
 #setCompte[open]>summary{margin-bottom:10px}
+#decal{scroll-margin-top:72px} /* ergonome 15/12 : le titre « Décaler le plan » ne se cache plus sous la barre d'onglets */
+.week>summary::after{content:"›";font-size:1.3rem;line-height:1;color:var(--muted);transition:transform .2s;margin-left:auto}.week[open]>summary::after{transform:rotate(90deg)}
 .set-auto{margin:0;padding:4px 0}
 .set-case{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}.set-case input{width:22px;height:22px;margin:0;flex:none}
 #dcOk,#dcNo,#recOk,#nwAdd{min-height:40px}
@@ -2373,7 +2375,7 @@ function decalerHTML(){const pp=pausePlanActive(), W=weeksPlan();
   const propose=addDays(mondayOf(todayISO()),14);
   return `<details class="parcours" id="decal"><summary>⏸ Décaler le plan${pp?` · reprise le ${frDate(addDays(pp.fin,1))}`:""}</summary>
     <p class="small muted">Course officielle, blessure, voyage : les semaines sautées ne sont pas perdues, le plan reprend là où tu en étais. Les séances déjà envoyées sur ta montre pour ces semaines sont retirées.</p>
-    <div class="row"><label class="small">Reprendre le (un lundi)<input type="date" id="dcR" value="${pp?addDays(pp.fin,1):propose}"></label>
+    <div class="row"><label class="small">Reprendre le (un lundi)<input type="date" id="dcR" value="${pp?addDays(pp.fin,1):propose}"${todayISO()<REPRISE_EN&&addDays(todayISO(),31)>=REPRISE_EN?` min="${REPRISE_EN}"`:""}></label>
     <button class="btn sm primary run" id="dcOk">Décaler</button>${pp?'<button class="btn sm" id="dcNo">Annuler le décalage</button>':""}</div>
     <p class="small" id="dcMsg"></p></details>
   <details class="parcours" id="recom"><summary>🔄 Recommencer le plan cette semaine</summary>
@@ -2568,7 +2570,7 @@ function renderRun(){
   ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
   return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?(runVue===""?'id="curweek"':'open id="curweek"'):""}>
-    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wd}/3 ${wd===3?"✦":""}</span></summary>
+    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wd}/3 ${wd===3?"✦":""}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
     ${rows.map(s=>{
       /* ergonome 14/12 : « à rattraper » seulement si la séance peut encore se faire (même règle que les ronds d'Aujourd'hui) ;
          une séance dure manquée ne se rattrape jamais : elle est dite « ratée » */
@@ -3318,7 +3320,7 @@ function pauseHTML(t){
     <h2>Reprise ${n===1?"demain, ":"le "}${dateLongue(d)}</h2>
     <p>${pourquoi} D'ici là, rien à faire et rien n'est compté comme raté.</p>
     <p class="small">Première séance${n>1?` (dans ${n} jours)`:""} : ${P.map(x=>{const D=detailIt(x);return `<b>${esc(D.tag)}</b> · ${esc(D.t)}`}).join(" + ")}${w?` · semaine ${w.n} du plan`:""}.</p>
-    <div class="aj-act"><button class="btn sm" data-voir-decal>Changer la date de reprise</button></div></div>`;
+    <div class="aj-act"><button class="btn sm" data-voir-decal="${mondayOf(d)}">${fetes||pp?"Changer la date de reprise":"Repousser la reprise"}</button></div></div>`; // ergonome 15/12 : en vacances, « Décaler » ne peut que repousser
 }
 function renderAuj(){
   const p=$("#p-auj"); if(!p)return; const t=todayISO(), A=prevusDu(t);
@@ -3339,7 +3341,7 @@ function renderAuj(){
   ${bilanSemaine()}
   ${vide?"":rondsSemaine()}`;
   p.querySelector("[data-voir-decal]")&&(p.querySelector("[data-voir-decal]").onclick=()=>{setTab("run");runVue="plan";renderRun();
-    const d=document.getElementById("decal");if(d){d.open=true;d.scrollIntoView({block:"start"})}});
+    const d=document.getElementById("decal"),v=p.querySelector("[data-voir-decal]")&&p.querySelector("[data-voir-decal]").dataset.voirDecal,I=document.getElementById("dcR");if(I&&v&&!pausePlanActive())I.value=v;if(d){d.open=true;d.scrollIntoView({block:"start"})}});
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
   const trouve=k=>A.concat(R).find(x=>x.key===k);
   p.querySelectorAll("[data-it]").forEach(c=>{const it=trouve(c.dataset.it);if(!it)return;
@@ -3388,7 +3390,7 @@ function bilanSemaine(){
   const suite=[];if(dw===6)for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
   const pauseS=semaineVacances(mon)||[0,1,2,3,4,5,6].filter(i=>enPauseLe(addDays(mon,i))).length>=4;
   const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
-  return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
+  return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine${dw===6?"":" dernière"}</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
     <p>${lignes.join("<br>")}</p>${mot?`<p class="aj-mot">${mot}</p>`:""}
     ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">La semaine prochaine</p><div class="aj-suite">${suite.join("")}</div>`:""}
     <button class="lien" data-bilan-vu="${mon}">Compris, je ferme</button></div>`; // lundi : plus de liste « Cette semaine », les ronds juste dessous la montrent déjà (doublon, ergonome 14/12)
