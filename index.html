@@ -10400,6 +10400,11 @@ const moisNom = ym => { const m = Number(String(ym).slice(5, 7)); return ['', 'j
 let vueJour = 'auj';
 const cleHier = () => 'ongletHier|' + (herosActif || '');
 const hierVisible = () => { try { return localStorage.getItem(cleHier()) !== '0'; } catch (e) { return true; } };
+/** Life grid (Théo, 14/12 : « désactiver par défaut… la laisser uniquement pour [mon compagnon d'armes] » ; « uniquement dans Mon héros ») :
+ * cachée par défaut, sauf pour la classe Voleur assassin ; réglable par chacun (Réglages, sur ce téléphone) ; jamais dans le profil. */
+const cleLifeGrid = () => 'lifeGrid|' + (herosActif || '');
+const lifeGridVisible = () => { let v = null; try { v = localStorage.getItem(cleLifeGrid()); } catch (e) {}
+  return v === '1' ? true : v === '0' ? false : !!state && classeDe(state) === CLASSES['Voleur assassin']; };
 const vueJourHier = s => vueJour === 'hier' && !!(s && s.hierDate);
 /** Saisie encore possible pour hier : rien de noté, ou seulement un raté / joker posé seul la nuit */
 const hierRattrapable = H => !H || (!H.fait && (H.auto || (!H.rate && !H.repos)));
@@ -10741,7 +10746,7 @@ function render() {
     <div class="section"><h2>Capacités</h2><span>${!(CL.capacites || []).length ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${!(CL.capacites || []).length ? (CL === CLASSES.Apprentie ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : '<p class="muted" style="margin:0;font-size:13.5px">🏹 Les pouvoirs de la Rôdeuse arrivent bientôt : l\'Œil du corbeau t\'attend au niveau 5.</p>') : capas}</div>
     ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
-    <div class="mh-liens-bas"><button data-tab="profil" data-mode="profil">🗓 Ma life grid ›</button><button data-grimoire="1">📜 Journal de l'XP ›</button></div>
+    <div class="mh-liens-bas">${lifeGridVisible() ? '<button data-tab="profil" data-mode="grille">🗓 Ma life grid ›</button>' : ''}<button data-grimoire="1">📜 Journal de l'XP ›</button></div>
     ${blocBilanGarde(s)}`}
     `);
 
@@ -10930,10 +10935,8 @@ function prechargerFiches(s) {
 }
 /* Fiche d'un compagnon, en lecture seule : ses quêtes du jour, sa semaine, ses épiques */
 let compVue = null;
-let lgOuverte = true; // Grille de vie ouverte par défaut sur l'année en cours (compacte) ; reste repliée si on la replie
 let lgVie = false; // vue « toute ta vie » (80 ans) en option
 document.addEventListener('click', e => { if (e.target.closest('[data-lg-vie]')) { lgVie = !lgVie; dernierHtml = ''; render(); dessinerGrille(); } });
-document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.lg')) lgOuverte = e.target.open; }, true);
 /** Fiche du compagnon au format Mon héros (Théo, 13/12) : haut fixe, sous-onglets Quêtes · Carac. & talents · Parcours, lecture seule. */
 let sousCV = 'quetes';
 function vueCompagnonDetail(c) {
@@ -11455,6 +11458,8 @@ function vueProfil(s) {
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
     </div><div class="reg"><h3>⏪ Onglet « Hier »</h3>
       ${swLigne('cfHier', hierVisible(), 'Afficher l\'onglet « Hier »', 'À côté d\'« Aujourd\'hui » : valider après coup une quête oubliée la veille. Sur ce téléphone.')}
+    </div><div class="reg"><h3>🗓 Life grid</h3>
+      ${swLigne('cfLifeGrid', lifeGridVisible(), 'Afficher ma life grid', 'Ta vie en semaines, en bas de Mon héros. Sur ce téléphone.')}
     </div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -11490,6 +11495,10 @@ function vueProfil(s) {
       ${versions}
     </div>`);
 
+  if (modeProfil === 'grille') return `
+    <button class="back" data-tab="heros">‹ Retour</button>
+    <div class="section"><h2>Ta vie en semaines</h2><span>Life grid</span></div>
+    ${grille}`;
   if (modeProfil === 'journal') return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
     <div class="section"><h2>📖 Journal</h2><span>7 jours glissants</span></div>
@@ -11633,8 +11642,6 @@ function vueProfil(s) {
         <button class="lien" data-pr="devise">✎ ${R.devise ? 'Modifier ma devise' : 'Écrire ma devise'}</button>
       </div>
     </div>
-    <details class="lg" ${lgOuverte ? 'open' : ''}><summary><div class="section"><h2><span class="fl">›</span> Ta vie en semaines</h2><span>Grille de vie</span></div></summary>
-    ${grille}</details>
     ${records ? `<div class="section"><h2>Records</h2><span>depuis le début de l'aventure</span></div>${records}` : ''}
     ${histoire ? `<div class="section"><h2>Ton histoire</h2></div>${histoire}` : ''}`;
 }
@@ -12430,13 +12437,13 @@ document.addEventListener('click', e => {
     if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
-    if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' ? t.dataset.mode : 'profil';
+    if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' || t.dataset.mode === 'grille' ? t.dataset.mode : 'profil';
     if (cible !== onglet) vueJour = 'auj'; // revenir sur Quêtes = « Aujourd'hui » (ergonome 10/12)
     onglet = cible;
     try { localStorage.setItem('onglet', onglet === 'profil' ? ongletPrec : onglet); } catch (err) {}
     render(); window.scrollTo(0, 0);
     if (onglet === 'heros' && sousHeros === 'aventure') { centrerPlateau(state); animerPlateau(state); }
-    if (onglet === 'profil' && modeProfil === 'profil') chargerProfil();
+    if (onglet === 'profil' && (modeProfil === 'profil' || modeProfil === 'grille')) chargerProfil();
     if (onglet === 'profil' && modeProfil === 'journal') chargerJournal(true);
     return;
   }
@@ -12538,6 +12545,7 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
+  if (id === 'cfLifeGrid') { try { localStorage.setItem(cleLifeGrid(), e.target.checked ? '1' : '0'); } catch (x) {} toast(e.target.checked ? 'Life grid affichée dans Mon héros' : 'Life grid cachée (réaffichable ici)', 'info'); return; }
   if (id === 'cfHier') { try { localStorage.setItem(cleHier(), e.target.checked ? '1' : '0'); } catch (x) {} vueJour = 'auj'; toast(e.target.checked ? 'Onglet « Hier » affiché' : 'Onglet « Hier » masqué (réaffichable ici)', 'info'); return; }
   if (id === 'cfCalme') { // mode calme allumé = aucune animation
     regler('reglerConfort', { animations: !document.getElementById('cfCalme').checked, vibrations: confort().vibrations });
