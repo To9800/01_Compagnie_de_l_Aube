@@ -3261,6 +3261,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 /* zone de toucher de 40 px autour des pastilles qui ouvrent le détail (règle A2), sans changer leur taille visible */
 .card .q-cons[data-more], .gains .g.xpq[data-more] { position: relative; } .card .q-cons[data-more]::after, .gains .g.xpq[data-more]::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 40px; transform: translateY(-50%); z-index: 1; }
 .card .name .q-cons { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font: 700 10.5px var(--f-texte); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); vertical-align: 2px; white-space: nowrap; }
+.card .name .q-cons { position: relative; } .card .name .q-cons::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } /* ⭐ : zone de toucher de 44 px (règle A2), sans changer sa taille visible */
 .gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
 .sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
 .gains .g.xpq.part { color: var(--muted); }
