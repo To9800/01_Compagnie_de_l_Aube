@@ -5564,23 +5564,23 @@ function presqueSac(s, tout) {
   const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[1] > S.palier)
     .sort((a, b) => a.a[1] - b.a[1]).slice(0, 3);
   if (!P.length) return '';
-  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = a[1] - S.palier;
-    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste} palier${reste > 1 ? 's' : ''}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, pr / a[1]) * 100)}%"></i></i><small>encore ${reste} palier${reste > 1 ? 's' : ''}</small></span></button>`; }).join('')}</div></div>`;
+  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
+    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste} palier${reste > 1 ? 's' : ''}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, pr / a[1]) * 100)}%"></i></i><small>encore ${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
 function detailSac(s, o, col, slot) {
   const A = s.armurerie, S = A.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''];
   let corps;
-  if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.comment || o.orn.desc || '')}</p>`;
-  else if (o.ok) corps = `<p>✓ À toi${o.comment ? ` · ${esc(o.comment)}` : ''}.</p>`;
+  if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
+  else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
     corps = `<p>À gagner : atteindre le <b>palier ${o.av[1]}</b> ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}, en gagnant de l'XP.</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, pr / o.av[1]) * 100)}%"></i></div><p class="sac-d-s">Palier ${S.palier} / ${o.av[1]}</p>`; }
   else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && sansCoffres(s) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
     corps = `<p>À gagner : ${esc(t)}.</p>`; }
-  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}</div>`;
+  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; const nf = b.dataset.neufs ? b.dataset.neufs.split(',') : [];
+  const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; sacOuvert = ''; const nf = b.dataset.neufs ? b.dataset.neufs.split(',') : [];
     sacNeufsMontres = nf; cosmVu(nf); render(); // ouvrir l'emplacement = ses nouveautés sont vues (le point reste jusqu'au prochain écran)
     const g = document.getElementById('sac-grille'); if (g && g.getBoundingClientRect().top > innerHeight - 150) g.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); return; }
   const q = e.target.closest('[data-sac-pq]'); if (q) { slotGarde = q.dataset.slot; sacOuvert = 'c|' + q.dataset.sacPq; render();
@@ -5625,7 +5625,7 @@ const BLASON_BANNIERE = {
   '💀': '<g transform="translate(15 20)"><path d="M-7 -1 a7 7 0 1 1 14 0 v3 l-2 2 v3 h-10 v-3 l-2 -2 z" fill="#efe6d2"/><circle cx="-3" cy="0" r="2.2" fill="#1c1218"/><circle cx="3" cy="0" r="2.2" fill="#1c1218"/><path d="M0 3 l-1.2 2 h2.4 z" fill="#1c1218"/><path d="M-3 7 v-2 M0 7 v-2 M3 7 v-2" stroke="#1c1218" stroke-width=".9"/><path d="M-11 9 L11 15 M11 9 L-11 15" stroke="#efe6d2" stroke-width="2.4" stroke-linecap="round"/></g>',
   '🔥': '<g transform="translate(15 21)"><path d="M0 11 C-10 7 -8 -3 0 -12 C1 -5 6 -5 6 -9 C12 -1 10 9 0 11 Z" fill="#ff9a3c"/><path d="M0 10 C-5 7 -4 1 0 -4 C1 0 5 1 0 10 Z" fill="#ffe27a"/></g>'
 };
-Object.assign(NOM_COURT, { vi_etoiles: 'Pluie d\'étoiles', vi_foudre: 'Foudre', tete_procrastination: 'Sablier', tete_dissipation: 'Tourbillons', tete_oubli: 'Néant', tete_fatigue: 'Brumes', tete_doute: 'Mille Yeux', tete_tentation: 'Pomme d\'Or' });
+Object.assign(NOM_COURT, { cape_rouge: 'Laine rouge', aura_etincelles: 'Étincelles', tr_etincelles: 'Étincelles', vi_etoiles: 'Pluie d\'étoiles', vi_foudre: 'Foudre', tete_procrastination: 'Sablier', tete_dissipation: 'Tourbillons', tete_oubli: 'Néant', tete_fatigue: 'Brumes', tete_doute: 'Mille Yeux', tete_tentation: 'Pomme d\'Or' });
 const CHEMIN_APP = { 1: { item: 'cape_rouge' }, 2: { item: 'bandeau' }, 3: { coffre: 'commun' }, 4: { item: 'tr_etincelles' }, 5: { coffre: 'rare' },
   8: { coffre: 'commun' }, 10: { coffre: 'epique' }, 12: { item: 'fleurs' }, 14: { coffre: 'rare' }, 15: { item: 'aura_etincelles' }, 18: { coffre: 'rare' },
   20: { item: 'cape_aube' }, 22: { coffre: 'epique' }, 25: { item: 'mo_destrier' }, 28: { coffre: 'rare' }, 30: { coffre: 'epique' }, 33: { item: 'tr_flammes' },
@@ -9027,20 +9027,20 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } .sac-p span i { display: none; } }
 .sac-p small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
-.sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; }
 .sac-t { position: relative; }
 .sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 12px 2px 4px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
 .sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
-.sac-tb b { font-size: 10.5px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sac-tb b { overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
 .sac-t.sel .sac-tb { border-color: var(--text); }
-.sac-t.lock .sac-ic { filter: grayscale(1) brightness(.75) blur(1.5px); opacity: .5; } .sac-t.lock .sac-tb b { color: var(--muted); }
+.sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(1.2px); opacity: .55; } .sac-t.lock .sac-tb b { color: var(--muted); }
 .sac-cad { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font-size: 10px; }
-.sac-av { position: absolute; left: 4px; top: 2px; font: 700 9px/1 ui-monospace, monospace; color: var(--muted); }
-.sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -10px; top: -12px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 9px var(--f-texte); color: var(--muted); }
-.sac-q::before { content: ''; position: absolute; width: 15px; height: 15px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
+.sac-av { position: absolute; left: 6px; top: 4px; font: 700 9px/1 ui-monospace, monospace; color: var(--muted); }
+.sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -2px; top: -5px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 10px var(--f-texte); color: var(--muted); }
+.sac-q::before { content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
 .sac-neuf { position: absolute; left: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
 .sac-t.eq .sac-neuf { left: 22px; } .sac-p .sac-neuf { left: auto; right: 5px; top: 5px; width: 9px; height: 9px; }
 .sac-sec { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 2px 0; padding: 9px; border: 1px dashed var(--line); border-radius: 14px; }
@@ -9055,7 +9055,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
 .sac-pq-ic { flex: none; width: 22px; height: 22px; display: grid; place-items: center; overflow: hidden; filter: grayscale(.6) brightness(.85); } .sac-pq-ic svg { max-width: 22px; max-height: 22px; width: auto; height: auto; } .sac-pq-ic .ap-sc svg, .sac-pq-ic .ap-rep svg { width: 22px; height: 22px; }
-.sac-pq-t { min-width: 0; flex: 1; display: block; } .sac-pq-t b { display: block; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.sac-pq-t { min-width: 0; flex: 1; display: block; } .sac-pq-t b { font-size: 10.5px; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); } @media (max-width: 380px) { .sac-pq-ic { display: none; } }
+.sac-d-p { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; padding: 0 16px; margin-top: 4px; border-radius: 10px; background: var(--gold); color: #1a1322; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; }
 .sac-pq-b { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin: 3px 0 2px; } .sac-pq-b i { display: block; height: 100%; background: var(--gold); }
 .sac-pq-t small { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .sac .orn-info { margin: 0 0 8px; }
