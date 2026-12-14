@@ -5526,12 +5526,13 @@ function sacGarde(s) {
    * objet pas gagné flouté avec un petit cadenas et son avancement dans le coin ; toucher-le (ou « ? ») ouvre comment l'avoir juste sous sa ligne. */
   const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${sacOuvert === o.cle ? 'sel' : ''}">
       <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'avoir'}${o.neuf ? ', nouveau' : ''}">
-        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
+        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.hf && o.hf.c ? '🤝' : ''}${o.av[0]}/${o.av[1]}</span>` : !o.ok && o.hf && o.hf.s ? '<span class="sac-av" aria-hidden="true">🤫</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
       <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button></div>`;
   const L = [];
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
-    eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment }); });
+    eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
+    const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = '???'; o.img = '<span class="sac-myst">?</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) o.av = null; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
   const sec = secrets(E);
@@ -5551,7 +5552,9 @@ function sacGarde(s) {
 }
 let sacOuvert = '';
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
+function hautFait(s, id) { const H = s.armurerie && s.armurerie.hautsFaits; return H && H.objets ? H.objets[id] || null : null; }
 function avanceSac(s, id) {
+  const h = hautFait(s, id); if (h) return h.s || h.mystere ? null : [h.f, h.n];
   const A = s.armurerie, S = A && A.saison; if (!S || !S.paliers) return null;
   const CC = s.catalogueCosm || {}, CH = (CC.chemins && CC.chemins[S.id]) || CC.chemin || CHEMIN_APP;
   const n = Object.keys(CH).map(Number).find(k => CH[k] && (CH[k].item === id || CH[k].item2 === id));
@@ -5561,23 +5564,29 @@ function avanceSac(s, id) {
 function presqueSac(s, tout) {
   const A = s.armurerie, S = A && A.saison; if (!S) return '';
   const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
-  const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[1] > S.palier)
-    .sort((a, b) => a.a[1] - b.a[1]).slice(0, 3);
+  const H = !!A.hautsFaits;
+  const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && (H ? o.a[0] > 0 && o.a[0] < o.a[1] : o.a[1] > S.palier))
+    .sort((a, b) => H ? b.a[0] / b.a[1] - a.a[0] / a.a[1] : a.a[1] - b.a[1]).slice(0, 3);
   if (!P.length) return '';
-  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
-    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste} palier${reste > 1 ? 's' : ''}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, pr / a[1]) * 100)}%"></i></i><small>encore ${reste}</small></span></button>`; }).join('')}</div></div>`;
+  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
+    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>encore ${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
 function detailSac(s, o, col, slot) {
   const A = s.armurerie, S = A.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''];
   let corps;
-  if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
+  if (o.ok && o.hf && o.hf.t) corps = `<p>✓ Gagné : « ${esc(o.hf.t)} »</p>`;
+  else if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
+  else if (o.hf) { const h = o.hf;
+    corps = h.mystere ? `<p>À gagner : vaincre le boss du mois qui arrive. Son nom apparaît le jour où il arrive.</p>`
+      : h.s ? `<p>🤫 Défi secret : il se révèle le jour où tu le relèves.</p>`
+      : `<p>À gagner : « ${esc(h.t)} »${h.c ? ' <span class="sac-team">🤝 avec la Compagnie</span>' : ''}</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, h.f / h.n) * 100)}%"></i></div><p class="sac-d-s">${h.f} / ${h.n}${h.c ? ' · ne comptent que les héros présents : en vacances ou en congé, tu ne bloques personne' : ''}</p>`; }
   else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
     corps = `<p>À gagner : atteindre le <b>palier ${o.av[1]}</b> ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}, en gagnant de l'XP.</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, pr / o.av[1]) * 100)}%"></i></div><p class="sac-d-s">Palier ${S.palier} / ${o.av[1]}</p>`; }
   else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && (sansCoffres(s) || /coffre|marchand/i.test(o.comment || '')) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
     corps = `<p>À gagner : ${esc(t)}.</p>`; }
-  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
+  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${o.hf && o.hf.mystere ? '???' : esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; sacOuvert = ''; const nf = b.dataset.neufs ? b.dataset.neufs.split(',') : [];
@@ -9038,6 +9047,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-t.sel .sac-tb { border-color: var(--text); }
 .sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(1.2px); opacity: .55; } .sac-t.lock .sac-tb b { color: var(--muted); }
 .sac-cad { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font-size: 10px; }
+.sac-myst { font: 700 20px Georgia, serif; color: var(--muted); } .sac-team { color: #7fc4ff; font-size: 12.5px; white-space: nowrap; }
 .sac-av { position: absolute; left: 6px; top: 4px; font: 700 9px/1 ui-monospace, monospace; color: var(--muted); }
 .sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -2px; top: -5px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 10px var(--f-texte); color: var(--muted); }
 .sac-q::before { content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
