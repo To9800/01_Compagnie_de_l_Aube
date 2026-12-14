@@ -5575,7 +5575,7 @@ function detailSac(s, o, col, slot) {
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
     corps = `<p>À gagner : atteindre le <b>palier ${o.av[1]}</b> ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}, en gagnant de l'XP.</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, pr / o.av[1]) * 100)}%"></i></div><p class="sac-d-s">Palier ${S.palier} / ${o.av[1]}</p>`; }
-  else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && sansCoffres(s) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
+  else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && (sansCoffres(s) || /coffre|marchand/i.test(o.comment || '')) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
     corps = `<p>À gagner : ${esc(t)}.</p>`; }
   return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
 }
