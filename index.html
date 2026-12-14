@@ -7515,6 +7515,7 @@ const css = `
 .bf-pv .bk-vie { height: 13px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 12px rgba(224,88,75,.16); }
 .bf-pv .bk-vie .v { background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 50%), linear-gradient(90deg, #8f2b24, var(--boss)); }
 .bf-pv .crans { position: absolute; inset: 0; pointer-events: none; border-radius: 7px; background: linear-gradient(90deg, transparent calc(25% - 1px), rgba(0,0,0,.3) 0 25%, transparent 0 calc(50% - 1px), rgba(0,0,0,.3) 0 50%, transparent 0 calc(75% - 1px), rgba(0,0,0,.3) 0 75%, transparent 0); }
+.bf-xpf { font-size: 12.5px; color: var(--muted); margin: -2px 0 6px; line-height: 1.35; } .bf-xpf span { opacity: .75; }
 .bk-vie { display: flex; overflow: hidden; background: rgba(0,0,0,.4); }
 .bk-vie i { display: block; height: 100%; transition: width .6s ease; }
 .bk-vie .v { background: linear-gradient(90deg, #8f2b24, var(--boss)); }
@@ -7619,7 +7620,7 @@ function qcTexte(s, texte) {
   const tous = c => { if (!s) return ''; const L = [['toi', quetesDeCarac(s, c)]].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, c)]));
     return L.length < 2 ? pour('', c) : ' (' + L.map(([n, Q]) => n + ' : ' + (Q.length ? listeQC(Q) : 'aucune')).join(' · ') + ')'; };
   // « X fait une quête de C » : la quête de CE héros
-  t = t.replace(new RegExp('([^:.]*?) fait une quête d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, n, c) => { const nom = n.trim(); return prenomQ(s, nom) + ' : une quête ' + IC(c) + pour(nom, c); });
+  t = t.replace(new RegExp('([^:.]*?) fait une quête d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, n, c) => { const nom = n.trim(); return (/^\s/.test(n) ? ' ' : '') + prenomQ(s, nom) + ', une quête ' + IC(c) + pour(nom, c); });
   // « … maudit X : XP ×0,85 sur ses quêtes de C »
   const mm = /maudit ([^:]+) :/.exec(String(texte || '')); if (mm) qui = mm[1].trim();
   t = t.replace(new RegExp('ses quêtes d(?:e |&#39;|\\x27)(' + CARACS_RE + ')', 'g'), (m, c) => 'ses quêtes ' + IC(c) + pour(qui, c));
@@ -7670,6 +7671,8 @@ const CHACUN_SOLO = [[/\+20 XP chacun/g, '+20 XP'], [/Une quête de chacun de vo
   [/À votre rythme/g, 'À ton rythme'], [/continuez&nbsp;!/g, 'continue&nbsp;!'], [/à vous !/g, 'à toi !'],
   [/par vos ratés/g, 'par les ratés'], [/Sans vos ratés/g, 'Sans les ratés'], [/Vos ratés l'ont/g, 'Les ratés l\'ont']]; // boss commencé à plusieurs : des ratés d'avant le congé peuvent être ceux du compagnon (pas « tes ») ; la projection ne compte que les héros présents
 const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, [r, v]) => x.replace(r, v), h) : h; return soloConge(s) ? CHACUN_SOLO.reduce((x, [r, v]) => x.replace(r, v), t) : t; };
+/** « ≈ N XP de quêtes à faire » sous les PV (Théo, 14/12 : « il faut combien d'XP pour battre un boss ?… visible pour l'ensemble des boss ») : 1 XP ≈ 1 dégât */
+function xpAFaire(pv, s) { pv = Math.max(0, Math.round(Number(pv) || 0)); return pv ? `<div class="bf-xpf">≈ ${nbF(pv)} XP de quêtes à faire${s && (s.compagnons || []).length ? ' à vous tous' : ''} <span>(1 XP ≈ 1 dégât)</span></div>` : ''; }
 function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
@@ -7751,11 +7754,11 @@ window.carteBoss = function (b, s) {
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
   else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${coups}`;
-  else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV · ses PV tiennent compte de vos vacances.</span></div>`;
+  else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV, soit ≈ ${nbF(c.max)} XP de quêtes${(s.compagnons || []).length ? ' à vous tous' : ''} · ses PV tiennent compte de vos vacances.</span></div>`;
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
+      ${xpAFaire(c.pv, s)}<div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${compteurBoss(b, s)}${coupLigneB(b)}
       ${(d => d ? `<details class="bf-details"><summary>Détails</summary>${d}</details>` : '')(`${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}`)}`; // refonte 13/12 : barre, une phrase, le coup de demain ; le reste replié
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
@@ -8585,7 +8588,7 @@ function stCourbe(pts, o) {
   const fmt = o.fmt || nbF;
   return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
     ${ref}<path d="${aire}" fill="url(#${id})"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${der[0].toFixed(1)}" cy="${der[1].toFixed(1)}" r="3.5" fill="${c}" class="st-pt"/><text x="${(der[0] + 4).toFixed(1)}" y="${(der[1] - 6).toFixed(1)}" class="st-val">${fmt(pts[pts.length - 1].v)}</text>${etq}</svg>`;
+    <circle cx="${der[0].toFixed(1)}" cy="${der[1].toFixed(1)}" r="3.5" fill="${c}" class="st-pt"/><text x="${(der[0] + 4).toFixed(1)}" y="${(der[1] - 6).toFixed(1)}" class="st-val">${fmt(pts.map(p => p.v).filter(v => v != null && isFinite(v)).pop())}</text>${etq}</svg>`;
 }
 /** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] */
 function stBarres(cols, legende) {
