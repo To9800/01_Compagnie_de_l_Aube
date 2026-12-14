@@ -5521,36 +5521,71 @@ function sacGarde(s) {
   const tot = slots.reduce((a, g) => { const [x, y] = compte(g[0]); return [a[0] + x, a[1] + y]; }, [0, 0]);
   const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = objets(id).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0).map(x => x.id);
     return `<button class="sac-p ${slotGarde === id ? 'on' : ''}" data-sac-slot="${id}"${nf.length ? ` data-neufs="${nf.join(',')}"` : ''} aria-pressed="${slotGarde === id}" aria-label="${nom}, ${a} sur ${b}${nf.length ? ', nouveau' : ''}"><span><i aria-hidden="true">${ic}</i> ${nom}</span><small>${a}/${b}</small>${nf.length ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>`; }).join('');
-  const E = slotGarde, rar = r => `<i class="sac-rar" style="background:${COUL_RARETE[r] || 'transparent'}" aria-hidden="true"></i>`;
-  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'}">
-      <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-lock="1"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'obtenir'}${o.neuf ? ', nouveau' : ''}">
-        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.rar ? rar(o.rar) : ''}${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
-      ${o.ok ? '' : `<button class="sac-q" ${o.cosm ? `data-cosm-info="${o.id}"` : `data-orn-info="${o.id}"`} aria-label="Comment obtenir ${esc(o.nom)} ?">?</button>`}</div>`;
+  const E = slotGarde;
+  /* Sac v2 (Théo, 14/12 : « des récompenses plus compactes… le point d'interrogation juste en dessous de la tuile ») : 5 petites tuiles par ligne, pas de rareté,
+   * objet pas gagné flouté avec un petit cadenas et son avancement dans le coin ; toucher-le (ou « ? ») ouvre comment l'avoir juste sous sa ligne. */
+  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${sacOuvert === o.cle ? 'sel' : ''}">
+      <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'avoir'}${o.neuf ? ', nouveau' : ''}">
+        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
+      <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button></div>`;
   const L = [];
-  if (E === 'sceau') L.push({ id: '', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>` });
-  objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, rar: x.rarete, neuf: ok && neufs.indexOf(x.id) >= 0,
-    eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x) }); });
-  petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o) }); });
+  if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
+  objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
+    eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment }); });
+  petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
   const sec = secrets(E);
-  const grille = L.map(tuile).join('');
+  const grille = L.map((o, k) => { const fin = k % 5 === 4 || k === L.length - 1, deb = k - k % 5, pos = L.findIndex(y => y.cle === sacOuvert);
+    return tuile(o) + (fin && pos >= deb && pos <= k ? detailSac(s, L[pos], pos % 5, E) : ''); }).join('');
   const nomH = String(s.heros || '').split(' ')[0];
   return `<div class="sac">
     <div class="sac-scene" data-vitrine="1" role="button" tabindex="0" aria-label="Voir ${esc(nomH)} en grand">
       <div class="sac-fond">${repaireSvg(repaireDe(s), 'sf')}</div><div class="sac-perso">${avatar(pal, 'sac', s)}</div>
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
+    ${presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
-    <div class="orn-info" id="info-cosm"></div><div class="orn-info" id="info-${E}"></div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     ${sec ? `<p class="sac-sec">+ ${sec} objet${sec > 1 ? 's' : ''} à découvrir dans les saisons à venir</p>` : ''}
-    <p class="sac-aide">Touche un objet pour le porter ; un objet 🔒 dit comment l'obtenir.</p></div>`;
+    <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p></div>`;
+}
+let sacOuvert = '';
+/** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
+function avanceSac(s, id) {
+  const A = s.armurerie, S = A && A.saison; if (!S || !S.paliers) return null;
+  const CC = s.catalogueCosm || {}, CH = (CC.chemins && CC.chemins[S.id]) || CC.chemin || CHEMIN_APP;
+  const n = Object.keys(CH).map(Number).find(k => CH[k] && (CH[k].item === id || CH[k].item2 === id));
+  return n ? [Math.min(S.palier, n), n] : null;
+}
+/** Bandeau « 🎯 Presque ! » (Théo, 14/12) : les 3 objets pas encore gagnés les plus proches, toutes catégories ; un toucher ouvre l'objet. */
+function presqueSac(s, tout) {
+  const A = s.armurerie, S = A && A.saison; if (!S) return '';
+  const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
+  const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[1] > S.palier)
+    .sort((a, b) => a.a[1] - b.a[1]).slice(0, 3);
+  if (!P.length) return '';
+  return `<div class="sac-presque"><h4>🎯 Presque !</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = a[1] - S.palier;
+    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste} palier${reste > 1 ? 's' : ''}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, pr / a[1]) * 100)}%"></i></i><small>encore ${reste} palier${reste > 1 ? 's' : ''}</small></span></button>`; }).join('')}</div></div>`;
+}
+/** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
+function detailSac(s, o, col, slot) {
+  const A = s.armurerie, S = A.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''];
+  let corps;
+  if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.comment || o.orn.desc || '')}</p>`;
+  else if (o.ok) corps = `<p>✓ À toi${o.comment ? ` · ${esc(o.comment)}` : ''}.</p>`;
+  else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
+    corps = `<p>À gagner : atteindre le <b>palier ${o.av[1]}</b> ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}, en gagnant de l'XP.</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, pr / o.av[1]) * 100)}%"></i></div><p class="sac-d-s">Palier ${S.palier} / ${o.av[1]}</p>`; }
+  else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && sansCoffres(s) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
+    corps = `<p>À gagner : ${esc(t)}.</p>`; }
+  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; const nf = b.dataset.neufs ? b.dataset.neufs.split(',') : [];
     sacNeufsMontres = nf; cosmVu(nf); render(); // ouvrir l'emplacement = ses nouveautés sont vues (le point reste jusqu'au prochain écran)
     const g = document.getElementById('sac-grille'); if (g && g.getBoundingClientRect().top > innerHeight - 150) g.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); return; }
-  const l = e.target.closest('[data-sac-lock]'); if (l) { const q = l.parentNode.querySelector('.sac-q'); if (q) q.click(); }
+  const q = e.target.closest('[data-sac-pq]'); if (q) { slotGarde = q.dataset.slot; sacOuvert = 'c|' + q.dataset.sacPq; render();
+    const d = document.querySelector('.sac-detail'); if (d) d.scrollIntoView({ block: 'nearest', behavior: confort().animations ? 'smooth' : 'auto' }); return; }
+  const o = e.target.closest('[data-sac-ouvre]'); if (o) { const c = o.dataset.sacOuvre; sacOuvert = c && sacOuvert !== c ? c : ''; render(); return; }
 });
 /** Petite image d'un objet pour les tuiles */
 function apercuCosm(x) {
@@ -8992,23 +9027,37 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } .sac-p span i { display: none; } }
 .sac-p small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
-.sac-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .sac-t { position: relative; }
-.sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; aspect-ratio: 1 / 1.12; border-radius: 16px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px 7px; position: relative; transition: transform .12s; }
+.sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 12px 2px 4px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
-.sac-ic { width: 44px; height: 40px; display: grid; place-items: center; overflow: hidden; font: 800 26px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 44px; max-height: 40px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 40px; height: 40px; }
-.sac-tb b { font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.sac-rar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 34%; height: 3px; border-radius: 3px 3px 0 0; }
-.sac-t.eq .sac-tb { border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
-.sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 6px; top: 4px; font: 800 15px var(--f-texte); color: var(--gold); }
-.sac-t.lock .sac-ic { filter: grayscale(1) brightness(.75); opacity: .5; } .sac-t.lock .sac-tb b { color: var(--muted); }
-.sac-cad { position: absolute; right: 22%; top: 36%; font-size: 15px; }
-.sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -4px; top: -4px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 12px var(--f-texte); color: var(--muted); }
-.sac-q::before { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
-.sac-neuf { position: absolute; left: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
+.sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
+.sac-tb b { font-size: 10.5px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
+.sac-t.sel .sac-tb { border-color: var(--text); }
+.sac-t.lock .sac-ic { filter: grayscale(1) brightness(.75) blur(1.5px); opacity: .5; } .sac-t.lock .sac-tb b { color: var(--muted); }
+.sac-cad { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font-size: 10px; }
+.sac-av { position: absolute; left: 4px; top: 2px; font: 700 9px/1 ui-monospace, monospace; color: var(--muted); }
+.sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -10px; top: -12px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 9px var(--f-texte); color: var(--muted); }
+.sac-q::before { content: ''; position: absolute; width: 15px; height: 15px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
+.sac-neuf { position: absolute; left: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
 .sac-t.eq .sac-neuf { left: 22px; } .sac-p .sac-neuf { left: auto; right: 5px; top: 5px; width: 9px; height: 9px; }
 .sac-sec { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 2px 0; padding: 9px; border: 1px dashed var(--line); border-radius: 14px; }
 .sac-aide { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
+.sac-detail { grid-column: 1 / -1; position: relative; margin: 6px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.sac-detail::before { content: ''; position: absolute; top: -7px; left: calc(var(--x) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
+.sac-detail h3 { margin: 0 34px 4px 0; font: 700 15px var(--f-titre, inherit); } .sac-detail h3 small { font: 400 12px var(--f-texte); color: var(--muted); margin-left: 4px; }
+.sac-detail p { margin: 0 0 4px; font-size: 13.5px; } .sac-d-s { color: var(--muted); font-size: 12.5px !important; }
+.sac-d-x { all: unset; cursor: pointer; position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.sac-d-b { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 4px 0; } .sac-d-b i { display: block; height: 100%; background: var(--gold); }
+.sac-presque { margin: 10px 0 0; } .sac-presque h4 { margin: 0 2px 5px; font-size: 12.5px; color: var(--gold); }
+.sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
+.sac-pq-ic { flex: none; width: 22px; height: 22px; display: grid; place-items: center; overflow: hidden; filter: grayscale(.6) brightness(.85); } .sac-pq-ic svg { max-width: 22px; max-height: 22px; width: auto; height: auto; } .sac-pq-ic .ap-sc svg, .sac-pq-ic .ap-rep svg { width: 22px; height: 22px; }
+.sac-pq-t { min-width: 0; flex: 1; display: block; } .sac-pq-t b { display: block; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.sac-pq-b { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin: 3px 0 2px; } .sac-pq-b i { display: block; height: 100%; background: var(--gold); }
+.sac-pq-t small { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
 .sac .orn-info { margin: 0 0 8px; }
 /* la route sous la garde-robe : mêmes tuiles (Théo : « la façon dont c'est entouré ne donne pas envie de cliquer ») */
 .ram-l { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; min-height: 44px; } .ram-pt { margin-left: auto; flex: none; font-size: 12.5px; font-weight: 700; color: var(--gold); padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 99px; } .ram-l.porte .ram-pt { color: #7fd3a0; border-color: color-mix(in srgb, #7fd3a0 45%, transparent); }
@@ -10933,9 +10982,7 @@ function render() {
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
-  const vueHeros = `` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? `${sacGarde(s)}<div class="aventure sac-route saison-${(s.armurerie && s.armurerie.saison && s.armurerie.saison.id) || 'pre'}">
-    ${parcoursHTML(s)}
-    </div>`
+  const vueHeros = `` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? sacGarde(s) /* la route disparaît du Sac (Théo, 14/12 : « la route, tu peux carrément la faire disparaître ») */
     : `
     <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
     ${s.xpSuivant != null ? `<div class="mh-xp"><i class="t"><i style="width:${Math.round((s.progression || 0) * 100)}%"></i></i><em><b>${xpFr(s.xpSuivant)}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>` : ''}
