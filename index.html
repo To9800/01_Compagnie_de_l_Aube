@@ -5526,15 +5526,15 @@ function sacGarde(s) {
   const E = slotGarde;
   /* Sac v2 (Théo, 14/12 : « des récompenses plus compactes… le point d'interrogation juste en dessous de la tuile ») : 5 petites tuiles par ligne, pas de rareté,
    * objet pas gagné flouté avec un petit cadenas et son avancement dans le coin ; toucher-le (ou « ? ») ouvre comment l'avoir juste sous sa ligne. */
-  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${sacOuvert === o.cle ? 'sel' : ''}">
+  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${!o.ok && o.hf && o.hf.perdu ? 'perdu' : ''} ${sacOuvert === o.cle ? 'sel' : ''}">
       <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'avoir'}${o.neuf ? ', nouveau' : ''}">
-        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.hf && o.hf.perdu ? '<span class="sac-av" aria-hidden="true">✗</span>' : !o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : !o.ok && o.hf && o.hf.s ? '<span class="sac-av" aria-hidden="true">🤫</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
+        <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok || (o.hf && o.hf.perdu) ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.hf && o.hf.perdu ? '<span class="sac-av" aria-hidden="true">✗</span>' : !o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : !o.ok && o.hf && o.hf.s ? '<span class="sac-av" aria-hidden="true">🤫</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
       <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button></div>`;
   const L = [];
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
     eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
-    const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = '???'; o.img = '<span class="sac-myst">?</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) o.av = null; });
+    const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">?</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) o.av = null; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
   const sec = secrets(E);
@@ -5578,7 +5578,7 @@ function presqueSac(s, tout) {
     if (Q.length) { P.splice(0, P.length, ...Q); titre = '🏅 Tes 3 premiers défis'; }
   }
   if (!P.length) return '';
-  return `<div class="sac-presque"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
+  return `<div class="sac-presque${titre.includes('premiers') ? ' debut' : ''}"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const reste = H ? a[1] - a[0] : a[1] - S.palier; /* « encore 3 » (ergonome : le nom tient) */
     return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : encore ${reste}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>encore ${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
@@ -7638,7 +7638,10 @@ const css = `
 .bf-plaques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .bf-plaques > button { min-height: 44px; align-items: center; font-size: 14px; border-radius: 10px; }
 .bf-plaques > button small { font-size: 10px; }
-.bf-plaques > button i { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+.bf-plaques > button { position: relative; min-width: 0; overflow: hidden; padding: 3px 16px 3px 6px; gap: 3px; } .bf-plaques > button small { letter-spacing: 0; }
+.bf-plaques > button i { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+.bf-xpf b, .bf-plaque-d b, .bf-pvl b { font-family: var(--f-texte); font-variant-numeric: lining-nums tabular-nums; }
+.bf-proj { margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
 .bf-plaques > button.ouv { background: color-mix(in srgb, var(--gold) 12%, rgba(0,0,0,.28)); }
 .bf-plaques > button.r.ouv { background: color-mix(in srgb, var(--text) 8%, rgba(0,0,0,.28)); }
 .bf-plaque-d { margin-top: 6px; padding: 7px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.2); font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--text) 80%, var(--muted)); }
@@ -7881,17 +7884,17 @@ function pluieBoss(b, s) {
  *  et disent quelles quêtes de chaque héros comptent plus ou moins. Quêtes : les siennes (state), celles des compagnons si leur fiche est sur le téléphone. */
 const aideBossOuverte = new Set(), plaqueBossOuverte = {};
 function quetesCarac(s, carac) { // mêmes listes que l'annonce des coups (qcTexte) : ses quêtes, celles des compagnons envoyées par le moteur
-  return [['Toi', quetesDeCarac(s, carac)]].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
+  return [['Toi', quetesDeCarac(s, carac)]].concat((soloConge(s) ? [] : s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
     .map(([n, Q]) => [n.charAt(0).toUpperCase() + n.slice(1), Q.length ? listeQC(Q) : 'aucune']);
 }
 function plaquesBoss(b, s) {
   const R = (s.boss && s.boss.regles) || {}, ouv = plaqueBossOuverte[b.type], k = b.type;
   const pl = (cle, cls, lib, carac) => `<button class="${cls}${ouv === cle ? ' ouv' : ''}" data-bf-plaque="${k}|${cle}" aria-expanded="${ouv === cle}"><small>${lib}</small>${ICONES[carac] ? ICONES[carac] + ' ' : ''}${esc(carac)}<i aria-hidden="true">${ouv === cle ? '▴' : '›'}</i></button>`;
   let h = `<div class="bf-plaques">${pl('f', 'f', 'Faible', b.faible)}${pl('r', 'r', 'Résiste', b.resiste)}</div>`;
-  if (ouv && b.statut === 'En cours') {
+  if (ouv && b.statut !== 'Vaincu' && b.statut !== 'Enfui') {
     const f = ouv === 'f', carac = f ? b.faible : b.resiste, m = f ? ((estMage(s) ? R.faibleMage : R.faible) || 1.2) : (R.resiste || 0.8);
     const L = quetesCarac(s, carac);
-    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec ${ICONES[carac] || ''} ${esc(carac)} :${L.map(([qui, q]) => `<br>${qui} : ${q}`).join('')}</div>`;
+    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec <span style="white-space:nowrap">${ICONES[carac] || ''} ${esc(carac)}</span> :${L.map(([qui, q]) => `<br>${qui} : ${q}`).join('')}</div>`;
   }
   return h;
 }
@@ -7919,8 +7922,8 @@ window.carteBoss = function (b, s) {
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
   else corps = `${repliqueB(b)}${plaques}
       <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${coupLigneB(b)}
-      ${aideBossOuverte.has(b.type) ? `<div class="bf-aide">${regleXpPv()}<p class="bf-xpf"><b>Butin +${nbF(b.xp)} XP</b>${mois ? ' et une relique (+1 joker le mois prochain)' : ''}</p>${compteurBoss(b, s)}${ligneArmure(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}</div>` : ''}`; // maquette v3 (Théo, 14/12) : le « ? » du ruban ouvre la règle, le butin, la prévision et le détail des coups
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${ligneArmure(b, s)}${aideBossOuverte.has(b.type) ? '' : (x => x ? `<div class="bf-proj">${x}</div>` : '')(compteurBoss(b, s, true))}${c.rip && !aideBossOuverte.has(b.type) ? `<div class="bf-appris">↺ +${nbF(c.rip)} PV regagnés par les ratés</div>` : ''}${coupLigneB(b)}
+      ${aideBossOuverte.has(b.type) ? `<div class="bf-aide">${regleXpPv()}<p class="bf-xpf"><b>Butin +${nbF(b.xp)} XP</b>${mois ? ' et une relique (+1 joker le mois prochain)' : ''}</p>${compteurBoss(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}</div>` : ''}`; // maquette v3 (Théo, 14/12) : le « ? » du ruban ouvre la règle, le butin, la prévision et le détail des coups
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
@@ -9087,8 +9090,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-nom { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0,0,0,.6); } .sac-nom b { font: 700 20px var(--f-titre); color: #fff; } .sac-nom small { font-size: 12.5px; color: rgba(255,255,255,.8); }
 .sac-cpt { position: absolute; right: 10px; top: 10px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
 .sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
-.sac-puces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
-.sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 3px 5px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 4px; }
+.sac-puces { display: flex; overflow-x: auto; gap: 6px; margin: 10px 0; scrollbar-width: none; } .sac-puces::-webkit-scrollbar { display: none; } /* DA 15/12 : une rangée qui défile, les objets se voient sans défiler */
+.sac-p { all: unset; flex: none; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 3px 5px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 4px; }
 .sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } .sac-p span i { display: none; } }
 .sac-p small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
@@ -9101,8 +9104,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
 .sac-t.sel .sac-tb { border-color: var(--text); }
-.sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(1.2px); opacity: .55; } .sac-t.lock .sac-tb b { color: var(--muted); }
-.sac-cad { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); font-size: 10px; }
+.sac-t.lock .sac-ic { filter: grayscale(1) brightness(1.1) blur(.6px); opacity: .7; } .sac-t.lock .sac-tb b { color: var(--muted); }
+.sac-cad { position: absolute; left: calc(50% + 11px); top: 28px; font-size: 10px; } /* DA 15/12 : sous l'image à droite, jamais sur le nom */
+.sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-tb { border-style: dashed; opacity: .6; }
+.sac-presque.debut .sac-pq { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
 .sac-myst { font: 700 20px Georgia, serif; color: var(--muted); } .sac-team { color: var(--gold); font-size: 12.5px; white-space: nowrap; }
 .sac-av { position: absolute; left: 4px; top: 4px; font: 700 9px/1 var(--f-texte); font-variant-numeric: tabular-nums; letter-spacing: -.2px; white-space: nowrap; color: var(--muted); }
 .sac-q { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: -2px; top: -5px; width: 40px; height: 40px; display: grid; place-items: center; font: 700 10px var(--f-texte); color: var(--muted); }
@@ -9121,7 +9126,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
 .sac-pq-ic { flex: none; width: 22px; height: 22px; display: grid; place-items: center; overflow: hidden; filter: grayscale(.6) brightness(.85); } .sac-pq-ic svg { max-width: 22px; max-height: 22px; width: auto; height: auto; } .sac-pq-ic .ap-sc svg, .sac-pq-ic .ap-rep svg { width: 22px; height: 22px; }
-.sac-pq-t { min-width: 0; flex: 1; display: block; } .sac-pq-t b { font-size: 10.5px; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); } @media (max-width: 380px) { .sac-pq-ic { display: none; } }
+.sac-pq-t { min-width: 0; flex: 1; display: block; } .sac-pq-t b { font-size: 10.5px; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); } @media (max-width: 380px) { .sac-pq-ic { width: 18px; height: 18px; } .sac-pq-ic svg { max-width: 18px; max-height: 18px; } }
 .sac-d-p { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; padding: 0 16px; margin-top: 4px; border-radius: 10px; background: var(--gold); color: #1a1322; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; }
 .sac-pq-b { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin: 3px 0 2px; } .sac-pq-b i { display: block; height: 100%; background: var(--gold); }
 .sac-pq-t small { display: block; font-size: 9.5px; color: var(--muted); white-space: nowrap; }
