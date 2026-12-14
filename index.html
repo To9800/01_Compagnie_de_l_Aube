@@ -11009,6 +11009,7 @@ function avantMatchAFaire(s) {
   const k = 'avantMatch|' + lundi; let vu = false; try { vu = !!localStorage.getItem(k); } catch (e) {} if (vu) return;
   avantMatchPrevu = true;
   const essayer = () => {
+    if (!confort().animations) { avantMatchPrevu = false; return; } // mode calme choisi entre-temps (14/12)
     if (document.body.classList.contains('bloque') || joueurOccupe() || !!document.querySelector('.boss-win') || [...document.querySelectorAll('#d20ov, .boss-win, #bossVue, #coffreOv, .rc-ov')].some(el => el.classList.contains('on'))) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
     const moi = { nom: s.heros, classe: (s.classe || {}).nom, look: s.look, niveau: s.niveau, moi: true };
@@ -11032,6 +11033,7 @@ function finSemaineAFaire(s) {
   const k = 'corne|' + s.today; let vu = false; try { vu = !!localStorage.getItem(k); } catch (e) {} if (vu) return;
   finSemainePrevue = true;
   const essayer = () => {
+    if (!confort().animations) { finSemainePrevue = false; return; } // mode calme choisi entre-temps (14/12)
     if (document.body.classList.contains('bloque') || joueurOccupe()) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
     const a = Number(s.bilan.semaine.xp) || 0, b = Number(lui.xpSemaine) || 0, cl = (s.classe || {}).nom;
