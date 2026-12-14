@@ -2565,12 +2565,14 @@ function renderRun(){
     ${valid?`<div class="paces">${Object.keys(zoneTxt).map(k=>`<div class="pace"><span class="small muted">${zoneTxt[k]}</span><b>${mmss(P[k])}/km</b></div>`).join("")}</div>`:'<p class="err">Objectif invalide : écris-le sous la forme 42:00 dans les réglages.</p>'}
     <p class="small muted">Calculées à partir de ton objectif (${esc(state.run.goal)}). Ton dernier 10 km : ${esc(state.run.ref)}. Si l'endurance te semble dure, ralentis : c'est l'erreur la plus courante.</p></div>
   </div>
-  ${W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
+  ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
-  return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?'open id="curweek"':""}>
+  return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?(runVue===""?'id="curweek"':'open id="curweek"'):""}>
     <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wd}/3 ${wd===3?"✦":""}</span></summary>
     ${rows.map(s=>{
-      const manque=i===wi&&s.date<todayISO()&&!(s.kind==="str"?s.sl:state.run.logs[s.key]), rat=manque?' <span class="rattr">· à rattraper</span>':"";
+      /* ergonome 14/12 : « à rattraper » seulement si la séance peut encore se faire (même règle que les ronds d'Aujourd'hui) ;
+         une séance dure manquée ne se rattrape jamais : elle est dite « ratée » */
+      const manque=i===wi&&s.date<todayISO()&&!(s.kind==="str"?s.sl:state.run.logs[s.key]), rat=!manque?"":RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key)?' <span class="rattr">· à rattraper</span>':' <span class="rattr">· ratée</span>';
       if(s.kind==="str") return `<div class="sess strrow ${s.date===todayISO()?"today":""}${manque?" manque":""}"><button class="check ${s.sl?"on":""}" data-gostr aria-label="Voir le renfo">✓</button><div class="detail"><span class="tag">${DAYS[STR_DAY]} · Renfo${rat}</span><div><b>Séance ${esc(s.st.seance)} · ${esc(s.st.phase)}</b> · ${s.st.list.length} exercices · ~${tlMinutes(s.st)} min</div><div class="small muted">Séance guidée dans l'onglet Renfo</div></div></div>`;
       const l=state.run.logs[s.key], x=texteRun(s), dure=s.tag==="Qualité";
       /* Ergonome (01/12) : les mêmes mots que la carte du jour (« Mercredi · Séance dure », « Lundi · Sortie facile : 45 min ») */
@@ -2581,7 +2583,7 @@ function renderRun(){
         ${l?`<div class="small">Fait le ${frDate(l.date)}${l.auto?` · ⌚ ${l.km?l.km.toFixed(1).replace(".",",")+" km":""}${l.allure?" à "+mmss(l.allure)+"/km":""}${l.fc?" · "+l.fc+" bpm":""}`:""}${l.rpe?` · effort ${effortMot(l.rpe)}`:""}${l.note?` · ${esc(l.note)}`:""}${l.rpe&&effortCorr!==s.key?` · <button class="lien" data-corr-effort="${s.key}">corriger l'effort</button>`:""}</div>${l.auto&&!l.rpe||effortCorr===s.key?`<span class="small muted">Comment c'était ?</span><div style="--c:var(--run)">${effortBtns("data-rpe",l.rpe||null).replace(/data-rpe="/g,`data-rpe="${s.key}" data-v="`)}</div>`:""}${l.story?`<p class="small story">${esc(l.story)}</p>`:`<div><button class="btn sm" data-story="${s.key}">Raconter la séance en légende</button></div>`}`:""}
         ${openLog===s.key?`<div class="grid2" style="margin-top:8px;--c:var(--run)"><label>Date<input type="date" id="ld" value="${todayISO()}" min="${addDays(todayISO(),-6)}" max="${todayISO()}"></label><span class="small" style="grid-column:1/-1">Comment c'était ?</span><div style="grid-column:1/-1">${effortBtns("data-lr",null)}</div><label style="grid-column:1/-1">Note<input id="ln" placeholder="ex. 5 × 1000 en 4:08 de moyenne, vent de face"></label><div class="row"><button class="btn primary run sm" id="lok">Enregistrer</button><button class="btn sm" id="lno">Annuler</button></div></div>`:""}
       </div></div>`}).join("")}
-  </details>`}).join("")}`;
+  </details>`}).join(""))(rattrapablesSemaine())}`;
   p.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{const k=b.dataset.log;if(state.run.logs[k]){confirmerIci(b.parentNode.querySelector(".detail")||b,DECOCHER,()=>{decocher(state.run,k);save();renderAll()})}else{openLog=k;renderRun()}});
   p.querySelectorAll("[data-gostr]").forEach(b=>b.onclick=()=>setTab("str"));
   bindDecaler(); bindHisto();
@@ -2604,6 +2606,8 @@ Intègre les vrais détails de sa note (temps, météo, sensations) dans le réc
   let lr=null;p.querySelectorAll("[data-lr]").forEach(b=>b.onclick=()=>{lr=+b.dataset.lr;p.querySelectorAll("[data-lr]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   if(openLog&&$("#lok")){$("#lok").onclick=()=>{const dl=$("#ld").value, dOk=dl&&dl<=todayISO()&&dl>=addDays(todayISO(),-6)?dl:todayISO(); // gardien 09/12 : ni dans le futur, ni plus d'une semaine en arrière
     state.run.logs[openLog]={date:dOk,rpe:lr,note:$("#ln").value.trim(),at:Date.now()};openLog=null;save();sfx("ok");toast("Étape franchie ! Elle sera comptée dans la Compagnie");renderAll()};$("#lno").onclick=()=>{openLog=null;renderRun()}}
+  /* Accueil de la Course (ergonome 14/12) : la semaine en cours y reste repliée sur sa ligne « Semaine N · 1/3 » ; ouverte, elle répétait
+     la séance de la grande carte du dessus (deux fois la même séance à l'écran). Dans « Plan et voyage », elle reste ouverte. */
   rangerVues(p, runVue, "run", b=>b.id==="curweek"?(runVue==="plan"?"plan":"accueil"):b.matches("details.week")?"plan":b.querySelector("#allures")?"allures":b.matches("#histo")||/Bilan de la semaine/.test(b.textContent.slice(0,60))?"montre":"plan",
     [["plan","🗺","Plan et voyage",`${W.length} semaines, boss, décaler`],["allures","⏱","Mes allures","Tes vitesses par séance"],["montre","⌚","Montre et bilans","Sorties reçues, bilans"]], enteteCourse(), "Course");
   const ent=p.querySelector("[data-entete-run]");
@@ -3248,7 +3252,7 @@ function marquer(it,rpe){
 const COUL={run:"var(--run)",str:"var(--str)",en:"var(--en)"};
 function rondsSemaine(){
   const mon=mondayOf(todayISO()),t=todayISO();let fait=0,tot=0;
-  const encore=new Set(aRattraper(prevusDu(t).some(x=>x.k!=="en")).map(x=>x.key)), S=sautes();
+  const encore=rattrapablesSemaine();
   const j=LETTRES.map((L,i)=>{const d=addDays(mon,i),P=prevusDu(d),n=P.filter(estFait).length;fait+=n;tot+=P.length;
     const manque=P.filter(x=>!estFait(x)), etat=!P.length?"repos":n===P.length?"plein":d<t?(manque.every(x=>encore.has(x.key))?"glisse":"rate"):d===t?"auj":"prevu";
     return `<div class="rd ${etat}${d===t?" ajd":""}" aria-label="${DAYS[i]} : ${!P.length?"repos":n+" sur "+P.length}"><span class="rd-o">${n===P.length&&P.length?"✓":""}</span><span class="rd-p">${P.map(x=>`<i style="${estFait(x)?"background":"border-color"}:${COUL[x.k]}"></i>`).join("")}</span><b>${L}</b></div>`}).join("");
@@ -3291,6 +3295,31 @@ function aRattraper(corpsAujourdhui){
   const corps=out.filter(x=>x.k!=="en").slice(-1), en=out.filter(x=>x.k==="en").slice(-1); // une seule de chaque
   return corps.concat(en);
 }
+/* Clés « à rattraper » de la semaine, la même règle partout (ronds, Course, Progression ; ergonome 14/12) : ce qu'on peut faire
+   aujourd'hui, plus la séance du corps qui pourra glisser sur un jour libre d'ici dimanche (un mercredi, le lundi raté reste à rattraper :
+   vendredi est libre). Jamais une séance dure, jamais une séance d'une semaine passée. */
+function rattrapablesSemaine(){
+  const t=todayISO(), dim=addDays(mondayOf(t),6), S=new Set(aRattraper(prevusDu(t).some(x=>x.k!=="en")).map(x=>x.key));
+  for(let d=addDays(t,1);d<=dim;d=addDays(d,1))if(!prevusDu(d).some(x=>x.k!=="en")){aRattraper(false).filter(x=>x.k!=="en").forEach(x=>S.add(x.key));break}
+  return S;
+}
+/* Écran de pause (ergonome 14/12) : quand rien n'est prévu parce que le plan est en pause (pause des fêtes, « Décaler le plan », vacances
+   de la Compagnie), on le dit clairement, avec la date et la première séance de la reprise, et comment changer cette date.
+   Avant : « Jour de repos · Profite, la suite est prévue. » et des 0/0, sans rien d'utile. */
+function pauseHTML(t){
+  if(!enPauseLe(t)&&!semaineVacances(mondayOf(t)))return "";
+  let d=null,P=[];for(let i=1;i<=180&&!d;i++){const x=addDays(t,i),L=prevusDu(x);if(L.length){d=x;P=L}}
+  if(!d)return "";
+  const pp=pausePlanActive(), fetes=t>=DEBUT_PAUSE_EN&&t<REPRISE_EN;
+  if(fetes&&d<REPRISE_EN&&!semaineVacances(mondayOf(t)))return ""; // plan de course pas décalé : des séances restent prévues pendant les fêtes, simple jour de repos
+  const pourquoi=fetes?"Pause des fêtes : course, renfo et anglais reprennent ensemble.":pp&&t>=pp.debut?"Tu as décalé le plan : il reprend là où tu en étais.":"Vacances de la Compagnie : le plan attend ton retour.";
+  const w=weeksPlan().find(w=>w.s.some(s=>s.date===d)||addDays(w.monday,STR_DAY)===d), n=daysBetween(t,d);
+  return `<div class="card aj aj-grande aj-repos aj-enpause"><span class="kicker aj-tag">⏸️ Plan en pause</span>
+    <h2>Reprise ${n===1?"demain, ":"le "}${dateLongue(d)}</h2>
+    <p>${pourquoi} D'ici là, rien à faire et rien n'est compté comme raté.</p>
+    <p class="small">Première séance${n>1?` (dans ${n} jours)`:""} : ${P.map(x=>{const D=detailIt(x);return `<b>${esc(D.tag)}</b> · ${esc(D.t)}`}).join(" + ")}${w?` · semaine ${w.n} du plan`:""}.</p>
+    <div class="aj-act"><button class="btn sm" data-voir-decal>Changer la date de reprise</button></div></div>`;
+}
 function renderAuj(){
   const p=$("#p-auj"); if(!p)return; const t=todayISO(), A=prevusDu(t);
   const corpsAuj=A.some(x=>x.k!=="en"&&!estFait(x)), R=aRattraper(A.some(x=>x.k!=="en"));
@@ -3299,14 +3328,18 @@ function renderAuj(){
   let prochain="";
   if(!A.length&&!R.length){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
+  const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
+  const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
   ${finPlan?finPlanHTML(WP.length):""}
-  ${enPauseLe(t)?`<p class="aj-pause">⏸️ Anglais en pause jusqu'au ${dateLongue(repriseEn(t))}</p>`:""}
-  ${principal?carteIt(principal,true):`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
+  ${enPauseLe(t)&&!enPause?`<p class="aj-pause">⏸️ Anglais en pause jusqu'au ${dateLongue(repriseEn(t))}</p>`:""}
+  ${principal?carteIt(principal,true):enPause||`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
   ${bilanSemaine()}
-  ${rondsSemaine()}`;
+  ${vide?"":rondsSemaine()}`;
+  p.querySelector("[data-voir-decal]")&&(p.querySelector("[data-voir-decal]").onclick=()=>{setTab("run");runVue="plan";renderRun();
+    const d=document.getElementById("decal");if(d){d.open=true;d.scrollIntoView({block:"start"})}});
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
   const trouve=k=>A.concat(R).find(x=>x.key===k);
   p.querySelectorAll("[data-it]").forEach(c=>{const it=trouve(c.dataset.it);if(!it)return;
@@ -3334,36 +3367,46 @@ function bossDuJour(it){
     const O=state.en.oubli;return O?window.sceneBoss({cle:"oubli",id:"oubli",kicker:"Boss de la mémoire",nom:"L'Oubli",pv:O.hp,max:O.max,sous:"chaque mot retrouvé le blesse"}):""; // redessiné le 25/11 en grimoire qui s'efface
   }catch(e){return ""}
 }
-/* ---------- Bilan du dimanche (25/11, idée validée par Théo) : le dimanche et le lundi, 3 lignes sur la semaine + la suivante ---------- */
+/* ---------- Bilan du dimanche (25/11, idée validée par Théo) : le dimanche et le lundi, 3 lignes sur la semaine + la suivante ----------
+   Ergonome 14/12 : le dimanche, seulement à partir de 18 h (comme le récap de l'app) : le matin, la séance du dimanche et le rattrapage
+   de samedi restent à faire et le bilan les comptait déjà comme manqués. « Compris, je ferme » vaut pour le dimanche soir et le lundi. */
+const BILAN_DIMANCHE_H=18;
 function bilanSemaine(){
   const t=todayISO(), dw=dowOf(t); if(dw!==6&&dw!==0)return "";
+  if(dw===6&&new Date().getHours()<BILAN_DIMANCHE_H)return "";
   const mon=dw===6?mondayOf(t):addDays(mondayOf(t),-7), nxt=addDays(mon,7), dern=addDays(mon,6);
-  try{if(localStorage.getItem("carnet-bilan-vu")===mon&&dw===0)return ""}catch(e){}
+  try{if(localStorage.getItem("carnet-bilan-vu")===mon)return ""}catch(e){}
   const P=[];for(let d=mon;d<=dern;d=addDays(d,1))P.push(...prevusDu(d));
   const par=k=>{const L=P.filter(x=>x.k===k);return [L.filter(estFait).length,L.length]};
   const [rf,rp]=par("run"),[sf,sp]=par("str"),[ef,ep]=par("en"), tot=rf+sf+ef, totP=rp+sp+ep;
+  if(!totP)return ""; // semaine sans rien de prévu (pause, vacances) : pas de « 0/0 » ; l'écran de pause dit déjà quand ça reprend
   const allure=(a,b)=>{const v=Object.values(state.run.logs).filter(l=>l.allure&&l.date>=a&&l.date<=b&&!l.travail).map(l=>l.allure);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
   const aN=allure(mon,dern), aA=allure(addDays(mon,-7),addDays(mon,-1));
   const minEn=state.en.sessions.filter(x=>x.date>=mon&&x.date<=dern).reduce((a,x)=>a+(Number(x.min)||0),0);
   const m=(f,p_)=>f<p_?` class="aj-manque"`:"";
   const lignes=[`<span${m(rf,rp)}>Course ${rf}/${rp}</span>${aN?` · allure facile ${mmss(aN)}/km${aA?` (${aN<aA?"−":"+"}${Math.round(Math.abs(aN-aA))} s)`:""}`:""}`,`<span${m(sf,sp)}>Renfo ${sf}/${sp}</span>`,`<span${m(ef,ep)}>Anglais ${ef}/${ep}</span>${minEn?` · ${minEn} min`:""}`];
-  const suite=[];for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
+  const suite=[];if(dw===6)for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
   const pauseS=semaineVacances(mon)||[0,1,2,3,4,5,6].filter(i=>enPauseLe(addDays(mon,i))).length>=4;
   const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
   return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
     <p>${lignes.join("<br>")}</p>${mot?`<p class="aj-mot">${mot}</p>`:""}
-    ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">${dw===0?"Cette semaine":"La semaine prochaine"}</p><div class="aj-suite">${suite.join("")}</div>`:""}
-    ${dw===0?`<button class="lien" data-bilan-vu="${mon}">Compris, je ferme</button>`:""}</div>`;
+    ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">La semaine prochaine</p><div class="aj-suite">${suite.join("")}</div>`:""}
+    <button class="lien" data-bilan-vu="${mon}">Compris, je ferme</button></div>`; // lundi : plus de liste « Cette semaine », les ronds juste dessous la montrent déjà (doublon, ergonome 14/12)
 }
 /* ---------- Ma progression : un bloc par activité, un seul dessin, une phrase ---------- */
 function segs(n,f){return `<div class="pg-segs">${Array.from({length:n},(_,i)=>`<i style="--f:${Math.max(0,Math.min(1,f(i)))}"></i>`).join("")}</div>`}
 function renderProg(){
   const p=$("#p-prog"); if(!p)return; const t=todayISO(), W=weeksPlan(), wi=curWeekIdx(), S=strWeeks();
-  const runFaites=W.reduce((a,w)=>a+w.s.filter(s=>state.run.logs[s.key]).length,0), runPrevues=W.reduce((a,w)=>a+w.s.filter(s=>s.date<=t).length,0),
+  /* ergonome 14/12 : la séance du jour n'est ni « prévue » ni « à rattraper » tant que la journée n'est pas finie (le mercredi, la séance dure
+     du jour s'affichait « 1 à rattraper ») ; « à rattraper » = la même règle que l'écran Aujourd'hui, le reste des semaines passées = « ratée » */
+  const RAT=rattrapablesSemaine(), passee=s=>s.date<t||s.date===t&&!!state.run.logs[s.key];
+  const runFaites=W.reduce((a,w)=>a+w.s.filter(s=>state.run.logs[s.key]).length,0), runPrevues=W.reduce((a,w)=>a+w.s.filter(passee).length,0),
+    runRat=W.reduce((a,w)=>a+w.s.filter(s=>RAT.has("run|"+s.key)).length,0),
+    autresRatees=W.reduce((a,w)=>a+w.s.filter(s=>s.tag!=="Qualité"&&s.date<t&&!state.run.logs[s.key]&&!RAT.has("run|"+s.key)).length,0),
     duresRatees=W.reduce((a,w)=>a+w.s.filter(s=>s.tag==="Qualité"&&s.date<t&&!state.run.logs[s.key]).length,0); // ratées pour de bon : on ne les rattrape pas (avocat 25/11 : à dire, pas à cacher)
   const faciles=Object.entries(state.run.logs).filter(([k,l])=>l.allure&&l.date>=addDays(t,-28)&&!W.some(w=>w.s.some(s=>s.key===k&&s.tag==="Qualité"))).map(([k,l])=>l.allure);
   const allure=faciles.length?mmss(faciles.reduce((a,b)=>a+b,0)/faciles.length):"";
-  const strF=S.filter(x=>state.str.logs[x.key]).length, strP=S.filter(x=>x.date<=t).length;
+  const strF=S.filter(x=>state.str.logs[x.key]).length, strP=S.filter(x=>x.date<t||x.date===t&&state.str.logs[x.key]).length;
   const E=EPICS.en, enF=epicDone("en"), mois=t.slice(0,7), enMois=state.en.sessions.filter(x=>x.date.slice(0,7)===mois), minMois=enMois.reduce((a,x)=>a+(Number(x.min)||0),0);
   const tot=Math.max(1,daysBetween(E.start,E.end)), el=Math.min(tot,Math.max(0,daysBetween(E.start,t))), dansLesTemps=enF>=E.goal*el/tot-1;
   const ph=(f,p_)=>f>=p_?"à l'heure ✓":`${p_-f} en retard`;
@@ -3371,7 +3414,7 @@ function renderProg(){
   <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
     <h2>${wi<0?`Départ le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Plan terminé":`Semaine ${wi+1} sur ${W.length}`}</h2>
     ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/3)}
-    <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runPrevues-runFaites-duresRatees>0?` · ${runPrevues-runFaites-duresRatees} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")}`:"Aucune sortie prévue pour l'instant."}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
+    <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runRat?` · ${runRat} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")+(autresRatees?` · ${autresRatees} autre${autresRatees>1?"s":""} ratée${autresRatees>1?"s":""}`:"")}`:"Aucune sortie prévue pour l'instant."}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
   <div class="card pg" style="--c:var(--str)"><span class="kicker">Renfo · la forge</span>
     <h2>${strF} séance${strF>1?"s":""} sur ${S.length}</h2>${segs(S.length,i=>state.str.logs[S[i].key]?1:0)}
     <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:finPhrase("Première séance le "+frDate(S[0]?.date||t))}</p></div>
