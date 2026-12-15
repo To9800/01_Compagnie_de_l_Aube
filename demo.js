@@ -37,6 +37,8 @@ window.demo = (() => {
     confort: { animations: true, vibrations: true }, devise: '', sauvegarde: { derniere: '', dossier: '', gardees: 8 },
     difficulte: { niveau: 'Normal', depuis: '', prochainChangement: '', modes: [], unique: true, uniqueDepuis: '2026-12-14' } }; // mode de jeu supprimé (01/12, 23 h)
   let d20Demo = null, sortDemo = '', restauDemo = false;
+  // pièges (15/12) : même forme que le moteur (piegesEtatApp_) ; #piege = déjà pris au piège
+  let piegesDemo = { liste: [{ nom: 'Annuler un événement du territoire', rep: 'Me réinscrire à un autre événement' }], pris: /piege/.test(location.hash) ? { nom: 'Annuler un événement du territoire', rep: 'Me réinscrire à un autre événement', du: '', express: 1, annulable: false } : null, libere: null };
   const rbDemo = () => location.hash === '#voleur' || herosActif === 'Kael';
   function capaDemo() {
     if (estLyra()) return { niveau: 2, roublard: false, sortPrepare: '', restaurables: [], liste: [] }; // apprentie : pas encore de pouvoirs
@@ -157,7 +159,7 @@ window.demo = (() => {
         .concat(trois() ? [LYRA] : []).filter(c => c.nom !== moiDemo()),
       camp: campDemo(), mj: mjDemo(),
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris
-      d20: d20Demo, capacites: capaDemo(),
+      d20: d20Demo, capacites: capaDemo(), pieges: Object.assign({ mult: 0.9, plancher: 0.8, chute: 6, soin: 4 }, piegesDemo, piegesDemo.pris && !piegesDemo.pris.du ? { pris: Object.assign({}, piegesDemo.pris, { du: ilYa(1) }) } : {}),
       bilan: { semaine: { lundi, dimanche: ilYa((now.getDay() + 6) % 7 - 6), xp: lyraMoi() ? 310 : Math.round(xp - 1220), faits: 7 + log.filter(l => l.statut === 'Fait').length,
           rates: rates, jokers: 1 - jokers, bonus: 2, aJour: 2, total: 4 },
         precedente: { lundi: ilYa((now.getDay() + 6) % 7 + 7), dimanche: ilYa((now.getDay() + 6) % 7 + 1), xp: 540, faits: 9, rates: 1, jokers: 1, bonus: 1, aJour: 2, total: 4 } } };
@@ -225,6 +227,10 @@ window.demo = (() => {
       return etat();
     },
     preparerSort(q) { sortDemo = q; return etat(); },
+    piegesRegler(L) { if (piegesDemo.pris) throw new Error('Piège : impossible de changer tes pièges tant que tu es pris. Libère-toi d\'abord.'); piegesDemo.liste = (L || []).slice(0, 2); return etat(); },
+    piegeTomber(i) { const p = piegesDemo.liste[i]; if (!p) throw new Error('Piège : aucun piège posé.'); pvDemo -= 6; piegesDemo.pris = { nom: p.nom, rep: p.rep, du: today, express: 0, annulable: true }; piegesDemo.libere = null; return etat(); },
+    piegeLiberer() { if (!piegesDemo.pris) throw new Error('Piège : tu n\'es pas pris au piège.'); pvDemo += 4; piegesDemo.pris = null; piegesDemo.libere = { par: 'rep', annulable: true }; return etat(); },
+    piegeAnnuler() { if (piegesDemo.libere) { pvDemo -= 4; piegesDemo.libere = null; piegesDemo.pris = { nom: piegesDemo.liste[0].nom, rep: piegesDemo.liste[0].rep, du: today, express: 0, annulable: true }; } else if (piegesDemo.pris && piegesDemo.pris.annulable) { pvDemo += 6; piegesDemo.pris = null; } else throw new Error('Piège : rien à annuler aujourd\'hui.'); return etat(); },
     utiliserRestauration() { restauDemo = true; return etat(); },
     saisirHorsLigne(liste) {
       const res = [];

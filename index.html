@@ -123,6 +123,12 @@
   .card.small .icon { width: 34px; height: 34px; font-size: 17px; }
   .card.small .name { font-size: 14px; }
   .card.annexe { border-left: 3px solid var(--gold); }
+  /* Pièges (15/12) */
+  .liste-piege { margin-top: 10px; } .card.piege { border: 1px dashed #b46a5a88; } .card.piege.pris { border: 1px solid #d0644f; background: linear-gradient(#3a223055, transparent); }
+  .pg-t { font-size: 13px; color: var(--muted); margin-top: 3px; } .pg-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .pg-act .btn { min-height: 40px; padding: 8px 12px; } .btn.piege-b { background: #7a3328; color: #fff; } .btn.rouge { background: #a33a2c; color: #fff; } .btn.vert { background: #2f6a3e; color: #fff; }
+  .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 8px; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
+  .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
   .liste-express { margin-top: 18px; } .card.express .exp-t { color: var(--gold); font-weight: 600; white-space: nowrap; }
   .card.express, html.ygg .card.express, html.th-olympe .card.express { border-left-color: var(--gold); }
   .card.express:not(.done), html.ygg .card.express:not(.done), html.th-olympe .card.express:not(.done) { border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); border-left-width: 1px; } /* bonus, pas une annexe (DA) */
@@ -7566,6 +7572,69 @@ function carteExpress(s) {
     <button class="more" data-more="${esc(q.nom)}" aria-label="Plus d'options pour l'express du jour">⋯</button>
   </div></div>`;
 }
+/* ----- Pièges (idée de ton compagnon d'armes, Théo 15/12/2026) : comme le moteur (Code.js PIEGE_). « 🪤 Je suis tombé dedans » : −6 PV et
+ * « Pris au piège » : quêtes du jour −10 % d'XP (jamais sous 80 % avec les autres malus) jusqu'à se libérer : la réparation (+4 PV)
+ * ou 2 express d'affilée à partir du lendemain (+4 PV). Aucune fin toute seule. Annexes et express jamais touchées. ----- */
+const piegePris = s => !!(s && s.pieges && s.pieges.pris);
+const malusDe = L => L.reduce((a, x) => { x = Number(x) || 1; return x < 1 ? a * x : a; }, 1);
+/** Facteur du piège sur une quête du jour : r tel que malus × r = min(malus, max(0,8 ; malus × 0,9)) (arrondi comme le moteur). */
+function kPiege(s, malus) {
+  if (!piegePris(s)) return 1;
+  const P = s.pieges, m = malus > 0 ? malus : 1;
+  return Math.round(Math.min(m, Math.max(P.plancher || 0.8, m * (P.mult || 0.9))) / m * 1000) / 1000;
+}
+let piegeArme = -1; // 1er toucher sur « Je suis tombé dedans » : demande confirmation
+function cartePiege(s) {
+  const P = s.pieges; if (!P || vueJourHier(s)) return '';
+  const soin = P.soin || 4;
+  if (P.pris) {
+    const x = P.pris, k = Math.min(2, Number(x.express) || 0);
+    return `<div class="list liste-piege"><div class="card piege pris">
+      <div class="icon">🔓</div>
+      <div class="body"><div class="name">Pour te libérer</div>
+        <div class="pg-t">${esc(x.rep || 'ta réparation')}</div>
+        <div class="pg-t">ou briser le piège : <b>2 express d'affilée</b> (⚡ ${k}/2)</div>
+        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré · +${soin} PV</button>${x.annulable ? '<button class="lien" data-piege-annuler="1">↩ Annuler la chute</button>' : ''}</div>
+      </div></div></div>`;
+  }
+  if (P.libere) return `<p class="pg-libre">🔓 Libéré du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''} · +${soin} PV${P.libere.annulable ? ' <button class="lien" data-piege-annuler="1">↩ Annuler</button>' : ''}</p>`;
+  if (!(P.liste || []).length) return '';
+  return `<div class="list liste-piege">${P.liste.map((p, i) => `<div class="card piege">
+      <div class="icon">🪤</div>
+      <div class="body"><div class="name">Piège : ${esc(p.nom)}</div>
+        <div class="pg-act">${piegeArme === i
+          ? `<button class="btn rouge" data-piege-tomber="${i}">Oui, j'y suis tombé · −${P.chute || 6} PV</button><button class="lien" data-piege-non="1">Non</button>`
+          : `<button class="btn piege-b" data-piege-tomber="${i}">🪤 Je suis tombé dedans</button>`}</div>
+      </div></div>`).join('')}</div>`;
+}
+/** Bandeau au-dessus des quêtes du jour quand on est pris (l'XP affichée sur chaque carte en tient déjà compte, avec ▼). */
+function bandeauPiege(s) {
+  if (!piegePris(s)) return '';
+  return `<p class="pg-bandeau">🪤 <b>Pris au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} : quêtes du jour <b>−10 % d'XP</b> (jamais sous 80 %) jusqu'à te libérer.</p>`;
+}
+/** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
+function blocPieges(s) {
+  const P = s.pieges; if (!P) return '';
+  const L = (P.liste || []).concat([{}, {}]).slice(0, 2), pris = !!P.pris;
+  const champ = (i, k, ph, v) => `<input class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
+  return `<div class="section"><h2>🪤 Mes pièges</h2><span>facultatif</span></div>
+    <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV et quêtes du jour −10 % d'XP jusqu'à te libérer (ta réparation, ou 2 express d'affilée). Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
+    ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Le piège'}</small>${champ(i, 'nom', i ? 'ex. Commander à manger le soir' : 'ex. Annuler un événement', p.nom)}
+      <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', 'ex. Me réinscrire à un autre événement', p.rep)}</div>`).join('')}
+    ${pris ? '<p class="muted ge-note">Tu es pris au piège : libère-toi avant de changer tes pièges.</p>' : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-piege-tomber]');
+  if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i) { piegeArme = i; render(); return; }
+    piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris au piège : −6 PV. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
+  if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
+  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré du piège : +4 PV')); return; }
+  if (e.target.closest('[data-piege-annuler]')) { regler('piegeAnnuler').then(ok => ok && toast('↩ Annulé')); return; }
+  if (e.target.closest('[data-pg-sauver]')) {
+    const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
+    regler('piegesRegler', L).then(ok => ok && toast(L.length ? '🪤 Pièges enregistrés' : 'Plus de piège'));
+  }
+});
 /** Livret, annonce et Grimoire (compteur en direct, 01/12) : l'express compte dans le compteur (seulement avec un moteur qui connaît l'express) */
 const sfxExpress = s => s && s.express ? ' (ton express du jour compte aussi)' : '';
 
@@ -9653,7 +9722,8 @@ const ddTxt = dd => `${niveauQ(dd)} · ${dd}/25`;
 function multsXp(s, h) {
   const capa = s.capacites || {}, R = s.regles || {};
   const autres = capXp(s, [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // plafond +20 % (07/12)
-  return { autres, epuise: (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1 };
+  const epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1;
+  return { autres, epuise, piege: kPiege(s, malusDe([R.xpMult || 1, (s.d20 && s.d20.mult) || 1, maudite(s, h) ? 0.85 : 1, epuise])) }; // pris au piège (15/12)
 }
 /** XP de la prochaine réussite d'une quête du jour (« +N XP » sur sa carte) : xpProchaine du moteur (plein, 25 % ou 0, avec sa raison),
  *  sinon xpParReussite, sinon l'XP de la quête ; × les mêmes facteurs que la saisie (predire). */
@@ -9661,10 +9731,10 @@ function xpReussite(h) {
   const s = state, q = mqDe(s, h.nom) || {};
   let xp = q.xpProchaine != null ? Number(q.xpProchaine) : q.xpParReussite != null ? Number(q.xpParReussite) : Number(h.xp) || 0, raison = q.xpProchaine != null ? q.raison || '' : '';
   if (q.horsEnveloppe && q.xpProchaine == null) { xp = 0; raison = 'pas d\'XP avant lundi (PV et série comptent)'; }
-  const m = multsXp(s, h), det = detailXp(s, h, raison), f = m.autres * m.epuise;
+  const m = multsXp(s, h), det = detailXp(s, h, raison), f = m.autres * m.epuise * m.piege;
   // ▲ / ▼ à côté de l'XP, le détail dans le menu « ⋯ » (Théo, feuille de route §3.6 : « reste épuré, et si on veut du détail on clique »)
   const capa = s.capacites || {}, propre = capXp(s, [capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false), maudite(s, h) ? 0.85 : 1]); // effets propres à CETTE quête (ergonome C1)
-  return { xp: Math.round(xp * f), raison, det, sens: raison || propre < 0.999 ? 'bas' : propre > 1.001 ? 'haut' : '' };
+  return { xp: Math.round(xp * f), raison, det, sens: raison || propre < 0.999 || m.piege < 1 ? 'bas' : propre > 1.001 ? 'haut' : '' };
 }
 /** Fiche technique d'une quête du jour, en haut du menu « ⋯ » (Théo, 14/12 : « au tout début, mettre la légende… ce que tu gagnes avec la quête…
  *  si on l'a fait plusieurs fois, ça baisse… plus de visibilité sur le long terme ») : rien de nouveau, seulement les règles du moteur dites en clair. */
@@ -9743,6 +9813,7 @@ function detailXp(s, h, raison) {
   const m = multsXp(s, h), brut = [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false)].reduce((a, x) => a * x, 1);
   if (plafActif(s) && brut > PLAFOND_MAX + 0.001) L.push('bonus plafonnés à ' + pc(PLAFOND_MAX));
   if (m.epuise !== 1) ajoute(m.epuise, s.arc ? 'à terre' : 'épuisé (PV bas)');
+  if (m.piege !== 1) ajoute(m.piege, 'pris au piège');
   if (raison) L.push(raison);
   return L;
 }
@@ -9941,6 +10012,7 @@ function vueEditeurQuetes(s) {
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
     ${blocAnnexesEpiques(s)}
+    ${blocPieges(s)}
     ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small></li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
@@ -11410,11 +11482,11 @@ function render() {
     ${carteDefi(s)}
     ${carteBossMini(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
-    ${vueJourHier(s) ? vueHier(s) : `
+    ${vueJourHier(s) ? vueHier(s) : `${bandeauPiege(s)}
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
       : `<div class="empty">${s.vacances ? 'Profite de tes vacances.' : 'Rien d\'obligatoire aujourd\'hui. Une quête annexe pour l\'XP bonus ?'}</div>`}</div>
     ${carteExpress(s)}
-    
+    ${cartePiege(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
     ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : (annexes30(s) ? '+30 % d\'XP, mêmes coups au boss' : 'rapportent 50 % d\'XP en plus'))(quotaAnnexes(s))}</span></div>
@@ -12510,7 +12582,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
+    const refus = /^(Piège|Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : ce réglage n\'est pas passé, réessaie plus tard' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
@@ -12867,7 +12939,8 @@ function predire(s, nom, statut) {
     const sournoise = capa.roublard && estAnnexe && !estEx && (capa.liste || []).some(c => c.n === 5 && c.debloquee && /^Prête/.test(c.statut)) ? multCapa2(n) : 1; // 07/12 : « Prête : tes 3 prochaines annexes… » / « Prête : encore N annexes… »
     const ultime = plafActif(n) && (capa.liste || []).some(c => c.n === 100 && c.debloquee && /^(Prêt|Lancé aujourd)/.test(c.statut)) ? multCapa2(n) : 1; // 07/12 : toute la journée
     const mq = !estAnnexe && mqDe(n, nom), base = mq && mq.xpProchaine != null ? Number(mq.xpProchaine) : Number(q.xp) || 0; // moteur 6.41 : XP de la prochaine réussite (plein, 25 % ou 0)
-    const kx = capXp(n, [epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, sort, sournoise, ultime, multEvt(n, q, estAnnexe), maudite(n, q) ? 0.85 : 1]);
+    const kx = capXp(n, [epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, sort, sournoise, ultime, multEvt(n, q, estAnnexe), maudite(n, q) ? 0.85 : 1])
+      * (estAnnexe ? 1 : kPiege(n, malusDe([epuise ? n.malus : 1, R.xpMult || 1, (n.d20 && n.d20.mult) || 1, maudite(n, q) ? 0.85 : 1]))); // pris au piège (15/12) : quêtes du jour seulement
     res.kxp = kx; // pour les dégâts plafonnés (degatsQuete), comme la colonne M du moteur
     return Math.round(base * R.rend[Math.min(rang, 2)] * kx);
   };
