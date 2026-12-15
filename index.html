@@ -8930,6 +8930,7 @@ document.addEventListener('click', e => {
  * Compagnie : api statsHeros (moteur 6.76, lecture pure, dernière copie gardée sur le téléphone par héros).
  * Carnet : calculé ici depuis la sauvegarde du Carnet sur ce téléphone (localStorage « quetes-state »), rien n'est envoyé. */
 let sousStats = 'moi'; // Stats scindées (Théo, 13/12) : Moi · Ensemble · Carnet
+let sousMoi = 'resume'; // Stats › Moi en 4 sous-onglets (Théo, 15/12 : « ça fait trop one page… des sous-onglets par catégorie ») : Résumé · Quêtes · Annexes · Épiques & dés
 let stx = { heros: null, data: null, le: '', etat: 'rien' }, stxEnCours = false;
 const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
 function chargerStats() {
@@ -9026,8 +9027,11 @@ function vueStatsCompagnie(s, part) {
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + stDuel(s) + copie; // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
-  if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + marche + tuiles + xp + quetes + parQuete + annee + annexes + epiques + des + copie;
-  return marche + tuiles + xp + quetes + parQuete + annee + annexes + epiques + des + copie;
+  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes, epiques: (epiques + des) || '<div class="panel st-vide">Pas encore de quête épique ni de dé de sauvegarde lancé.</div>' };
+  if (!(sousMoi in pages)) sousMoi = 'resume';
+  const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
+  if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + puces + pages[sousMoi] + copie;
+  return puces + pages[sousMoi] + copie;
 }
 /** Bloc « Cette semaine » : la semaine en cours en 3 chiffres, puis le bilan (récap) de la semaine passée, déplié du lundi au mercredi. */
 function stSemaine(s) {
@@ -9390,6 +9394,7 @@ function vueStatsCarnet(s) {
   return barre + corps;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
 function vueStats(s) {
   const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
   const ens = vueCoteDispo(s);
@@ -9645,6 +9650,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-ok { color: #7fd3a0; } .st-ko { color: #e0a07a; } .st-encours { color: var(--muted); }
 .st-puces { display: flex; gap: 5px; margin: 10px 0 2px; } .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; font-size: 13px; border-radius: 99px; border: 1px solid var(--line);
   background: var(--panel); color: var(--muted); font: 600 13px var(--f-texte); cursor: pointer; white-space: nowrap; }
+.st-moi button { flex: 1 1 auto; padding: 0 8px; }
 .st-puces button.on { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
 .st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
@@ -13638,7 +13644,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
     // Stats › Carnet (Théo, 14/12 : « quand je le slide, que ça change d'onglet ») : Global · Anglais · Course · Renfo d'abord ; aux bouts, les onglets de Stats
-    if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
+    if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet], .st-puces [data-st-moi]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
       if (i >= 0 && j >= 0 && j < p.length) { p[j].click(); return true; } }
     // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss)
     const sous = onglet === 'compagnie' && compVue ? [...document.querySelectorAll('.sous-onglets [data-sous-cv]')] : onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'heros' && typeof sousHeros !== 'undefined' && sousHeros !== 'aventure' ? [...document.querySelectorAll('.sous-onglets [data-sous-mh]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
