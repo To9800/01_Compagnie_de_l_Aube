@@ -135,6 +135,10 @@
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 8px; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
+  #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
+  .mq-case input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; background: var(--panel); }
+  .mq-case input:checked { background: var(--gold); border-color: var(--gold); }
+  .mq-case input:checked::after { content: '✓'; color: #1a1208; font: 800 15px/1 var(--f-texte); }
   .liste-express { margin-top: 18px; } .card.express .exp-t { color: var(--gold); font-weight: 600; white-space: nowrap; }
   .card.express, html.ygg .card.express, html.th-olympe .card.express { border-left-color: var(--gold); }
   .card.express:not(.done), html.ygg .card.express:not(.done), html.th-olympe .card.express:not(.done) { border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); border-left-width: 1px; } /* bonus, pas une annexe (DA) */
@@ -6650,7 +6654,7 @@ const REGLES_PAGES = [ // refait le 25/11 (Théo : « retravailler les règles �
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul, sans rien à faire (page « Les talents »).',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes, et tu te relèves après 3 jours de quêtes.',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
-        '📜 Tes <b>annexes</b>, tu les crées toi-même dans ✎ Mes quêtes : elles comptent dès aujourd\'hui. Au plus <b>3 par jour</b> rapportent XP et coups ; les suivantes, seulement les PV.' + txtAnnexes30(s),
+        '📜 Tes <b>annexes</b>, tu les crées toi-même dans ✎ Mes quêtes : elles comptent dès aujourd\'hui. Au plus <b>3 par jour</b> rapportent XP et coups ; les suivantes, seulement les PV. Une annexe de voyage ? Coche <b>🧳 Quête passagère</b> : elle reste hors de tes annexes préférées des Stats, son XP compte quand même.' + txtAnnexes30(s),
         '🏔️ Une <b>quête épique</b>, c\'est un grand objectif de 1 à 12 mois porté par une de tes quêtes. Sa prime (250 à 3 000 XP) se calcule toute seule selon la durée, le niveau et la régularité ; elle peut baisser, jamais monter.',
         '<b>Astuce</b> : glisse le doigt vers la gauche ou la droite pour changer d\'onglet.']; } },
   { t: 'Le chemin', get s() { return rgSchema('chemin'); },
@@ -9027,7 +9031,7 @@ function vueStatsCompagnie(s, part) {
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + stDuel(s) + copie; // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
-  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes, epiques: (epiques + des) || '<div class="panel st-vide">Pas encore de quête épique ni de dé de sauvegarde lancé.</div>' };
+  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes, epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
   if (!(sousMoi in pages)) sousMoi = 'resume';
   const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
   if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + puces + pages[sousMoi] + copie;
@@ -9393,7 +9397,7 @@ function vueStatsCarnet(s) {
   }
   return barre + corps;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
 function vueStats(s) {
   const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
@@ -9485,7 +9489,7 @@ function vueCote(s) {
     ${res.map(h => `<p class="cote-res"><i style="background:var(--troisieme)"></i><b>${esc(String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0])}</b> arrive bientôt dans la Compagnie</p>`).join('')}
     ${jeu.length < 2 ? '' : `<p class="st-note">Mis à jour ${D.le === s.today ? 'aujourd\'hui' : dateCourte(D.le)}.</p>`}`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); window.scrollTo(0, 0); });
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ens { padding: 4px 12px; margin-top: 12px; }
@@ -9648,10 +9652,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-livres-b { min-height: 40px; min-width: 76px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 12.5px; }
 .st-epi .st-qb { display: block; } .st-epi-b { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; font-size: 12px; } .st-epi-b small { color: var(--muted); font-size: 11.5px; }
 .st-ok { color: #7fd3a0; } .st-ko { color: #e0a07a; } .st-encours { color: var(--muted); }
-.st-puces { display: flex; gap: 5px; margin: 10px 0 2px; } .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; font-size: 13px; border-radius: 99px; border: 1px solid var(--line);
-  background: var(--panel); color: var(--muted); font: 600 13px var(--f-texte); cursor: pointer; white-space: nowrap; }
+.st-puces { display: flex; gap: 0; margin: 8px 0 12px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--panel) 55%, transparent); border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; text-transform: none; letter-spacing: 0; }
 .st-moi button { flex: 1 1 auto; padding: 0 8px; }
-.st-puces button.on { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.st-puces button.on { color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
 .st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
 .st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
 .st-qm[aria-expanded="true"]::before { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
@@ -10058,7 +10062,7 @@ function blocAnnexesEpiques(s) {
   const E = (s.mesQuetes || {}).edition; if (!E) return '';
   const an = E.annexes || [], ep = E.epiques || [];
   const ligneA = a => `<div class="ge-q"><div class="ge-l"><button class="ge-b" data-ed-an="${esc(a.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[a.carac] || '📜'}</span>
-    <span class="ge-t"><b>${esc(a.sous || a.nom)}</b><small>${esc([ddTxt(Number(a.dd) || 10), a.frequence === 'Oui' ? 'répétable' : a.frequence === 'Non' ? 'une seule fois' : a.frequence === 'Mensuel' ? 'une fois par mois' : a.frequence === 'Fin de mois' ? 'bilan du mois' : '', a.echeance ? 'avant le ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small>
+    <span class="ge-t"><b>${a.passagere ? '🧳 ' : ''}${esc(a.sous || a.nom)}</b><small>${esc([ddTxt(Number(a.dd) || 10), a.frequence === 'Oui' ? 'répétable' : a.frequence === 'Non' ? 'une seule fois' : a.frequence === 'Mensuel' ? 'une fois par mois' : a.frequence === 'Fin de mois' ? 'bilan du mois' : '', a.echeance ? 'avant le ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small>
     ${a.commune ? '<small class="ge-commune">Quête commune : elle se règle à deux</small>' : a.speciale ? '<small class="ge-commune">Quête spéciale : réglée par le maître de la Compagnie</small>' : ''}</span></button></div></div>`;
   const ligneE = e => { const pct = e.visees > 0 ? Math.min(100, Math.round(100 * e.faites / e.visees)) : 0;
     return `<div class="ge-q epic"><div class="ge-l"><button class="ge-b" data-ed-ep="${esc(e.nom)}"><span class="ge-ic" aria-hidden="true">🏔️</span>
@@ -10111,7 +10115,7 @@ function ouvrirFormAnnexe(nom) {
       <div class="mq-2"><label class="mq-l">Combien de fois ?<select id="anRep">${opt('1', x.repetable ? '1' : '0', 'Autant que je veux')}${opt('0', x.repetable ? '1' : '0', 'Une seule fois')}</select></label>
         <label class="mq-l">Catégorie<select id="anCat">${opt('Perso', x.categorie, 'Perso')}${opt('Pro', x.categorie, 'Pro')}</select></label></div>
       <label class="mq-l">À faire avant le (facultatif)<input type="date" id="anEch" value="${esc(x.echeance || '')}" min="${esc(s.today)}"></label>
-      <label class="mq-case"><input type="checkbox" id="anPass" ${x.passagere ? 'checked' : ''}><span>🧳 <b>Quête passagère</b> (un voyage, une période)<small class="mq-sous">Elle ne compte pas dans tes Stats d'annexes (préférées, rythme). Son XP reste dans ta courbe.</small></span></label>
+      <label class="mq-case"><input type="checkbox" id="anPass" ${x.passagere ? 'checked' : ''}><span>🧳 <b>Quête passagère</b><small class="mq-sous">Juste le temps d'un voyage ou d'une période : elle n'entre pas dans tes annexes préférées des Stats. Son XP compte quand même.</small></span></label>
       <button class="btn or mq-ok" data-an-ok="1">${a ? 'Enregistrer' : 'Ajouter l\'annexe'}</button>
       ${a ? '<button class="btn mq-ok ed-suppr" data-an-retirer="1">Retirer cette annexe</button>' : ''}
       <button class="cancel" data-pal-close="1">Fermer</button>`;
@@ -13300,6 +13304,7 @@ document.addEventListener('click', e => {
     else if (cible === 'compagnie') sousComp = t.dataset.ancre ? 'arene' : t.closest('nav.tabs') ? 'arene' : sousComp;
     if (cible === 'tresor') { cible = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
     else if (cible === 'heros') sousHeros = 'perso';
+    if (cible === 'stats' && onglet !== 'stats') sousMoi = 'resume'; // Stats rouvre sur Résumé (ergonome, 15/12)
     if (cible === 'stats' && bilanAVoir(state)) sousStats = 'ensemble'; // la pastille « bilan à voir » mène au bilan, rangé dans Ensemble (13/12)
     if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
