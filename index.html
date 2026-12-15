@@ -5658,8 +5658,9 @@ function blocArmurerie() {
  *  ton héros habillé en haut, puis une rangée par emplacement où tu as quelque chose ; toucher un objet = le porter (le retoucher = le retirer). La route vient dessous. */
 function sacGarde(s) {
   const A = s.armurerie; if (!A) return '';
+  const vide = !!A.vide && !A.hautsFaits; // Sac vidé avant le 01/01 (Théo, 16/12 : « tout est vide pour préparer le 1er janvier ») : rien à gagner d'ici là
   const orn = ornementsDe(s) || {}, CL = classeDe(s), pal = palierDe(s.niveau, CL), souv = new Set(A.souvenirsRodage || []);
-  const visible = x => cosmPossede(x.id) || (!souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
+  const visible = x => cosmPossede(x.id) || (!vide && !souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible);
   const objets = slot => liste.filter(x => x.slot === slot);
   const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
@@ -5694,7 +5695,7 @@ function sacGarde(s) {
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
     ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
-    ${presqueSac(s, tout)}
+    ${vide ? '<p class="sac-vide">🎒 <b>Sac vidé pour le 1er janvier.</b> Dès la Saison 1, chaque objet se gagne par son défi. Ton sceau de base reste.</p>' : presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
@@ -6761,14 +6762,14 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get v() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; if (sa !== 'pre') return null;
-      return [['🌅', 'Niveau 1', 'pour tous · le 1er janvier'], [rgTrophee(24), 'Tu gardes', 'trophées, sceaux, Journal, Dragon apprivoisé'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
+      return [['🌅', 'Niveau 1', 'pour tous · le 1er janvier'], [rgTrophee(24), 'Tu gardes', 'trophées, Journal, sceau de base'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
     get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
       if (sa === 'pre') return ['Chaque saison a <b>ses objets</b> et <b>ses boss</b>.', // MJ 15/12 : titres recomptés, caractéristiques revenues à la classe (décision du 14/12, talents01)
         'Le <b>1er janvier</b>, toute la Compagnie repart à égalité : <b>niveau 1</b> (tes capacités se regagnent avec le niveau), caractéristiques revenues à celles de ta classe (talents recalculés), <b>titres à reconquérir</b>.',
-        '<b>Tu gardes</b> ton Journal, tes <b>trophées</b> de boss, tes <b>sceaux</b> et, si tu l\'as apprivoisé, ton <b>Dragon de l\'Aube</b>. Les autres objets du Rodage s\'en vont ; ceux que tu as gagnés sont déjà tous ouverts.',
+        '<b>Tu gardes</b> ton Journal, tes <b>trophées</b> de boss et ton <b>sceau de base</b>. Les objets du Rodage sont déjà partis (Sac vidé le 16/12) : en Saison 1, chacun se gagne par son défi.',
         'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.'];
-      if (sa === 's1') return ['Plus de chemin : chaque objet de la saison se gagne par <b>son défi</b> (touche « ? » dans le 🎒 Sac).', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Ton <b>Dragon de l\'Aube</b> et tes <b>sceaux</b> t\'ont suivi.', 'Tes <b>trophées</b> de boss restent ; tes titres sont à reconquérir.',
+      if (sa === 's1') return ['Plus de chemin : chaque objet de la saison se gagne par <b>son défi</b> (touche « ? » dans le 🎒 Sac).', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage sont partis : tout se regagne par les défis.', 'Tes <b>trophées</b> de boss restent ; tes titres sont à reconquérir.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
       if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu te débloque un <b>objet</b> du Rodage ou de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau et tes objets restent.', suite].filter(Boolean);
       // saison finie sans suivante (moteur 6.64) : les Revenants de la saison passée ; le nom vient du moteur
@@ -9672,6 +9673,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-detail p { margin: 0 0 4px; font-size: 13.5px; } .sac-d-s { color: var(--muted); font-size: 12.5px !important; }
 .sac-d-x { all: unset; cursor: pointer; position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 .sac-d-b { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 4px 0; } .sac-d-b i { display: block; height: 100%; background: var(--gold); }
+.sac-vide { margin: 10px 0 0; padding: 9px 11px; border: 1px dashed var(--gold); border-radius: 10px; font-size: 13px; line-height: 1.4; }
 .sac-presque { margin: 10px 0 0; } .sac-presque h4 { margin: 0 2px 5px; font-size: 12.5px; color: var(--gold); }
 .sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
