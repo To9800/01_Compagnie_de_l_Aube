@@ -38,7 +38,7 @@ window.demo = (() => {
     difficulte: { niveau: 'Normal', depuis: '', prochainChangement: '', modes: [], unique: true, uniqueDepuis: '2026-12-14' } }; // mode de jeu supprimé (01/12, 23 h)
   let d20Demo = null, sortDemo = '', restauDemo = false;
   // pièges (15/12) : même forme que le moteur (piegesEtatApp_) ; #piege = déjà pris au piège
-  let piegesDemo = { liste: [{ nom: 'Annuler un événement du territoire', rep: 'Me réinscrire à un autre événement' }], pris: /piege/.test(location.hash) ? { nom: 'Annuler un événement du territoire', rep: 'Me réinscrire à un autre événement', du: '', express: 1, annulable: false } : null, libere: null };
+  let piegesDemo = { liste: [{ nom: 'Commander à manger le soir', rep: 'Cuisiner un vrai repas le lendemain' }], pris: /piege/.test(location.hash) ? { nom: 'Commander à manger le soir', rep: 'Cuisiner un vrai repas le lendemain', du: '', express: 1, annulable: false } : null, libere: null };
   const rbDemo = () => location.hash === '#voleur' || herosActif === 'Kael';
   function capaDemo() {
     if (estLyra()) return { niveau: 2, roublard: false, sortPrepare: '', restaurables: [], liste: [] }; // apprentie : pas encore de pouvoirs
