@@ -1037,7 +1037,7 @@ function defaultState(){
     en:{active:"travail", mods:{travail:{unit:0,pack:null,stars:{}},voyage:{unit:0,pack:null,stars:{}},series:{unit:0,pack:null,stars:{}}},
         game:{xp:0,ear:0,spk:0,badges:{},stats:{missions:0,maxCombo:0,dictPerfect:0,speakPerfect:0,bossWins:0,noJoker:0,threeStars:0,worlds:{}}},
         sessions:[], avances:1, deck:STARTER.map(([en,fr],i)=>cardInit({id:"s"+i,en,fr,box:0,due:todayISO(),lvl:NIVEAUX_DEPART[en]||"A2"})).concat(AVANCES.map(([en,fr,ex,lvl],i)=>cardInit({id:"a"+i,en,fr,ex,lvl,due:todayISO()}))), errors:[], oubli:{rank:1,hp:150,max:150,kills:0}, newLog:{date:"",n:0}},
-    run:{goal:"42:00", ref:"43:55", start:nextMonday(), weeks:12, logs:{}, days:{q:2,s:0,l:5}},
+    run:{goal:"43:00", ref:"43:55", start:nextMonday(), weeks:12, logs:{}, days:{q:2,s:0,l:5}, parSem:2, m2027:1},
     str:{logs:{}}};
 }
 function migrate(s){
@@ -2502,7 +2502,7 @@ function mapSVG(W){
   const done=nodes.map(n=>!!state.run.logs[n.key]); const next=done.indexOf(false);
   const d=a=>a.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ");
   const walkedTo=next<0?nodes.length:next;
-  const labels=W.map((w,i)=>{const k=i*runParSem()+(runParSem()>2?1:0);if(!pos[k])return"";const [x,y]=pos[k];return `<text x="${x}" y="${y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join("");
+  const labels=W.map((w,i)=>{/* centrée sur la semaine, jamais coupée (avocat 18.51) */const k0=W.slice(0,i).reduce((a,v)=>a+v.s.length,0),n=w.s.length;if(!pos[k0])return"";const P2=pos[k0+n-1]&&pos[k0+n-1][1]===pos[k0][1]?pos[k0+n-1]:pos[k0];const y=pos[k0][1],x=Math.max(52,Math.min(288,(pos[k0][0]+P2[0])/2));return `<text x="${x}" y="${n<3&&i%2?y+24:y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join(""); /* à 2 par semaine, une étiquette sur deux sous la route : elles ne se touchent plus */
   const dots=nodes.map((n,i)=>{const [x,y]=pos[i];const fin=n.tag==="Course";
     const cls=`${fin?"final":"n"}${n.tag==="Qualité"?" q":""}${done[i]?" done":""}${n.date===t&&!done[i]?" today":""}`;
     return fin?`<polygon class="${cls}" points="${x},${y-10} ${x+9},${y} ${x},${y+10} ${x-9},${y}"><title>${esc(sessLabel(n,W[n.wi]))}</title></polygon>`
@@ -3013,18 +3013,19 @@ async function synchroMontre(){
   const debut=W[0].monday>addDays(t,-21)?W[0].monday:addDays(t,-21);
   if(debut>t) return; // plan pas encore commencé (pause) : rien à demander à la montre (gardien 15/12, A3)
   let acts=[]; try{acts=await srv("intervals","activites",{oldest:debut,newest:t,connus:Object.keys(state.run.garmin||{})})}catch(e){setSync("Montre : "+errTxt(e));return}
-  state.run.garmin=state.run.garmin||{}; let n=0, sansFr=null;
+  state.run.garmin=state.run.garmin||{}; let n=0, sansFr=null, bonus=null;
   acts.filter(a=>/run/i.test(a.type||"")&&!state.run.garmin[a.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
     const w=W.find(w=>a.date>=w.monday&&a.date<=addDays(w.monday,6)); if(!w) return;
     /* Sans fractions (25/11, ergonome 01/12) : jamais la séance dure, jamais une séance à venir ; seulement une sortie facile
        du même jour ou d'un jour passé (le 10 km : le jour même). Sinon on le dit, et c'est à toi de cocher. */
     const libres=w.s.filter(s=>!state.run.logs[s.key]&&(a.travail||(s.tag==="Course"?s.date===a.date:s.tag!=="Qualité"&&s.date<=a.date)));
     const s=libres.find(s=>s.date===a.date)||libres.sort((x,y)=>a.travail?Math.abs(daysBetween(x.date,a.date))-Math.abs(daysBetween(y.date,a.date)):(x.date<y.date?1:-1))[0];
-    if(!s){if(!a.travail&&w.s.some(s=>s.tag==="Qualité"&&!state.run.logs[s.key])){state.run.garmin[a.id]="?"+a.date;sansFr=a.date}return}
+    if(!s){const q=w.s.find(s=>s.tag==="Qualité"&&!state.run.logs[s.key]);if(!a.travail&&q&&(runParSem()===3||q.date===a.date)){state.run.garmin[a.id]="?"+a.date;sansFr=a.date}else if(!a.travail){state.run.garmin[a.id]="+"+a.date;bonus=a.date}return} // à 2 par semaine : une sortie un autre jour = bonus, hors plan (avocat 18.51)
     state.run.logs[s.key]={date:a.date,rpe:a.rpe||null,note:"",auto:true,km:a.km,min:a.min,allure:a.allure,fc:a.fc,id:a.id,travail:a.travail||null,at:Date.now()};
     state.run.garmin[a.id]=s.key; n++;
   });
   if(n){save();renderAll();toast(`${n} sortie${n>1?"s":""} récupérée${n>1?"s":""} de ta montre`)}
+  if(bonus&&!sansFr){if(!n){save();renderAll()}toast(`⌚ Sortie bonus du ${DAYS[dowOf(bonus)].toLowerCase()} reçue : hors plan, elle ne remplace aucune séance. Bravo !`)}
   if(sansFr){if(!n){save();renderAll()}toast(`⌚ Sortie du ${DAYS[dowOf(sansFr)].toLowerCase()} reçue, mais sans fractions : coche la séance dure toi-même si tu l'as faite.`)}
   await adapterPlan();
 }
@@ -3050,7 +3051,7 @@ async function adapterPlan(){
     if(allege&&i+1<W.length) state.run.allege[i+1]=1;
     const bilan={n:w.n,faites:logs.length,rpe,ratio,raison,facteur:state.run.facteur,texte:""};
     state.run.bilans[i]=bilan; save(); aRenvoyer=true;
-    if(sample){try{const {text}=await sample(`Tu es le coach de course de Theron (prépa 10 km, objectif ${state.run.goal}). En 3 phrases courtes, en français, tutoiement, ton encourageant mais honnête : résume sa semaine ${w.n} (${logs.length}/3 sorties${rpe?", effort moyen "+rpe.toFixed(1)+"/10":""}${ratio?", fractions à "+Math.round((1-ratio)*100)+" % de la cible":""}), puis explique la décision : ${raison}. Pas de markdown.`,{modelTier:"quick"});bilan.texte=text.trim();save()}catch(e){}}
+    if(sample){try{const {text}=await sample(`Tu es le coach de course de Theron (prépa 10 km, objectif ${state.run.goal}). En 3 phrases courtes, en français, tutoiement, ton encourageant mais honnête : résume sa semaine ${w.n} (${logs.length}/${w.s.length} sorties${rpe?", effort moyen "+rpe.toFixed(1)+"/10":""}${ratio?", fractions à "+Math.round((1-ratio)*100)+" % de la cible":""}), puis explique la décision : ${raison}. Pas de markdown.`,{modelTier:"quick"});bilan.texte=text.trim();save()}catch(e){}}
   }
   if(aRenvoyer) await envoyerSeances(true); // une seule fois après toutes les semaines (avant : un envoi par semaine, en même temps)
   renderAll();
@@ -3093,7 +3094,7 @@ function renderSet(){
       <label ${runParSem()===2?"hidden":""}>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
       <label>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
     </div>
-    <p class="small muted">Conseillé : lundi facile, mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.</p>
+    <p class="small muted">Conseillé : ${runParSem()===2?"":"lundi facile, "}mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.</p>
   </div>
   <div class="card" id="setEn"><h2>Anglais</h2>
     <div class="grid2">
@@ -3121,7 +3122,7 @@ function renderSet(){
       if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
     if(butOk)state.run.goal=but;state.run.ref=$("#sr").value.trim();
-    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; state.run.parSem=+$("#dn").value===2?2:3;
+    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; const ps0=runParSem();state.run.parSem=+$("#dn").value===2?2:3;if(ps0!==runParSem())setTimeout(()=>envoyerSeances(true),0); // montre à jour tout de suite (avocat 18.51)
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
     state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
     if(!butOk){const g=$("#sg"),e=$("#sgErr");if(g)g.value=but;if(e)e.textContent="Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si)."}

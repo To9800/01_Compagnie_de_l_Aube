@@ -9345,7 +9345,8 @@ function stJaugeBut(D, rec) {
   return `<div class="panel st-bloc st-jauge"><div class="st-t"><b>Vers ton but ${esc(D.but)}</b><span>10 km</span></div>
     <p class="sj-p">${titre}</p>
     <div class="sj-b" role="img" aria-label="${Math.round(100 * pct)} % du chemin vers ${esc(D.but)}"><i style="width:${Math.round(100 * pct)}%"></i>${reperes}<b class="sj-f">🏁</b></div>
-    <div class="sj-l"><small>${mmss(dep)}</small><small>${est > 0 && est < dep && Math.abs(est - ref) > 5 ? '◆ estimé d\'après tes sorties : ' + mmss(est) : ''}</small><small>${esc(D.but)}</small></div>
+    <div class="sj-l"><small class="sj-toi" style="left:${Math.max(12, Math.min(78, Math.round(100 * pct)))}%">▲ toi ${mmss(now)}</small><small class="sj-but">${esc(D.but)}</small></div>
+    ${est > 0 && est < dep && Math.abs(est - ref) > 5 ? `<p class="st-note sj-est">◆ estimé d'après tes sorties : ${mmss(est)}</p>` : ''}
     <p class="st-note">Allure du but : <b>${mmss(but / 10)}/km</b>${now > but ? ` · la tienne aujourd'hui : ${mmss(now / 10)}/km` : ''}.</p></div>`;
 }
 function vueStatsCarnet(s) {
@@ -9390,7 +9391,7 @@ function vueStatsCarnet(s) {
     ${stJaugeBut(D, rec)}
     <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
       ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']], c => c.parts[0][0] ? nbF(Math.round(c.parts[0][0] * 10) / 10) + '\u00a0km courus' : 'aucun km à la montre')}
-      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v) + '/km', titre: 'allure' })}` : ''}
+      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
     </div>`;
   } else if (sousCarnetSt === 'str') {
@@ -9667,10 +9668,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-svg .st-val { text-anchor: start; } .st-ref { stroke: var(--muted); stroke-dasharray: 3 4; stroke-width: 1; opacity: .7; }
 .st-f { fill: var(--gold); } .st-a { fill: #a78be0; } .st-e { fill: #5cc8c0; } .st-r { fill: #c96a6a; opacity: .75; }
 .sj-p { margin: 2px 0 8px; font-size: 14px; } .sj-b { position: relative; height: 14px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 0 10px 0 0; }
-.sj-b > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #7fbfe8, var(--gold)); }
+.sj-b > i:not(.sj-e) { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #7fbfe8, var(--gold)); }
 .sj-b .sj-e { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: var(--text); border: 2px solid var(--panel); box-sizing: border-box; }
 .sj-b .sj-r { display: none; } .sj-f { position: absolute; right: -12px; top: -5px; font-size: 18px; line-height: 1; }
-.sj-l { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; font-size: 11.5px; color: var(--muted); } /* jauge vers le but (Théo, 15/12) */
+.sj-l { position: relative; height: 18px; margin-top: 4px; font-size: 11.5px; color: var(--muted); } .sj-l .sj-toi { position: absolute; transform: translateX(-50%); white-space: nowrap; color: var(--text); font-weight: 600; } .sj-l .sj-but { position: absolute; right: 0; } .sj-est { margin: 2px 0 0; } /* jauge vers le but (Théo, 15/12) */
 .stb-z { cursor: pointer; } .stb-sel { fill: var(--text); opacity: .1; } .stb-bulle { margin: 2px 0 0; min-height: 18px; font-size: 12.5px; color: var(--muted); } .stb-bulle.on { color: var(--text); font-weight: 600; } /* toucher une barre (Théo, 15/12) */
 .st-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--muted); } .st-leg span { display: inline-flex; align-items: center; gap: 5px; }
 .st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
@@ -9803,7 +9804,7 @@ function ficheQuete(s, h, r) {
   // Menu ⋯ compact (Théo, 14/12, maquette v3 validée) : pastilles du jour (seulement s'il y a quelque chose), puis un encadré
   // « À la prochaine réussite » qui dit ce que gagne le héros et chaque caractéristique ; le calcul, replié.
   const q = mqDe(s, h.nom) || {}, part = (s.regles && s.regles.partSec) || 0.5, P = [];
-  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) : ta plus basse parmi les quêtes du jour · ${esc(qc.plusBasse.nom)} (niv. ${nbF(qc.plusBasse.score)}) n'en a pas aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`);
+  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) : ta plus basse parmi les quêtes du jour · ${esc(qc.plusBasse.nom)} (niv. ${nbF(qc.plusBasse.score)}) n'a plus de quête à faire aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`);
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });
