@@ -605,7 +605,7 @@ window.demo = (() => {
         ['semaine', 'Le Golem de la Flemme', 'vaincu', 'jeudi', -35, 'golem'], ['mois', 'La Procrastination', 'vaincu', 'jour 24/30', -44, 'procrastination']].map(([type, nom, issue, jour, k, visuel]) => ({ type, nom, visuel, issue, jour, debut: plus(lun + k), pvMax: 3000, pvReste: issue === 'enfui' ? 420 : 0 })),
       compagnie: { pactes: { tenus: 5, sur: 7 }, ensembleRecord: 9, bossVaincus: { semaine: 5, mois: 1 } } };
   };
-  demo.carnetEtat = () => {
+  demo.carnetEtat = () => { g = 7; // mêmes chiffres d'un sous-onglet à l'autre (ergonome B5)
     const logs = {}, str = {}, sess = [];
     for (let k = 83; k >= 1; k--) { const d = plus(-k), j = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - k).getDay();
       if (j === 1 || j === 3 || j === 6) { const km = j === 6 ? 8 + (83 - k) / 20 + h() * 1.5 : 5 + h() * 2, allure = Math.round(352 - (83 - k) * 0.5 + h() * 14 - (j === 3 ? 18 : 0));

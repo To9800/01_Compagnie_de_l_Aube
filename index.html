@@ -8995,7 +8995,8 @@ const stAide = (k, html) => ({ q: `<button class="st-qm" data-st-aide="${k}" ari
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-aide]'); if (!b) return; const k = b.dataset.stAide, p = document.querySelector(`[data-aide-txt="${k}"]`); if (!p) return;
   p.hidden = !p.hidden; if (p.hidden) stAideOuv.delete(k); else stAideOuv.add(k); b.setAttribute('aria-expanded', String(!p.hidden)); });
 const stTuile = (ic, val, lab, sous) => `<div class="st-tuile"><b>${val}</b><span class="st-lab"><span class="st-ic">${ic}</span> ${lab}</span>${sous ? `<small>${sous}</small>` : ''}</div>`;
-const stFleche = (a, b) => a == null || b == null || a === b ? '' : a > b ? '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
+const stFleche = (a, b) => a == null || b == null || Math.abs(a - b) <= 0.1 * Math.max(a, b) ? '' : a > b ? // pas de flèche sous 10 % d'écart (ergonome Carnet A1, 15/12)
+  '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
 function vueStatsCompagnie(s, part) {
   chargerStats();
   const seul = !vueCoteDispo(s), d = stx.data, sem = part === 'ensemble' || seul ? stSemaine(s) : ''; // seul : pas d'onglet Ensemble, tout sur une page
@@ -9332,6 +9333,7 @@ function vueStatsCarnet(s) {
   if (!D || !(D.courses.length + D.renfos.length + D.anglais.length)) return '<div class="panel st-vide">📖 Ouvre ton Carnet une fois sur ce téléphone : ses séances apparaîtront ici.</div>';
   const today = s.today, lun = isoPlus(today, -((versDate(today).getDay() + 6) % 7)), sem = k => isoPlus(lun, -7 * k);
   const parSem = (L, f) => { const o = []; for (let k = 11; k >= 0; k--) { const a = sem(k), b = isoPlus(a, 6); o.push({ x: jmCourt(a), v: L.filter(l => l.date >= a && l.date <= b).reduce((t, l) => t + f(l), 0) }); } return o; };
+  const fini4 = l => l.date >= sem(4) && l.date < lun; // les 4 semaines terminées : la semaine en cours ne fait pas croire à une baisse (ergonome Carnet A1, 15/12)
   const somme = (L, f, k0, k1) => L.filter(l => l.date >= sem(k1) && l.date < (k0 ? sem(k0 - 1) : '9999')).reduce((t, l) => t + f(l), 0); // semaines k0 (récente) à k1 (ancienne)
   const suite = L => { let n = 0; for (let k = 1; k < 60; k++) { const a = sem(k), b = isoPlus(a, 6); if (L.some(l => l.date >= a && l.date <= b)) n++; else break; } return n + (L.some(l => l.date >= lun) ? 1 : 0); };
   const sous = [['en', '🗣️', 'Anglais'], ['run', '🏃', 'Course'], ['str', '💪', 'Renfo'], ['tout', '📋', 'Global']];
@@ -9339,20 +9341,20 @@ function vueStatsCarnet(s) {
   const minEn = x => Number(x.min) || 0, avecKm = D.courses.filter(l => Number(l.km) > 0), km = l => Number(l.km) || 0;
   let corps = '';
   if (sousCarnetSt === 'en') {
-    const m4 = somme(D.anglais, minEn, 0, 3), m4p = somme(D.anglais, minEn, 4, 7), conv = D.anglais.filter(x => x.mod === 'conv');
-    const mods = {}; D.anglais.filter(x => x.date >= sem(7)).forEach(x => { const k = x.mod === 'conv' ? 'Conversations' : x.mod === 'voyage' ? 'Voyage' : x.mod === 'series' ? 'Séries' : 'Travail'; mods[k] = (mods[k] || 0) + minEn(x); });
+    const m4 = somme(D.anglais, minEn, 1, 4), m4p = somme(D.anglais, minEn, 5, 8), conv = D.anglais.filter(x => x.mod === 'conv');
+    const mods = {}; D.anglais.filter(x => x.date >= sem(7)).forEach(x => { const k = x.mod === 'conv' ? 'Conversations' : x.mod === 'voyage' ? 'Voyage' : x.mod === 'series' ? 'Séries' : 'Anglais du travail'; mods[k] = (mods[k] || 0) + minEn(x); });
     corps = `<div class="st-tuiles">
-      ${stTuile('⏱️', nbF(m4) + '&nbsp;min' + stFleche(m4, m4p), 'en 4 semaines', m4p ? 'avant : ' + nbF(m4p) + ' min' : '')}
-      ${stTuile('📅', D.anglais.filter(x => x.date >= sem(3)).length, 'séances', '4 dernières semaines')}
+      ${stTuile('⏱️', nbF(m4) + '&nbsp;min' + stFleche(m4, m4p), 'en 4 semaines terminées', m4p ? 'avant : ' + nbF(m4p) + ' min' : '')}
+      ${stTuile('📅', D.anglais.filter(fini4).length, 'séances', '4 semaines terminées')}
       ${stTuile('🧠', D.mots ? nbF(D.mots.acquis) : '—', 'mots bien ancrés', D.mots ? 'sur ' + nbF(D.mots.total) + ' dans ton paquet' : '')}
       ${stTuile('🔥', suite(D.anglais), 'semaines d\'affilée', 'avec au moins une séance')}
     </div>
     <div class="panel st-bloc"><div class="st-t"><b>Minutes d'anglais</b><span>par semaine</span></div>
       ${stCourbe(parSem(D.anglais, minEn), { min: 0, h: 100, c: '#5cc8c0', fmt: v => v + ' min', titre: 'anglais' })}
-      ${Object.keys(mods).length ? `<div class="st-t st-t2"><b>Ce que tu travailles</b><span>8 semaines</span></div>${Object.keys(mods).sort((a, b) => mods[b] - mods[a]).map(k => { const t = Object.values(mods).reduce((a, b) => a + b, 0); return `<div class="st-q"><span class="st-qn">${k}</span><span class="st-qb"><i style="width:${Math.round(100 * mods[k] / t)}%;background:#c9a0e8"></i></span><b>${nbF(mods[k])}′</b></div>`; }).join('')}` : ''}
+      ${Object.keys(mods).length ? `<div class="st-t st-t2"><b>Ce que tu travailles</b><span>8 semaines</span></div>${Object.keys(mods).sort((a, b) => mods[b] - mods[a]).map(k => { const t = Object.values(mods).reduce((a, b) => a + b, 0); return `<div class="st-q"><span class="st-qn">${k}</span><span class="st-qb"><i style="width:${Math.round(100 * mods[k] / t)}%;background:#c9a0e8"></i></span><b>${nbF(mods[k])}&nbsp;min</b></div>`; }).join('')}` : ''}
       ${conv.length ? `<p class="st-note">🎙️ ${conv.length} conversation${conv.length > 1 ? 's' : ''} à l'oral depuis le début.</p>` : ''}</div>`;
   } else if (sousCarnetSt === 'run') {
-    const kmSem = parSem(avecKm, km), km4 = kmSem.slice(-4).reduce((a, p) => a + p.v, 0), km4p = kmSem.slice(-8, -4).reduce((a, p) => a + p.v, 0);
+    const kmSem = parSem(avecKm, km), km4 = kmSem.slice(-5, -1).reduce((a, p) => a + p.v, 0), km4p = kmSem.slice(-9, -5).reduce((a, p) => a + p.v, 0); // 4 semaines terminées (ergonome Carnet A1)
     const nMain = D.courses.length - avecKm.length;
     const allures = avecKm.filter(l => Number(l.allure) > 150 && Number(l.allure) < 600).sort((a, b) => a.date < b.date ? -1 : 1).slice(-12);
     // 10 km estimé (formule de Riegel, T2 = T1 × (10 / d)^1,06) d'après la meilleure sortie d'au moins 3 km des 8 dernières semaines : prudent (souvent des sorties faciles)
@@ -9360,21 +9362,21 @@ function vueStatsCarnet(s) {
     const aRun = stAide('run', (rec ? '10 km estimé d\'après ta meilleure sortie de 3 km ou plus (8 dernières semaines) : prudent, tes sorties faciles le tirent vers le bas.' : 'Kilomètres lus sur ta montre.') + (nMain > 0 ? `<br>${nMain} sortie${nMain > 1 ? 's' : ''} cochée${nMain > 1 ? 's' : ''} à la main, sans la montre : comptée${nMain > 1 ? 's' : ''} dans les sorties, pas dans les km.` : ''));
     const plusLongue = avecKm.slice().sort((a, b) => km(b) - km(a))[0], plusRapide = avecKm.filter(l => km(l) >= 3 && Number(l.allure) > 150).sort((a, b) => a.allure - b.allure)[0];
     corps = `<div class="st-tuiles">
-      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'en 4 semaines', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
-      ${stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) + (D.ref ? ' · ton chrono ' + esc(D.ref) : '') : '')}
-      ${stTuile('📅', D.courses.filter(l => l.date >= sem(3)).length, 'sorties', '4 dernières semaines')}
+      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'en 4 semaines terminées', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
+      ${D.ref ? stTuile('⏱️', esc(D.ref), 'ton chrono 10 km', [D.but ? 'but ' + esc(D.but) : '', rec ? 'estimé d\'après tes sorties : ' + mmss(rec.t) : ''].filter(Boolean).join(' · ')) : stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) : '')}
+      ${stTuile('📅', D.courses.filter(fini4).length, 'sorties', '4 semaines terminées')}
       ${stTuile('🔥', suite(D.courses), 'semaines d\'affilée', 'avec au moins une sortie')}
     </div>
     <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
       ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']])}
-      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
+      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v) + '/km', titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
     </div>`;
   } else if (sousCarnetSt === 'str') {
-    const n4 = D.renfos.filter(l => l.date >= sem(3)).length, n4p = D.renfos.filter(l => l.date >= sem(7) && l.date < sem(3)).length, mn = l => Number(l.min) || 0;
+    const n4 = D.renfos.filter(fini4).length, n4p = D.renfos.filter(l => l.date >= sem(8) && l.date < sem(4)).length, mn = l => Number(l.min) || 0;
     corps = `<div class="st-tuiles">
-      ${stTuile('💪', n4 + stFleche(n4, n4p), 'séances en 4 semaines', 'avant : ' + n4p)}
-      ${stTuile('⏱️', nbF(somme(D.renfos, mn, 0, 3)) + '&nbsp;min', 'de renfo', '4 dernières semaines')}
+      ${stTuile('💪', n4 + stFleche(n4, n4p), 'séances', '4 semaines terminées · avant : ' + n4p)}
+      ${stTuile('⏱️', nbF(somme(D.renfos, mn, 1, 4)) + '&nbsp;min', 'de renfo', '4 semaines terminées')}
       ${stTuile('🔥', suite(D.renfos), 'semaines d\'affilée', 'avec au moins une séance')}
       ${stTuile('🏅', D.renfos.length, 'séances en tout', D.renfos.length ? 'depuis le ' + jmCourt(D.renfos.map(l => l.date).sort()[0]) : '')}
     </div>
@@ -9383,15 +9385,15 @@ function vueStatsCarnet(s) {
       <div class="st-t st-t2"><b>Minutes de renfo</b><span>par semaine</span></div>
       ${stCourbe(parSem(D.renfos, mn), { min: 0, h: 92, c: '#a78be0', fmt: v => v + ' min', titre: 'renfo' })}</div>`;
   } else {
-    const mn = l => Number(l.min) || 0, km4 = somme(avecKm, km, 0, 3);
+    const mn = l => Number(l.min) || 0, km4 = somme(avecKm, km, 1, 4);
     const tous = [].concat(D.anglais, D.courses, D.renfos), nSem = k => tous.filter(l => l.date >= sem(k) && l.date <= isoPlus(sem(k), 6)).length;
-    const cette = nSem(0), moy4 = (nSem(1) + nSem(2) + nSem(3) + nSem(4)) / 4;
+    const cette = nSem(0), jr = (versDate(today).getDay() + 6) % 7, aCeStade = k => tous.filter(l => l.date >= sem(k) && l.date <= isoPlus(sem(k), jr)).length, moy4 = (aCeStade(1) + aCeStade(2) + aCeStade(3) + aCeStade(4)) / 4; // même nombre de jours (ergonome Carnet A1)
     let mieux = 0; for (let k = 1; k < 26 && nSem(k) < cette; k++) mieux = k; // meilleure semaine depuis k semaines
-    const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> · d'habitude ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
+    const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> · d'habitude à ce stade de la semaine : ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
     corps = bilan + `<div class="st-tuiles">
-      ${stTuile('🗣️', nbF(somme(D.anglais, minEn, 0, 3)) + '&nbsp;min', 'd\'anglais', '4 dernières semaines')}
-      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km', 'courus', '4 dernières semaines')}
-      ${stTuile('💪', D.renfos.filter(l => l.date >= sem(3)).length, 'séances de renfo', '4 dernières semaines')}
+      ${stTuile('🗣️', nbF(somme(D.anglais, minEn, 1, 4)) + '&nbsp;min', 'd\'anglais', '4 semaines terminées')}
+      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km', 'courus', '4 semaines terminées')}
+      ${stTuile('💪', D.renfos.filter(fini4).length, 'séances de renfo', '4 semaines terminées')}
       ${stTuile('📖', D.anglais.length + D.courses.length + D.renfos.length, 'séances au Carnet', 'depuis le début')}
     </div>
     <div class="panel st-bloc"><div class="st-t"><b>Minutes d'effort par semaine</b><span>12 semaines</span></div>
