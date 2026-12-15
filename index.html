@@ -3341,7 +3341,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .gains.cmp .cm .sort::before { content: none; }
 .gains.cmp .cm .sort { margin-left: -2px; }
 .gains.cmp .cm:empty { display: none; }
-.fq-boite small .galon { vertical-align: -2px; }
+.fq-boite small .galon { vertical-align: -2px; margin-left: 0; }
 #sheetPal.mq::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px auto 10px; }
 #sheetPal.mq h3 { margin: 0 0 6px; font: 700 18px var(--f-titre); }
 #sheetPal.mq input[type=radio] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); margin: 0; }
@@ -9663,10 +9663,10 @@ function ficheQuete(s, h, r) {
   const ic = c => ICONES[c] || '⭐', L = [];
   if (r) {
     const x = Number(r.xp) || 0;
-    L.push(`<div class="fq-r"><span>⚔ Ton héros <small>(et autant de coups au boss)</small></span><b>+${xpFr(x)} XP</b></div>`);
+    L.push(`<div class="fq-r"><span>⚔ Ton héros <small>(= coups au boss)</small></span><b>+${xpFr(x)} XP</b></div>`);
     L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac || '')}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span><b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b></div>`);
   } else if (h.carac) { const x = Number(h.xp) || 0; L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac)}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span>${x > 0 ? `<b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b>` : ''}</div>`); }
-  L.push(`<small>📅 ${rythme} · ❤️ +4 PV, ou −8 si ratée</small>`);
+  L.push(`<small>📅 ${rythme}</small>`); L.push('<small>❤️ +4 PV, ou −8 si ratée</small>');
   const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
     : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
   const g = h.galon, rang = g && Number(g.niveau) > 0 ? `Rang ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}` : '';
@@ -9677,6 +9677,9 @@ function ficheQuete(s, h, r) {
 }
 /** Fiche technique d'une annexe dans le menu ⋯ (Théo, 14/12 : « au niveau des quêtes annexes, t'as rien mis ») : même boîte que les quêtes du jour, aucune nouvelle règle */
 function ficheAnnexe(s, a) {
+  if (a && a.entrainement && a.carac) { // entraînement (carte compacte, 15/12) : ce que la carte ne dit plus
+    const defE = (((s.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
+    return `<div class="fq-boite"><div class="fq-r"><span>🏋️ Entraînement : ${ICONES[a.carac] || '⭐'} ${esc(a.carac)}</span><b>+1\u00a0000 XP</b></div>${Number(a.xp) > 0 ? `<div class="fq-r"><span>⚔ Ton héros</span><b>+${xpFr(Number(a.xp))} XP</b></div>` : ''}${defE ? `<small>🩹 soigne ton défaut ${esc(defE.nom)}</small>` : ''}</div>`; }
   if (!a || !annexeVraie(a)) return '';
   const part = (s.regles && s.regles.partSec) || 0.5, P = [], b = s.boss && s.boss.semaine, R = (s.boss && s.boss.regles) || {}, ic = c => ICONES[c] || '⭐', L = [];
   if (b && b.statut === 'En cours' && a.carac) {
@@ -9689,12 +9692,12 @@ function ficheAnnexe(s, a) {
   if (!finie && !plein) {
     const x = xpExpress(s, a) * (s.capacites && s.capacites.sortPrepare === a.nom ? multSort(s) : 1), xr = Math.round(x);
     L.push(annexes30(s) ? `<div class="fq-r"><span>⚔ Ton héros</span><b>+${xpFr(xr)} XP</b></div><div class="fq-r"><span>🐉 Coups au boss <small>(+15 %)</small></span><b>${xpFr(Math.round(x * kCoupsAnnexe(s)))}</b></div>`
-      : `<div class="fq-r"><span>⚔ Ton héros <small>(et autant de coups au boss)</small></span><b>+${xpFr(xr)} XP</b></div>`);
+      : `<div class="fq-r"><span>⚔ Ton héros <small>(= coups au boss)</small></span><b>+${xpFr(xr)} XP</b></div>`);
     L.push(`<div class="fq-r"><span>📈 ${ic(a.carac)} ${esc(a.carac || '')}${a.carac2 ? ` · ${ic(a.carac2)} ${esc(a.carac2)}` : ''}</span><b>+${xpFr(xr)}${a.carac2 ? ` · +${xpFr(Math.round(xr * part))}` : ''}</b></div>`);
   } else if (plein && !finie) L.push(`<div class="fq-r"><span>${Q.max}/${Q.max} annexes aujourd'hui : celle-ci donne seulement les PV, jusqu'à demain</span></div>`);
   if ((finie || plein) && a.carac) L.push(`<div class="fq-r"><span>📈 ${ic(a.carac)} ${esc(a.carac)}${a.carac2 ? ` · ${ic(a.carac2)} ${esc(a.carac2)}` : ''}</span></div>`); // les caracs quittent la carte compacte
   const quand = (a.finDeMois ? `bilan de ${moisNom(a.moisBilan)} · ` : '') + (a.mensuel ? 'une fois par mois' : a.repetable ? 'autant de fois que tu veux' + (a.fois ? ` (faite ${a.fois} fois)` : '') : (finie ? 'déjà faite (une seule fois)' : 'une seule fois'));
-  L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''} · ❤️ +6 PV, jamais de raté</small>`);
+  L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''}</small>`); L.push('<small>❤️ +6 PV, jamais de raté</small>');
   const pct = annexes30(s) ? '30' : '50';
   L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 4 janvier).' : ''} La 1re caractéristique gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p></details>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${!finie && !plein ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
@@ -11181,19 +11184,16 @@ function quotaAnnexes(s) {
 }
 /** Carte compacte d'une annexe : seulement ce qui presse (bilan du mois, échéance, ×N aujourd'hui, sort) ; « répétable », « unique », « une fois par mois »,
  *  « faite N fois » dans ⋯ (ficheAnnexe) (proposition du 15/12) */
-const ligneAnnexe = a => a.entrainement ? '' : '<span class="cm">' + [a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
+const ligneAnnexe = (a, defE) => '<span class="cm">' + [a.entrainement ? `<b class="exp-t">🏋️ ${defE ? `soigne ${esc(defE.nom)}` : 'Entraînement'}</b>` : '', a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
 function carteAnnexe(a) {
   const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
-  let info = a.entrainement ? `<span class="entr">Entraînement · ${esc(a.carac)}</span> · +1 000 XP de ${esc(a.carac)}${defE ? ` · soigne ${esc(defE.nom)}` : ''}` : a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : a.mensuel ? 'une fois par mois' : a.repetable ? (a.fois ? `faite ${a.fois} fois` : 'répétable') : 'unique';
-  if (a.echeance) info += ` · avant le ${dateCourte(a.echeance)}`;
-  const ligneA = ligneAnnexe(a);
+  const ligneA = ligneAnnexe(a, defE);
   return `<div class="card annexe cmp ${classeJour(a.jour)} ${busy.has(a.nom) ? 'busy' : ''}" data-q="${esc(a.nom)}">
     <div class="icon">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(a.sous || a.nom)}</div>
-      ${a.entrainement ? `<div class="meta">${info}${a.jour.fait > 1 ? ` · <b class="ok-t" style="white-space:nowrap">×${a.jour.fait} aujourd'hui</b>` : ''}${a.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(a.nom)}</div>` : ''}
-      ${pvSeul ? `<div class="gains cmp"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span>${ligneA}</div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : undefined, undefined, a.entrainement ? null : ligneA)}
+      ${pvSeul ? `<div class="gains cmp"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span>${ligneA}</div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : a.entrainement ? Number(a.xp) || undefined : undefined, undefined, ligneA)}
     </div>
     ${a.jour.fait ? '' : `<div class="right">${chipJour(a.jour)}</div>`}
     ${a.jour.fait ? `<span class="sceau ${sceauxFrais[a.nom] && Date.now() - sceauxFrais[a.nom] < 2500 ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
