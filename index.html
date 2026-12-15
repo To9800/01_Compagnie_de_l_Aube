@@ -8975,13 +8975,17 @@ function stCourbe(pts, o) {
     <circle cx="${der[0].toFixed(1)}" cy="${der[1].toFixed(1)}" r="3.5" fill="${c}" class="st-pt"/><text x="${(der[0] + 4).toFixed(1)}" y="${(der[1] - 6).toFixed(1)}" class="st-val">${fmt(pts.map(p => p.v).filter(v => v != null && isFinite(v)).pop())}</text>${etq}</svg>`;
 }
 /** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] */
-function stBarres(cols, legende) {
+/** Toucher une barre = le détail de la semaine sous le graphique (Théo, 15/12 : « toucher une barre »). det(col) donne le texte ; par défaut « valeur légende ». */
+function stBarres(cols, legende, det) {
+  const nom = {}; legende.forEach(([cl, t]) => nom[cl] = t);
+  const txt = c => det ? det(c) : c.parts.filter(p => p[0] > 0).map(([v, cl]) => nbF(Math.round(v * 10) / 10) + '\u00a0' + (nom[cl] || '')).join(' · ') || 'rien cette semaine';
   const W = 320, H = 104, pb = 16, n = cols.length, max = Math.max(1, ...cols.map(c => c.parts.reduce((a, p) => a + p[0], 0))), lw = (W - 8) / n, bw = Math.max(6, lw * .62);
   const barres = cols.map((c, i) => { let y = H - pb; const x = 4 + lw * i + (lw - bw) / 2;
     const tot = c.parts.reduce((a, p) => a + p[0], 0); if (!tot) return `<rect x="${x.toFixed(1)}" y="${(H - pb - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" class="${c.parts[0][1]}" opacity=".35"/>`;
     return c.parts.map(([v, cl]) => { if (!v) return ''; const h = (H - pb - 8) * v / max; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h - 1).toFixed(1)}" rx="2" class="${cl}"/>`; }).join(''); }).join('');
   const etq = [0, n - 1].map(i => `<text x="${(4 + lw * i + lw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${i ? 'end' : 'start'}" class="st-ax">${esc(cols[i].x)}</text>`).join('');
-  return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="quêtes par semaine">${barres}${etq}</svg><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
+  const zones = cols.map((c, i) => `<rect class="stb-z" x="${(4 + lw * i).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="${H}" fill="transparent" data-stb-t="${esc('Semaine du ' + c.x + ' : ' + txt(c))}"/>`).join('');
+  return `<div class="stb"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="barres par semaine ; touche une barre pour son détail">${barres}${etq}<rect class="stb-sel" x="0" y="0" width="${lw.toFixed(1)}" height="${H - pb + 2}" rx="4" visibility="hidden"/>${zones}</svg><p class="stb-bulle" aria-live="polite">👆 Touche une barre : le détail de la semaine.</p></div><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
 }
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
@@ -9016,13 +9020,13 @@ function vueStatsCompagnie(s, part) {
     ${stCourbeXp(s, d, chrono)}</div>`; // ① ② maquette validée (Théo, 15/12) : semaine en cours en pointillés, toucher un point = la semaine
   const b12 = chrono.slice(-12);
   const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
-    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']] })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']])}
+    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']], w })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']], c => [c.w.faites + c.w.ratees ? `${nbF(c.w.faites)}\u00a0quête${c.w.faites > 1 ? 's' : ''} du jour sur ${nbF(c.w.faites + c.w.ratees)}` : '', c.w.annexes ? stPl(c.w.annexes, 'annexe') : '', c.w.express ? stPl(c.w.express, 'express', 'express') : ''].filter(Boolean).join(' · ') || 'aucune quête notée')}
     <div class="st-t st-t2"><b>Réussite</b><span>quêtes du jour, %</span></div>
     ${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.taux })), { h: 92, c: '#7fd3a0', fmt: v => v + ' %', titre: 'taux de réussite' })}</div>`;
   const parQuete = stParQuete(s, d); // ⑤ cliquable (maquette validée, 15/12)
   const A = d.annexes || [], nA4 = finies.slice(0, 4).reduce((a, w) => a + w.annexes, 0), nA4p = finies.slice(4, 8).reduce((a, w) => a + w.annexes, 0);
   const annexes = chrono.some(w => w.annexes) ? `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>${nA4} en 4 semaines${stFleche(nA4, nA4p)}</span></div>
-    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']])}
+    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'annexe faite', 'annexes faites') : 'aucune annexe')}
     ${b12.some(w => w.xpAnnexes) ? `<div class="st-t st-t2"><b>XP des annexes</b><span>par semaine</span></div>${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.xpAnnexes || 0 })), { min: 0, h: 88, c: '#a78be0', titre: 'XP des annexes' })}` : ''}
     ${A.length ? `<div class="st-t st-t2"><b>Tes annexes préférées</b><span>8 semaines</span></div>${A.map(x => `<div class="st-ann"><span>${esc(x.quete)}</span><b>× ${x.n}</b><small>+${nbF(x.xp)} XP</small></div>`).join('')}` : ''}
     ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}${stConseilAnnexes(s, nA4)}</div>` : `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>aucune pour l'instant</span></div>${stConseilAnnexes(s, 0)}</div>`;
@@ -9328,6 +9332,22 @@ function donneesCarnet() {
   return { courses, renfos, anglais, mots, ref: run.ref || '', but: run.goal || '' };
 }
 let sousCarnetSt = 'en'; // Global à la fin (Théo, 14/12 : « garde-le, mais mets-le à la fin ») ; on arrive sur Anglais
+/** Jauge « vers ton but » du 10 km (Théo, 15/12) : de ton vrai chrono (départ) à ton but ; le point = ton estimé d'après tes sorties récentes. */
+const secMs = t => { const p = String(t || '').trim().split(':').map(Number); return p.length >= 2 && p.every(n => isFinite(n) && n >= 0) ? p.reduce((a, n) => a * 60 + n, 0) : NaN; };
+function stJaugeBut(D, rec) {
+  const but = secMs(D.but), ref = secMs(D.ref), est = rec ? rec.t : NaN;
+  if (!(but > 0) || !(ref > 0 || est > 0)) return '';
+  const now = ref > 0 ? ref : est, dep = Math.max(Math.round(but * 1.1), now); // échelle fixe : de 10 % plus lent que le but jusqu'au but (plus loin si ton chrono est plus lent) ; ton vrai chrono fait foi, l'estimé n'est qu'un repère
+  const pct = Math.max(0, Math.min(1, (dep - now) / (dep - but))), reste = now - but;
+  const pos = v => Math.round(100 * Math.max(0, Math.min(1, (dep - v) / (dep - but))));
+  const titre = reste <= 0 ? `🏆 But atteint : <b>${mmss(now)}</b> pour ${esc(D.but)}` : `Encore <b>${mmss(reste)}</b> à gagner · ${Math.round(reste / 10)}&nbsp;s de moins au km`;
+  const reperes = [ref > 0 ? `<span style="left:${pos(ref)}%" class="sj-r">ton chrono ${esc(D.ref)}</span>` : '', est > 0 && est < dep && Math.abs(est - ref) > 5 ? `<i style="left:${pos(est)}%" class="sj-e" title="estimé"></i>` : ''].join('');
+  return `<div class="panel st-bloc st-jauge"><div class="st-t"><b>Vers ton but ${esc(D.but)}</b><span>10 km</span></div>
+    <p class="sj-p">${titre}</p>
+    <div class="sj-b" role="img" aria-label="${Math.round(100 * pct)} % du chemin vers ${esc(D.but)}"><i style="width:${Math.round(100 * pct)}%"></i>${reperes}<b class="sj-f">🏁</b></div>
+    <div class="sj-l"><small>${mmss(dep)}</small><small>${est > 0 && est < dep && Math.abs(est - ref) > 5 ? '◆ estimé d\'après tes sorties : ' + mmss(est) : ''}</small><small>${esc(D.but)}</small></div>
+    <p class="st-note">Allure du but : <b>${mmss(but / 10)}/km</b>${now > but ? ` · la tienne aujourd'hui : ${mmss(now / 10)}/km` : ''}.</p></div>`;
+}
 function vueStatsCarnet(s) {
   const D = donneesCarnet();
   if (!D || !(D.courses.length + D.renfos.length + D.anglais.length)) return '<div class="panel st-vide">📖 Ouvre ton Carnet une fois sur ce téléphone : ses séances apparaîtront ici.</div>';
@@ -9367,8 +9387,9 @@ function vueStatsCarnet(s) {
       ${stTuile('📅', D.courses.filter(fini4).length, 'sorties', '4 semaines terminées')}
       ${stTuile('🔥', suite(D.courses), 'semaines d\'affilée', 'avec au moins une sortie')}
     </div>
+    ${stJaugeBut(D, rec)}
     <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
-      ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']])}
+      ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']], c => c.parts[0][0] ? nbF(Math.round(c.parts[0][0] * 10) / 10) + '\u00a0km courus' : 'aucun km à la montre')}
       ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v) + '/km', titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
     </div>`;
@@ -9381,7 +9402,7 @@ function vueStatsCarnet(s) {
       ${stTuile('🏅', D.renfos.length, 'séances en tout', D.renfos.length ? 'depuis le ' + jmCourt(D.renfos.map(l => l.date).sort()[0]) : '')}
     </div>
     <div class="panel st-bloc"><div class="st-t"><b>Séances par semaine</b><span>12 semaines</span></div>
-      ${stBarres(parSem(D.renfos, () => 1).map(p => ({ x: p.x, parts: [[p.v, 'st-a']] })), [['st-a', 'séances de renfo']])}
+      ${stBarres(parSem(D.renfos, () => 1).map(p => ({ x: p.x, parts: [[p.v, 'st-a']] })), [['st-a', 'séances de renfo']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'séance') + ' de renfo' : 'aucune séance')}
       <div class="st-t st-t2"><b>Minutes de renfo</b><span>par semaine</span></div>
       ${stCourbe(parSem(D.renfos, mn), { min: 0, h: 92, c: '#a78be0', fmt: v => v + ' min', titre: 'renfo' })}</div>`;
   } else {
@@ -9397,10 +9418,14 @@ function vueStatsCarnet(s) {
       ${stTuile('📖', D.anglais.length + D.courses.length + D.renfos.length, 'séances au Carnet', 'depuis le début')}
     </div>
     <div class="panel st-bloc"><div class="st-t"><b>Minutes d'effort par semaine</b><span>12 semaines</span></div>
-      ${stBarres(parSem(D.anglais, minEn).map((p, i) => ({ x: p.x, parts: [[p.v, 'st-e'], [parSem(D.courses, mn)[i].v, 'st-f'], [parSem(D.renfos, mn)[i].v, 'st-a']] })), [['st-e', 'anglais'], ['st-f', 'course'], ['st-a', 'renfo']])}</div>`;
+      ${stBarres(parSem(D.anglais, minEn).map((p, i) => ({ x: p.x, parts: [[p.v, 'st-e'], [parSem(D.courses, mn)[i].v, 'st-f'], [parSem(D.renfos, mn)[i].v, 'st-a']] })), [['st-e', 'anglais'], ['st-f', 'course'], ['st-a', 'renfo']], c => { const t = c.parts.reduce((a, p) => a + p[0], 0); return t ? nbF(t) + '\u00a0min : ' + c.parts.filter(p => p[0] > 0).map(([v, cl]) => nbF(v) + '\u00a0' + ({ 'st-e': 'anglais', 'st-f': 'course', 'st-a': 'renfo' })[cl]).join(' · ') : 'aucune séance'; })}</div>`;
   }
   return barre + corps;
 }
+document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-stb-t]'); if (!z) return; const box = z.closest('.stb'), sel = box.querySelector('.stb-sel'), bu = box.querySelector('.stb-bulle');
+  const deja = sel.getAttribute('visibility') !== 'hidden' && sel.getAttribute('x') === z.getAttribute('x');
+  sel.setAttribute('x', z.getAttribute('x')); sel.setAttribute('visibility', deja ? 'hidden' : 'visible');
+  bu.textContent = deja ? '👆 Touche une barre : le détail de la semaine.' : z.dataset.stbT; bu.classList.toggle('on', !deja); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
 /** 🧳 Annexes passagères (voyages) : une simple ligne au fond de Stats › Annexes, pas mise en avant (Théo, 15/12 : « met le au fond… pas besoin de le mettre en avant »). */
@@ -9641,6 +9666,12 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-svg { display: block; width: 100%; height: auto; overflow: visible; } .st-ax { font: 500 9.5px var(--f-texte); fill: var(--muted); } .st-val { font: 700 10.5px var(--f-texte); fill: var(--text); text-anchor: end; }
 .st-svg .st-val { text-anchor: start; } .st-ref { stroke: var(--muted); stroke-dasharray: 3 4; stroke-width: 1; opacity: .7; }
 .st-f { fill: var(--gold); } .st-a { fill: #a78be0; } .st-e { fill: #5cc8c0; } .st-r { fill: #c96a6a; opacity: .75; }
+.sj-p { margin: 2px 0 8px; font-size: 14px; } .sj-b { position: relative; height: 14px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 0 10px 0 0; }
+.sj-b > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #7fbfe8, var(--gold)); }
+.sj-b .sj-e { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: var(--text); border: 2px solid var(--panel); box-sizing: border-box; }
+.sj-b .sj-r { display: none; } .sj-f { position: absolute; right: -12px; top: -5px; font-size: 18px; line-height: 1; }
+.sj-l { display: flex; justify-content: space-between; gap: 6px; margin-top: 5px; font-size: 11.5px; color: var(--muted); } /* jauge vers le but (Théo, 15/12) */
+.stb-z { cursor: pointer; } .stb-sel { fill: var(--text); opacity: .1; } .stb-bulle { margin: 2px 0 0; min-height: 18px; font-size: 12.5px; color: var(--muted); } .stb-bulle.on { color: var(--text); font-weight: 600; } /* toucher une barre (Théo, 15/12) */
 .st-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--muted); } .st-leg span { display: inline-flex; align-items: center; gap: 5px; }
 .st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
 .st-voyages { margin: 14px 4px 4px; text-align: center; opacity: .85; }
