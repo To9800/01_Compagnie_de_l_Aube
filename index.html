@@ -2909,6 +2909,8 @@ html[class] .hxc .hx-med svg[aria-label^="Voleur"] { width: 126px; top: -28px; }
 /* décors du thème posés sur le contour du médaillon */
 html.th-olympe .hxc-m::before { content: ''; position: absolute; left: -7px; top: -5px; width: 62px; height: 60px; pointer-events: none; z-index: 1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 74'%3E%3Cg fill='%23e0b866'%3E%3Cg id='b'%3E%3Cellipse cx='9' cy='50' rx='1.7' ry='4.6' transform='rotate(-30 9 50)'/%3E%3Cellipse cx='5.5' cy='40' rx='1.6' ry='4.4' transform='rotate(-10 5.5 40)'/%3E%3Cellipse cx='5' cy='29' rx='1.5' ry='4.2' transform='rotate(10 5 29)'/%3E%3Cellipse cx='8' cy='19' rx='1.4' ry='3.8' transform='rotate(30 8 19)'/%3E%3Cellipse cx='15' cy='59' rx='1.6' ry='4.2' transform='rotate(-55 15 59)'/%3E%3C/g%3E%3Cuse href='%23b' transform='translate(76 0) scale(-1 1)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(224,184,102,.35)); }
+html.th-egypte .hxc-m::before { content: ''; position: absolute; left: -7px; top: -5px; width: 62px; height: 60px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 74'%3E%3Cg id='b'%3E%3Crect x='13.4' y='55.2' width='3.2' height='7.6' rx='1.3' fill='%23e0b04a' stroke='%235a3a10' stroke-width='.5' transform='rotate(-55 15 59)'/%3E%3Crect x='7.4' y='46.2' width='3.2' height='7.6' rx='1.3' fill='%233fb8b0' stroke='%235a3a10' stroke-width='.5' transform='rotate(-30 9 50)'/%3E%3Crect x='3.9' y='36.2' width='3.2' height='7.6' rx='1.3' fill='%23e0b04a' stroke='%235a3a10' stroke-width='.5' transform='rotate(-10 5.5 40)'/%3E%3Crect x='3.4' y='25.2' width='3.2' height='7.6' rx='1.3' fill='%233fb8b0' stroke='%235a3a10' stroke-width='.5' transform='rotate(10 5 29)'/%3E%3Crect x='6.4' y='15.2' width='3.2' height='7.6' rx='1.3' fill='%23e0b04a' stroke='%235a3a10' stroke-width='.5' transform='rotate(30 8 19)'/%3E%3Ccircle cx='12.5' cy='13' r='1.3' fill='%23e0b04a'/%3E%3C/g%3E%3Cuse href='%23b' transform='translate(76 0) scale(-1 1)'/%3E%3C/svg%3E") center/contain no-repeat; filter: drop-shadow(0 0 3px rgba(224,176,74,.45)); } /* petits liserés égyptiens (perles or et turquoise d'un collier ousekh), pendant des lauriers de l'Olympe (Théo, 15/12) */
 
 .hxc-l1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 40px; padding-top: 2px; min-width: 0; max-height: 21px; overflow: hidden; } /* le titre passe à la ligne… cachée : il s'affiche en entier ou pas du tout */
 .hxc-l1.long { max-height: none; }  /* nom très long : 2 lignes possibles, titre lisible sur la fiche */
@@ -3125,6 +3127,7 @@ html[class] .hxc .hx-med svg { width: 200px; top: -52px; }
 html[class] .hxc .hx-med svg[aria-label^="Magicien"] { top: -48px; } html[class] .hxc .hx-med svg[aria-label="Magicien, palier 8"] { top: -30px; }
 html[class] .hxc .hx-med svg[aria-label^="Voleur"] { width: 240px; top: -60px; }
 html.th-olympe .hxc-m::before { left: -8px; top: -6px; width: 83px; height: 80px; }
+html.th-egypte .hxc-m::before { left: -8px; top: -6px; width: 83px; height: 80px; }
 .hxc-niv { bottom: -11px; font-size: 14.5px; line-height: 18px; } .hxc-niv small { font-size: 10.5px; }
 html.th-aube .hxc .hero-name, html.th-olympe .hxc .hero-name, html[class] .hxc .hero-name { font-size: clamp(13.5px, calc(25px - var(--nl) * .6px), 17px) !important; }
 .hxc-l1 { max-height: 24px; }
@@ -9064,7 +9067,7 @@ function stCompagnie(s, d) {
   </div>`;
 }
 /* ---------- Stats d'après la maquette validée (Théo, 15/12 : « Oui pour tout ») ----------
- * ① semaine en cours en pointillés vers « ≈ N dimanche à ton rythme » · ② toucher un point de la courbe = le détail de la semaine
+ * ① semaine en cours au XP déjà gagné (plus de prévision, Théo 15/12) · ② toucher un point de la courbe = le détail de la semaine
  * ③ « Ta prochaine marche » + petits défis · ④ duel amical par famille de quêtes (Ensemble) · ⑤ « Par quête » qui s'ouvre au toucher
  * ⑥ « Ton année » : une case par jour. Tout est calculé ici, sur ce que le moteur envoie déjà (statsHeros, habitudes, calendrier, coups des boss). */
 const stPl = (n, un, plus) => `${nbF(n)}\u00a0${n > 1 ? (plus || un + 's') : un}`;
@@ -9094,31 +9097,30 @@ function stMarche(s, d) {
     <span class="stm-b" role="img" aria-label="${Math.round(100 * Math.min(1, pct))} % du chemin"><i style="width:${Math.round(100 * Math.max(0, Math.min(1, pct)))}%"></i></span>
     <div class="stm-d"><small>Petits défis :</small>${defis.join('')}</div></div>`;
 }
-/** ① ② XP par semaine : semaines finies en trait plein, semaine en cours en pointillés jusqu'à aujourd'hui puis jusqu'à dimanche (à ton rythme) ; toucher un point = la semaine. */
+/** ① ② XP par semaine : semaines finies en trait plein, semaine en cours au XP déjà gagné (part de zéro le lundi, plus de prévision) ; toucher un point = la semaine. */
 let stxSel = null, stxC = null;
 function stCourbeXp(s, d, chrono) {
   const cur = chrono[chrono.length - 1], finies = chrono.slice(0, -1), e = Math.min(7, indexJour(s.today) + 1);
-  const f4 = finies.slice(-4).filter(w => w.xp > 0), moy4 = f4.length ? f4.reduce((a, w) => a + w.xp, 0) / f4.length : 0;
-  const rythme = e >= 3 || !moy4 ? (Number(cur.xp) || 0) / e : moy4 / 7, proj = Math.round((Number(cur.xp) || 0) + rythme * (7 - e));
-  const phrase = `<b>${nbF(cur.xp)}</b>&nbsp;XP cette semaine${e < 7 ? ` → <b class="stx-proj">≈&nbsp;${nbF(proj)} dimanche</b> à&nbsp;ton&nbsp;rythme` : ''}`; // ergonome B3, DA 2 (15/12)
+  const proj = Number(cur.xp) || 0; // plus de prévision : la semaine part de zéro et la courbe monte avec ce que tu fais (Théo, 15/12 : « ce truc prédit, j'aime pas du tout »)
+  const phrase = `<b>${nbF(cur.xp)}</b>&nbsp;XP cette semaine`;
   if (!finies.length) return `<p class="st-note">Ta première semaine : ${phrase}.</p>`;
   const W = 320, H = 132, pg = 6, pd = 14, ph = 12, pb = 18, n = chrono.length, hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
   const X = i => pg + (W - pg - pd) * i / (n - 1), Y = v => ph + (H - ph - pb) * (1 - v / hi);
   const xs = finies.map((w, i) => X(i)), ys = finies.map(w => Y(Number(w.xp) || 0));
-  const xT = X(n - 2) + (X(n - 1) - X(n - 2)) * e / 7, yT = Y(Number(cur.xp) || 0), xP = X(n - 1), yP = Y(proj);
+  const xT = X(n - 1), yT = Y(Number(cur.xp) || 0);
   const ligne = xs.map((x, i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + ys[i].toFixed(1)).join(' ');
   const aire = ligne + ` L${xs[xs.length - 1].toFixed(1)} ${H - pb} L${xs[0].toFixed(1)} ${H - pb} Z`;
   const pts = finies.map(w => w.lundi).concat([cur.lundi]), px = xs.concat([xT]), py = ys.concat([yT]);
   stxC = { s, d, pts, px, py, W, proj, e, semaines: chrono };
   const i0 = stxSel ? pts.indexOf(stxSel) : -1;
-  return `<div class="stx-c" data-stx-c="1"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="XP par semaine ; cette semaine ${nbF(cur.xp)} XP, environ ${nbF(proj)} dimanche à ton rythme">
+  return `<div class="stx-c" data-stx-c="1"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="XP par semaine ; cette semaine ${nbF(cur.xp)} XP">
     <defs><linearGradient id="stxG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
     <rect x="${X(n - 2).toFixed(1)}" y="${ph - 6}" width="${(X(n - 1) - X(n - 2)).toFixed(1)}" height="${H - pb - ph + 6}" fill="url(#stxG)" rx="4"/><line x1="${X(n - 2).toFixed(1)}" x2="${X(n - 1).toFixed(1)}" y1="${ph - 6}" y2="${ph - 6}" stroke="var(--gold)" stroke-opacity=".55" stroke-width="1.5"/><!-- DA 1 (15/12) : la semaine en cours, en repère, coiffée d'or -->
     <line x1="${pg}" x2="${W - pd}" y1="${Y(1500).toFixed(1)}" y2="${Y(1500).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(1500) - 4).toFixed(1)}" class="st-ax">1 500</text>
     <path d="${aire}" fill="url(#stxG)"/><path d="${ligne}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M${xT.toFixed(1)} ${yT.toFixed(1)}${e < 7 ? ` L${xP.toFixed(1)} ${yP.toFixed(1)}` : ''}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>
+    <path d="M${xs[xs.length - 1].toFixed(1)} ${ys[ys.length - 1].toFixed(1)} L${xT.toFixed(1)} ${yT.toFixed(1)}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round"/>
     ${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.3" fill="var(--gold)" opacity=".7"/>`).join('')}
-    <circle cx="${xT.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="var(--gold)"/>${e < 7 ? `<circle cx="${xP.toFixed(1)}" cy="${yP.toFixed(1)}" r="4.5" fill="none" stroke="var(--gold)" stroke-width="2"/>` : ''}
+    <circle cx="${xT.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="var(--gold)"/>
     <circle class="stx-sel" cx="${px[Math.max(0, i0)].toFixed(1)}" cy="${py[Math.max(0, i0)].toFixed(1)}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.5"${i0 >= 0 ? '' : ' visibility="hidden"'}/>
     <text x="${pg}" y="${H - 4}" class="st-ax">${esc(jmCourt(finies[0].lundi))}</text><text x="${W - pd}" y="${H - 4}" text-anchor="end" class="st-ax">cette sem.</text></svg></div>
     <p class="stx-phr">${phrase}</p><div class="stx-bulle" aria-live="polite">${stxBulle(i0)}</div>`;
@@ -9132,7 +9134,7 @@ function stxBulle(i) {
   const xps = C.semaines.slice(0, -1).map(x => Number(x.xp) || 0).filter(v => v > 0).sort((a, b) => b - a), r = enCours ? -1 : xps.indexOf(Number(w.xp) || 0) + 1;
   const rang = r === 1 ? 'Ta meilleure semaine 🏆' : r > 1 && r <= 3 ? `Ta ${r}e meilleure semaine` : !enCours && w.xp >= 1500 ? 'Au-dessus d\'une semaine parfaite (1 500)' : '';
   return `<div class="stx-b"><button type="button" class="stx-x" data-stx-x="1" aria-label="Fermer le détail">✕</button><b>${enCours ? 'Cette semaine' : 'Semaine du ' + esc(jmCourt(w.lundi))} · ${nbF(w.xp)}&nbsp;XP${enCours ? ' pour l\'instant' : ''}</b>
-    <span>${L}</span>${enCours && C.e < 7 ? `<span>≈&nbsp;${nbF(C.proj)}&nbsp;XP dimanche à ton rythme</span>` : rang ? `<span>${rang}</span>` : ''}</div>`;
+    <span>${L}</span>${enCours ? '' : rang ? `<span>${rang}</span>` : ''}</div>`;
 }
 /* Toucher la courbe (ergonome B1, 15/12) : rien au pointerdown. Toucher simple (relâché sans bouger) = la semaine ; glisser surtout à
  * l'horizontale = le point suit le doigt ; un geste surtout vertical (défiler la page) n'ouvre rien. */
