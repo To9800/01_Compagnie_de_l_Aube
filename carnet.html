@@ -295,6 +295,7 @@ details.liste>summary,.set-plie>summary{min-height:44px;display:flex;align-items
 .set-err:empty{display:none} .set-err{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,111,78,.6);background:rgba(232,111,78,.1);font-size:.88rem;line-height:1.4}
 .conf-ici{margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--metal);background:var(--metal-soft);text-align:left} .conf-ici p{margin:0 0 8px;font-size:.9rem;line-height:1.45}
 .conf-ici .row{gap:8px;flex-wrap:wrap} .conf-ici .btn{min-height:44px;flex:1 1 120px}
+.aj-reprise{margin:2px 0 10px;padding:10px 12px;border-radius:12px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);font-size:.95rem;line-height:1.45}
 .aj-pause{margin:2px 0 8px;font-size:.9rem;color:var(--muted,#9aa)}
 #setCompte>summary{list-style:none;justify-content:space-between}#setCompte>summary::-webkit-details-marker{display:none}
 #setCompte>summary::after{content:"›";font-size:1.4rem;color:var(--muted);transition:transform .2s}#setCompte[open]>summary::after{transform:rotate(90deg)}
@@ -698,8 +699,7 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
 .pg{border-left:4px solid var(--c);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.card.pg>.kicker{width:auto!important;white-space:normal;overflow-wrap:anywhere}.pg-segs i{min-width:0}.pg h2{margin:0}.pg p{margin:0;line-height:1.45}.pg .kicker{color:var(--c)}
 .pg-segs{display:flex;gap:3px}.pg-segs i{flex:1;height:12px;border-radius:3px;background:linear-gradient(90deg,var(--c) calc(var(--f)*100%),color-mix(in srgb,var(--fg) 10%,transparent) 0)}
 .pg-jeu{display:grid;justify-items:start;gap:2px}.pg-jeu .lien{justify-self:start;text-decoration:none;color:var(--fg)}
-.plus{display:grid;gap:0;padding:4px 0}.plus-r{grid-row:1/3;grid-column:1;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);box-sizing:border-box;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 20'%3E%3Cpath d='M3 1 V19 M3 3 L11 7 M3 9 L11 13' stroke='%23d39a5c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/9px 13px no-repeat}
+.plus{display:grid;gap:0;padding:4px 0}.plus-r{grid-row:1/3;grid-column:1;width:28px;height:28px;border-radius:50%;border:2px solid var(--c);box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:.9rem;line-height:1} /* une icône par rubrique (check-up 15/12) */
 .plus-l{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:2px 8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line2);padding:12px 14px;color:var(--fg);cursor:pointer;font:inherit;min-height:56px}
 .plus-l:last-child{border-bottom:0}.plus-l b{font-size:1rem;grid-column:2}.plus-l .small{grid-column:2}.plus-l span[aria-hidden]{grid-row:1/3;grid-column:3;font-size:1.4rem;color:var(--muted)}
 /* ---------- Corrections de l'ergonome (Carnet 5.9) ---------- */
@@ -2917,7 +2917,7 @@ function renderPlayer(p){
   const it=pl.tl[pl.i], X=EX[it.ex];
   /* Ergonome (01/12) : « Tour 1/4 · exercice 1/4 » plutôt que « 0/28 exercices » ; en récupération, la position de l'exercice qui vient */
   const suiv=it.kind==="rest"?pl.tl.slice(pl.i+1).find(x=>x.kind==="work"):null, ref=it.kind==="work"?it:suiv;
-  const pos=ref?`Tour ${ref.round}/${ref.tours} · exercice ${ref.idx}/${ref.nbEx}`:"";
+  const works=pl.tl.filter(x=>x.kind==="work"), pos=ref?`Exercice ${works.indexOf(ref)+1} sur ${works.length} · tour ${ref.round}/${ref.tours}`:""; // check-up 15/12 : où on en est sur toute la séance
   const phase=it.kind==="warm"?"Échauffement":it.kind==="work"?`Bloc ${it.bloc}/${it.nbBlocs} · effort ${it.effort||"intense"}`:it.blocBreak?"Récup · bloc suivant":it.roundBreak?"Récup · tour suivant":"Place-toi";
   const ctrl=`<div class="pl-ctrl"><button class="btn${it.dur?" primary str":""}" id="plPause">${pl.paused?"Reprendre":"Pause"}</button><button class="btn" id="plSkip">Passer</button><button class="btn" id="plStop">Arrêter</button></div>`;
   p.innerHTML=`<div class="player">
@@ -3363,7 +3363,7 @@ function renderAuj(){
   const todo=A.filter(x=>!estFait(x)), principal=todo.find(x=>x.k!=="en")||todo[0]||R[0];
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
   let prochain="";
-  if(!A.length&&!R.length){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
+  if(!principal){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
   const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
@@ -3373,6 +3373,10 @@ function renderAuj(){
     for(let d=addDays(t,1);d<=dim;d=addDays(d,1))if(!prevusDu(d).some(x=>x.k!=="en")){const it=aRattraper(false).find(x=>x.k!=="en");return it?{it,d}:null}return null})();
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
   ${finPlan?finPlanHTML(WP.length):""}
+  ${(()=>{ // idées de l'ergonome pour la reprise (check-up 15/12) : première journée de séances après une pause, et sa veille
+    const premiere=d=>{if(!prevusDu(d).length)return false;for(let k=1;k<=10;k++){const x=addDays(d,-k);if(enPauseLe(x))return true;if(prevusDu(x).length)return false}return false};
+    if(premiere(t)&&!A.some(estFait))return `<p class="aj-reprise">🔥 <b>C'est reparti !</b> Première séance après la pause : vas-y doucement, l'important est de cocher.</p>`;
+    const dem=addDays(t,1);if(!A.length&&premiere(dem))return `<p class="aj-reprise">🌅 <b>Demain, la reprise</b> : ${prevusDu(dem).map(x=>detailIt(x).tag).join(" + ")}. Une bonne nuit, et c'est parti.</p>`;return ""})()}
   ${enPauseLe(t)&&!enPause?`<p class="aj-pause">⏸️ Anglais en pause · reprise le ${dateLongue(repriseEn(t))}</p>`:""}
   ${principal?carteIt(principal,true):enPause||`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
@@ -3425,11 +3429,12 @@ function bilanSemaine(){
   const allure=(a,b)=>{const v=Object.values(state.run.logs).filter(l=>l.allure&&l.date>=a&&l.date<=b&&!l.travail).map(l=>l.allure);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
   const aN=allure(mon,dern), aA=allure(addDays(mon,-7),addDays(mon,-1));
   const minEn=state.en.sessions.filter(x=>x.date>=mon&&x.date<=dern).reduce((a,x)=>a+(Number(x.min)||0),0);
-  const m=(f,p_)=>f<p_?` class="aj-manque"`:"";
-  const lignes=[`<span${m(rf,rp)}>Course ${rf}/${rp}</span>${aN?` · allure facile ${mmss(aN)}/km${aA?` (${aN<aA?"−":"+"}${Math.round(Math.abs(aN-aA))} s)`:""}`:""}`,`<span${m(sf,sp)}>Renfo ${sf}/${sp}</span>`,`<span${m(ef,ep)}>Anglais ${ef}/${ep}</span>${minEn?` · ${minEn} min`:""}`];
+  const ce=k=>dw===6?prevusDu(t).filter(x=>x.k===k&&!estFait(x)).length:0, ceSoir=ce("run")+ce("str")+ce("en"); // dimanche soir : la séance du soir n'est pas encore manquée (check-up 15/12)
+  const m=(f,p_,k)=>f<p_-ce(k)?` class="aj-manque"`:"";
+  const lignes=[`<span${m(rf,rp,"run")}>Course ${rf}/${rp}</span>${aN?` · allure facile ${mmss(aN)}/km${aA?` (${aN<aA?"−":"+"}${Math.round(Math.abs(aN-aA))} s)`:""}`:""}`,`<span${m(sf,sp,"str")}>Renfo ${sf}/${sp}</span>`,`<span${m(ef,ep,"en")}>Anglais ${ef}/${ep}</span>${minEn?` · ${minEn} min`:""}`];
   const suite=[];if(dw===6)for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
   const pauseS=semaineVacances(mon)||[0,1,2,3,4,5,6].filter(i=>enPauseLe(addDays(mon,i))).length>=4;
-  const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
+  const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:ceSoir&&tot+ceSoir>=totP?`Encore ${ceSoir===1?"ta séance":"tes "+ceSoir+" séances"} de ce soir et la semaine est parfaite.`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
   return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine${dw===6?"":" dernière"}</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
     <p>${lignes.join("<br>")}</p>${mot?`<p class="aj-mot">${mot}</p>`:""}
     ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">La semaine prochaine</p><div class="aj-suite">${suite.join("")}</div>`:""}
@@ -3475,7 +3480,7 @@ function renderProg(){
 /* ---------- Menu « ⋯ » ---------- */
 function renderPlus(){
   const p=$("#p-plus"); if(!p)return;
-  p.innerHTML=`<div class="card plus">${[["en","Anglais","Missions, conversation libre, cartes, séries, journal","--en"],["run","Course","Le plan complet sur 12 semaines, allures, montre, décaler","--run"],["str","Renfo","Toutes les séances, le calendrier, le manuel des exercices","--str"],["set","Réglages","Compte, montre, objectifs, clé Claude","--muted"]].map(([k,t,d,c])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true"></i><b>${t}</b><span class="small muted">${d}</span><span aria-hidden="true">›</span></button>`).join("")}</div>`;
+  p.innerHTML=`<div class="card plus">${[["en","Anglais","Missions, conversation libre, cartes, séries, journal","--en","💬"],["run","Course","Le plan complet sur 12 semaines, allures, montre, décaler","--run","👟"],["str","Renfo","Toutes les séances, le calendrier, le manuel des exercices","--str","🛡️"],["set","Réglages","Compte, montre, objectifs, clé Claude","--muted","⚙️"]].map(([k,t,d,c,ic])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true">${ic}</i><b>${t}</b><span class="small muted">${d}</span><span aria-hidden="true">›</span></button>`).join("")}</div>`;
   p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>setTab(b.dataset.voir));
 }
 

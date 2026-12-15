@@ -3428,7 +3428,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .sheet .sh-gros { text-align: center; font-weight: 700; padding: 13px; }
 .sheet .sh-ligne { display: flex; gap: 8px; } .sheet .sh-ligne button { flex: 1; min-height: 44px; padding: 10px 4px; text-align: center; font-size: 14px; background: transparent; }
 .fq-puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
-.fq-puce { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; white-space: nowrap; color: var(--text); }
+.fq-puce { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; white-space: nowrap; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; } /* jamais hors de l'écran (Théo, 15/12) */
 .fq-puce.cons { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
 .fq-puce.maud { color: #d9a8ff; border-color: #5a2f6e; background: #1a1224; } .fq-puce.faib { color: #9fe0c8; border-color: #2d5a4e; background: #0f2420; }
 .fq-puce.res { color: #f0b9a8; border-color: #6e3b2f; }
@@ -9807,7 +9807,7 @@ function ficheQuete(s, h, r) {
   // Menu ⋯ compact (Théo, 14/12, maquette v3 validée) : pastilles du jour (seulement s'il y a quelque chose), puis un encadré
   // « À la prochaine réussite » qui dit ce que gagne le héros et chaque caractéristique ; le calcul, replié.
   const q = mqDe(s, h.nom) || {}, part = (s.regles && s.regles.partSec) || 0.5, P = [];
-  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) : ta plus basse parmi les quêtes du jour · ${esc(qc.plusBasse.nom)} (niv. ${nbF(qc.plusBasse.score)}) n'a plus de quête à faire aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`);
+  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)}, ta plus basse du jour (niv. ${nbF(qc.score)})` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`); // une seule ligne (Théo, 15/12 : « ça sort de l'écran ») ; le livret dit pourquoi);
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });
