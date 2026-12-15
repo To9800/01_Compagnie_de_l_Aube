@@ -135,6 +135,10 @@
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 8px; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
+  #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
+  .mq-case input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; background: var(--panel); }
+  .mq-case input:checked { background: var(--gold); border-color: var(--gold); }
+  .mq-case input:checked::after { content: '✓'; color: #1a1208; font: 800 15px/1 var(--f-texte); }
   .liste-express { margin-top: 18px; } .card.express .exp-t { color: var(--gold); font-weight: 600; white-space: nowrap; }
   .card.express, html.ygg .card.express, html.th-olympe .card.express { border-left-color: var(--gold); }
   .card.express:not(.done), html.ygg .card.express:not(.done), html.th-olympe .card.express:not(.done) { border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); border-left-width: 1px; } /* bonus, pas une annexe (DA) */
@@ -7619,7 +7623,9 @@ function cartePiege(s) {
 /** Bandeau au-dessus des quêtes du jour quand on est pris (l'XP affichée sur chaque carte en tient déjà compte, avec ▼). */
 function bandeauPiege(s) {
   if (!piegePris(s)) return '';
-  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour <b>−10 % d'XP</b></p>`;
+  const R = s.regles || {}, epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1; // le vrai facteur (avocat, 15/12 : Épuisé ×0,85 → −6 %, plancher 80 %)
+  const k = kPiege(s, malusDe([R.xpMult || 1, (s.d20 && s.d20.mult) || 1, epuise]), s.today), moins = Math.round((1 - k) * 100);
+  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour <b>${moins > 0 ? '−' + moins + '\u00a0% d\'XP' : 'XP au plancher de 80\u00a0%'}</b></p>`;
 }
 /** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
 function blocPieges(s) {
@@ -7629,15 +7635,15 @@ function blocPieges(s) {
   return `<div class="section"><h2>🪤 Mes pièges</h2><span>facultatif</span></div>
     <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV (et pas de bonus de journée complète ce jour-là), puis quêtes du jour et coups au boss −10 % (le piège ne te fait jamais descendre sous 80 %) jusqu'à te libérer : ta réparation, ou 2 express d'affilée dès le lendemain (+${P.soin || 4} PV). Il ne se lève jamais tout seul. Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
     ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Le piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
-      <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
-    ${pris ? '<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>' : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
+      <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
+    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
     piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
-  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège : +4 PV')); return; }
+  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV')); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
   if (e.target.closest('[data-pg-sauver]')) {
     const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
@@ -10105,7 +10111,7 @@ function ouvrirFormAnnexe(nom) {
       <div class="mq-2"><label class="mq-l">Combien de fois ?<select id="anRep">${opt('1', x.repetable ? '1' : '0', 'Autant que je veux')}${opt('0', x.repetable ? '1' : '0', 'Une seule fois')}</select></label>
         <label class="mq-l">Catégorie<select id="anCat">${opt('Perso', x.categorie, 'Perso')}${opt('Pro', x.categorie, 'Pro')}</select></label></div>
       <label class="mq-l">À faire avant le (facultatif)<input type="date" id="anEch" value="${esc(x.echeance || '')}" min="${esc(s.today)}"></label>
-      <label class="mq-case"><input type="checkbox" id="anPass" ${x.passagere ? 'checked' : ''}><span>🧳 <b>Quête passagère</b> (un voyage, une période)<small class="mq-sous">Elle ne compte pas dans tes Stats d'annexes (préférées, rythme). Son XP reste dans ta courbe.</small></span></label>
+      <label class="mq-case"><input type="checkbox" id="anPass" ${x.passagere ? 'checked' : ''}><span>🧳 <b>Quête passagère</b><small class="mq-sous">Juste le temps d'un voyage ou d'une période : elle n'entre pas dans tes annexes préférées des Stats. Son XP compte quand même.</small></span></label>
       <button class="btn or mq-ok" data-an-ok="1">${a ? 'Enregistrer' : 'Ajouter l\'annexe'}</button>
       ${a ? '<button class="btn mq-ok ed-suppr" data-an-retirer="1">Retirer cette annexe</button>' : ''}
       <button class="cancel" data-pal-close="1">Fermer</button>`;
