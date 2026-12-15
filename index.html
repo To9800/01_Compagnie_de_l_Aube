@@ -1026,8 +1026,16 @@
   .rg-num { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .rg-livre h2 { font-family: var(--f-titre); color: var(--gold); margin: 4px 0 12px; font-size: clamp(17px, 5.2vw, 21px); }
   .rg-livre ul { margin: 12px 0 4px; padding-left: 18px; display: grid; gap: 7px; font-size: 14px; line-height: 1.45; } .rg-livre li b { color: var(--xp2); }
-  .rg-tl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; } .rg-tl-t { display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
-  .rg-ti { font-size: 26px; line-height: 1.1; } .rg-tl-t b { font-size: 15px; color: var(--gold); line-height: 1.2; } .rg-tl-t small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+  .rg-tl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 12px 0 4px; } /* DA 15/12 : rangées justes (4 = 2×2, 5 = 3+2, seule = bandeau) */
+  .rg-tl-t { grid-column: span 2; display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; padding: 8px 4px; border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius: 14px; background: transparent; }
+  .rg-tl-t:nth-child(3n+1):nth-last-child(2), .rg-tl-t:nth-child(3n+1):nth-last-child(2) ~ .rg-tl-t { grid-column: span 3; }
+  .rg-tl:has(> :nth-child(4):last-child) > .rg-tl-t { grid-column: span 3; }
+  .rg-tl:not(:has(> :nth-child(4):last-child)) > .rg-tl-t:nth-child(3n+1):last-child { grid-column: 1 / -1; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 10px; text-align: left; } .rg-tl:not(:has(> :nth-child(4):last-child)) > .rg-tl-t:nth-child(3n+1):last-child .rg-ti { grid-row: span 2; }
+  .rg-ti { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; line-height: 1; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--gold) 22%, var(--panel)), var(--panel) 75%); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, transparent); overflow: hidden; } .rg-ti svg { width: 24px; height: 24px; } .rg-ti img { max-width: 30px; max-height: 30px; }
+  .rg-tl-t b { font-size: 15px; color: var(--gold); line-height: 1.2; text-wrap: balance; } .rg-tl-t b.neg { color: #e07a6f; } .rg-tl-t small { font-size: 12.5px; color: var(--muted); line-height: 1.3; text-wrap: balance; }
+  .rg-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px 6px 8px; } .rg-sem-j { display: grid; justify-items: center; gap: 2px; padding: 4px 0; border-radius: 10px; } .rg-sem-j.arm { background: #ffffff10; }
+  .rg-sem-h { height: 20px; font-size: 16px; } .rg-sem-j b { font-size: 15px; } .rg-sem-j small { font-size: 10.5px; color: var(--muted); height: 14px; white-space: nowrap; }
+  .rg-sem-l { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
   .rg-plus { margin: 6px 0 0; } .rg-livre .rg-nav { padding-top: 6px; } .rg-plus summary { min-height: 40px; display: flex; align-items: center; color: var(--muted); cursor: pointer; font-size: 13px; } .rg-plus ul { margin-top: 4px; font-size: 13px; }
   .rg-livre > ul { flex: 1 0 auto; align-content: start; } .rg-livre > * { flex-shrink: 0; } .rg-livre.deja { animation: none; }
   .rg-nav::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 30px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; opacity: 0; transition: opacity .2s; } .rg-livre.defile .rg-nav::before { opacity: 1; }
@@ -6520,7 +6528,7 @@ function rgSchema(k) {
       ${etat === 'lock' ? '<i class="cad" aria-hidden="true"><svg viewBox="0 0 12 12" width="11" height="11"><rect x="2" y="5.5" width="8" height="6" rx="1.2" fill="var(--muted)"/><path d="M4 5.5 V4 a2 2 0 0 1 4 0 V5.5" stroke="var(--muted)" stroke-width="1.5" fill="none"/></svg></i>' : ''}</div>
       ${etat === 'lock' ? '<span class="orn-q">?</span>' : ''}</div>`;
     return `<div class="rg-sch">
-      <div class="rg-etape"><span class="rg-n">1</span><div><div class="rg-p">Touche ton héros, ou le 🎒 Sac</div><div class="rg-rang">${h ? `<span class="rg-med">${h}</span><small>ou</small>` : ''}<span class="btn mini rg-faux"><span class="ph-bi">${EPEE_SVG}</span>Armurerie</span></div></div></div>
+      <div class="rg-etape"><span class="rg-n">1</span><div><div class="rg-p">Touche ton héros, ou le 🎒 Sac</div><div class="rg-rang">${h ? `<span class="rg-med">${h}</span><small>ou</small>` : ''}<span class="btn mini rg-faux">🎒 Sac</span></div></div></div>
       <div class="rg-etape"><span class="rg-n">2</span><div><div class="rg-p">Choisis un emplacement</div><div class="rg-ong">${ong}</div></div></div>
       <div class="rg-etape"><span class="rg-n">3</span><div><div class="rg-p">Touche un objet pour le porter</div><div class="rg-tuiles">${tuile('cape_aube', 'Cape de l\'Aube', 'eq')}${tuile('cape_verte', 'Cape du chasseur')}${tuile('cape_rouge', 'Pas encore gagnée', 'lock')}</div></div></div>
     </div>`;
@@ -6664,9 +6672,9 @@ function talentsAFaire() {
 }
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
-    get v() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8;
-      return [['⚔️', 'Quête faite', 'XP + un coup au boss'], ['🏆', '1 500 XP', 'la semaine parfaite'], ['❤️', '+' + (Number(R.soinHab) || 4) + ' / +' + (Number(R.soinAnnexe) || 6), 'PV : quête / annexe'],
-        ['💔', '−' + pen + '\u00a0PV', 'une quête ratée'], ['🌟', '+10\u00a0PV', '2 quêtes, 0 raté : le lendemain'], ['😮‍💨', 'Sous ' + (Number(s.seuilEpuise) || 40) + '\u00a0PV', 'Épuisé : moins d\'XP']]; },
+    get v() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, mal = Math.round((1 - (Number(s.malus) || 0.85)) * 100); // DA 15/12 : ce qu'on gagne, puis ce qu'on perd (en rouge)
+      return [[rgTrophee(24), '1 500 XP', 'la semaine parfaite'], ['❤️', '+' + (Number(R.soinHab) || 4) + ' / +' + (Number(R.soinAnnexe) || 6), 'PV : quête / annexe'], ['🌟', '+10 PV', '2 quêtes, 0 raté : le lendemain'],
+        ['💔', '−' + pen + ' PV', 'une quête ratée', 1], [RG_JAUGE, 'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV', mal > 0 ? 'Épuisé : −' + mal + ' % d\'XP' : 'Épuisé', 1]]; },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
       return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
         `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain.`,
@@ -6682,15 +6690,17 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.']; } },
   { t: 'Le chemin', id: 'chemin', get s() { return rgSchema('chemin'); }, // « Les surprises » fusionnée ici (15/12) ; plus de coffres depuis le 13/12
-    v: [['🪜', '750 XP', '= 1 palier'], ['📅', '≈ 2 paliers', 'par semaine'], ['🎁', 'Surprise', 'se débloque toute seule'], ['🏋️', '+1 000 XP', 'l\'entraînement de la semaine']],
+    v: [[rgMiniRoute(26), '750 XP', '= 1 palier'], ['🗓️', '≈ 2 paliers', 'par semaine'], ['🎁', 'Surprise', 'se débloque toute seule'], ['🎯', '+1 000 XP', 'l\'entraînement de la semaine']],
     p: ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
       'Certains paliers cachent un objet ou une <b>surprise</b> : il se <b>débloque tout seul</b>, jamais en double. Les boss vaincus en débloquent aussi.',
       'Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.',
       'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.'],
     d: ['Dans le 🎒 Sac, « 4/9 » sur un objet grisé : tu es au palier 4, il t\'attend au 9. Une rareté complète monte d\'un cran, jusqu\'au légendaire ; quand tu as tout : « Collection complète ✓ ».',
       'Le chemin du Rodage s\'arrête le <b>31 décembre</b> : tout ce que tu y as gagné est déjà ouvert.'] },
-  { t: 'Les boss', s: '', // livret en schémas (15/12) : les tuiles remplacent l'ancien dessin
-    v: [['🗓️', '1 par semaine', '+ 1 par mois'], ['🛡', 'Lun · mar', 'armure : coups ÷2'], ['🗡', 'Mar · jeu', 'coup spécial : la quête 🗡 le contre'], ['💥', 'Brèche', '+25\u00a0% de coups'], ['📜', 'Annexes', 'font la différence'], ['💔', 'Un raté', 'le soigne un peu']],
+  { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
+      return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
+        <p class="rg-sem-l"><span>🛡️ armure : coups ÷2</span><span>🗡️ coup spécial à contrer</span><span>🚩 peut tomber dès mercredi</span></p></div>`; })(),
+    v: [['🗓️', '1 par semaine', '+ 1 par mois'], ['💥', 'Brèche', '+25 % de coups'], [`<span style="color:var(--gold);display:block;width:24px;height:24px">${PICTO.quetes || '📜'}</span>`, 'Annexes', 'font la différence'], ['❤️‍🩹', 'Un raté', 'soigne le boss un peu', 1]],
     get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 10000) / 100).replace('.', ',') : d;
       return [`⚔️ Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b>${annexes30(s) ? ' (tes annexes frappent un peu plus fort qu\'elles ne rapportent d\'XP : +15 % de coups)' : ''} ; chaque raté le soigne (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
         '🛡 Lundi et mardi, il est en <b>armure</b> : vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
@@ -6706,11 +6716,10 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         'Annexes à prévoir : <small>En général, 6 chacun par semaine (5 avec l\'express).</small>']
         .concat(['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) ? ['Ce boss a une <b>Carapace</b> : touche son coup dans Compagnie › Boss pour savoir comment la briser.'] : []); } },
   { get t() { return soloConge(state) ? 'En solo' : (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return soloConge(state) || String((state || {}).today || '') > '2026-12-28' ? '' : rgSchema('deux'); }, // schéma de décembre : jusqu'au 28/12 (fin de la carte de l'Avent)
-    get v() { const s = (typeof state !== 'undefined' && state) || {}, solo = soloConge(s), j = String(s.today || '');
-      return (solo ? [['🏕️', 'En solo', 'boss calculés pour toi']] : [['🔗', 'Jour à deux', 'chacun 1 quête : coups +5\u00a0%']])
+    get v() { const s = (typeof state !== 'undefined' && state) || {}, solo = soloConge(s), j = String(s.today || ''), frise = !solo && j <= '2026-12-28'; // DA : ce que la frise montre déjà n'est pas redit
+      return (frise ? [] : solo ? [['🏕️', 'En solo', 'boss calculés pour toi']] : [['🔗', 'Jour à deux', 'chacun 1 quête : coups +5 %']])
         .concat([['🤝', '+150 XP', 'un pacte tenu'], ['📖', 'La Saga', solo ? 'tu choisis le chapitre' : 'le chapitre se vote']])
-        .concat(!solo && !estApprentie(s) && j <= '2026-12-28' ? [['🎁', '18 jours sur 24', 'Défi de l\'Avent : 150 XP']] : [])
-        .concat([['🎄', '24 déc. → 1er janv.', 'trêve : les boss attendent']]); },
+        .concat(frise ? [] : [['🎄', '24 déc. → 1er janv.', 'trêve : les boss attendent']]); },
     get p() { const s = state || {}, j = String(s.today || ''), avent = j <= '2026-12-28';
       const treve = '🎄 <b>Trêve des fêtes</b>, du 24 décembre au 1er janvier : les boss gardent tous leurs PV ; ces jours ne comptent pas dans votre rythme.'; // tous les ans (moteur treveB_)
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul.',
@@ -6726,17 +6735,17 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         .concat(['En haut, à côté de ta flamme : anneaux pleins = lien forgé, un anneau en pointillé = on attend encore quelqu\'un.',
           '🏕️ Si un compagnon arrête de jouer, le maître de la Compagnie peut le mettre en <b>congé</b> (Réglages) : il garde tout et revient d\'un bouton, au lundi suivant.']); } },
   { t: 'La garde-robe', id: 'garde', get s() { return rgSchema('garde'); },
-    v: [['🧥', '13 emplacements', 'de la cape au sceau'], ['🎒', 'Sac', 'touche un objet pour le porter'], ['🔒', 'Cadenas', 'touche-le : comment l\'avoir'], ['🔴', 'Point rouge', 'un nouvel objet à voir']],
+    get v() { return [[rgCosm('cape_aube', 'cape') || '🧥', '13 emplacements', 'de la cape au sceau'], ['🔴', 'Point rouge', 'un nouvel objet à voir']]; },
     p: ['Jusqu\'à <b>13 emplacements</b>, de la cape au sceau. Dans le <b>🎒 Sac</b>, touche un objet gagné pour le <b>porter</b>.',
       'Un objet grisé avec un cadenas n\'est pas encore gagné : touche-le (ou son « ? ») pour savoir comment l\'avoir. Un <b>point rouge</b> = un nouvel objet à voir.',
       'Les petits ornements (familier de poche, sol, emblème, lueur) viennent tout seuls avec ton niveau, tes séries et tes titres. Ton compagnon d\'armes voit ce que tu portes.'] },
   { t: 'Ton familier', id: 'familier', get s() { return bestiaireFamilier(); },
-    v: [['🐾', '10 · 21 · 45 · 90 j', 'de série : il grandit'], ['🔥', '3 · 7 · 14 · 30', 'la flamme d\'une quête'], ['🛡️', 'Jamais', 'il ne recule']],
+    v: [['🔥', '3 · 7 · 14 · 30', 'la flamme d\'une quête : pour le plaisir des yeux']],
     p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à <b>10, 21, 45 et 90</b> jours. Il ne recule jamais.',
       'La 🔥 d\'une quête grandit à 3, 7, 14 et 30 réussites d\'affilée : pour le plaisir des yeux, sans bonus.',
       'Chaque saison a son familier.'] },
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
-    v: [['✨', '12 · 15 · 18', 'talent I · II · III'], ['⚠️', '8 ou moins', 'un défaut (ton entraînement le vise)'], ['🔄', '1er janvier', 'recalculés sur ta classe']],
+    v: [['🎯', '8 ou moins', 'un défaut : ton entraînement le vise', 1], ['⚖️', '1er janvier', 'recalculés sur ta classe']],
     get p() { return ['Chaque caractéristique cache un talent : il s\'éveille à <b>12</b> (I), grandit à <b>15</b> (II), culmine à <b>18</b> (III).',
       'Ton talent et son effet exact : fiche <b>Mon héros › Carac. & talents</b>.',
       'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
@@ -6751,7 +6760,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get v() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; if (sa !== 'pre') return null;
-      return [['📅', '1er janvier', 'tout le monde au niveau 1'], ['🏆', 'Tu gardes', 'trophées, sceaux, Journal, Dragon'], ['🎖', 'Titres', 'à reconquérir'], ['🤫', 'Saison 1', 'le reste est un secret']]; },
+      return [['🌅', 'Niveau 1', 'pour tous, le 1er janvier'], [rgTrophee(24), 'Tu gardes', 'trophées, sceaux, Journal, Dragon'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
     get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
       if (sa === 'pre') return ['Chaque saison a <b>ses objets</b> et <b>ses boss</b>.', // MJ 15/12 : titres recomptés, caractéristiques revenues à la classe (décision du 14/12, talents01)
@@ -6793,10 +6802,11 @@ const VOUS_SOLO = [[/Toute l'XP de vos quêtes/g, 'Toute l\'XP de tes quêtes'],
 const vousSolo = t => VOUS_SOLO.reduce((x, [r, v]) => x.replace(r, v), String(t));
 /* Livret en schémas (Théo, 15/12 : « trop de texte… comprendre presque qu'avec des schémas… ou sinon le texte, faut bien l'organiser ») :
    chaque page montre ses tuiles (pictogramme, chiffre clé, 3-6 mots) ; les phrases sont repliées sous « ⓘ En mots ». Sans tuiles : le texte comme avant. */
+const RG_JAUGE = '<svg viewBox="0 0 30 30" width="24" height="24"><rect x="3" y="11" width="24" height="8" rx="4" fill="#2a2030" stroke="var(--line)"/><rect x="3" y="11" width="8" height="8" rx="4" fill="#e07a6f"/></svg>';
 function rgCorps(P) {
   const so = x => soloConge(state) ? vousSolo(x) : x, li = L => `<ul>${L.map(x => `<li>${so(x)}</li>`).join('')}</ul>`, V = P.v, D = P.d || [];
   if (!V || !V.length) return li(P.p) + (D.length ? `<details class="rg-plus"><summary>ⓘ Le détail</summary>${li(D)}</details>` : '');
-  return `<div class="rg-tl">${V.map(([i, k, t]) => `<div class="rg-tl-t"><span class="rg-ti" aria-hidden="true">${i}</span><b>${k}</b><small>${esc(t)}</small></div>`).join('')}</div>
+  return `<div class="rg-tl">${V.map(([i, k, t, neg]) => `<div class="rg-tl-t"><span class="rg-ti" aria-hidden="true">${i}</span><b${neg ? ' class="neg"' : ''}>${k}</b><small>${esc(t)}</small></div>`).join('')}</div>
     <details class="rg-plus"><summary>ⓘ En mots</summary>${li(P.p)}${D.length ? li(D) : ''}</details>`;
 }
 function ouvrirRegles(page) {
