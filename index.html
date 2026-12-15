@@ -7734,10 +7734,10 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
-    piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
+    piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.'); regler('piegeTomber', i); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
-  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège' + (((state.pieges || {}).libere || {}).aTerre ? '' : ' : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV'))); return; }
-  const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
+  if (e.target.closest('[data-piege-liberer]')) { const P0 = state.pieges || {}, aT = P0.pris && 'aTerre' in P0.pris ? P0.pris.aTerre : !!state.arc; toast('🔓 Libéré' + fem() + ' du piège' + (aT ? '' : ' : +' + (P0.soin || 4) + '\u00a0PV')); regler('piegeLiberer'); return; }
+  const an = e.target.closest('[data-piege-annuler]'); if (an) { toast('↩ Annulé'); regler('piegeAnnuler', an.dataset.piegeAnnuler); return; }
   if (e.target.closest('[data-pg-sauver]')) {
     const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
     regler('piegesRegler', L).then(ok => { if (ok) { pgEdit = false; render(); toast(L.length ? '🪤 Pièges enregistrés' : 'Plus de piège'); } });
@@ -12683,6 +12683,13 @@ async function chargerProfil(force) {
 /** Appel d'un réglage : met à jour l'état et réaffiche. */
 /* Effet attendu de chaque réglage, appliqué tout de suite à l'écran (le Sheet confirme ensuite) */
 const EFFETS_REGLAGE = {
+  // pièges : la carte change tout de suite, le registre confirme ensuite (Théo, 16/12 : « c'est pas très rapide quand on clique dessus »)
+  piegeTomber: (n, i) => { const P = n.pieges, p = P && (P.liste || [])[i]; if (!p) return; const terre = 'terreAuj' in P ? !!P.terreAuj : !!n.arc;
+    P.pris = { nom: p.nom, rep: p.rep, du: n.today, express: 0, annulable: true, aTerre: terre }; P.libere = null; if (!terre && typeof n.pv === 'number') n.pv = Math.max(0, n.pv - (P.chute || 6)); },
+  piegeLiberer: (n) => { const P = n.pieges; if (!P || !P.pris) return; const terre = 'aTerre' in P.pris ? P.pris.aTerre : !!n.arc;
+    P.libere = { du: n.today, par: 'rep', annulable: true, aTerre: terre }; P.pris = null; if (!terre && typeof n.pv === 'number') n.pv = Math.min(n.pvMax || 100, n.pv + (P.soin || 4)); },
+  piegeAnnuler: (n, quoi) => { const P = n.pieges; if (!P) return; if (quoi === 'chute' && P.pris) { if (!P.pris.aTerre && typeof n.pv === 'number') n.pv += P.chute || 6; P.pris = null; }
+    else if (quoi === 'liberation' && P.libere) P.libere = null; },
   basculerPause: (n, nom) => { const h = n.habitudes.find(x => x.nom === nom); if (h) h.enPause = !h.enPause; },
   reglerConfort: (n, c) => { n.reglages.confort = c; },
   reglerDevise: (n, d) => { n.reglages.devise = d; },
