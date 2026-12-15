@@ -134,14 +134,14 @@
   .pg-act .btn { min-height: 40px; padding: 8px 12px; } .btn.piege-b { background: transparent; color: #e8a493; border: 1px solid #b4574a; } .btn.rouge { background: #a33a2c; color: #fff; } .btn.vert { background: #2f6a3e; color: #fff; }
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 6px 10px; font-size: 13.5px; margin: 6px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
-  #sheetPal.mq input.pg-in, input.pg-in { background: var(--panel, #0e1822); color: var(--ink, #e8e2d4); border: 1px solid var(--line, #2a3a48); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 15px; } input.pg-in::placeholder { color: var(--muted); opacity: .7; } input.pg-in:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  .pg-q { margin-left: auto; width: 32px; height: 32px; min-width: 44px; min-height: 40px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: 700 16px var(--f-texte); cursor: pointer; } .pg-q[aria-expanded="true"] { background: var(--gold); color: #1a1208; }
+  #sheetPal.mq input.pg-in, input.pg-in { background: var(--panel, #0e1822); color: var(--ink, #e8e2d4); border: 1px solid var(--line, #2a3a48); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 15px; } input.pg-in::placeholder { color: var(--muted); opacity: .85; } input.pg-in.rempli { outline: 2px solid var(--gold); outline-offset: 1px; transition: outline-color .3s; } input.pg-in:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .pg-q { margin-left: auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: 700 16px var(--f-texte); cursor: pointer; } .pg-q[aria-expanded="true"] { background: var(--gold); color: #1a1208; }
   .pg-sch { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin: 8px 0; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
   .pg-sch-e { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 4px; text-align: center; } .pg-sch-e span { font-size: 22px; line-height: 1; } .pg-sch-e small { font-size: 11px; line-height: 1.25; color: var(--muted); }
   .pg-sch-e.rouge small { color: #e8a493; } .pg-sch-e.or small { color: var(--gold); } .pg-sch-e.vert small { color: #8fd19e; } .pg-sch-f { color: var(--muted); font-size: 13px; flex: none; }
   .pg-aide { margin: 4px 0 10px; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-  .pg-idees { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .pg-idee { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 13px var(--f-texte); cursor: pointer; } .pg-idee:active { border-color: var(--gold); }
-  .pg-cartes { display: grid; gap: 8px; margin: 8px 0 10px; } .pg-carte { display: grid; gap: 2px; padding: 10px 12px; border: 1px dashed #b46a5a88; border-radius: 14px; background: linear-gradient(#3a223040, transparent), var(--card); } .pg-carte b { font: 600 14.5px/1.3 var(--f-texte); } .pg-carte span { color: var(--muted); font-size: 12px; } .pg-carte small { color: var(--gold); font-size: 13.5px; }
+  .pg-idees { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .pg-idee { min-height: 40px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 12.5px var(--f-texte); cursor: pointer; } .pg-idee:disabled { opacity: .45; cursor: default; } .pg-idee:active { border-color: var(--gold); }
+  .pg-cartes { display: grid; gap: 8px; margin: 8px 0 10px; } .pg-carte { cursor: pointer; display: grid; gap: 4px; padding: 10px 12px; border: 1px dashed #b46a5a88; border-radius: 14px; background: linear-gradient(#3a223040, transparent), var(--card); } .pg-carte b { font: 600 14.5px/1.3 var(--f-texte); } .pg-carte span { color: var(--muted); font-size: 12px; } .pg-carte small { color: var(--gold); font-size: 13.5px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
   #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
   .mq-case input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; background: var(--panel); }
@@ -1026,7 +1026,7 @@
   .rg-num { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .rg-livre h2 { font-family: var(--f-titre); color: var(--gold); margin: 4px 0 12px; font-size: clamp(17px, 5.2vw, 21px); }
   .rg-livre ul { margin: 12px 0 4px; padding-left: 18px; display: grid; gap: 7px; font-size: 14px; line-height: 1.45; } .rg-livre li b { color: var(--xp2); }
-  .rg-plus { margin: 6px 0 0; } .rg-plus summary { min-height: 40px; display: flex; align-items: center; color: var(--muted); cursor: pointer; font-size: 13px; } .rg-plus ul { margin-top: 4px; font-size: 13px; }
+  .rg-plus { margin: 6px 0 0; } .rg-livre .rg-nav { padding-top: 6px; } .rg-plus summary { min-height: 40px; display: flex; align-items: center; color: var(--muted); cursor: pointer; font-size: 13px; } .rg-plus ul { margin-top: 4px; font-size: 13px; }
   .rg-livre > ul { flex: 1 0 auto; align-content: start; } .rg-livre > * { flex-shrink: 0; } .rg-livre.deja { animation: none; }
   .rg-nav::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 30px; background: linear-gradient(transparent, var(--panel)); pointer-events: none; opacity: 0; transition: opacity .2s; } .rg-livre.defile .rg-nav::before { opacity: 1; }
   .rg-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--panel) 30%); z-index: 1; }
@@ -6663,14 +6663,15 @@ function talentsAFaire() {
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
-      return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ à côté de l\'XP : un bonus ou un malus joue (détail dans ⋯).',
+      return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
         `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain.`,
-        '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau. <b>3 par jour</b> au plus donnent XP et coups ; les suivantes, seulement les PV.' + txtAnnexes30(s),
+        '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau.',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes : 3 jours de quêtes pour te relever.']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {};
-      return ['La première quête faite après un raté soigne <b>double</b>. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
+      return ['📜 <b>3 annexes par jour</b> au plus donnent XP et coups ; les suivantes, seulement les PV.' + txtAnnexes30(s),
+        'La première quête faite après un raté soigne <b>double</b>. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
         ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
-        '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
+        '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul (page « Les talents »).',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
@@ -6684,15 +6685,15 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       'Le chemin du Rodage s\'arrête le <b>31 décembre</b> : tout ce que tu y as gagné est déjà ouvert.'] },
   { t: 'Les boss', s: `<div class="rg-sch"><div class="rg-ligne"><div class="rg-bloc">🛡<small>lun-mar : coups ÷2</small></div><b>→</b><div class="rg-bloc">⚔️<small>quêtes + annexes</small></div><b>→</b><div class="rg-bloc or">🏆<small>victoire et surprise</small></div></div></div>`,
     get p() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, pc = (x, d) => Number(x) > 0 ? String(Math.round(x * 10000) / 100).replace('.', ',') : d;
-      return [`⚔️ Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b>${annexes30(s) ? ' (tes annexes frappent un peu plus fort qu\'elles ne rapportent d\'XP : +15 % de coups)' : ''} ; chaque raté le soigne (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
+      return [`⚔️ Un boss par semaine, un par mois. <b>Toute l'XP de vos quêtes le frappe</b>${annexes30(s) ? ' (tes annexes frappent un peu plus fort qu\'elles ne rapportent d\'XP : +15 % de coups)' : ''} ; chaque raté le soigne (<b>${pc((B.semaine || {}).riposteParRate, '1')} %</b> de sa vie, <b>${pc((B.mois || {}).riposteParRate, '0,25')} %</b> pour celui du mois).`,
         '🛡 Lundi et mardi, il est en <b>armure</b> : vos coups comptent <b>moitié</b>. Il ne tombe <b>jamais avant mercredi</b>.',
         '🗡 <b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + ').',
         '📜 Les quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. <b>Compagnie › Boss</b> vous dit <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ').']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, j = String(s.today || '');
-      return ['🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant est un peu plus faible. Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
+      return ['🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant est un peu plus faible. Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
         '📈 Sa force suit aussi vos quêtes du jour <b>vraiment faites</b> sur 4 semaines' + (j < '2027-01-01' ? ' (boss du mois : dès janvier 2027)' : '') + '.',
-        '<b>Bonus plafonnés</b> : ensemble, les bonus du jour ne dépassent jamais <b>+20 %</b>, en XP comme en coups ; ' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche (+25 %) et ton talent Coup puissant (jusqu\'à +30 %).' : 'seule la Brèche (+25 %) s\'y ajoute.'),
-        'Sous 30 % de sa vie, il est <b>Enragé</b> ; sous 20 %, il tente un <b>dernier recours</b>.',
+        '<b>Bonus plafonnés</b> : ensemble, les bonus du jour ne dépassent jamais <b>+20 %</b>, en XP comme en coups ; ' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche (+25 %) et ton talent Coup puissant (jusqu\'à +30 %).' : 'seule la Brèche (+25 %) s\'y ajoute.'),
+        'Sous 30 % de sa vie, il est <b>Enragé</b> ; sous 20 %, il tente un <b>dernier recours</b>.',
         '<b style="color:var(--gold)">★</b> Ses étoiles montrent son <b>rang</b> : chaque retour lui en ajoute une, sans le rendre plus fort.',
         '⏪ Un oubli ? Onglet « Hier », ou une saisie dans les 7 jours : ça compte encore, même contre un boss qui vient de s\'enfuir.',
         'Annexes à prévoir : <small>En général, 6 chacun par semaine (5 avec l\'express).</small>']
@@ -6702,7 +6703,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       const treve = '🎄 <b>Trêve des fêtes</b>, du 24 décembre au 1er janvier : les boss gardent tous leurs PV ; ces jours ne comptent pas dans votre rythme.'; // tous les ans (moteur treveB_)
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul.',
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> ; le <b>chapitre</b> de la Saga, c\'est toi qui le choisis.', treve];
-      return ['🔗 <b>Jour à deux</b> : chacun au moins une quête (en vacances, l\'autre suffit). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.',
+      return ['🔗 <b>Jour à deux</b> : chacun au moins une quête (en vacances, l\'autre suffit). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.',
         ...(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi. Dès le lundi 21 décembre, tu frappes les boss et tu votes le chapitre ; le Lien d\'armes passe à trois le 1er janvier ; le pacte commence la semaine du lundi 4 janvier.']
           : avent ? ['🎁 <b>Défi de l\'Avent</b> : 18 jours à deux sur 24, du 1er au 24 décembre : <b>150 XP</b> et un objet surprise chacun.'] : []),
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> chacun ; le <b>chapitre</b> de la Saga se vote.', treve]; },
@@ -6726,10 +6727,10 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       'Une caractéristique à <b>8 ou moins</b> a un défaut (Bras lourds, Souffle court, Pataud, Distrait, Impatient, Fragile, Solitaire) ; ton entraînement de la semaine la vise : au premier point gagné, le défaut disparaît.',
       'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, talents et défauts sont recalculés sur tes caractéristiques de départ (celles de ta classe).']; },
     get d() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
-      return [l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP perd 10 / 5 / 0 % (au lieu de 15 %)'),
-        l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
-        l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
-        l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font +6 / 6,5 / 7 % au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)'),
+      return [l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP perd 10 / 5 / 0 % (au lieu de 15 %)'),
+        l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
+        l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
+        l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font +6 / 6,5 / 7 % au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)'),
         // Jet de sauvegarde (25/11 ; lancé automatiquement, révélé au toucher, depuis le 04/12)
         '🎲 <b>Jet de sauvegarde</b> : à chaque raté, ton dé de sauvegarde se lance tout seul : rien à faire, les PV sont comptés aussitôt.',
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
@@ -7662,8 +7663,8 @@ const PG_IDEES = [['📱', 'Scroller au lit', 'Lire 10 pages au lit à la place'
   ['⏰', 'Repousser le réveil', 'Me lever au 1er réveil demain'], ['🍫', 'Grignoter devant un écran', 'Une journée sans grignotage'], ['🛋️', 'Zapper ma séance de sport', 'La rattraper le lendemain']];
 function schemaPiege(P) {
   const e = (i, t, c) => `<div class="pg-sch-e${c ? ' ' + c : ''}"><span>${i}</span><small>${t}</small></div>`, f = '<b class="pg-sch-f" aria-hidden="true">→</b>';
-  return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${P.chute || 6} PV<br>quêtes −10 %`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2 express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
-    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80 %. Déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
+  return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${P.chute || 6}\u00a0PV<br>quêtes −10\u00a0%`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2\u00a0express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
+    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
 }
 function blocPieges(s) {
   const P = s.pieges; if (!P) return '';
@@ -7672,9 +7673,9 @@ function blocPieges(s) {
   const champ = (i, k, ph, v) => `<input type="text" class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
   const tete = `<div class="section"><h2>🪤 Mes pièges</h2><button class="pg-q" data-pg-aide="1" aria-expanded="${pgAide}" aria-label="Comment ça marche ?">?</button></div>
     <p class="ge-chap">Facultatif : le travers où tu tombes trop facilement, et comment t'en sortir.</p>${pgAide ? schemaPiege(P) : ''}`;
-  if (!edit) return tete + `<div class="pg-cartes">${liste.map(p => `<div class="pg-carte"><b>🪤 ${esc(p.nom)}</b><span aria-hidden="true">↓</span><small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
+  if (!edit) return tete + `<div class="pg-cartes">${liste.map(p => `<div class="pg-carte"${pris ? '' : ' data-pg-edit="1" role="button" tabindex="0"'}><b>🪤 ${esc(p.nom)}</b><small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
     ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn contour plein" data-pg-edit="1">✎ Modifier mes pièges</button>`}`;
-  return tete + `<div class="pg-idees" role="group" aria-label="Idées de pièges">${PG_IDEES.map((x, i) => `<button class="pg-idee" data-pg-idee="${i}">${x[0]} ${esc(x[1])}</button>`).join('')}</div>
+  return tete + `<div class="pg-idees" role="group" aria-label="Idées de pièges">${PG_IDEES.map((x, i) => `<button class="pg-idee" data-pg-idee="${i}" ${L.some(p => p.nom === x[1]) ? 'disabled' : ''}>${x[0]} ${esc(x[1])}</button>`).join('')}</div>
     ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Mon piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
       <small>🔧 Pour en sortir (ta réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
     ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>${liste.length ? '<button class="btn contour plein" data-pg-edit="0">Annuler</button>' : ''}`}`;
@@ -7684,7 +7685,7 @@ document.addEventListener('click', e => {
   const ed = e.target.closest('[data-pg-edit]'); if (ed) { pgEdit = ed.dataset.pgEdit === '1'; render(); return; }
   const id = e.target.closest('[data-pg-idee]'); if (id) { const x = PG_IDEES[Number(id.dataset.pgIdee)], v = i => document.querySelector(`[data-pg-champ="${i}|nom"]`);
     const i = [0, 1].find(k => v(k) && !v(k).value.trim()); if (i === undefined) { toast('Deux pièges au plus : vide une case d\'abord', 'info'); return; }
-    v(i).value = x[1]; const r = document.querySelector(`[data-pg-champ="${i}|rep"]`); if (r && !r.value.trim()) r.value = x[2]; v(i).focus(); return; }
+    v(i).value = x[1]; const r = document.querySelector(`[data-pg-champ="${i}|rep"]`); if (r && !r.value.trim()) r.value = x[2]; [v(i), r].forEach(c => { if (c) { c.classList.add('rempli'); setTimeout(() => c.classList.remove('rempli'), 1200); } }); id.disabled = true; v(i).scrollIntoView({ block: 'nearest' }); return; }
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
@@ -10164,7 +10165,7 @@ function blocAnnexesEpiques(s) {
     <span class="ge-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>${e.statut && e.statut !== 'À venir' ? `<small class="${{ 'Accompli': 'st-done', 'Dans les temps': 'st-ok', 'En retard': 'st-late', 'Échoué': 'st-fail' }[e.statut] || ''}">${esc(e.statut)}</small>` : ''}</span></button></div></div>`; };
   const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
   // Théo, 15/12 : « les quêtes liées au voyage… ça pollue… mets-les en archivé tout en bas » : passagères et échéances passées, repliées en fin de liste (rien n'est supprimé)
-  const archivee = a => !!a.passagere || (a.echeance && String(a.echeance) < String(s.today || '')), anV = an.filter(a => !archivee(a)), anA = an.filter(archivee);
+  const archivee = a => !!a.echeance && String(a.echeance) < String(s.today || '') // ergonome 15/12 (B1) : un voyage en cours reste visible ; fini, il part aux archives, anV = an.filter(a => !archivee(a)), anA = an.filter(archivee);
   return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
     <div class="ge-liste">${anV.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
     <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>
@@ -10178,8 +10179,8 @@ function blocAnnexesEpiques(s) {
 /** Annexes archivées (voyages, échéances passées) : tout en bas de Mes quêtes, repliées (Théo, 15/12). */
 function blocAnnexesArchivees(s) {
   const E = (s.mesQuetes || {}).edition; if (!E) return '';
-  const A = (E.annexes || []).filter(a => !!a.passagere || (a.echeance && String(a.echeance) < String(s.today || ''))); if (!A.length) return '';
-  return `<details class="ge-hist ge-arch"><summary>🧳 Annexes archivées (${A.length})</summary><ul>${A.map(a => `<li><button class="ge-arch-b" data-ed-an="${esc(a.nom)}">${a.passagere ? '🧳 ' : ''}${esc(a.sous || a.nom)}<small>${esc([a.echeance ? 'jusqu\'au ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small></button></li>`).join('')}</ul></details>`;
+  const A = (E.annexes || []).filter(a => !!a.echeance && String(a.echeance) < String(s.today || '')); if (!A.length) return '';
+  return `<details class="ge-hist ge-arch"><summary>🧳 Annexes archivées (${A.length}) · voyages et échéances passées</summary><ul>${A.map(a => `<li><button class="ge-arch-b" data-ed-an="${esc(a.nom)}">${a.passagere ? '🧳 ' : ''}${esc(a.sous || a.nom)}<small>${esc([a.echeance ? 'jusqu\'au ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small></button></li>`).join('')}</ul></details>`;
 }
 let edForm = null; // { type: 'an' | 'ep', nom | null, arme: horodatage du 1er toucher de suppression }
 /** Suppression en deux touchers (ergonome, 10/12) : le 1er arme le bouton (5 s), un 2e trop rapide (< 0,6 s, double toucher) est ignoré. Rend true quand on peut supprimer. */
