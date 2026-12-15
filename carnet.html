@@ -773,7 +773,7 @@ body.focus .wrap{padding-top:8px}
    et la sauvegarde va dans l'onglet caché de ta Google Sheet.
    APP_K : code d'accès injecté par doGet, renvoyé à chaque appel serveur.
    ====================================================================== */
-function toParent(msg){try{if(window.parent!==window)window.parent.postMessage(msg,"*")}catch(e){}}
+function toParent(msg){try{if(window.parent!==window)window.parent.postMessage(msg,location.origin)}catch(e){}}
 /* Thème choisi dans la Compagnie (même site) : mêmes couleurs et polices dans le Carnet */
 function appliquerThemeCarnet(){let T={};try{T=JSON.parse(localStorage.getItem("themeCarnet")||"{}")}catch(e){}
   /* Carnet ouvert directement, sans passage par l'app : couleurs et polices d'Égypte par défaut (ergonome, 01/12) */
@@ -1106,6 +1106,15 @@ function fusionCarnet(srvS,loc){
   // jeu : on garde le meilleur des deux
   const g=f.en.game,gs=srvS.en.game||{};g.xp=Math.max(g.xp||0,gs.xp||0);g.badges=Object.assign({},gs.badges||{},g.badges||{});
   Object.keys(gs.stats||{}).forEach(k=>{if(typeof gs.stats[k]==="number")g.stats[k]=Math.max(g.stats[k]||0,gs.stats[k])});
+  // check-up 2050 (gardien, A3) : unités, étoiles, rang de l'Oubli, erreurs et mondes ne reviennent jamais en arrière entre deux appareils
+  g.stats.worlds=Object.assign({},(gs.stats||{}).worlds||{},g.stats.worlds||{});
+  const sm=srvS.en.mods||{};Object.keys(sm).forEach(k=>{const l=f.en.mods[k],r=sm[k];if(!r)return;if(!l){f.en.mods[k]=JSON.parse(JSON.stringify(r));return}
+    if((r.unit||0)>(l.unit||0)){l.unit=r.unit;l.pack=r.pack?JSON.parse(JSON.stringify(r.pack)):null}
+    const st=l.stars=l.stars||{};Object.keys(r.stars||{}).forEach(i=>{st[i]=Math.max(st[i]||0,r.stars[i]||0)})});
+  const sO=srvS.en.oubli;if(sO&&(!f.en.oubli||(sO.rank||0)>(f.en.oubli.rank||0)))f.en.oubli=JSON.parse(JSON.stringify(sO));
+  {const vu=new Set((f.en.errors||[]).map(e=>[e.faux,e.correct,e.date].join("|")));f.en.errors=f.en.errors||[];
+   (srvS.en.errors||[]).forEach(e=>{const k=[e.faux,e.correct,e.date].join("|");if(!vu.has(k)){vu.add(k);f.en.errors.push(e)}});
+   f.en.errors.sort((x,y)=>String(x.date||"").localeCompare(String(y.date||"")));f.en.errors=f.en.errors.slice(-40)}
   return f;
 }
 /* Un seul envoi à la fois (lot 3.2) : un 2e envoi parti avec le même _base était refusé comme « autre appareil », et la fusion
@@ -3499,7 +3508,7 @@ function renderPlus(){
    ====================================================================== */
 let tab="auj", lastTab="auj";
 /* Bouton maison : revient à l'app de la Compagnie (onglet Quêtes) ; ouvert seul, le Carnet mène à l'app */
-document.getElementById("maison").onclick=()=>{try{if(window.parent!==window){window.parent.postMessage({t:"compagnie-retour"},"*");return}}catch(e){}location.href="./"};
+document.getElementById("maison").onclick=()=>{try{if(window.parent!==window){window.parent.postMessage({t:"compagnie-retour"},location.origin);return}}catch(e){}location.href="./"};
 function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
   /* Ergonome (01/12) : Course et Renfo s'ouvrent toujours sur leur accueil (les portes, elles, ne passent pas par setTab) */
   if(t==="run"&&runVue){runVue="";renderRun()} if(t==="str"&&strVue){strVue="";if(!pl)renderStr()}$("#gear").setAttribute("aria-pressed",t==="set");tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
@@ -3979,7 +3988,7 @@ if(typeof renderAll==="function")try{renderAll()}catch(e){}
     const ORDRE = ORDRE_ACCUEIL.includes(tab) ? ORDRE_ACCUEIL : ORDRE_DETAIL;
     const sens = dx < 0 ? 1 : -1, i = ORDRE.indexOf(tab), j = i + sens;
     if (i >= 0 && j >= 0 && j < ORDRE.length) { setTab(ORDRE[j]); window.scrollTo(0, 0); return; }
-    try { if (window.parent !== window) window.parent.postMessage({ t: "carnet-glisser", sens: sens }, "*"); } catch (x) {}
+    try { if (window.parent !== window) window.parent.postMessage({ t: "carnet-glisser", sens: sens }, location.origin); } catch (x) {}
   }, { passive: true });
 })();
 </script>
