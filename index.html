@@ -9274,7 +9274,7 @@ function stDuel(s) {
   if (heros.length < 2) return '';
   const nom = h => esc(String(nomAmbiance(h, s) || h).split(' ')[0]), coul = h => couleurClasseDe(h, s);
   // arrivé·e en cours de route (avocat 15/12, C) : « arrivée le 21 », pour que le duel ne paraisse pas injuste
-  const prem = h => coups.filter(c => c.heros === h).reduce((m, c) => !m || c.date < m ? c.date : m, ''), arr = h => { const d = prem(h); return d && ecartJours(debut, d) >= 7 ? ` <small>(1re quête le ${Number(d.slice(8, 10))})</small>` : ''; };
+  const prem = h => coups.filter(c => c.heros === h).reduce((m, c) => !m || c.date < m ? c.date : m, ''), arr = h => { const d = prem(h); return d && ecartJours(debut, d) >= 7 ? ` <small>(1re quête le ${esc(jmCourt(d))})</small>` : ''; };
   // la petite couronne de la maquette (15/12) : sur la ligne du gagnant de chaque famille, à la couleur fixe de son héros ; égalité = 🤝, pas de couronne
   const cour = h => `<svg class="du-cour" viewBox="0 0 14 11" width="16" height="12" role="img" aria-label="couronne de la famille"><path d="M1.6 9.6L1 3.2l3.3 2.5L7 1.2l2.7 4.5L13 3.2l-.6 6.4z" style="fill:${coul(h)}" stroke="#1c1408" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/></svg>`;
   const fam = Object.values(par).map(o => Object.assign(o, { tot: Object.values(o.n).reduce((a, v) => a + v, 0), act: Object.keys(o.n).length }));
@@ -9816,7 +9816,7 @@ function ficheQuete(s, h, r) {
   // Menu ⋯ compact (Théo, 14/12, maquette v3 validée) : pastilles du jour (seulement s'il y a quelque chose), puis un encadré
   // « À la prochaine réussite » qui dit ce que gagne le héros et chaque caractéristique ; le calcul, replié.
   const q = mqDe(s, h.nom) || {}, part = (s.regles && s.regles.partSec) || 0.5, P = [];
-  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) · ${esc(qc.plusBasse.nom)} : rien aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`); // une seule ligne (Théo, 15/12 : « ça sort de l'écran ») qui dit encore pourquoi (MJ B5));
+  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) { P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)})` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`); if (qc.plusBasse) P.push(`<span class="fq-puce">${esc(qc.plusBasse.nom)} : rien aujourd'hui</span>`); } // une seule ligne (Théo, 15/12 : « ça sort de l'écran ») qui dit encore pourquoi (MJ B5));
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });

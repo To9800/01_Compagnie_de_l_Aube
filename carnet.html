@@ -2412,7 +2412,7 @@ const dureePlan=()=>[8,10,12].includes(+state.run.weeks)?+state.run.weeks:12;
 /* Objectif atteint à la fin d'un plan (15/12, suite du 28/03) : le plan suivant vise ~3 % plus vite, arrondi à 30 s */
 function butSuivant(){const ref=toSec(state.run.ref),but=toSec(state.run.goal);return ref>0&&but>0&&ref<=but?mmss(Math.round(ref*0.97/30)*30):null}
 function finPlanHTML(nSem){const d=lundiNouveauPlan(),nb=butSuivant();
-  return `<div class="card aj aj-fin" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>Plan terminé : bravo !</h2><p>${nSem?`Tes ${nSem} semaines sont faites. `:""}Un nouveau plan de ${dureePlan()} semaines peut partir le ${dateLongue(d)}, jusqu'au ${dateLongue(addDays(d,dureePlan()*7-1))} (durée réglable dans les Réglages).${nb?` 🏆 Objectif ${esc(state.run.goal)} atteint (ton chrono : ${esc(state.run.ref)}) : le nouveau plan visera <b>${nb}</b>.`:` Il garde ton objectif de ${esc(state.run.goal)}, avec tes allures du moment.`}</p><div class="aj-act"><button class="btn primary big run" data-fin-plan="${d}">Nouveau plan dès le ${dateLongue(d)}</button></div></div>`}
+  return `<div class="card aj aj-fin" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>Plan terminé : bravo !</h2><p>${nSem?`Tes ${nSem} semaines sont faites. `:""}Après une semaine de récup, un nouveau plan de ${dureePlan()} semaines peut partir le ${dateLongue(d)}, jusqu'au ${dateLongue(addDays(d,dureePlan()*7-1))} (durée réglable dans les Réglages).${nb?` 🏆 Objectif ${esc(state.run.goal)} atteint (ton chrono\u00a0: ${esc(state.run.ref)}) : le nouveau plan visera <b>${nb}</b>.`:` Il garde ton objectif de ${esc(state.run.goal)}, avec tes allures du moment.`}</p><div class="aj-act"><button class="btn primary big run" data-fin-plan="${d}">Nouveau plan dès le ${dateLongue(d)}</button></div></div>`}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-fin-plan]");if(!b)return;
   const d=b.dataset.finPlan||lundiNouveauPlan(),nb=butSuivant();archiverPlan(d,dureePlan());if(nb)state.run.goal=nb;save();renderAll();toast("🔄 Nouveau plan : semaine 1 le "+dateLongue(d)+(nb?" · objectif "+nb:""));
   if(montre?.ok){try{await envoyerSeances(true)}catch(x){}}});
@@ -2919,7 +2919,7 @@ function renderPlayer(p){
   const it=pl.tl[pl.i], X=EX[it.ex];
   /* Ergonome (01/12) : « Tour 1/4 · exercice 1/4 » plutôt que « 0/28 exercices » ; en récupération, la position de l'exercice qui vient */
   const suiv=it.kind==="rest"?pl.tl.slice(pl.i+1).find(x=>x.kind==="work"):null, ref=it.kind==="work"?it:suiv;
-  const works=pl.tl.filter(x=>x.kind==="work"), pos=ref?`Exercice ${works.indexOf(ref)+1} sur ${works.length} · tour ${ref.round}/${ref.tours}`:""; // check-up 15/12 : où on en est sur toute la séance
+  const works=pl.tl.filter(x=>x.kind==="work"), pos=ref?`Étape ${works.indexOf(ref)+1} sur ${works.length} · tour ${ref.round}/${ref.tours}`:""; // check-up 15/12 : où on en est sur toute la séance
   const phase=it.kind==="warm"?"Échauffement":it.kind==="work"?`Bloc ${it.bloc}/${it.nbBlocs} · effort ${it.effort||"intense"}`:it.blocBreak?"Récup · bloc suivant":it.roundBreak?"Récup · tour suivant":"Place-toi";
   const ctrl=`<div class="pl-ctrl"><button class="btn${it.dur?" primary str":""}" id="plPause">${pl.paused?"Reprendre":"Pause"}</button><button class="btn" id="plSkip">Passer</button><button class="btn" id="plStop">Arrêter</button></div>`;
   p.innerHTML=`<div class="player">
@@ -3117,7 +3117,7 @@ function renderSet(){
   <div class="card" id="setCourse"><h2>Course</h2>
     <div class="grid2">
       <label>Objectif 10 km (minutes:secondes, ex. 42:00)<input id="sg" value="${esc(state.run.goal)}"><span class="set-err" id="sgErr" role="alert"></span></label>
-      <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}">${(h=>h?`<span class="small muted" style="display:block;font-weight:400">Mis à jour par ta montre le ${frDate(h.date)} (avant ${esc(h.ancien)}). <button class="lien" id="srBack" data-v="${esc(h.ancien)}">Remettre ${esc(h.ancien)}</button></span>`:"")((state.run.refHist||[]).slice(-1)[0])}</label>
+      <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}"></label>${(h=>h?`<p class="small muted" style="margin:-4px 0 6px">Mis à jour par ta montre le ${frDate(h.date)} (avant ${esc(h.ancien)}).</p><button class="lien" id="srBack" data-v="${esc(h.ancien)}" style="justify-self:start;margin:-6px 0 6px">Remettre ${esc(h.ancien)}</button>`:"")((state.run.refHist||[]).slice(-1)[0])}
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
       <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option value="${n}" ${+state.run.weeks===n?"selected":""}>${n} semaines</option>`).join("")}</select></label>
       <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
@@ -3365,7 +3365,7 @@ function renderAuj(){
   const todo=A.filter(x=>!estFait(x)), principal=todo.find(x=>x.k!=="en")||todo[0]||R[0];
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
   let prochain="";
-  if(!principal){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())} : ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
+  if(!principal){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())}\u00a0: ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
   const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
@@ -3482,7 +3482,7 @@ function renderProg(){
 /* ---------- Menu « ⋯ » ---------- */
 function renderPlus(){
   const p=$("#p-plus"); if(!p)return;
-  p.innerHTML=`<div class="card plus">${[["en","Anglais","Missions, conversation libre, cartes, séries, journal","--en","💬"],["run","Course","Le plan complet sur 12 semaines, allures, montre, décaler","--run","👟"],["str","Renfo","Toutes les séances, le calendrier, le manuel des exercices","--str","🛡️"],["set","Réglages","Compte, montre, objectifs, clé Claude","--muted","⚙️"]].map(([k,t,d,c,ic])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true">${ic}</i><b>${t}</b><span class="small muted">${d}</span><span aria-hidden="true">›</span></button>`).join("")}</div>`;
+  p.innerHTML=`<div class="card plus">${[["en","Anglais","Missions, conversation libre, cartes, séries, journal","--en","💬"],["run","Course",`Le plan complet sur ${dureePlan()} semaines, allures, montre, décaler`,"--run","👟"],["str","Renfo","Toutes les séances, le calendrier, le manuel des exercices","--str","🛡️"],["set","Réglages","Compte, montre, objectifs, clé Claude","--muted","⚙️"]].map(([k,t,d,c,ic])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true">${ic}</i><b>${t}</b><span class="small muted">${d}</span><span aria-hidden="true">›</span></button>`).join("")}</div>`;
   p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>setTab(b.dataset.voir));
 }
 
