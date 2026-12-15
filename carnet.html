@@ -3416,19 +3416,24 @@ function renderProg(){
   const allure=faciles.length?mmss(faciles.reduce((a,b)=>a+b,0)/faciles.length):"";
   const strF=S.filter(x=>state.str.logs[x.key]).length, strP=S.filter(x=>x.date<t||x.date===t&&state.str.logs[x.key]).length;
   const E=EPICS.en, enF=epicDone("en"), mois=t.slice(0,7), enMois=state.en.sessions.filter(x=>x.date.slice(0,7)===mois), minMois=enMois.reduce((a,x)=>a+(Number(x.min)||0),0);
-  const tot=Math.max(1,daysBetween(E.start,E.end)), el=Math.min(tot,Math.max(0,daysBetween(E.start,t))), dansLesTemps=enF>=E.goal*el/tot-1;
+  // jours actifs seulement : les jours de pause ne comptent ni dans le temps écoulé ni dans le total (ergonome 15/12, A1)
+  const actifs=(a,b)=>{let n=0;for(let d=a;d<b&&n<2000;d=addDays(d,1))if(!enPauseLe(d))n++;return n};
+  const tot=Math.max(1,actifs(E.start,addDays(E.end,1))), el=Math.min(tot,actifs(E.start,t)), dansLesTemps=enF>=E.goal*el/tot-1, enPause=enPauseLe(t);
+  const parSemEn=Math.ceil(Math.max(0,E.goal-enF)/Math.max(1,actifs(t>E.start?t:E.start,addDays(E.end,1))/7)*10)/10;
+  const phraseEn=enF>=E.goal?"Objectif atteint 🏆":enPause?`En pause jusqu'au ${frDate(repriseEn(t))} : ce qui est fait compte quand même`
+    :dansLesTemps?"Dans les temps ✓":`Il te faut ${String(parSemEn).replace(".",",")} séance${parSemEn>1?"s":""} par semaine d'ici le ${frDate(E.end)}`+(parSemEn<=3?" : 3 par semaine suffisent ✓":" : un jour d'anglais en plus t'aiderait");
   const ph=(f,p_)=>f>=p_?"à l'heure ✓":`${p_-f} en retard`;
   p.innerHTML=`
   <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
     <h2>${wi<0?`Départ le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Plan terminé":`Semaine ${wi+1} sur ${W.length}`}</h2>
     ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/3)}
-    <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runRat?` · ${runRat} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")+(autresRatees?` · ${autresRatees} autre${autresRatees>1?"s":""} ratée${autresRatees>1?"s":""}`:"")}`:"Aucune sortie prévue pour l'instant."}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
+    <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runRat?` · ${runRat} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")+(autresRatees?` · ${autresRatees} autre${autresRatees>1?"s":""} ratée${autresRatees>1?"s":""}`:"")}`:(()=>{const p1=W.flatMap(w=>w.s).filter(x=>x.date>=t&&!state.run.logs[x.key]).sort((a,b)=>a.date<b.date?-1:1)[0];return p1?(p1.date===t?"Première sortie aujourd'hui.":finPhrase("Première sortie le "+frDate(p1.date))):"Aucune sortie prévue pour l'instant."})()}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
   <div class="card pg" style="--c:var(--str)"><span class="kicker">Renfo · la forge</span>
     <h2>${strF} séance${strF>1?"s":""} sur ${S.length}</h2>${segs(S.length,i=>state.str.logs[S[i].key]?1:0)}
-    <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:finPhrase("Première séance le "+frDate(S[0]?.date||t))}</p></div>
+    <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:(S[0]?.date||t)===t?"Première séance aujourd'hui.":finPhrase("Première séance le "+frDate(S[0].date))}</p></div>
   <div class="card pg" style="--c:var(--en)"><span class="kicker">Anglais · ${esc(E.name)}</span>
     <h2>${enF} séance${enF>1?"s":""} sur ${E.goal}</h2>${segs(15,i=>(enF-i*3)/3)}
-    <p>${dansLesTemps?"Dans les temps ✓":"Un peu en retard : 3 séances par semaine suffisent pour rattraper"} · ce mois-ci : ${enMois.length} séance${enMois.length>1?"s":""}${minMois?`, ${minMois} min`:""}.</p></div>
+    <p>${phraseEn}${enPause?"":` · ce mois-ci : ${enMois.length} séance${enMois.length>1?"s":""}${minMois?`, ${minMois} min`:""}`}.</p></div>
   <p class="aj-sous">Le jeu du Carnet</p>
   <div class="card plus">${[["run","Le voyage et ses boss","--run"],["str","L'armurerie du Veilleur","--str"],["en","La pierre runique et les hauts faits","--en"]].map(([k,t,c])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true"></i><b>${t}</b><span aria-hidden="true">›</span></button>`).join("")}</div>`;
   p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>setTab(b.dataset.voir));
