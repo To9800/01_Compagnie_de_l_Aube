@@ -7569,6 +7569,8 @@ const ligneEtoiles = (r, inedit) => { const n = Math.max(0, Math.floor(Number(r)
   return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang dans le Bestiaire${inedit ? '' : ', une de plus s\'il revient, même force'}">${etoiles(n)}</span>${inedit ? '' : '<small aria-hidden="true">rang du Bestiaire · +1 s\'il revient</small>'}</span>`; };
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
 const estMage = s => /magicien/i.test(String(((s || state).classe || {}).nom || ''));
+// annexes ×1,2 au boss : seulement la famille du voleur, comme le moteur (estRoublardB_) ; la Rôdeuse et l'apprentie n'y ont pas droit (MJ, 15/12)
+const estRoublard = s => /voleur|assassin|roublard/i.test(String(((s || state).classe || {}).nom || ''));
 /** À trois ou plus (avocat, 08/12) : chacun dans la couleur de sa classe, soi compris (comme l'arène) ; à deux : moi / allié comme avant. */
 const couleurClasseDe = (nom, s) => { if (nom === s.heros) return couleurClasse((s.classe || {}).nom); const x = (s.compagnons || []).find(h => h.nom === nom); return couleurClasse(x && (x.classe && x.classe.nom ? x.classe.nom : x.classe)); };
 function couleurHeros(nom, s) { return (s.compagnons || []).length > 1 ? couleurClasseDe(nom, s) : nom === s.heros ? 'var(--moi)' : 'var(--allie)'; }
@@ -10626,7 +10628,7 @@ function ripPct(s) { const B = (s && s.boss) || {}, b = B.semaine || B.mois || {
 function regleBoss(s) {
   const R = (s.boss && s.boss.regles) || {};
   const f = x => String(x).replace('.', ',');
-  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ${pc(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ${pc(R.resiste)} sur sa résistance${estMage(s) ? `, ${pc(R.sort)} avec le sort préparé` : `, ${pc(R.annexeRoublard)} sur les quêtes annexes`}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
+  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée : ${pc(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ${pc(R.resiste)} sur sa résistance${estMage(s) ? `, ${pc(R.sort)} avec le sort préparé` : estRoublard(s) ? `, ${pc(R.annexeRoublard)} sur les quêtes annexes` : ''}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
 }
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
 function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
@@ -10637,11 +10639,11 @@ function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
   // Nouvelles règles : Carapace (quêtes DD 9 ou moins ÷2, sauf celle qui la brise), Brèche (+25 % après un coup brisé)
   const c = b.coupDuJour, dd = Number(q.dd) || 0;
   const k = (c && c.capacite === 'carapace' && coupActif(b) && !briseCoup(s, b, q) && dd > 0 && dd <= 9 ? 0.5 : 1) * (c && c.breche ? 1.25 : 1);
-  const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (!mage && estAnnexe ? R.annexeRoublard : 1) * kcp; // annulation : on retire ce qu'on avait ajouté (MJ, 10/12)
+  const kc = f * k * (mage && capa.sortPrepare === q.nom ? R.sort : 1) * (estRoublard(s) && estAnnexe ? R.annexeRoublard : 1) * kcp; // annulation : on retire ce qu'on avait ajouté (MJ, 10/12)
   if (!plafActif(s) || dXp < 0) return Math.round(dXp * kc);
   // 07/12 (Théo, 04/12) : même calcul que le moteur (degatsPlafonnesB_) : bonus de l'XP × bonus de combat ≤ +20 %, malus à part
   const kBr = c && c.breche ? 1.25 : 1; // Brèche hors plafond (Théo, 05/12 : contrer doit rapporter)
-  const kx = Math.max(1, Number(kxp) || 1), parts = [f, mage && capa.sortPrepare === q.nom ? R.sort : 1, !mage && estAnnexe ? R.annexeRoublard : 1, k / kBr];
+  const kx = Math.max(1, Number(kxp) || 1), parts = [f, mage && capa.sortPrepare === q.nom ? R.sort : 1, estRoublard(s) && estAnnexe ? R.annexeRoublard : 1, k / kBr];
   let kb = 1, km = 1; parts.forEach(x => { x = Number(x) || 1; if (x > 1) kb *= x; else km *= x; });
   if (kcp < 1) km *= kcp; else if (kcp > 1 && !coupPuissant13(s)) kb *= kcp;
   const bp = Math.max(1, Math.min(kx * kb, PLAFOND_MAX));
