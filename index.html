@@ -134,6 +134,7 @@
   .pg-act .btn { min-height: 40px; padding: 8px 12px; } .btn.piege-b { background: transparent; color: #e8a493; border: 1px solid #b4574a; } .btn.rouge { background: #a33a2c; color: #fff; } .btn.vert { background: #2f6a3e; color: #fff; }
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; margin: 6px 0 8px; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
+  .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
   .liste-express { margin-top: 18px; } .card.express .exp-t { color: var(--gold); font-weight: 600; white-space: nowrap; }
   .card.express, html.ygg .card.express, html.th-olympe .card.express { border-left-color: var(--gold); }
   .card.express:not(.done), html.ygg .card.express:not(.done), html.th-olympe .card.express:not(.done) { border: 1px dashed color-mix(in srgb, var(--gold) 55%, transparent); border-left-width: 1px; } /* bonus, pas une annexe (DA) */
@@ -7591,7 +7592,7 @@ function kPiege(s, malus, date) {
   const P = s.pieges, m = malus > 0 ? malus : 1;
   return Math.round(Math.min(m, Math.max(P.plancher || 0.8, m * (P.mult || 0.9))) / m * 1000) / 1000;
 }
-let piegeArme = -1; // 1er toucher sur « Je suis tombé dedans » : demande confirmation
+let piegeArme = -1, piegeArmeT = 0; // 1er toucher sur « Je suis tombé dedans » : demande confirmation, valable 8 s (ergonome B2)
 function cartePiege(s) {
   const P = s.pieges; if (!P || vueJourHier(s)) return '';
   const soin = P.soin || 4;
@@ -7599,8 +7600,8 @@ function cartePiege(s) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris">
       <div class="icon">🗝️</div>
-      <div class="body"><div class="name">Pour te libérer</div>
-        <div class="pg-t">${esc(x.rep || 'ta réparation')}</div>
+      <div class="body"><div class="name">Pris${fem(s)} au piège : ${esc(x.nom || '')}</div>
+        <div class="pg-t">Pour te libérer, ta réparation : <b>${esc(x.rep || '—')}</b></div>
         <div class="pg-t">ou <b>2 express d'affilée</b> dès demain, sans sauter un jour (⏱️ ${k}/2)</div>
         <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)} · +${soin} PV</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
       </div></div></div>`;
@@ -7618,7 +7619,7 @@ function cartePiege(s) {
 /** Bandeau au-dessus des quêtes du jour quand on est pris (l'XP affichée sur chaque carte en tient déjà compte, avec ▼). */
 function bandeauPiege(s) {
   if (!piegePris(s)) return '';
-  return `<p class="pg-bandeau">🪤 <b>Pris au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour <b>−10 % d'XP</b></p>`;
+  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour <b>−10 % d'XP</b></p>`;
 }
 /** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
 function blocPieges(s) {
@@ -7629,12 +7630,12 @@ function blocPieges(s) {
     <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV (et pas de bonus de journée complète ce jour-là), puis quêtes du jour et coups au boss −10 % (le piège ne te fait jamais descendre sous 80 %) jusqu'à te libérer : ta réparation, ou 2 express d'affilée dès le lendemain (+${P.soin || 4} PV). Il ne se lève jamais tout seul. Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
     ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Le piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
       <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
-    ${pris ? '<p class="muted ge-note">Tu es pris au piège : libère-toi avant de changer tes pièges.</p>' : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
+    ${pris ? '<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>' : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
-  if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i) { piegeArme = i; render(); return; }
-    piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris au piège : −6 PV, et pas de journée complète aujourd\'hui. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
+  if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
+    piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
   if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège : +4 PV')); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
@@ -10104,6 +10105,7 @@ function ouvrirFormAnnexe(nom) {
       <div class="mq-2"><label class="mq-l">Combien de fois ?<select id="anRep">${opt('1', x.repetable ? '1' : '0', 'Autant que je veux')}${opt('0', x.repetable ? '1' : '0', 'Une seule fois')}</select></label>
         <label class="mq-l">Catégorie<select id="anCat">${opt('Perso', x.categorie, 'Perso')}${opt('Pro', x.categorie, 'Pro')}</select></label></div>
       <label class="mq-l">À faire avant le (facultatif)<input type="date" id="anEch" value="${esc(x.echeance || '')}" min="${esc(s.today)}"></label>
+      <label class="mq-case"><input type="checkbox" id="anPass" ${x.passagere ? 'checked' : ''}><span>🧳 <b>Quête passagère</b> (un voyage, une période)<small class="mq-sous">Elle ne compte pas dans tes Stats d'annexes (préférées, rythme). Son XP reste dans ta courbe.</small></span></label>
       <button class="btn or mq-ok" data-an-ok="1">${a ? 'Enregistrer' : 'Ajouter l\'annexe'}</button>
       ${a ? '<button class="btn mq-ok ed-suppr" data-an-retirer="1">Retirer cette annexe</button>' : ''}
       <button class="cancel" data-pal-close="1">Fermer</button>`;
@@ -10131,6 +10133,7 @@ function validerFormAnnexe(retirer) {
   if (!v('anCarac')) { toast('Choisis une caractéristique', 'info'); return; }
   const champs = { carac: v('anCarac'), carac2: v('anCarac2') === v('anCarac') ? '' : v('anCarac2'), dd: Number(v('anDd')) || 10, repetable: v('anRep') === '1', categorie: v('anCat') || 'Perso', echeance: v('anEch') };
   if (champs.dd < 5) champs.dd = 5;
+  const pass = !!(document.getElementById('anPass') || {}).checked; if (!a ? pass : !!a.passagere !== pass) champs.passagere = pass; // annexe passagère (Théo, 15/12)
   if (a) { if (titre !== (a.sous || a.nom)) champs.sous = titre; } else champs.nom = titre;
   const pris = [...(E.annexes || []), ...((s.mesQuetes || {}).quetes || [])].some(y => y.nom !== nom && String(y.sous || y.nom).toLowerCase() === titre.toLowerCase());
   if (pris) { toast('Une quête porte déjà ce nom', 'info'); return; }
