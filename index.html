@@ -7601,23 +7601,23 @@ function kPiege(s, malus, date) {
 let piegeArme = -1, piegeArmeT = 0; // 1er toucher sur « Je suis tombé dedans » : demande confirmation, valable 8 s (ergonome B2)
 function cartePiege(s) {
   const P = s.pieges; if (!P || vueJourHier(s)) return '';
-  const soin = P.soin || 4;
+  const soin = P.soin || 4, aTerre = !!s.arc; // à terre : ni −6 ni +4 (moteur, gardien B2 ; avocat 15/12)
   if (P.pris) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris">
       <div class="icon">🗝️</div>
       <div class="body"><div class="name">${esc(x.nom || 'Ton piège')}</div>
         <div class="pg-t">Libère-toi : <b>${esc(x.rep || '—')}</b> ou 2 express d'affilée ${x.du === s.today ? ' dès demain' : ''} (⏱️ ${k}/2)</div>
-        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)} · +${soin} PV</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
+        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)}${aTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
       </div></div></div>`;
   }
-  if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''} · +${soin} PV${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
+  if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''}${aTerre ? '' : ` · +${soin} PV`}${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
   if (!(P.liste || []).length) return '';
   return `<div class="list liste-piege">${P.liste.map((p, i) => `<div class="card piege">
       <div class="icon">🪤</div>
       <div class="body"><div class="name">Piège : ${esc(p.nom)}</div>
         <div class="pg-act">${piegeArme === i
-          ? `<button class="btn rouge" data-piege-tomber="${i}">Oui, j'y suis tombé${fem(s)} · −${P.chute || 6} PV</button><button class="lien" data-piege-non="1">Non</button>`
+          ? `<button class="btn rouge" data-piege-tomber="${i}">Oui, j'y suis tombé${fem(s)}${aTerre ? ' · déjà à terre, pas de PV en moins' : ` · −${P.chute || 6} PV`}</button><button class="lien" data-piege-non="1">Non</button>`
           : `<button class="btn piege-b" data-piege-tomber="${i}">🪤 Je suis tombé${fem(s)} dedans</button>`}</div>
       </div></div>`).join('')}</div>`;
 }
@@ -7626,7 +7626,8 @@ function bandeauPiege(s) {
   if (!piegePris(s)) return '';
   const R = s.regles || {}, epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1; // le vrai facteur (avocat, 15/12 : Épuisé ×0,85 → −6 %, plancher 80 %)
   const k = kPiege(s, malusDe([R.xpMult || 1, (s.d20 && s.d20.mult) || 1, epuise]), s.today), moins = Math.round((1 - k) * 100);
-  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b> · ${moins > 0 ? '<b>−' + moins + '\u00a0% d\'XP</b>' : 'pas de malus en plus'}</p>`; // une seule ligne (Théo, 15/12 : « il faut le mettre en compact… 3 lignes, c'est pas possible »)
+  const maud = (s.habitudes || []).some(h => maudite(s, h)); // une quête maudite touche le plancher plus tôt : moins de malus pour elle (avocat 15/12)
+  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b> · ${moins > 0 ? (maud ? 'jusqu\'à ' : '') + '<b>−' + moins + '\u00a0% d\'XP</b>' : 'pas de malus en plus'}</p>`; // une seule ligne (Théo, 15/12 : « il faut le mettre en compact… 3 lignes, c'est pas possible »)
 }
 /** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
 function blocPieges(s) {
@@ -7644,7 +7645,7 @@ document.addEventListener('click', e => {
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
     piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
-  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV')); return; }
+  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège' + (state.arc ? '' : ' : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV'))); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
   if (e.target.closest('[data-pg-sauver]')) {
     const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
@@ -9263,6 +9264,8 @@ function stDuel(s) {
   heros.sort((a, b) => (String(b) === String(s.heros)) - (String(a) === String(s.heros)));
   if (heros.length < 2) return '';
   const nom = h => esc(String(nomAmbiance(h, s) || h).split(' ')[0]), coul = h => couleurClasseDe(h, s);
+  // arrivé·e en cours de route (avocat 15/12, C) : « arrivée le 21 », pour que le duel ne paraisse pas injuste
+  const prem = h => coups.filter(c => c.heros === h).reduce((m, c) => !m || c.date < m ? c.date : m, ''), arr = h => { const d = prem(h); return d && ecartJours(debut, d) >= 7 ? ` <small>(1re quête le ${Number(d.slice(8, 10))})</small>` : ''; };
   // la petite couronne de la maquette (15/12) : sur la ligne du gagnant de chaque famille, à la couleur fixe de son héros ; égalité = 🤝, pas de couronne
   const cour = h => `<svg class="du-cour" viewBox="0 0 14 11" width="16" height="12" role="img" aria-label="couronne de la famille"><path d="M1.6 9.6L1 3.2l3.3 2.5L7 1.2l2.7 4.5L13 3.2l-.6 6.4z" style="fill:${coul(h)}" stroke="#1c1408" stroke-opacity=".7" stroke-width=".8" stroke-linejoin="round"/></svg>`;
   const fam = Object.values(par).map(o => Object.assign(o, { tot: Object.values(o.n).reduce((a, v) => a + v, 0), act: Object.keys(o.n).length }));
@@ -9272,7 +9275,7 @@ function stDuel(s) {
     return `<div class="du-f"><div class="du-t"><span>${o.F[1]} ${esc(o.F[2])}</span><em>${gag.length > 1 ? `🤝 égalité · ${nbF(max)} ${u(max)}` : `🏆 ${nom(gag[0])} · ${nbF(max)} ${u(max)}`}</em></div>
       ${heros.map(h => `<div class="du-l"><span class="du-b"><i style="width:${Math.max(2, Math.round(100 * (o.n[h] || 0) / max))}%;background:${coul(h)}"></i></span><b${gag.length === 1 && gag[0] === h ? ' class="du-gag"' : ''}>${gag.length === 1 && gag[0] === h ? cour(h) : ''}${nbF(o.n[h] || 0)}</b></div>`).join('')}</div>`; };
   return `<h3 class="st-bt">Duel amical${a.q}</h3>${a.t}<div class="panel st-bloc st-duel"><div class="st-t"><b>Quête par quête</b><span>depuis le ${esc(jmCourt(debut))}</span></div>
-    <div class="du-leg">${heros.map(h => `<span><i style="background:${coul(h)}"></i>${nom(h)}</span>`).join('')}</div>
+    <div class="du-leg">${heros.map(h => `<span><i style="background:${coul(h)}"></i>${nom(h)}${arr(h)}</span>`).join('')}</div>
     ${duels.length ? duels.map(bloc).join('') : '<p class="st-note">Pas encore de famille de quêtes en commun : le duel commence dès que deux héros font du sport, de la lecture…</p>'}
     ${seuls.length ? `<p class="st-note du-seul">Sans adversaire : ${seuls.slice(0, 4).map(o => `${o.F[1]} ${esc(o.F[2])} (${nom(Object.keys(o.n)[0])})`).join(' · ')}</p>` : ''}</div>`;
 }
