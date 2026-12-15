@@ -1109,11 +1109,12 @@ function fusionCarnet(srvS,loc){
   // check-up 2050 (gardien, A3) : unités, étoiles, rang de l'Oubli, erreurs et mondes ne reviennent jamais en arrière entre deux appareils
   g.stats.worlds=Object.assign({},(gs.stats||{}).worlds||{},g.stats.worlds||{});
   const sm=srvS.en.mods||{};Object.keys(sm).forEach(k=>{const l=f.en.mods[k],r=sm[k];if(!r)return;if(!l){f.en.mods[k]=JSON.parse(JSON.stringify(r));return}
-    if((r.unit||0)>(l.unit||0)){l.unit=r.unit;l.pack=r.pack?JSON.parse(JSON.stringify(r.pack)):null}
+    const lt=l.unitT||0,rt=r.unitT||0; // gardien 16/12 (B2) : le choix manuel le plus récent gagne ; à dates égales, l'unité la plus haute
+    if(rt>lt||(rt===lt&&(r.unit||0)>(l.unit||0))){l.unit=r.unit||0;if(rt)l.unitT=rt;l.pack=r.pack?JSON.parse(JSON.stringify(r.pack)):null}
     const st=l.stars=l.stars||{};Object.keys(r.stars||{}).forEach(i=>{st[i]=Math.max(st[i]||0,r.stars[i]||0)})});
   const sO=srvS.en.oubli;if(sO&&(!f.en.oubli||(sO.rank||0)>(f.en.oubli.rank||0)))f.en.oubli=JSON.parse(JSON.stringify(sO));
-  {const vu=new Set((f.en.errors||[]).map(e=>[e.faux,e.correct,e.date].join("|")));f.en.errors=f.en.errors||[];
-   (srvS.en.errors||[]).forEach(e=>{const k=[e.faux,e.correct,e.date].join("|");if(!vu.has(k)){vu.add(k);f.en.errors.push(e)}});
+  {f.en.errors=(f.en.errors||[]).filter(Boolean);const vu=new Set(f.en.errors.map(e=>[e.faux,e.correct,e.date].join("|")));
+   (srvS.en.errors||[]).forEach(e=>{if(!e)return;const k=[e.faux,e.correct,e.date].join("|");if(!vu.has(k)){vu.add(k);f.en.errors.push(e)}});
    f.en.errors.sort((x,y)=>String(x.date||"").localeCompare(String(y.date||"")));f.en.errors=f.en.errors.slice(-40)}
   return f;
 }
@@ -2042,12 +2043,12 @@ function renderEnd(b){
   const m=ses.m, B=ses.boss||{}, won=B.over==="win", acc=m.total?m.ok/m.total:0;
   const stars=won?1+(acc>=.6?1:0)+(acc>=.85?1:0):0;
   if(!ses.recorded){
-    ses.recorded=true; const M=state.en.mods[ses.mod], unit=M.unit, g=G().stats;
+    ses.recorded=true; const M=state.en.mods[ses.mod], unit=(ses.pack&&ses.pack.unit!=null)?ses.pack.unit:M.unit, g=G().stats; // gardien 16/12 (B1) : l'unité jouée, même si une fusion l'a changée pendant la mission
     const min=Math.max(1,Math.round((Date.now()-ses.startedAt)/60000));
     state.en.sessions.push({date:todayISO(),mod:ses.mod,unit,min,xp:m.xp,stars,won});
     M.stars=M.stars||{}; M.stars[unit]=Math.max(M.stars[unit]||0,stars);
-    if(won) M.unit=Math.min(MODULES[ses.mod].units.length-1,unit+1);
-    M.pack=null; g.missions++; g.worlds=g.worlds||{}; g.worlds[ses.mod]=1;
+    if(won) M.unit=Math.max(M.unit||0,Math.min(MODULES[ses.mod].units.length-1,unit+1));
+    if(!M.pack||M.pack.unit===unit)M.pack=null; g.missions++; g.worlds=g.worlds||{}; g.worlds[ses.mod]=1;
     if(stars===3) g.threeStars++; if(m.jokers===0) g.noJoker++;
     { const Gm=G(), aj=Number(Gm.ajust)||0; // la difficulté suit la réussite, pas seulement le temps passé
       if(won&&acc>=.8) Gm.ajust=Math.min(2,aj+1);
@@ -3170,7 +3171,7 @@ function renderSet(){
       archiverPlan(debut,duree)}
     if(butOk)state.run.goal=but;if($("#sr").value.trim()!==$("#sr").defaultValue.trim()){state.run.ref=$("#sr").value.trim();state.run.refT=Date.now()} // le chrono automatique n'est pas réécrasé (gardien 15/12)
     state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; const ps0=runParSem();state.run.parSem=+$("#dn").value===2?2:3;if(ps0!==runParSem())setTimeout(()=>envoyerSeances(true),0); // montre à jour tout de suite (avocat 18.51)
-    for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
+    for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null;state.en.mods[k].unitT=Date.now()}}
     state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
     if(!butOk){const g=$("#sg"),e=$("#sgErr");if(g)g.value=but;if(e)e.textContent="Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si)."}
   };
