@@ -885,7 +885,7 @@ const VERSION_CARNET_APP = (window.COMPAGNIE || {}).VERSION_CARNET || '?'; // r�
 const NUMERO_CARNET_APP = (window.COMPAGNIE || {}).NUMERO_CARNET || '?'; // affichée en bas des réglages
 const SESSION_MIN = 20;          // durée d'une séance d'anglais
 const EN_EVERY_DAYS = 3;         // une séance tous les 3 jours
-const RUN_PER_WEEK = 3;          // séances de course par semaine
+const runParSem = () => state.run.parSem===2?2:3; // séances de course par semaine (2 dès janvier 2027, Théo 15/12 : « 2 fois par semaine… sinon trop compliqué à tenir »)
 const STR_DAY = 3;               // renfo le jeudi (0 = lundi) ; Théo, 25/11 : on garde ses jours (le préparateur proposait le mercredi)
 const SRS_DAYS = [0,1,3,7,14,30,60];
 const REVIEW_MAX = 12;
@@ -1051,6 +1051,7 @@ function migrate(s){
   if(!s.en.avances){AVANCES.forEach(([en,fr,ex,lvl],i)=>{if(!s.en.deck.some(c=>norm(c.en)===norm(en)))s.en.deck.push(cardInit({id:"a"+i,en,fr,ex,lvl,due:todayISO()}))});s.en.avances=1}
   s.en.game=Object.assign({},d.en.game,en.game||{}); s.en.game.stats=Object.assign({},d.en.game.stats,(en.game||{}).stats||{});
   s.run=Object.assign({},d.run,s.run||{}); s.run.days=Object.assign({},d.run.days,s.run.days||{});
+  if(!s.run.m2027){s.run.parSem=2;if(s.run.goal==="42:00")s.run.goal="43:00";s.run.m2027=1} // reprise du 04/01/2027 (Théo, 15/12) : 2 sorties par semaine (dure + longue), but 43:00
   if(typeof s.run.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.run.start)) s.run.start=mondayOf(s.run.start);
   s.str=Object.assign({},d.str,s.str||{});
   if(s.ttsRate==null) s.ttsRate=0.85; if(!s.micLang) s.micLang="en-GB"; s.v=2; return s;
@@ -2315,7 +2316,7 @@ function diffHTML(expected,typed){
    COURSE — plan 10 km, 3 séances / semaine
    ====================================================================== */
 const toSec=s=>{const m=String(s).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:NaN};
-const mmss=sec=>`${Math.floor(sec/60)}:${String(Math.round(sec%60)).padStart(2,"0")}`;
+const mmss=sec=>{const t=Math.round(sec);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}; // arrondi d'abord : jamais « 5:60 » (gardien 15/12, B1)
 /* Allures (25/11) : les allures faciles partent de ton VRAI dernier 10 km (state.run.ref) s'il est plus lent que l'objectif
    (avant : de l'objectif, ~4 % trop vite) ; l'allure 10 km et la VMA restent celles de l'objectif (c'est elles qu'on travaille). */
 function paces(){const f=Number(state.run.facteur)||1;const g0=toSec(state.run.goal)/10, r0=toSec(state.run.ref)/10, r=r0>g0?r0:g0;return {EF:r*1.27*f,SL:r*1.30*f,SEUIL:r*1.06*f,AS10:g0*f,VMA:g0*0.93*f}}
@@ -2421,7 +2422,7 @@ function bindDecaler(){
   const ok=$("#dcOk"); if(!ok) return;
   ok.onclick=async()=>{try{decalerPlan($("#dcR").value)}catch(e){$("#dcMsg").textContent=e.message;return}
     save();renderAll();toast("⏸ Plan décalé : reprise le "+frDate(weeksPlan().find(w=>w.monday>=todayISO())?.monday||$("#dcR").value));await envoyerSeances(true)};
-  $("#dcNo")&&($("#dcNo").onclick=async()=>{annulerPausePlan();save();renderAll();toast("Décalage annulé");await envoyerSeances(true)});
+  $("#dcNo")&&($("#dcNo").onclick=e=>confirmerIci(e.currentTarget,"Annuler le décalage relance le plan tout de suite (séances renvoyées sur ta montre). Continuer ?",async()=>{annulerPausePlan();save();renderAll();toast("Décalage annulé");await envoyerSeances(true)},"Oui, annuler le décalage")); // ergonome 15/12 B1 : plus d'annulation d'une seule touche
 }
 /* Historique de toutes les sorties enregistrées par la montre (intervals.icu), dans le plan ou non */
 let histoMontre=null;
@@ -2447,7 +2448,7 @@ function weeksPlan(){
     mk(1,D.s,{tag:/seuil/.test(w[1])?"Seuil":"Endurance",title:w[1],detail:/seuil/.test(w[1])?"Marche forcée. Échauffement 15' EF, retour au calme 10'.":"Route paisible. Allure facile, tu dois pouvoir parler.",zone:/seuil/.test(w[1])?"SEUIL":"EF"}),
     w[2]==="RACE"?mk(2,D.l,{tag:"Course",title:`Le 10 km, objectif ${state.run.goal}`,detail:"Le combat final. Échauffement 15' + 3 accélérations. Pars à l'allure, pas plus vite sur le 1er km.",zone:"AS10"})
       :mk(2,D.l,{tag:"Sortie longue",title:`${w[2]}' en endurance`,detail:i+off>=4?"Longue chevauchée. Option : les 10 dernières minutes à allure 10 km.":"Longue chevauchée. Allure facile du début à la fin.",zone:"SL"})
-  ].sort((a,b)=>a.dow-b.dow);
+  ].filter(x=>runParSem()===3||x.key!==`${i}-1`).sort((a,b)=>a.dow-b.dow); // à 2 par semaine : séance dure + sortie longue, la sortie facile saute (les clés ne bougent pas)
     /* Séance dure ratée (préparateur physique 25/11) : jamais rattrapée, la sortie longue de la semaine prend 3 × 5' à allure 10 km */
     const t=todayISO(), q=list.find(x=>x.tag==="Qualité"), sl=list.find(x=>x.tag==="Sortie longue");
     if(q&&sl&&q.date<t&&!state.run.logs[q.key]&&!state.run.logs[sl.key]){sl.title=`${w[2]}' en endurance, dont 3 × 5' allure 10 km`;sl.qualiteRatee=true}
@@ -2459,8 +2460,8 @@ function runWeekStatus(){
   const mon=mondayOf(todayISO());
   const count=a=>Object.values(state.run.logs).filter(l=>l.date>=a&&l.date<=addDays(a,6)).length;
   const done=count(mon); let streak=0, m=addDays(mon,-7);
-  while(count(m)>=RUN_PER_WEEK){streak++;m=addDays(m,-7)}
-  if(done>=RUN_PER_WEEK)streak++;
+  while(count(m)>=runParSem()){streak++;m=addDays(m,-7)}
+  if(done>=runParSem())streak++;
   return {done,streak};
 }
 /* ---------- Les marches telluriques : le plan de 12 semaines devient un voyage vers la Cité de l'Aube ---------- */
@@ -2489,9 +2490,9 @@ function renderQuestRun(){
   const label=wi<0?`Début le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Voyage accompli":`Semaine ${wi+1} / ${W.length}`;
   const today=W[wi]?.s.find(s=>s.date===todayISO());
   const pill=today?(state.run.logs[today.key]?'<span class="pill ok">Faite aujourd\'hui</span>':`<span class="pill warn">Aujourd'hui : ${esc(sessLabel(today,W[wi]).split(" · ")[0])}</span>`):"";
-  $("#qRun").innerHTML=`<span class="k">Course<i class="kx"> · ${RUN_PER_WEEK} étapes / semaine</i></span>
+  $("#qRun").innerHTML=`<span class="k">Course<i class="kx"> · ${runParSem()} étapes / semaine</i></span>
    <span class="big">${wi<0?esc(jourMois(W[0]?.monday||state.run.start))+'<small class="bsub">début '+esc(jourLong(W[0]?.monday||state.run.start))+'</small>':wi>=W.length?'<span class="sem-l">Plan terminé</span><span class="sem-c">Terminé</span>':`<span class="sem-l">Semaine</span><span class="sem-c">Sem.</span> ${wi+1} / ${W.length}`}</span>
-   <span class="row"><span class="dots">${[0,1,2].map(i=>`<span class="dot ${i<done?"on":""}">${i<done?"✓":i+1}</span>`).join("")}</span>${pill||(wi<0?`<span class="pill neutral">J-${daysBetween(todayISO(),W[0]?.monday||state.run.start)}</span>`:`<span class="pill neutral">Sorties : ${Math.min(done,RUN_PER_WEEK)}/${RUN_PER_WEEK}</span>`)}</span>`;
+   <span class="row"><span class="dots">${Array.from({length:runParSem()},(_,i)=>i).map(i=>`<span class="dot ${i<done?"on":""}">${i<done?"✓":i+1}</span>`).join("")}</span>${pill||(wi<0?`<span class="pill neutral">J-${daysBetween(todayISO(),W[0]?.monday||state.run.start)}</span>`:`<span class="pill neutral">Sorties : ${Math.min(done,runParSem())}/${runParSem()}</span>`)}</span>`;
 }
 function mapSVG(W){
   const nodes=[];W.forEach((w,wi)=>w.s.forEach(s=>nodes.push({...s,wi})));
@@ -2501,7 +2502,7 @@ function mapSVG(W){
   const done=nodes.map(n=>!!state.run.logs[n.key]); const next=done.indexOf(false);
   const d=a=>a.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ");
   const walkedTo=next<0?nodes.length:next;
-  const labels=W.map((w,i)=>{const k=i*3+1;if(!pos[k])return"";const [x,y]=pos[k];return `<text x="${x}" y="${y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join("");
+  const labels=W.map((w,i)=>{const k=i*runParSem()+(runParSem()>2?1:0);if(!pos[k])return"";const [x,y]=pos[k];return `<text x="${x}" y="${y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join("");
   const dots=nodes.map((n,i)=>{const [x,y]=pos[i];const fin=n.tag==="Course";
     const cls=`${fin?"final":"n"}${n.tag==="Qualité"?" q":""}${done[i]?" done":""}${n.date===t&&!done[i]?" today":""}`;
     return fin?`<polygon class="${cls}" points="${x},${y-10} ${x+9},${y} ${x},${y+10} ${x-9},${y}"><title>${esc(sessLabel(n,W[n.wi]))}</title></polygon>`
@@ -2548,7 +2549,7 @@ function renderRun(){
   const zoneTxt={EF:"Endurance fondamentale",SL:"Sortie longue",SEUIL:"Seuil",AS10:"Allure 10 km",VMA:"VMA (400–800 m)"};
   const valid=!isNaN(toSec(state.run.goal));
   const cw=W[Math.max(0,Math.min(W.length-1,wi))], R=regionOf(cw);
-  const nDone=W.reduce((a,w)=>a+w.s.filter(s=>state.run.logs[s.key]).length,0), nAll=W.length*3;
+  const nDone=W.reduce((a,w)=>a+w.s.filter(s=>state.run.logs[s.key]).length,0), nAll=W.reduce((a,w)=>a+w.s.length,0);
   p.innerHTML=`
   ${bilanCourseHTML()}
   <div class="card">
@@ -2571,7 +2572,7 @@ function renderRun(){
   ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
   return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?(runVue===""?'id="curweek"':'open id="curweek"'):""}>
-    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wi>=0&&i>wi?"à venir":`${wd}/3 ${wd===3?"✦":i<wi?"· passée":""}`}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
+    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wi>=0&&i>wi?"à venir":`${wd}/${w.s.length} ${wd>=w.s.length?"✦":i<wi?"· passée":""}`}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
     ${rows.map(s=>{
       /* ergonome 14/12 : « à rattraper » seulement si la séance peut encore se faire (même règle que les ronds d'Aujourd'hui) ;
          une séance dure manquée ne se rattrape jamais : elle est dite « ratée » */
@@ -2932,7 +2933,7 @@ function enteteRenfo(cur,wi,S,log){
   const t=todayISO(), D=detailIt({k:"str",x:cur}), rat=!log&&wi>=0&&wi<S.length&&cur.date<t;
   const quand=cur.date===t?"Aujourd'hui":(jourLong(cur.date)+" "+jourMois(cur.date)).replace(/^./,c=>c.toUpperCase());
   const btns=log?`<span class="pill ok" style="justify-self:start">✓ Faite le ${frDate(log.date)}</span><button class="lien" id="smark">Annuler la validation</button>`
-    :`<button class="btn primary big str" id="sgo">Commencer (guidé)</button><button class="lien" id="smark">Déjà faite</button>`;
+    :`<button class="btn primary big str" id="sgo">Commencer (guidé)</button>${cur.date>t?"":'<button class="lien" id="smark">Déjà faite</button>'}`; // séance à venir : pas de « Déjà faite » (ergonome 15/12 B2)
   return `<div class="card aj aj-grande${log?" aj-fait":""}" style="--c:var(--str)"><span class="kicker aj-tag"><span class="aj-quand">${esc(quand)}${rat?" · à rattraper":""}${wi<0?" · à venir":""} · ≈ ${D.min} min</span></span>
     <h2>${esc(D.t)}</h2><p>${cur.blocs.length} blocs en circuit, annoncés à voix haute : monte le son et pose le téléphone face à toi. Matériel : haltères, élastique, une marche.</p>
     <div class="aj-act">${btns}</div></div>`;
@@ -2958,7 +2959,7 @@ function renderStr(){
   $("#sgo")&&($("#sgo").onclick=()=>startPlayer(cur));
   rangerVues(p, strVue, "str", b=>b.querySelector("#sgo,#smark")?"accueil":b.classList.contains("seance-bloc")?"seance":b.classList.contains("forge")||/Progression du renfo|forge du Veilleur/i.test(b.textContent.slice(0,40))?"forge":b.classList.contains("calendrier")?"calendrier":b.classList.contains("manuel")?"manuel":"seance",
     [["seance","🧩","Voir la séance",`Les ${cur.list.length} exercices de ${jour}`],["calendrier","🗓","Calendrier",`Les ${S.length} semaines`],["manuel","📖","Manuel","Tous les exercices"],["forge","🛡","La forge","Armurerie et boss"]], "", "Renfo");
-  $("#smark").onclick=e=>{if(log){confirmerIci(e.currentTarget,DECOCHER,()=>{decocher(state.str,cur.key);save();renderAll()});return}state.str.logs[cur.key]={date:todayISO(),rpe:null,min:tlMinutes(cur),at:Date.now()};save();renderAll()};
+  if($("#smark"))$("#smark").onclick=e=>{if(log){confirmerIci(e.currentTarget,DECOCHER,()=>{decocher(state.str,cur.key);save();renderAll()});return}state.str.logs[cur.key]={date:todayISO(),rpe:null,min:tlMinutes(cur),at:Date.now()};save();renderAll()};
   observerFigs(p);
 }
 
@@ -3010,6 +3011,7 @@ async function synchroMontre(){
   const t=todayISO(), W=weeksPlan();
   if(!W.length) return;
   const debut=W[0].monday>addDays(t,-21)?W[0].monday:addDays(t,-21);
+  if(debut>t) return; // plan pas encore commencé (pause) : rien à demander à la montre (gardien 15/12, A3)
   let acts=[]; try{acts=await srv("intervals","activites",{oldest:debut,newest:t,connus:Object.keys(state.run.garmin||{})})}catch(e){setSync("Montre : "+errTxt(e));return}
   state.run.garmin=state.run.garmin||{}; let n=0, sansFr=null;
   acts.filter(a=>/run/i.test(a.type||"")&&!state.run.garmin[a.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
@@ -3039,7 +3041,7 @@ async function adapterPlan(){
     const P=paces(), cible=qual?P[qual.zone]:null;
     const ratio=lq&&lq.travail&&cible?lq.travail/cible:null; // < 1 : plus vite que prévu
     let delta=0, allege=false, raison;
-    if(logs.length<2){allege=true;raison=`${logs.length} sortie sur 3 : on consolide la semaine suivante (allégée)`}
+    if(logs.length<2){allege=true;raison=`${logs.length} sortie sur ${w.s.length} : on consolide la semaine suivante (allégée)`}
     else if(rpe&&rpe>=8.5){allege=true;delta=0.01;raison=`effort moyen ${rpe.toFixed(1)}/10 : semaine suivante allégée et allures un peu plus douces`}
     else if(ratio&&ratio>1.03){delta=0.01;raison="fractions plus lentes que la cible : allures assouplies de 1 %"}
     else if(ratio&&ratio<0.98&&(!rpe||rpe<=7)){delta=-0.01;raison="fractions plus rapides que la cible avec un effort maîtrisé : allures accélérées de 1 %"}
@@ -3087,7 +3089,8 @@ function renderSet(){
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
       <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option value="${n}" ${+state.run.weeks===n?"selected":""}>${n} semaines</option>`).join("")}</select></label>
       <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
-      <label>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
+      <label>Sorties par semaine<select id="dn"><option value="2" ${runParSem()===2?"selected":""}>2 (dure + longue)</option><option value="3" ${runParSem()===3?"selected":""}>3 (dure + facile + longue)</option></select></label>
+      <label ${runParSem()===2?"hidden":""}>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
       <label>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
     </div>
     <p class="small muted">Conseillé : lundi facile, mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.</p>
@@ -3118,7 +3121,7 @@ function renderSet(){
       if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
     if(butOk)state.run.goal=but;state.run.ref=$("#sr").value.trim();
-    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value};
+    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; state.run.parSem=+$("#dn").value===2?2:3;
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
     state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
     if(!butOk){const g=$("#sg"),e=$("#sgErr");if(g)g.value=but;if(e)e.textContent="Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si)."}
@@ -3370,7 +3373,7 @@ function bossDuJour(it){
   if(typeof window.sceneBoss!=="function"||!it)return "";
   try{
     if(it.k==="run"){const w=it.w,cle=BOSS_SEM[Math.max(0,Math.min(11,w.abs))];if(!cle)return "";
-      const done=w.s.filter(s=>state.run.logs[s.key]).length;return window.sceneBoss({cle,id:"run"+w.abs,kicker:"Boss de la semaine",nom:regionOf(w)[1],pv:RUN_PER_WEEK-done,max:RUN_PER_WEEK,sous:"une sortie = un coup"})}
+      const done=w.s.filter(s=>state.run.logs[s.key]).length;return window.sceneBoss({cle,id:"run"+w.abs,kicker:"Boss de la semaine",nom:regionOf(w)[1],pv:runParSem()-done,max:runParSem(),sous:"une sortie = un coup"})}
     if(it.k==="str"){const S=strWeeks(),n=S.filter(x=>state.str.logs[x.key]).length;return window.sceneBoss({cle:"gargouille",id:"gargouille",kicker:"Boss du renfo",nom:"Gargouille de la Raideur",pv:S.length-n,max:S.length,sous:"une séance = un coup"})}
     const O=state.en.oubli;return O?window.sceneBoss({cle:"oubli",id:"oubli",kicker:"Boss de la mémoire",nom:"L'Oubli",pv:O.hp,max:O.max,sous:"chaque mot retrouvé le blesse"}):""; // dessin propre au Carnet (phalène qui mange les mots, 15/12) : oubliSvg de l'enlumineur
   }catch(e){return ""}
@@ -3426,7 +3429,7 @@ function renderProg(){
   p.innerHTML=`
   <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
     <h2>${wi<0?`Départ le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Plan terminé":`Semaine ${wi+1} sur ${W.length}`}</h2>
-    ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/3)}
+    ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/Math.max(1,W[i].s.length))}
     <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runRat?` · ${runRat} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")+(autresRatees?` · ${autresRatees} autre${autresRatees>1?"s":""} ratée${autresRatees>1?"s":""}`:"")}`:(()=>{const p1=W.flatMap(w=>w.s).filter(x=>x.date>=t&&!state.run.logs[x.key]).sort((a,b)=>a.date<b.date?-1:1)[0];return p1?(p1.date===t?"Première sortie aujourd'hui.":finPhrase("Première sortie le "+frDate(p1.date))):"Aucune sortie prévue pour l'instant."})()}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
   <div class="card pg" style="--c:var(--str)"><span class="kicker">Renfo · la forge</span>
     <h2>${strF} séance${strF>1?"s":""} sur ${S.length}</h2>${segs(S.length,i=>state.str.logs[S[i].key]?1:0)}
@@ -3619,7 +3622,7 @@ renderRun=function(){_renderRun.apply(this,arguments);
     const w=W[Math.max(0,wi)], reg=regionOf(w), cle=BOSS_REGION[Math.max(0,Math.min(11,w.abs))];
     const st=document.querySelector("#p-run .card .story"); if(!st||st.nextElementSibling&&st.nextElementSibling.matches(".enlu-boss,.enlu-repos"))return;
     const done=wi<0?0:w.s.filter(s=>state.run.logs[s.key]).length;
-    const html=cle?sceneBoss({cle,id:"run"+w.abs,kicker:"Boss de la semaine "+w.n,nom:reg[1],pv:RUN_PER_WEEK-done,max:RUN_PER_WEEK,sous:"une sortie = un coup"})
+    const html=cle?sceneBoss({cle,id:"run"+w.abs,kicker:"Boss de la semaine "+w.n,nom:reg[1],pv:runParSem()-done,max:runParSem(),sous:"une sortie = un coup"})
       :`<div class="enlu-repos"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27l16-6M8 21l16 6" stroke="#7a4a22" stroke-width="2.4" stroke-linecap="round"/><path d="M16 22c-5 0-6-5-3-9 0 3 2 4 3 2-1-4 1-7 4-9-1 4 4 6 2 12-1 2-3 4-6 4z" fill="#e8b04b" class="b-flamme"/></svg><span><b>${esc(reg[0])}</b> · semaine de répit : pas de boss, le feu de camp t'attend.</span></div>`;
     st.insertAdjacentHTML("afterend",html)}catch(e){}};
 
