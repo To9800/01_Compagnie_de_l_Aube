@@ -2389,7 +2389,7 @@ function pauseVacances(){const mon=mondayOf(todayISO());if(addDays(mon,6)<state.
 function decalerHTML(){const pp=pausePlanActive(), W=weeksPlan();
   const propose=addDays(mondayOf(todayISO()),14);
   return `<details class="parcours" id="decal"><summary>⏸ Décaler le plan${pp?` · reprise le ${frDate(addDays(pp.fin,1))}`:""}</summary>
-    <p class="small muted">Course officielle, blessure, voyage : les semaines sautées ne sont pas perdues, le plan reprend là où tu en étais. Les séances déjà envoyées sur ta montre pour ces semaines sont retirées. <b>Seul le Carnet est décalé</b> : dans la Compagnie, « Course à pied » et le renfo restent dus. Pour les repousser aussi, ouvre la Compagnie › ✎ Mes quêtes › <b>Pause</b> sur leur ligne, avec la même date de reprise.</p>
+    <p class="small muted">Course, blessure, voyage : le plan reprend là où tu en étais (les séances de ces semaines quittent ta montre).</p><p class="small muted">⚠️ <b>Seul le Carnet est décalé</b> : dans la Compagnie, mets aussi « Course à pied » et le renfo en <b>Pause</b> (✎ Mes quêtes), même date de reprise.</p>
     <div class="row"><label class="small">Reprendre le (un lundi)<input type="date" id="dcR" value="${pp?addDays(pp.fin,1):propose}"${todayISO()<REPRISE_EN&&addDays(todayISO(),31)>=REPRISE_EN?` min="${REPRISE_EN}"`:""}></label>
     <button class="btn sm primary run" id="dcOk">Décaler</button>${pp?'<button class="btn sm" id="dcNo">Annuler le décalage</button>':""}</div>
     <p class="small" id="dcMsg"></p></details>
