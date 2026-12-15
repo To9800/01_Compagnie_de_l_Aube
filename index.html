@@ -9188,17 +9188,18 @@ function stParQuete(s, d) {
   const H = (s.habitudes || []), mes = stCoups(s).coups.filter(c => String(c.heros) === String(s.heros || ''));
   const det = (q, h) => {
     const C = mes.filter(c => c.quete === q.quete), ok = C.filter(c => c.type !== 'riposte'), parJ = [0, 0, 0, 0, 0, 0, 0]; ok.forEach(c => parJ[indexJour(c.date)]++);
-    const mj = ok.length >= 4 ? parJ.indexOf(Math.max(...parJ)) : -1;
-    const sems = {}; C.forEach(c => { const l = stLundi(c.date), o = sems[l] = sems[l] || { f: 0, r: 0 }; if (c.type === 'riposte') o.r++; else o.f++; });
+    const mot = Array.isArray(q.jours) && q.semaines; // moteur 6.99 (suivi n° 11) : les 8 vraies semaines du Journal, pas seulement depuis le boss du mois
+    const PJ = mot ? q.jours : parJ, mj = PJ.reduce((a, v) => a + v, 0) >= 4 ? PJ.indexOf(Math.max(...PJ)) : -1;
+    const sems = mot ? q.semaines : {}; if (!mot) C.forEach(c => { const l = stLundi(c.date), o = sems[l] = sems[l] || { f: 0, r: 0 }; if (c.type === 'riposte') o.r++; else o.f++; });
     // DA 4 (15/12) : toujours les 8 lundis jusqu'à aujourd'hui ; semaine sans donnée = cadre vide ; réussi en vert, raté en brique (hauteur = quêtes notées)
-    const d0 = stCoups(s).debut ? stLundi(stCoups(s).debut) : '', L8 = [7, 6, 5, 4, 3, 2, 1, 0].map(k => isoPlus(stLundi(s.today), -7 * k)).filter(l => !d0 || l >= d0), mx = Math.max(1, ...L8.map(l => sems[l] ? sems[l].f + sems[l].r : 0));
+    const d0 = !mot && stCoups(s).debut ? stLundi(stCoups(s).debut) : '', L8 = [7, 6, 5, 4, 3, 2, 1, 0].map(k => isoPlus(stLundi(s.today), -7 * k)).filter(l => !d0 || l >= d0), mx = Math.max(1, ...L8.map(l => sems[l] ? sems[l].f + sems[l].r : 0));
     const jm = l => `${Number(l.slice(8, 10))}/${Number(l.slice(5, 7))}`;
     const barres = Object.keys(sems).length ? `<div class="stq-sem">${L8.map(l => { const o = sems[l]; if (!o || !(o.f + o.r)) return `<span><i class="stq-v" aria-hidden="true"></i><small>${jm(l)}</small></span>`;
       return `<span role="img" aria-label="Semaine du ${esc(jmCourt(l))} : ${o.f} réussie${o.f > 1 ? 's' : ''}, ${o.r} ratée${o.r > 1 ? 's' : ''}"><i style="height:${Math.max(12, Math.round(100 * (o.f + o.r) / mx))}%">${o.r ? `<i class="stq-r" style="flex:${o.r}"></i>` : ''}${o.f ? `<i class="stq-ok" style="flex:${o.f}"></i>` : ''}</i><small>${jm(l)}</small></span>`; }).join('')}</div><p class="stq-dep">Par semaine, depuis le ${esc(jmCourt(stCoups(s).debut))} (boss du mois)</p>` : ''; // avocat A3 (15/12) : seulement les semaines suivies, jamais de fausse semaine vide
     const o = h ? Math.round(Number(h.objectif) || 0) : 0, serie = h && h.serieNb > 0 ? Number(h.serie) || 0 : 0;
     return `<div class="stq-d">${barres}<p>8 semaines : <b>${nbF(q.faites)}</b> réussie${q.faites > 1 ? 's' : ''} · <b>${nbF(q.ratees)}</b> ratée${q.ratees > 1 ? 's' : ''}</p>
       ${h ? `<p>Série en cours : <b>${nbF(serie)}</b> · record : <b>${nbF(h.record || 0)}</b>${o ? ` · cette semaine : <b>${nbF(Math.min(o, Number(h.semaine) || 0))}/${o}</b>` : ''}</p>` : ''}
-      ${mj >= 0 ? `<p>Ton meilleur jour : <b>le ${JOURS_LONGS[mj]}</b> <small>(depuis le ${esc(jmCourt(stCoups(s).debut))})</small></p>` : ''}</div>`;
+      ${mj >= 0 ? `<p>Ton meilleur jour : <b>le ${JOURS_LONGS[mj]}</b> <small>(${mot ? 'sur 8 semaines' : `depuis le ${esc(jmCourt(stCoups(s).debut))}`})</small></p>` : ''}</div>`;
   };
   return `<div class="panel st-bloc"><div class="st-t"><b>Par quête</b><span>touche une ligne · 8 semaines</span></div>
     ${qs.map(q => { const h = H.find(x => x.nom === q.quete), ouv = stQOuv.has(q.quete);
