@@ -9031,7 +9031,7 @@ function vueStatsCompagnie(s, part) {
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + stDuel(s) + copie; // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
-  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes, epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
+  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
   if (!(sousMoi in pages)) sousMoi = 'resume';
   const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
   if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + puces + pages[sousMoi] + copie;
@@ -9399,6 +9399,12 @@ function vueStatsCarnet(s) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
+/** 🧳 Annexes passagères (voyages) : une simple ligne au fond de Stats › Annexes, pas mise en avant (Théo, 15/12 : « met le au fond… pas besoin de le mettre en avant »). */
+function stVoyages(d) {
+  const W = (d.semaines || []).filter(w => w.passageres > 0); if (!W.length) return '';
+  const n = W.reduce((a, w) => a + w.passageres, 0);
+  return `<p class="st-note st-voyages">🧳 ${n} annexe${n > 1 ? 's' : ''} passagère${n > 1 ? 's' : ''} (voyages) en 26 semaines, la dernière la semaine du ${jmCourt(W[0].lundi)} : hors des chiffres ci-dessus, leur XP compte quand même.</p>`;
+}
 function vueStats(s) {
   const carnet = carnetDispo(s) || (!distant && window.demo && demo.carnetEtat);
   const ens = vueCoteDispo(s);
@@ -9633,6 +9639,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-f { fill: var(--gold); } .st-a { fill: #a78be0; } .st-e { fill: #5cc8c0; } .st-r { fill: #c96a6a; opacity: .75; }
 .st-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--muted); } .st-leg span { display: inline-flex; align-items: center; gap: 5px; }
 .st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
+.st-voyages { margin: 14px 4px 4px; text-align: center; opacity: .85; }
 .st-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
 .st-q { display: grid; grid-template-columns: minmax(0, 1fr) clamp(60px, 20vw, 90px) 40px; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
 .st-qn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-qb { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; } .st-qb i { display: block; height: 100%; background: linear-gradient(90deg, #7fd3a0, var(--gold)); border-radius: 4px; }
