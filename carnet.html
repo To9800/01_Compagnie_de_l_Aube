@@ -1094,6 +1094,9 @@ function fusionCarnet(srvS,loc){
     f.str=JSON.parse(JSON.stringify(rS)); f.str.logs=f.str.logs||{};
     Object.keys(aS.logs||{}).forEach(k=>{const l=aS.logs[k];if(String(l.date||"")>=recent.start&&!f.str.logs[k])f.str.logs[k]=l});
   }
+  // réglages de la course : les plus récents des deux (gardien B3) ; sorties de la montre déjà utilisées : l'union (gardien B4)
+  if((sR.reglT||0)>(f.run.reglT||0)){REGL_RUN.forEach(k=>{if(sR[k]===undefined)delete f.run[k];else f.run[k]=JSON.parse(JSON.stringify(sR[k]))});f.run.reglT=sR.reglT;f.run.reglSig=sR.reglSig}
+  f.run.garmin=Object.assign({},sR.garmin||{},f.run.garmin||{});
   // un décochage fait APRÈS la séance notée l'emporte (avant, la séance décochée revenait avec l'écriture de l'autre appareil)
   appliquerSupprimes(f.run); appliquerSupprimes(f.str);
   // jeu : on garde le meilleur des deux
@@ -1106,8 +1109,11 @@ function fusionCarnet(srvS,loc){
    n'est effacé que si rien n'a changé depuis l'envoi. Une fusion recopie dans l'objet state existant (les références restent bonnes). */
 let versionLocale=0, envoiEnCours=false, aRenvoyer=false;
 function remplacerState(n){Object.keys(state).forEach(k=>{delete state[k]});Object.assign(state,n)}
+/* Réglages de la course datés (gardien 15/12, B3) : entre deux téléphones, les plus récents l'emportent (avant, le local gagnait toujours) */
+const REGL_RUN=["pauses","ref","goal","days","parSem","facteur","allege","refHist","chronoVu"];
+function daterReglages(){const r=state.run||{},sig=JSON.stringify(REGL_RUN.map(k=>r[k]===undefined?null:r[k]));if(sig!==r.reglSig){r.reglSig=sig;r.reglT=Date.now()}}
 function save(){
-  versionLocale++;
+  daterReglages(); versionLocale++;
   try{localStorage.setItem("quetes-state",JSON.stringify(state))}catch(e){}
   if(!dbDoc) return;
   try{localStorage.setItem("quetes-nonSync","1")}catch(e){}
@@ -3014,7 +3020,9 @@ async function synchroMontre(){
   if(debut>t) return; // plan pas encore commencé (pause) : rien à demander à la montre (gardien 15/12, A3)
   let acts=[]; try{acts=await srv("intervals","activites",{oldest:debut,newest:t,connus:Object.keys(state.run.garmin||{})})}catch(e){setSync("Montre : "+errTxt(e));return}
   state.run.garmin=state.run.garmin||{}; let n=0, sansFr=null, bonus=null;
-  acts.filter(a=>/run/i.test(a.type||"")&&!state.run.garmin[a.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
+  const chrono=chronoAuto(acts); // nouveau chrono 10 km d'après la montre (Théo, 15/12)
+  const idsLogs=new Set(Object.values(state.run.logs||{}).map(l=>l&&l.id&&String(l.id)).filter(Boolean)); // une sortie ne coche jamais deux séances (gardien B4)
+  acts.filter(a=>/run/i.test(a.type||"")&&!state.run.garmin[a.id]&&!idsLogs.has(String(a.id))).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
     const w=W.find(w=>a.date>=w.monday&&a.date<=addDays(w.monday,6)); if(!w) return;
     /* Sans fractions (25/11, ergonome 01/12) : jamais la séance dure, jamais une séance à venir ; seulement une sortie facile
        du même jour ou d'un jour passé (le 10 km : le jour même). Sinon on le dit, et c'est à toi de cocher. */
@@ -3027,7 +3035,20 @@ async function synchroMontre(){
   if(n){save();renderAll();toast(`${n} sortie${n>1?"s":""} récupérée${n>1?"s":""} de ta montre`)}
   if(bonus&&!sansFr){if(!n){save();renderAll()}toast(`⌚ Sortie bonus du ${DAYS[dowOf(bonus)].toLowerCase()} reçue : hors plan, elle ne remplace aucune séance. Bravo !`)}
   if(sansFr){if(!n){save();renderAll()}toast(`⌚ Sortie du ${DAYS[dowOf(sansFr)].toLowerCase()} reçue, mais sans fractions : coche la séance dure toi-même si tu l'as faite.`)}
+  if(chrono){save();renderAll();toast(`🏁 Nouveau chrono 10 km : ${chrono.nouveau} (avant ${chrono.ancien}). Tes allures s'adaptent. Erreur ? Réglages › Course.`);await envoyerSeances(true)} // en dernier : ce message passe devant les autres
   await adapterPlan();
+}
+/* Chrono 10 km mis à jour par la montre (Théo, 15/12 : « oui, fais la mise à jour auto du chrono » ; garde-fous du gardien) :
+   une course (type Run, pas tapis ni trail) d'au moins 9,9 km, temps TOTAL (pauses comprises) ramené à 10 km,
+   au moins 10 s plus rapide que ton chrono et pas plus de 6 % d'un coup ; chaque sortie n'est regardée qu'une fois ; l'ancien chrono est gardé. */
+function chronoAuto(acts){
+  const r=state.run; r.chronoVu=r.chronoVu||{}; let res=null;
+  (acts||[]).filter(a=>/^run$/i.test(a.type||"")&&Number(a.m)>=9900&&Number(a.duree)>0&&!r.chronoVu[a.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(a=>{
+    r.chronoVu[a.id]=a.date; const t10=Math.round(Number(a.duree)*10000/Number(a.m)), ref=toSec(r.ref);
+    if(ref>0&&!(t10<=ref-10&&t10>=ref*0.94))return;
+    const ancien=r.ref||"—"; r.ref=mmss(t10); r.refHist=(r.refHist||[]).concat([{date:a.date,ancien,nouveau:r.ref,id:String(a.id)}]).slice(-10); res={ancien,nouveau:r.ref}});
+  const ids=Object.keys(r.chronoVu); if(ids.length>60)ids.sort((x,y)=>String(r.chronoVu[x]).localeCompare(String(r.chronoVu[y]))).slice(0,ids.length-60).forEach(k=>delete r.chronoVu[k]);
+  return res;
 }
 /* Adaptation : une fois par semaine terminée. Règles prudentes, ±1 % d'allure au plus par semaine, ±5 % au total. */
 async function adapterPlan(){
@@ -3086,7 +3107,7 @@ function renderSet(){
   <div class="card" id="setCourse"><h2>Course</h2>
     <div class="grid2">
       <label>Objectif 10 km (minutes:secondes, ex. 42:00)<input id="sg" value="${esc(state.run.goal)}"><span class="set-err" id="sgErr" role="alert"></span></label>
-      <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}"></label>
+      <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}">${(h=>h?`<span class="small muted" style="display:block;font-weight:400">Mis à jour par ta montre le ${frDate(h.date)} (avant ${esc(h.ancien)}). <button class="lien" id="srBack" data-v="${esc(h.ancien)}">Remettre ${esc(h.ancien)}</button></span>`:"")((state.run.refHist||[]).slice(-1)[0])}</label>
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
       <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option value="${n}" ${+state.run.weeks===n?"selected":""}>${n} semaines</option>`).join("")}</select></label>
       <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
@@ -3121,7 +3142,7 @@ function renderSet(){
     if(debut!==state.run.start||duree!==+state.run.weeks){ // début ou durée changés : les semaines du plan changent, l'ancien est archivé (comme « Recommencer »)
       if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
-    if(butOk)state.run.goal=but;state.run.ref=$("#sr").value.trim();
+    if(butOk)state.run.goal=but;if($("#sr").value.trim()!==$("#sr").defaultValue.trim())state.run.ref=$("#sr").value.trim(); // le chrono automatique n'est pas réécrasé (gardien 15/12)
     state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; const ps0=runParSem();state.run.parSem=+$("#dn").value===2?2:3;if(ps0!==runParSem())setTimeout(()=>envoyerSeances(true),0); // montre à jour tout de suite (avocat 18.51)
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null}}
     state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
@@ -3132,6 +3153,7 @@ function renderSet(){
   $("#setCompte").ontoggle=e=>{setCompteOuvert=e.target.open};
   $("#newl").onclick=()=>{state.en.mods[state.en.active].pack=null;save();$("#svm").textContent="Une nouvelle mission sera créée au prochain lancement."};
   $("#setBack").onclick=()=>setTab(lastTab);
+  if($("#srBack"))$("#srBack").onclick=e=>{e.preventDefault();const v=e.currentTarget.dataset.v;if(!confirm(`Remettre ton chrono 10 km à ${v} ? Tes allures seront recalculées.`))return;state.run.ref=v;state.run.refHist=(state.run.refHist||[]).slice(0,-1);save();renderAll();envoyerSeances(true)};
   bindAcct(); bindMontre();
 }
 
