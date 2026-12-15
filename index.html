@@ -7464,15 +7464,14 @@ function gains(q, xp, rq, cmp) { // rq : { xp, raison } de xpReussite (quête du
   if (cmp != null) { // carte compacte (proposition du 15/12) : UNE pastille d'XP (la 1re carac = l'icône de la carte, même chiffre), ⚡/🧱 dedans ; 2e carac dans ⋯ (variante B : gardée en icône + chiffre)
     const fb = enCombat && q.carac === b.faible ? `<i class="gf" title="Sa faiblesse : dégâts ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}">⚡</i>` : enCombat && q.carac === b.resiste ? `<i class="gf" title="Sa résistance : dégâts ${pc(R.resiste || 0.8)}">🧱</i>` : '';
     const pil = rq ? (rq.xp ? xq.replace(/<\/span>$/, fb + '</span>') : xq) : x > 0 ? `<span class="g xpq ${xp == null ? 'part' : ''}" role="img" aria-label="+${xpFr(x)} XP${q.carac ? ' en ' + esc(q.carac) : ''}">+${xpFr(x)} XP${fb}</span>` : '';
-    return `<div class="gains cmp">${pil}${CARTES_V === 'b' ? chip(q.carac2, Math.round(x * part), false) : ''}${cmp}${tObj}${state ? tagsCoups(state, q) : ''}${tPas}</div>`;
+    return `<div class="gains cmp">${pil}${cmp}${tObj}${state ? tagsCoups(state, q) : ''}${tPas}</div>`;
   }
   return `<div class="gains">${xq}${tObj}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${tPas}</div>`;
 }
-/** Refonte des cartes de quête (Théo, 14/12 : « éviter qu'il y ait trop d'informations, mais assez pour qu'on comprenne ce qu'il faut faire ») : PROPOSITION.
- *  Le nom dit ce qu'il faut faire (« Course à pied 35 min ») ; UNE ligne dessous : l'XP de la prochaine réussite (▲/▼, ⚡/🧱), la série 🔥, l'avancement de la semaine ;
- *  le reste (jours, rythme, rang en toutes lettres, caractéristiques, sort) dans le menu ⋯ (ficheQuete / ficheAnnexe). Aucune règle ni aucun calcul ne change.
- *  Drapeau : localStorage.cartesV = 'b' → variante B (2e caractéristique gardée sur la carte, en icône + chiffre) ; sinon variante A. */
-const CARTES_V = (() => { try { return localStorage.getItem('cartesV') === 'b' ? 'b' : 'a'; } catch (e) { return 'a'; } })();
+/** Refonte des cartes de quête (Théo, 14/12 : « éviter qu'il y ait trop d'informations, mais assez pour qu'on comprenne ce qu'il faut faire » ;
+ *  15/12 : « Proposition A… quand on appuie sur les détails on voit ce que ça touche comme caractéristiques ») : le nom dit ce qu'il faut faire ;
+ *  UNE ligne dessous (XP de la prochaine réussite ▲/▼ ⚡/🧱, série 🔥, avancement de la semaine) ; jours, rythme, rang, caractéristiques et sort dans ⋯
+ *  (ficheQuete / ficheAnnexe). Aucune règle ni aucun calcul ne change. */
 
 /** Objectif chiffré dans le nom de la carte (« Lire 20 min »), sauf si le nom affiché le dit déjà (Théo, 14/12 : « il y a juste écrit Lire… il faudrait rajouter 20 minutes » ;
  *  puis « il faut le mettre lire 20 minutes, faire du piano 30 minutes » : dans le titre, plus de « · 🎯 » sur la ligne d'infos) */
@@ -7519,12 +7518,11 @@ function xpExpress(s, q) {
 function carteExpress(s) {
   const q = expressQ(s); if (!q) return '';
   const fait = q.jour.fait > 0, frais = fait && sceauxFrais[q.nom] && Date.now() - sceauxFrais[q.nom] < 2500;
-  return `<div class="list liste-express"><div class="card annexe express ${fait ? 'done' : ''} ${busy.has(q.nom) ? 'busy' : ''}" data-q="${esc(q.nom)}">
+  return `<div class="list liste-express"><div class="card annexe express cmp ${fait ? 'done' : ''} ${busy.has(q.nom) ? 'busy' : ''}" data-q="${esc(q.nom)}">
     <div class="icon">${ICONES[q.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(q.sous)}</div>
-      <div class="meta"><b class="exp-t">⏱️ Express</b> · 5&nbsp;min · <span style="white-space:nowrap">sans risque</span></div>
-      ${gains(q, xpExpress(s, q))}
+      ${gains(q, xpExpress(s, q), undefined, '<span class="cm"><span><b class="exp-t">⏱️ Express</b></span><span>5\u00a0min</span></span>')}
     </div>
     ${fait ? `<span class="sceau ${frais ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
     <button class="more" data-more="${esc(q.nom)}" aria-label="Plus d'options pour l'express du jour">⋯</button>
