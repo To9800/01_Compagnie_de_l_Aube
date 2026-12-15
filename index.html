@@ -959,7 +959,10 @@
     background: repeating-linear-gradient(0deg, #2a2632 0 26px, #24202c 26px 28px), #2a2632; box-shadow: inset 0 0 30px rgba(0,0,0,.5); }
   .tr-niche { display: grid; justify-items: center; gap: 0; padding: 8px 4px 6px; border-radius: 40px 40px 10px 10px; background: radial-gradient(ellipse at 50% 30%, #3a3448, #130e0a 75%);
     border: 1px solid #4a4258; cursor: pointer; font: inherit; color: var(--text); min-width: 0; }
-  .tr-niche.vide { cursor: default; opacity: .55; } .tr-niche.vide .tr-boss { display: grid; place-items: center; font: 800 26px var(--f-titre); color: #5a5468; }
+  .tr-niche.vide { cursor: default; } .tr-niche.vide .tr-plaque small { color: #8a9aa6; } /* DA 15/12 : plus d'opacité .55 (2,98:1) ni de « ? » */
+  .tr-niche.attend { border-color: #6a5a2e; background: radial-gradient(60% 42% at 50% 0, rgba(255,224,138,.20), transparent 72%), radial-gradient(ellipse at 50% 30%, #3a3448, #130e0a 75%); }
+  .tr-niche.attend .tr-boss svg { filter: brightness(.16) saturate(.4) drop-shadow(0 -1px 0 rgba(242,201,76,.85)) drop-shadow(0 0 5px rgba(255,224,138,.25)); }
+  .tr-niche.attend .tr-plaque b { color: #f2c94c; } .tr-niche.attend .tr-plaque small { color: #c9b9a0; }
   .tr-boss { width: 72px; height: 76px; } .tr-boss svg { width: 100%; height: 100%; filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(.95) drop-shadow(0 0 6px rgba(255,190,90,.35)); }
   .tr-niche.mois .tr-boss svg { filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.7)); }
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
@@ -3277,7 +3280,7 @@ html.ygg body { background:
 /* branches de frêne autour du médaillon : feuilles composées vert-argent (folioles longues et pointues, une terminale) et grappes de samares ;
    rien sous la pastille « niv. » (le laurier d'or par paires reste à l'Olympe) */
 html.ygg .hxc-m::before { content: ''; position: absolute; left: -13px; top: -18px; width: 92px; height: 80px; pointer-events: none; z-index: 1; transform: scale(.92); transform-origin: 46px 46px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 80'%3E%3Cg id='b'%3E%3Cpath d='M14 69.5 L12 65.5 L10.5 61.4 L9.5 57.1 L9 52.7 L9.1 48.2 L9.7 43.8 L10.8 39.6 L12.4 35.4 L14.5 31.5 L17.1 27.9 L20 24.6 L23.4 21.7 L27 19.2 L31 17.2' fill='none' stroke='%236f8f7f' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d=' M9.8 43.3 L9.3 28.3 M24.3 21.1 L34.7 10.3 M9.8 58.7 Q7.4 58.9 7.2 61.1' fill='none' stroke='%236f8f7f' stroke-width='.8' stroke-linecap='round'/%3E%3Cg fill='%238fb5a0' stroke='%232e5a44' stroke-width='.8' stroke-linejoin='round'%3E%3Cpath d='M9.7 39.1C7.7 38.9 6.1 37.3 4.9 34.8C7.5 35.8 9.2 37.2 9.7 39.1ZM9.7 39.1C10 37.2 11.6 35.6 14.1 34.5C13.1 37.1 11.6 38.8 9.7 39.1ZM9.5 35C7.5 34.7 5.8 33 4.5 30.4C7.2 31.5 9 33 9.5 35ZM9.5 35C9.9 33 11.6 31.3 14.2 30.1C13.1 32.8 11.5 34.6 9.5 35ZM9.4 30.8C7.3 30.5 5.5 28.7 4 26C6.9 27.2 8.8 28.8 9.4 30.8ZM9.4 30.8C9.8 28.7 11.6 27 14.4 25.7C13.1 28.4 11.4 30.3 9.4 30.8ZM9.3 28.3C8.1 26.4 8.1 23.7 9 20.6C10.2 23.6 10.4 26.3 9.3 28.3ZM28.3 16.9C27.1 15.3 27.1 13 28 10.3C29.2 12.9 29.4 15.2 28.3 16.9ZM28.3 16.9C29.9 15.8 32.2 15.9 34.8 16.9C32.2 18 29.9 18.1 28.3 16.9ZM32.3 12.8C31.1 11 31.1 8.5 32 5.7C33.2 8.5 33.4 11 32.3 12.8ZM32.3 12.8C34 11.6 36.5 11.7 39.4 12.8C36.5 13.8 34 13.9 32.3 12.8ZM34.7 10.3C35.2 8.1 37.2 6.2 40.1 4.7C38.7 7.6 36.8 9.7 34.7 10.3Z'/%3E%3C/g%3E%3Cg fill='%23c9b27a' stroke='%236a5a2e' stroke-width='.45'%3E%3Cpath d='M7.2 61.1C9.4 62.4 10.6 64.6 10.7 67.6C8.7 65.6 7.5 63.5 7.2 61.1ZM7.2 61.1C6.6 63.5 5.2 65.4 2.9 67C3.4 64.1 4.9 62.1 7.2 61.1Z'/%3E%3C/g%3E%3Cg fill='%236a5a2e'%3E%3Ccircle cx='7.9' cy='62.4' r='.85'/%3E%3Ccircle cx='6.5' cy='62.4' r='.85'/%3E%3C/g%3E%3C/g%3E%3Cuse href='%23b' transform='translate(92 0) scale(-1 1)'/%3E%3C/svg%3E") center/100% 100% no-repeat; filter: drop-shadow(0 0 2px rgba(5,14,20,.6)); }
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 80'%3E%3Cg id='b'%3E%3Cpath d='M14 69.5 L12 65.5 L10.5 61.4 L9.5 57.1 L9 52.7 L9.1 48.2 L9.7 43.8 L10.8 39.6 L12.4 35.4 L14.5 31.5 L17.1 27.9 L20 24.6 L23.4 21.7 L27 19.2 L31 17.2' fill='none' stroke='%236f8f7f' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d=' M9.8 43.3 L9.3 28.3 M24.3 21.1 L34.7 10.3 M9.8 58.7 Q7.4 58.9 7.2 61.1' fill='none' stroke='%236f8f7f' stroke-width='.8' stroke-linecap='round'/%3E%3Cg fill='%238fb5a0' stroke='%232e5a44' stroke-width='.8' stroke-linejoin='round'%3E%3Cpath d='M9.7 39.1C7.7 38.9 6.1 37.3 4.9 34.8C7.5 35.8 9.2 37.2 9.7 39.1ZM9.7 39.1C10 37.2 11.6 35.6 14.1 34.5C13.1 37.1 11.6 38.8 9.7 39.1ZM9.5 35C7.5 34.7 5.8 33 4.5 30.4C7.2 31.5 9 33 9.5 35ZM9.5 35C9.9 33 11.6 31.3 14.2 30.1C13.1 32.8 11.5 34.6 9.5 35ZM9.4 30.8C7.3 30.5 5.5 28.7 4 26C6.9 27.2 8.8 28.8 9.4 30.8ZM9.4 30.8C9.8 28.7 11.6 27 14.4 25.7C13.1 28.4 11.4 30.3 9.4 30.8ZM9.3 28.3C8.1 26.4 8.1 23.7 9 20.6C10.2 23.6 10.4 26.3 9.3 28.3ZM28.3 16.9C27.1 15.3 27.1 13 28 10.3C29.2 12.9 29.4 15.2 28.3 16.9ZM28.3 16.9C29.9 15.8 32.2 15.9 34.8 16.9C32.2 18 29.9 18.1 28.3 16.9ZM32.3 12.8C31.1 11 31.1 8.5 32 5.7C33.2 8.5 33.4 11 32.3 12.8ZM32.3 12.8C34 11.6 36.5 11.7 39.4 12.8C36.5 13.8 34 13.9 32.3 12.8ZM34.7 10.3C35.2 8.1 37.2 6.2 40.1 4.7C38.7 7.6 36.8 9.7 34.7 10.3Z'/%3E%3C/g%3E%3Cg transform='translate(7.2 61.1) rotate(16)'%3E%3Cpath d='M0 0C1.3.6 1.5 2.5 1.4 4.5C1.3 6.2.9 7.4 0 7.6C-.7 7.3-.9 6-.8 4.3C-.7 2.4-.6.8 0 0Z' fill='%23c9b27a' stroke='%236a5a2e' stroke-width='.45' stroke-linejoin='round'/%3E%3Cpath d='M.4 2.6Q-.3 4.9.4 7.1' fill='none' stroke='%236a5a2e' stroke-width='.35' stroke-linecap='round'/%3E%3Cellipse cx='.1' cy='1.5' rx='.6' ry='1.2' fill='%238a7340'/%3E%3C/g%3E%3Cg transform='translate(7.2 61.1) rotate(-14)'%3E%3Cpath d='M0 0C1.3.6 1.5 2.5 1.4 4.5C1.3 6.2.9 7.4 0 7.6C-.7 7.3-.9 6-.8 4.3C-.7 2.4-.6.8 0 0Z' fill='%23c9b27a' stroke='%236a5a2e' stroke-width='.45' stroke-linejoin='round'/%3E%3Cpath d='M.4 2.6Q-.3 4.9.4 7.1' fill='none' stroke='%236a5a2e' stroke-width='.35' stroke-linecap='round'/%3E%3Cellipse cx='.1' cy='1.5' rx='.6' ry='1.2' fill='%238a7340'/%3E%3C/g%3E%3C/g%3E%3Cuse href='%23b' transform='translate(92 0) scale(-1 1)'/%3E%3C/svg%3E") center/100% 100% no-repeat; filter: drop-shadow(0 0 2px rgba(5,14,20,.6)); }
 /* Égypte : grès clair en strates, lumière du coin haut gauche, pyramides éclairées à l'horizon (même place que les montagnes) */
 html.th-egypte, html.th-egypte body { background-color: #2a1c11 !important; }
 html.th-egypte body { background:
@@ -6377,11 +6380,13 @@ function salleTrophees(s) {
   const niche = (t, i) => t ? `<button class="tr-niche ${t.type}" data-trophee="${i}" aria-label="Revoir la victoire contre ${esc(t.nom)}${t.victoires > 1 ? ` (vaincu ${t.victoires} fois)` : ''}">
       <div class="tr-boss">${t.visuel ? bossSvg(t.visuel, 'tr' + i) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(t.victoires - 1)}
       <div class="tr-plaque"><b>${esc(t.trophee || t.nom)}</b><small>${esc(t.nom)} ·\u00a0${dateCourte(t.date).replace(' ', '\u00a0')}</small></div></button>`
-    : `<div class="tr-niche vide"><div class="tr-boss">?</div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
+    : `<div class="tr-niche vide"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
+  // vitrine vide (DA 15/12) : la statue encore sombre du boss de la semaine, « sa place t'attend » ; toucher = le combat
+  const B = s.boss && s.boss.semaine, attend = !T.length && B && B.visuel && B.statut === 'En cours' ? `<button class="tr-niche attend" data-tab="combat" aria-label="${esc(B.nomStade || B.nom)} : sa place t'attend, ouvrir le combat"><div class="tr-boss">${bossSvg(B.visuel, 'trx')}</div><div class="tr-socle"></div><div class="tr-plaque"><b>${esc(B.nomStade || B.nom)}</b><small>sa place t'attend</small></div></button>` : '';
   const vides = Math.max(3 - (T.length % 3 || 3) + (T.length ? 0 : 0), T.length ? (3 - T.length % 3) % 3 : 3);
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}${mois ? ` · dont ${mois} du mois` : ''}</span></div>
-    <div class="trophees">${T.map(niche).join('')}${Array.from({ length: vides }, () => niche(null)).join('')}</div>
-    ${T.length ? `<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.${V > T.length ? ' Ici, chaque ★ est une victoire de plus contre le même boss.' : ''}</p>` : `<p class="muted" style="font-size:12px;margin:4px 2px">Encore aucun trophée : chaque boss abattu pose le sien ici.</p>`}`;
+    <div class="trophees">${T.map(niche).join('')}${attend}${Array.from({ length: vides - (attend ? 1 : 0) }, () => niche(null)).join('')}</div>
+    ${T.length ? `<p class="muted" style="font-size:12px;margin:4px 2px">Touche un trophée pour revoir la victoire.${V > T.length ? ' Ici, chaque ★ est une victoire de plus contre le même boss.' : ''}</p>` : `<p class="muted" style="font-size:12px;margin:4px 2px">Abats ton premier boss : sa statue d'or prendra cette place.</p>`}`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-trophee]'); if (!t || !state) return;
@@ -7604,17 +7609,17 @@ function kPiege(s, malus, date) {
 let piegeArme = -1, piegeArmeT = 0; // 1er toucher sur « Je suis tombé dedans » : demande confirmation, valable 8 s (ergonome B2)
 function cartePiege(s) {
   const P = s.pieges; if (!P || vueJourHier(s)) return '';
-  const soin = P.soin || 4, aTerre = !!s.arc; // à terre : ni −6 ni +4 (moteur, gardien B2 ; avocat 15/12)
+  const soin = P.soin || 4, aTerre = !!s.arc, prisTerre = P.pris && 'aTerre' in P.pris ? P.pris.aTerre : aTerre, libTerre = P.libere && 'aTerre' in P.libere ? P.libere.aTerre : aTerre; // moteur 6.99 : la chute faite à terre ne rend jamais +4 (MJ B1) // à terre : ni −6 ni +4 (moteur, gardien B2 ; avocat 15/12)
   if (P.pris) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris">
       <div class="icon">🗝️</div>
       <div class="body"><div class="name">${esc(x.nom || 'Ton piège')}</div>
         <div class="pg-t">Libère-toi : <b>${esc(x.rep || '—')}</b> ou 2 express d'affilée ${x.du === s.today ? ' dès demain' : ''} (⏱️ ${k}/2)</div>
-        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)}${aTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
+        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)}${prisTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
       </div></div></div>`;
   }
-  if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''}${aTerre ? '' : ` · +${soin} PV`}${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
+  if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''}${libTerre ? '' : ` · +${soin} PV`}${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
   if (!(P.liste || []).length) return '';
   return `<div class="list liste-piege">${P.liste.map((p, i) => `<div class="card piege">
       <div class="icon">🪤</div>
@@ -7638,7 +7643,7 @@ function blocPieges(s) {
   const L = (P.liste || []).concat([{}, {}]).slice(0, 2), pris = !!P.pris;
   const champ = (i, k, ph, v) => `<input type="text" class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
   return `<div class="section"><h2>🪤 Mes pièges</h2><span>facultatif</span></div>
-    <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV (et pas de bonus de journée complète ce jour-là), puis quêtes du jour et coups au boss −10 % (le piège ne te fait jamais descendre sous 80 %) jusqu'à te libérer : ta réparation, ou 2 express d'affilée dès le lendemain (+${P.soin || 4} PV). Il ne se lève jamais tout seul. Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
+    <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV (et pas de bonus de journée complète ce jour-là ; déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}), puis quêtes du jour et coups au boss −10 % (le piège ne te fait jamais descendre sous 80 %) jusqu'à te libérer : ta réparation, ou 2 express d'affilée dès le lendemain (+${P.soin || 4} PV). Il ne se lève jamais tout seul. Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
     ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Le piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
       <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
     ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
@@ -7646,9 +7651,9 @@ function blocPieges(s) {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
-    piegeArme = -1; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
+    piegeArme = -1; const aT = !!state.arc; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
-  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège' + (state.arc ? '' : ' : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV'))); return; }
+  if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège' + (((state.pieges || {}).libere || {}).aTerre ? '' : ' : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV'))); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
   if (e.target.closest('[data-pg-sauver]')) {
     const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
@@ -9810,7 +9815,7 @@ function ficheQuete(s, h, r) {
   // Menu ⋯ compact (Théo, 14/12, maquette v3 validée) : pastilles du jour (seulement s'il y a quelque chose), puis un encadré
   // « À la prochaine réussite » qui dit ce que gagne le héros et chaque caractéristique ; le calcul, replié.
   const q = mqDe(s, h.nom) || {}, part = (s.regles && s.regles.partSec) || 0.5, P = [];
-  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)}, ta plus basse du jour (niv. ${nbF(qc.score)})` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`); // une seule ligne (Théo, 15/12 : « ça sort de l'écran ») ; le livret dit pourquoi);
+  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) · ${esc(qc.plusBasse.nom)} : rien aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`); // une seule ligne (Théo, 15/12 : « ça sort de l'écran ») qui dit encore pourquoi (MJ B5));
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });

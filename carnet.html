@@ -1113,8 +1113,8 @@ function remplacerState(n){Object.keys(state).forEach(k=>{delete state[k]});Obje
 /* Réglages de la course datés (gardien 15/12, B3) : entre deux téléphones, les plus récents l'emportent (avant, le local gagnait toujours) */
 const REGL_RUN=["pauses","ref","goal","days","parSem","facteur","allege","refHist","chronoVu"];
 function daterReglages(){const r=state.run||{},sig=JSON.stringify(REGL_RUN.map(k=>r[k]===undefined?null:r[k]));if(sig!==r.reglSig){r.reglSig=sig;r.reglT=Date.now()}}
-/* Sorties bonus envoyées à la Compagnie : gardées 90 jours (le moteur ne regarde que les derniers jours), jamais d'accumulation jusqu'en 2050 */
-function purgerBonus(){const b=state.run&&state.run.bonus;if(!b)return;const lim=addDays(todayISO(),-90);Object.keys(b).forEach(k=>{if(!b[k]||!(b[k].date>=lim))delete b[k]})}
+/* Sorties bonus envoyées à la Compagnie : gardées 400 jours (l'épique des sorties les compte sur 6 mois, MJ 15/12 B3), jamais d'accumulation jusqu'en 2050 */
+function purgerBonus(){const b=state.run&&state.run.bonus;if(!b)return;const lim=addDays(todayISO(),-400);Object.keys(b).forEach(k=>{if(!b[k]||!(b[k].date>=lim))delete b[k]})}
 function save(){
   daterReglages(); purgerBonus(); versionLocale++;
   try{localStorage.setItem("quetes-state",JSON.stringify(state))}catch(e){}
@@ -2405,7 +2405,9 @@ function archiverPlan(debut,weeks){
 function recommencerPlan(){archiverPlan(mondayOf(todayISO()))}
 /* Plan terminé (ergonome 10/12) : le nouveau plan part le lundi où l'on reprend (fin de la pause, le 04/01/2027), sinon le lundi qui vient ;
    durée prise dans les réglages ; jamais cette semaine (pas de relance immédiate). */
-function lundiNouveauPlan(){const t=todayISO();let d=enPauseLe(t)?repriseEn(t):addDays(mondayOf(t),7);if(dowOf(d)!==0)d=addDays(mondayOf(d),7);return d}
+function lundiNouveauPlan(){const t=todayISO();let d=enPauseLe(t)?repriseEn(t):addDays(mondayOf(t),7);if(dowOf(d)!==0)d=addDays(mondayOf(d),7);
+  const W=weeksPlan(),mini=W.length?addDays(W[W.length-1].monday,14):"";if(mini&&d<mini)d=mini; // une semaine de récupération après le 10 km : 05/04 → 27/06 (MJ 15/12, B4)
+  return d}
 const dureePlan=()=>[8,10,12].includes(+state.run.weeks)?+state.run.weeks:12;
 /* Objectif atteint à la fin d'un plan (15/12, suite du 28/03) : le plan suivant vise ~3 % plus vite, arrondi à 30 s */
 function butSuivant(){const ref=toSec(state.run.ref),but=toSec(state.run.goal);return ref>0&&but>0&&ref<=but?mmss(Math.round(ref*0.97/30)*30):null}
