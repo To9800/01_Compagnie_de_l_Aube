@@ -12320,6 +12320,12 @@ function vueProfil(s) {
           return tuile(registrePanne ? 'rouge' : off || !distant ? 'gris' : 'vert', 'Registre (moteur)', registrePanne ? 'En panne' : off ? 'Hors ligne' : !distant ? 'Aperçu' : 'En ligne', '',
             registrePanne ? 'Google renvoie une erreur : préviens Claude' : off ? 'ton téléphone n\'a pas de réseau' : min === null ? (distant ? 'pas encore de réponse' : 'aperçu : pas de moteur') : min < 1 ? 'a répondu à l\'instant' : (min < 60 ? `a répondu il y a ${min} min` : `a répondu il y a ${Math.round(min / 60)} h`)); })()}
         ${tuile(SV.nuit.pastille, 'Préparation de la nuit', nuitH, '', SV.nuit.le ? (ecartJours(SV.nuit.le.slice(0, 10), s.today) === 0 ? 'cette nuit · boss, coffres, rappels' : 'le ' + dCourte(SV.nuit.le.slice(0, 10)) + ' · pas cette nuit') : 'pas encore faite')}
+        ${SV.ia ? (() => { const I = SV.ia, motifs = { credit: 'crédit épuisé', cle: 'clé refusée', limite: 'trop de demandes', panne: 'ne répond pas' };
+          const cout = I.appels ? `ce mois-ci : ${I.appels} appel${I.appels > 1 ? 's' : ''}, ${(Math.round(I.usd * 100) / 100).toFixed(2).replace('.', ',')} $` : 'aucun appel ce mois-ci';
+          return tuile(I.pastille, 'IA (Claude)', I.pastille === 'gris' ? 'Pas de clé' : I.n ? esc(motifs[I.motif] || 'en panne') : 'Répond', '',
+            I.pastille === 'gris' ? 'textes et idées personnalisées coupés, le jeu continue'
+              : I.n ? `${I.n} échec${I.n > 1 ? 's' : ''} d'affilée${I.ok ? ' · dernière réponse le ' + dCourte(I.ok) : ''} · ${I.motif === 'credit' ? 'recharge sur console.anthropic.com › Billing' : I.motif === 'cle' ? 'nouvelle clé à créer : demande à Claude' : 'ça repart souvent seul'}`
+              : cout); })() : ''}
         ${tuile(SV.mail.pastille, 'Rapport par e-mail', modeMail === 'aucun' ? 'Coupé' : !SV.mail.actif ? 'À régler' : 'Activé', '',
           modeMail === 'aucun' ? 'aucun mail, pas même la lettre du 1er du mois : les erreurs restent dans la tuile Bugs ci-dessus' : !SV.mail.actif ? 'aucune adresse : demande à Claude'
             : modeMail === 'graves' ? 'un mail seulement si les boss ou une saison bloquent, et la lettre du 1er du mois'
