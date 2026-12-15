@@ -3330,6 +3330,15 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .gains .g.xpq .xp-fl { font-style: normal; font-size: 10px; margin-left: 3px; } .xp-fl.haut { color: var(--good, #4fbf7a); } .xp-fl.bas { color: var(--bad, #e07a6a); }
 .sheet .sheet-xp { margin: -4px 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.45; } .sheet .sheet-xp b { color: var(--text); }
 .gains .g.xpq.part { color: var(--muted); }
+/* Cartes compactes (proposition du 15/12) : sous le nom, une seule ligne (XP, série, semaine) ; le mot du rang dans ⋯, l'écusson reste */
+.card.cmp .galon em { display: none; }
+.gains.cmp { align-items: center; gap: 4px 8px; }
+.gains.cmp .cm { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: 12px; color: var(--muted); }
+.gains.cmp .cm > * + *::before { content: '·'; margin-right: 6px; color: var(--muted); opacity: .7; }
+.gains.cmp .cm .sort::before { content: none; }
+.gains.cmp .cm .sort { margin-left: -2px; }
+.gains.cmp .cm:empty { display: none; }
+.fq-boite small .galon { vertical-align: -2px; }
 #sheetPal.mq::before { content: ''; display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: -4px auto 10px; }
 #sheetPal.mq h3 { margin: 0 0 6px; font: 700 18px var(--f-titre); }
 #sheetPal.mq input[type=radio] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); margin: 0; }
@@ -7437,7 +7446,7 @@ function sceauSvg(s) {
 function classeJour(j) { return j.fait ? 'done' : j.rate ? 'missed' : j.repos ? 'rest' : ''; }
 function caracs(q) { return (COURT[q.carac] || q.carac) + (q.carac2 ? ' · ' + (COURT[q.carac2] || q.carac2) : ''); }
 /** Ce que rapporte la quête à tes caractéristiques (100 % à la principale, 50 % en plus à la secondaire) et face au boss */
-function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour pas encore faite, moteur 6.41)
+function gains(q, xp, rq, cmp) { // rq : { xp, raison } de xpReussite (quête du jour pas encore faite, moteur 6.41) ; cmp : ligne compacte (texte glissé après l'XP)
   const part = (state && state.regles && state.regles.partSec) || 0.5, x = Number(xp != null ? xp : q.xp) || 0;
   const b = state && state.boss && state.boss.semaine, enCombat = b && b.statut === 'En cours';
   const R = (state && state.boss && state.boss.regles) || {}, mage = state && estMage(state);
@@ -7451,8 +7460,19 @@ function gains(q, xp, rq) { // rq : { xp, raison } de xpReussite (quête du jour
   const xq = rq ? `<span class="g xpq ${rq.raison ? 'part' : ''}"${rq.sens ? ` data-more="${esc(q.nom)}" role="button" aria-label="${txq}, ${pvSeul ? 'aucune XP' : rq.sens === 'haut' ? 'avec un bonus' : 'réduite'} : voir le détail"` : ''}>${txq}${pvSeul ? '' : fl}</span>` : '';
   const obj = rq && /objectif de la semaine tenu : (\+\d+ %)/.exec(rq.raison || ''); // « la prochaine vaut +25 % » (Théo, 14/12)
   const tObj = obj ? `<span class="g brise">🎯 objectif tenu ${obj[1].replace(' ', '\u00a0')}</span>` : '';
-  return `<div class="gains">${xq}${tObj}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : ''}</div>`;
+  const tPas = pas != null ? `<span class="g montre ${pas >= 10000 ? 'ok' : ''}">⌚ ${Number(pas).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} / 10 000 pas</span>` : '';
+  if (cmp != null) { // carte compacte (proposition du 15/12) : UNE pastille d'XP (la 1re carac = l'icône de la carte, même chiffre), ⚡/🧱 dedans ; 2e carac dans ⋯ (variante B : gardée en icône + chiffre)
+    const fb = enCombat && q.carac === b.faible ? `<i class="gf" title="Sa faiblesse : dégâts ${pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5))}">⚡</i>` : enCombat && q.carac === b.resiste ? `<i class="gf" title="Sa résistance : dégâts ${pc(R.resiste || 0.8)}">🧱</i>` : '';
+    const pil = rq ? (rq.xp ? xq.replace(/<\/span>$/, fb + '</span>') : xq) : x > 0 ? `<span class="g xpq ${xp == null ? 'part' : ''}" role="img" aria-label="+${xpFr(x)} XP${q.carac ? ' en ' + esc(q.carac) : ''}">+${xpFr(x)} XP${fb}</span>` : '';
+    return `<div class="gains cmp">${pil}${CARTES_V === 'b' ? chip(q.carac2, Math.round(x * part), false) : ''}${cmp}${tObj}${state ? tagsCoups(state, q) : ''}${tPas}</div>`;
+  }
+  return `<div class="gains">${xq}${tObj}${chip(q.carac, x, true)}${chip(q.carac2, Math.round(x * part), false)}${state ? tagsCoups(state, q) : ''}${tPas}</div>`;
 }
+/** Refonte des cartes de quête (Théo, 14/12 : « éviter qu'il y ait trop d'informations, mais assez pour qu'on comprenne ce qu'il faut faire ») : PROPOSITION.
+ *  Le nom dit ce qu'il faut faire (« Course à pied 35 min ») ; UNE ligne dessous : l'XP de la prochaine réussite (▲/▼, ⚡/🧱), la série 🔥, l'avancement de la semaine ;
+ *  le reste (jours, rythme, rang en toutes lettres, caractéristiques, sort) dans le menu ⋯ (ficheQuete / ficheAnnexe). Aucune règle ni aucun calcul ne change.
+ *  Drapeau : localStorage.cartesV = 'b' → variante B (2e caractéristique gardée sur la carte, en icône + chiffre) ; sinon variante A. */
+const CARTES_V = (() => { try { return localStorage.getItem('cartesV') === 'b' ? 'b' : 'a'; } catch (e) { return 'a'; } })();
 
 /** Objectif chiffré dans le nom de la carte (« Lire 20 min »), sauf si le nom affiché le dit déjà (Théo, 14/12 : « il y a juste écrit Lire… il faudrait rajouter 20 minutes » ;
  *  puis « il faut le mettre lire 20 minutes, faire du piano 30 minutes » : dans le titre, plus de « · 🎯 » sur la ligne d'infos) */
@@ -7475,6 +7495,9 @@ function nomCarte(h) {
 }
 /** Nom affiché d'une quête : son sous-titre s'il existe (même nom partout que sur sa carte) */
 const nomVu = h => (h && (h.sous || h.nom)) || '';
+/** Carte compacte : le sort préparé / l'œil du corbeau en icône seule ; la phrase entière est dans ⋯ (puce de la fiche) */
+const sortIcone = nom => !state || !state.capacites ? '' : state.capacites.sortPrepare === nom ? '<span class="sort" role="img" aria-label="Sort préparé : XP +20 % à la validation" title="Sort préparé">✨</span>'
+  : state.capacites.oeil === nom ? '<span class="sort" role="img" aria-label="Œil du corbeau : XP +20 % à la validation" title="Œil du corbeau">🪶</span>' : '';
 const sortSur = nom => !state || !state.capacites ? '' : state.capacites.sortPrepare === nom ? ` · <span class="sort">✨ sort préparé : XP +20 % à la validation</span>`
   : state.capacites.oeil === nom ? ` · <span class="sort">🪶 œil du corbeau : XP +20 % à la validation</span>` : ''; // Rôdeuse (14/12)
 /* ---------- Annexe express du jour (Théo, 01/12/2026 ; moteur 6.42, dès le lundi 07/12) ----------
@@ -9612,19 +9635,24 @@ function ficheQuete(s, h, r) {
     if (h.carac === b.faible) P.push(`<span class="fq-puce faib">⚡ faiblesse du boss · coups ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}</span>`);
     else if (h.carac === b.resiste) P.push(`<span class="fq-puce res">🧱 il résiste · coups ${pc(R.resiste || 0.8)}</span>`); }
   const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0;
-  const rythme = h.type === 'Rythme' ? `tous les ${T} jours` : `${Number(h.semaine) || 0}/${N} cette semaine`;
+  // ce que la carte compacte ne dit plus (proposition du 15/12) : les jours, le rythme, le rang en toutes lettres, les caractéristiques, le sort
+  const sem = `${Number(h.semaine) || 0}/${N} cette semaine`, jo = h.type === 'Routine' ? joursOrdre(h.jours) : '';
+  const rythme = h.type === 'Rythme' ? `tous les ${T} jours · ${sem}` : h.type === 'Routine' ? `${jo.split(',').length === 7 ? 'chaque jour' : esc(jo.toLowerCase())} · ${sem}`
+    : `${T}× par semaine, quand tu veux · ${sem}${h.hebdo && h.hebdo.reste > 0 && !h.jour.fait ? ` · encore ${h.hebdo.reste} en ${h.hebdo.jours}\u00a0j` : ''}`;
+  if (s.capacites && (s.capacites.sortPrepare === h.nom || s.capacites.oeil === h.nom)) P.push(`<span class="fq-puce faib">${sortSur(h.nom).replace(/^ · /, '')}</span>`);
   const ic = c => ICONES[c] || '⭐', L = [];
   if (r) {
     const x = Number(r.xp) || 0;
     L.push(`<div class="fq-r"><span>⚔ Ton héros <small>(et autant de coups au boss)</small></span><b>+${xpFr(x)} XP</b></div>`);
     L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac || '')}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span><b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b></div>`);
-  }
+  } else if (h.carac) { const x = Number(h.xp) || 0; L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac)}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span>${x > 0 ? `<b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b>` : ''}</div>`); }
   L.push(`<small>📅 ${rythme} · ❤️ +4 PV, ou −8 si ratée</small>`);
   const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
     : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
-  const g = h.galon, rang = g && Number(g.niveau) > 0 ? ` Rang ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}.` : '';
+  const g = h.galon, rang = g && Number(g.niveau) > 0 ? `Rang ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}` : '';
+  if (rang || Number(h.serie) > 0) L.push(`<small>${rang ? `${badgeGalon(h, true)} ${rang}` : ''}${rang && Number(h.serie) > 0 ? ' · ' : ''}${Number(h.serie) > 0 ? `🔥 ${Number(h.serie)} d'affilée${Number(h.record) > 0 ? ` (record ${Number(h.record)})` : ''}` : ''}</small>`); // le mot du rang quitte la carte (l'écusson y reste)
   const det = r && r.det && r.det.length ? ` Aujourd'hui : ${r.det.map(esc).join(' · ')}.` : '';
-  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e progresse en plus, de la moitié` : ''}. ${quart}${det}${rang}</p></details>`);
+  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e progresse en plus, de la moitié` : ''}. ${quart}${det}</p></details>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${r ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
 }
 /** Fiche technique d'une annexe dans le menu ⋯ (Théo, 14/12 : « au niveau des quêtes annexes, t'as rien mis ») : même boîte que les quêtes du jour, aucune nouvelle règle */
@@ -9635,6 +9663,7 @@ function ficheAnnexe(s, a) {
     if (a.carac === b.faible) P.push(`<span class="fq-puce faib">⚡ faiblesse du boss · coups ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}</span>`);
     else if (a.carac === b.resiste) P.push(`<span class="fq-puce res">🧱 il résiste · coups ${pc(R.resiste || 0.8)}</span>`); }
   if (maudite(s, a)) P.push('<span class="fq-puce maud">💀 −15 % aujourd\'hui (malédiction du boss)</span>');
+  if (s.capacites && (s.capacites.sortPrepare === a.nom || s.capacites.oeil === a.nom)) P.push(`<span class="fq-puce faib">${sortSur(a.nom).replace(/^ · /, '')}</span>`);
   const Q = quotaAnnexes(s), plein = Q && Q.n >= Q.max, finie = a.jour && a.jour.fait && !a.repetable && !a.mensuel;
   const e = ((s.mesQuetes || {}).edition || {}).annexes || [], ed = e.find(x => x.nom === a.nom) || {}, dd = Number(ed.dd != null ? ed.dd : a.dd) || 0;
   if (!finie && !plein) {
@@ -9642,7 +9671,8 @@ function ficheAnnexe(s, a) {
     L.push(`<div class="fq-r"><span>⚔ Ton héros <small>(et autant de coups au boss)</small></span><b>+${xpFr(xr)} XP</b></div>`);
     L.push(`<div class="fq-r"><span>📈 ${ic(a.carac)} ${esc(a.carac || '')}${a.carac2 ? ` · ${ic(a.carac2)} ${esc(a.carac2)}` : ''}</span><b>+${xpFr(xr)}${a.carac2 ? ` · +${xpFr(Math.round(xr * part))}` : ''}</b></div>`);
   } else if (plein && !finie) L.push(`<div class="fq-r"><span>${Q.max}/${Q.max} annexes aujourd'hui : celle-ci donne seulement les PV, jusqu'à demain</span></div>`);
-  const quand = a.mensuel ? 'une fois par mois' : a.repetable ? 'autant de fois que tu veux' : (finie ? 'déjà faite (une seule fois)' : 'une seule fois');
+  if ((finie || plein) && a.carac) L.push(`<div class="fq-r"><span>📈 ${ic(a.carac)} ${esc(a.carac)}${a.carac2 ? ` · ${ic(a.carac2)} ${esc(a.carac2)}` : ''}</span></div>`); // les caracs quittent la carte compacte
+  const quand = (a.finDeMois ? `bilan de ${moisNom(a.moisBilan)} · ` : '') + (a.mensuel ? 'une fois par mois' : a.repetable ? 'autant de fois que tu veux' + (a.fois ? ` (faite ${a.fois} fois)` : '') : (finie ? 'déjà faite (une seule fois)' : 'une seule fois'));
   L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''} · ❤️ +6 PV, jamais de raté</small>`);
   const pct = annexes30(s) ? '30' : '50';
   L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine. La 1re caractéristique gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p></details>`);
@@ -10973,12 +11003,14 @@ function carteHabitude(h, petite) {
     : !petite && libre && h.type === 'Semaine' && h.hebdo && h.hebdo.reste > 0 ? (h.marge != null && h.marge <= 0 ? '<span class="chip r">⚠️ à faire aujourd\'hui</span>' : '') // ergonome B3/B4 : « encore … » dans la ligne d'infos, la puce seulement quand c'est obligatoire
     : h.jour.fait ? '' : chipJour(h.jour); // une quête faite porte le sceau de cire
   const frais = h.jour.fait && sceauxFrais[h.nom] && Date.now() - sceauxFrais[h.nom] < 2500;
-  return `<div class="card ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
+  return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
-      <div class="meta">${h.serieNb > 0 && h.serie > 0 ? `${flammeQ(h)} · ` : ''}<span class="week ${okSem ? 'ok' : ''}"><b>${h.semaine}/${h.objectif}</b> sem.</span> · ${rythme}${h.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(h.nom)}</div>
-      ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; return gains(h, r ? r.xp : null, r); })()}
+      ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; // carte compacte : une seule ligne sous le nom ; jours, rythme, rang, caracs et sort dans ⋯ (ficheQuete)
+        const enCours = h.type === 'Semaine' && !petite && h.hebdo && h.hebdo.reste > 0 && !h.jour.fait; // « encore 2 en 3 j » dit déjà l'avancement
+        const ligne = `${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : ''}<span class="week ${okSem ? 'ok' : ''}">${enCours ? rythme : `<b>${h.semaine}/${h.objectif}</b> sem.`}</span>${h.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''}${sortIcone(h.nom)}`;
+        return gains(h, r ? r.xp : null, r, `<span class="cm">${ligne}</span>`); })()}
       ${(h.decalages || []).map(x => `<span class="chip d">↔ séance du ${JOURS_LONGS[indexJour(x.de)]} déplacée au ${JOURS_LONGS[indexJour(x.a)]}</span>`).join(' ')}
     </div>
     ${droite ? `<div class="right">${droite}</div>` : ''}
@@ -11125,17 +11157,21 @@ function quotaAnnexes(s) {
   const n = Math.max(Sq, (s.annexes || []).filter(annexeVraie).reduce((t, a) => t + ((a.jour && a.jour.fait) || 0), 0));
   return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
+/** Carte compacte d'une annexe : seulement ce qui presse (bilan du mois, échéance, ×N aujourd'hui, sort) ; « répétable », « unique », « une fois par mois »,
+ *  « faite N fois » dans ⋯ (ficheAnnexe) (proposition du 15/12) */
+const ligneAnnexe = a => a.entrainement ? '' : '<span class="cm">' + [a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
 function carteAnnexe(a) {
   const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
   let info = a.entrainement ? `<span class="entr">Entraînement · ${esc(a.carac)}</span> · +1 000 XP de ${esc(a.carac)}${defE ? ` · soigne ${esc(defE.nom)}` : ''}` : a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : a.mensuel ? 'une fois par mois' : a.repetable ? (a.fois ? `faite ${a.fois} fois` : 'répétable') : 'unique';
   if (a.echeance) info += ` · avant le ${dateCourte(a.echeance)}`;
-  return `<div class="card annexe ${classeJour(a.jour)} ${busy.has(a.nom) ? 'busy' : ''}" data-q="${esc(a.nom)}">
+  const ligneA = ligneAnnexe(a);
+  return `<div class="card annexe cmp ${classeJour(a.jour)} ${busy.has(a.nom) ? 'busy' : ''}" data-q="${esc(a.nom)}">
     <div class="icon">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(a.sous || a.nom)}</div>
-      <div class="meta">${info}${a.jour.fait > 1 ? ` · <b class="ok-t" style="white-space:nowrap">×${a.jour.fait} aujourd'hui</b>` : ''}${a.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(a.nom)}</div>
-      ${pvSeul ? `<div class="gains"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span></div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : undefined)}
+      ${a.entrainement ? `<div class="meta">${info}${a.jour.fait > 1 ? ` · <b class="ok-t" style="white-space:nowrap">×${a.jour.fait} aujourd'hui</b>` : ''}${a.categorie === 'Pro' ? ' · <span class="pro">Pro</span>' : ''}${sortSur(a.nom)}</div>` : ''}
+      ${pvSeul ? `<div class="gains cmp"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span>${ligneA}</div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : undefined, undefined, a.entrainement ? null : ligneA)}
     </div>
     ${a.jour.fait ? '' : `<div class="right">${chipJour(a.jour)}</div>`}
     ${a.jour.fait ? `<span class="sceau ${sceauxFrais[a.nom] && Date.now() - sceauxFrais[a.nom] < 2500 ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
