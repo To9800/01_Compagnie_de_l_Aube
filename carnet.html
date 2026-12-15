@@ -1100,7 +1100,7 @@ function fusionCarnet(srvS,loc){
   f.run.chronoVu=Object.assign({},sR.chronoVu||{},lR.chronoVu||{},f.run.chronoVu||{}); // gardien B2 : une sortie vue d'un côté l'est des deux
   {const c=[sR,lR].filter(x=>x.ref!==undefined).sort((x,y)=>(y.refT||0)-(x.refT||0))[0]; // le chrono le plus récent (saisi ou de la montre) l'emporte, avec son historique
    if(c&&(c.refT||0)>(f.run.refT||0)){f.run.ref=c.ref;f.run.refT=c.refT;f.run.refHist=JSON.parse(JSON.stringify(c.refHist||[]))}}
-  f.run.bonus=Object.assign({},sR.bonus||{},f.run.bonus||{}); // sorties bonus (comptées dans la Compagnie) : jamais perdues entre deux téléphones
+  f.run.bonus=Object.assign({},sR.bonus||{},lR.bonus||{},f.run.bonus||{}); // sorties bonus (comptées dans la Compagnie) : jamais perdues entre deux téléphones
   // un décochage fait APRÈS la séance notée l'emporte (avant, la séance décochée revenait avec l'écriture de l'autre appareil)
   appliquerSupprimes(f.run); appliquerSupprimes(f.str);
   // jeu : on garde le meilleur des deux

@@ -7627,14 +7627,14 @@ function kPiege(s, malus, date) {
 let piegeArme = -1, piegeArmeT = 0; // 1er toucher sur « Je suis tombé dedans » : demande confirmation, valable 8 s (ergonome B2)
 function cartePiege(s) {
   const P = s.pieges; if (!P || vueJourHier(s)) return '';
-  const soin = P.soin || 4, aTerre = !!s.arc, prisTerre = P.pris && 'aTerre' in P.pris ? P.pris.aTerre : aTerre, libTerre = P.libere && 'aTerre' in P.libere ? P.libere.aTerre : aTerre; // moteur 6.99 : la chute faite à terre ne rend jamais +4 (MJ B1) // à terre : ni −6 ni +4 (moteur, gardien B2 ; avocat 15/12)
+  const soin = P.soin || 4, aTerre = 'terreAuj' in P ? !!P.terreAuj : !!s.arc, prisTerre = P.pris && 'aTerre' in P.pris ? P.pris.aTerre : aTerre, libTerre = P.libere && 'aTerre' in P.libere ? P.libere.aTerre : aTerre; // moteur 6.99 : la chute faite à terre ne rend jamais +4 (MJ B1) // à terre : ni −6 ni +4 (moteur, gardien B2 ; avocat 15/12)
   if (P.pris) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris">
       <div class="icon">🗝️</div>
       <div class="body"><div class="name">${esc(x.nom || 'Ton piège')}</div>
         <div class="pg-t">Libère-toi : <b>${esc(x.rep || '—')}</b> ou 2 express d'affilée ${x.du === s.today ? ' dès demain' : ''} (⏱️ ${k}/2)</div>
-        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)}${prisTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
+        <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)}${prisTerre || aTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
       </div></div></div>`;
   }
   if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''}${libTerre ? '' : ` · +${soin} PV`}${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
@@ -7690,7 +7690,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
-    piegeArme = -1; const aT = !!state.arc; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
+    piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; regler('piegeTomber', i).then(ok => ok && toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.')); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
   if (e.target.closest('[data-piege-liberer]')) { regler('piegeLiberer').then(ok => ok && toast('🔓 Libéré' + fem() + ' du piège' + (((state.pieges || {}).libere || {}).aTerre ? '' : ' : +' + ((state.pieges || {}).soin || 4) + '\u00a0PV'))); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
