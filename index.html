@@ -7625,7 +7625,7 @@ function bandeauPiege(s) {
   if (!piegePris(s)) return '';
   const R = s.regles || {}, epuise = (s.arc || s.pv < s.seuilEpuise) && Number(s.malus) > 0 ? Number(s.malus) : 1; // le vrai facteur (avocat, 15/12 : Épuisé ×0,85 → −6 %, plancher 80 %)
   const k = kPiege(s, malusDe([R.xpMult || 1, (s.d20 && s.d20.mult) || 1, epuise]), s.today), moins = Math.round((1 - k) * 100);
-  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour <b>${moins > 0 ? '−' + moins + '\u00a0% d\'XP' : 'XP au plancher de 80\u00a0%'}</b></p>`;
+  return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b>${s.pieges.pris.du !== s.today ? ' depuis ' + esc(dateCourte(s.pieges.pris.du)) : ''} · quêtes du jour${moins > 0 ? ' <b>−' + moins + '\u00a0% d\'XP</b>' : '\u00a0: <b>pas de malus en plus</b> (tes autres malus sont déjà plus forts)'}</p>`;
 }
 /** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
 function blocPieges(s) {
