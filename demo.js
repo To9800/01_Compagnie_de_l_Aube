@@ -271,7 +271,7 @@ window.demo = (() => {
   const defisDemo = A => { const T = [['Valider 20 quêtes annexes', 13, 20], ['7 jours d\'affilée sans raté', 5, 7], ['Vaincre 20 boss de la semaine', 6, 20, 1], ['', 0, 1, 0, 1], ['Vaincre le boss du mois', 0, 1, 1, 0, 1], ['Vaincre le boss du mois avant le 20', 0, 1, 1, 0, 0, 1], ['10 coups spéciaux de boss contrés', 0, 10, 1], ['100 quêtes du jour réussies', 87, 100], ['3 semaines solides', 1, 3], ['Obtenir 20 au d20 du jour, 3 fois', 2, 3]];
     const o = {}; CAT.liste.filter(x => x.saison === 'pre').forEach((x, i) => { const ok = A.possede.includes(x.id), t = T[i % T.length];
       o[x.id] = ok ? { t: t[0] || 'Valider une quête un 1er du mois', f: t[2], n: t[2], ok: 1, c: t[3] ? 1 : 0, s: t[4] ? 1 : 0, mystere: 0 }
-        : { t: t[0], f: t[1], n: t[2], ok: 0, c: t[3] ? 1 : 0, s: t[4] ? 1 : 0, mystere: t[5] ? 1 : 0, perdu: t[6] ? 1 : 0 }; });
+        : { t: t[0], f: t[1], n: t[2], ok: 0, c: t[3] ? 1 : 0, s: t[4] ? 1 : 0, mystere: t[5] ? 1 : 0, perdu: t[6] ? 1 : 0, d: T.indexOf(t) < 2 ? 1 : 0 }; }); // d : défis de départ (« Tes 3 premiers défis »)
     return { saison: 's1', objets: o }; };
   const ornDemo = { familier: 'fa_dragon' }; // le Dragon de l'Aube porté : les contrôles d'écran le dessinent (série 23 j → Jeune dragon)
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function') return;
