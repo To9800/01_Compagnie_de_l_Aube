@@ -8990,7 +8990,7 @@ function stBarres(cols, legende, det) {
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
 /** Légende des pastilles de quête (Théo, 14/12 : « une petite légende… un point d'interrogation à côté des quêtes du jour ») */
-const legendeCaracs = () => stAide('legende-caracs', [['⭐', 'Conseillée', 'ta carac la plus basse'], [ICONES.Endurance, '1re pastille', 'la carac qui gagne l\'XP'], [ICONES['Volonté'], '2e pastille', 'gagne la moitié en plus'],
+const legendeCaracs = () => stAide('legende-caracs', [['⭐', 'Conseillée', 'ta carac la plus basse parmi les quêtes du jour'], [ICONES.Endurance, '1re pastille', 'la carac qui gagne l\'XP'], [ICONES['Volonté'], '2e pastille', 'gagne la moitié en plus'],
     ['⚡', 'Faiblesse du boss', 'coups +20 %'], ['🧱', 'Il résiste', 'coups −20 %'], ['💀', 'Maudite', 'XP −15 % aujourd\'hui'], ['🗡', 'Brise', 'lève le coup du boss']]
   .map(([i, b, t]) => `<span class="leg-l"><i>${i}</i><span><b>${b}</b><small>${t}</small></span></span>`)
   .reduce((h, l, n) => (h[n < 3 ? 0 : 1] += l, h), ['', '']).map((c, n) => `<span class="leg-col"><em class="leg-tt">${n ? 'Le boss' : 'Ta quête'}</em>${c}</span>`).join('').replace(/^/, '<span class="leg-g">') + '</span>' // deux colonnes et un trait au milieu (Théo, 14/12) : à gauche ta quête, à droite le boss
@@ -9803,7 +9803,7 @@ function ficheQuete(s, h, r) {
   // Menu ⋯ compact (Théo, 14/12, maquette v3 validée) : pastilles du jour (seulement s'il y a quelque chose), puis un encadré
   // « À la prochaine réussite » qui dit ce que gagne le héros et chaque caractéristique ; le calcul, replié.
   const q = mqDe(s, h.nom) || {}, part = (s.regles && s.regles.partSec) || 0.5, P = [];
-  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ta carac la plus basse (niv. ${nbF(qc.score)})</span>`);
+  const qc = queteConseillee(s); if (qc && qc.nom === h.nom) P.push(`<span class="fq-puce cons">⭐ ${qc.plusBasse ? `${esc(qc.carac)} (niv. ${nbF(qc.score)}) : ta plus basse parmi les quêtes du jour · ${esc(qc.plusBasse.nom)} (niv. ${nbF(qc.plusBasse.score)}) n'en a pas aujourd'hui` : `ta carac la plus basse (niv. ${nbF(qc.score)})`}</span>`);
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });
@@ -11176,7 +11176,7 @@ function queteConseillee(s) {
   const stats = (s.stats || []).slice().sort((a, b) => Number(a.score) - Number(b.score));
   for (const st of stats) {
     const h = libres.find(x => x.carac === st.nom) || libres.find(x => x.carac2 === st.nom);
-    if (h) return { nom: h.nom, carac: st.nom, score: Number(st.score) };
+    if (h) return { nom: h.nom, carac: st.nom, score: Number(st.score), plusBasse: Number(st.score) > Number(stats[0].score) ? stats[0] : null }; // la plus basse n'a pas de quête libre aujourd'hui : on le dit (Théo, 15/12)
   }
   return null;
 }
@@ -11498,7 +11498,7 @@ function render() {
           + (plein ? '<b class="hxq-or"></b><b class="hxq-trait"></b><b class="hxq-mot">Journée accomplie</b>' : '');
         const icoQ = plein ? '<svg class="hxq-rune" viewBox="0 0 12 16" aria-hidden="true"><path class="pl" d="M2.6 4.6 L9.4 11.4 V4.6 L2.6 11.4 Z"/><path d="M2.6 1.2 V14.8 M9.4 1.2 V14.8"/></svg>'
           : '<svg class="hxq-ep" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.6 1.4 L4.4 7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 6 L6 9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.4 8.6 L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-        const de = `<button class="jour-d20 hxd ${d ? 'fait' : ''} ${d && d.mult < 1 ? 'malus' : ''}" data-d20="1" aria-label="${d ? 'd20 du jour : ' + d.de : 'Lancer le d20 du jour'}">${d20Svg(d ? d.de : '?')}<small>${d ? (d.mult !== 1 ? pc(d.mult) : '—') : 'Lance'}</small></button>`;
+        const de = `<button class="jour-d20 hxd ${d ? 'fait' : ''} ${d && d.mult < 1 ? 'malus' : ''}" data-d20="1" aria-label="${d ? 'd20 du jour : ' + d.de : 'Lancer le d20 du jour'}">${d20Svg(d ? d.de : '?')}${d ? (d.mult !== 1 ? `<small>${pc(d.mult)}</small>` : '') : '<small>Lance</small>'}</button>`;
         const medaille = `<div class="hxc-m"><button class="hx-med ${bas ? 'fatigue' : ''}" data-tab="profil" data-mode="profil" aria-label="Ouvrir le profil du héros">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'hxm', s)}</button>
           <span class="hxc-niv" data-tab="profil" data-mode="profil" aria-label="Niveau ${s.niveau}"><small>niv.</small>${s.niveau}${marqueSouvenir(s)}</span></div>`;
         /* titre TOUJOURS visible (choisi, sinon titre de niveau) sur sa ligne ; la devise suit, défile si elle est longue ; un toucher ouvre « Ton titre » */
