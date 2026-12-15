@@ -127,7 +127,7 @@
   .liste-piege { margin-top: 10px; }
   .card.piege, html.ygg .card.piege, html.th-olympe .card.piege, html.th-egypte .card.piege { border: 1px dashed #b46a5a88; background: linear-gradient(#3a223040, transparent), var(--card); cursor: default; }
   .card.piege.pris, html.ygg .card.piege.pris, html.th-olympe .card.piege.pris, html.th-egypte .card.piege.pris { border: 1px solid #d0644f; background: linear-gradient(#3a223055, transparent), var(--card); align-items: flex-start; }
-  .card.piege:active { transform: none; } .card.piege .name { font: 600 14px/1.3 var(--f-texte); } .card.piege.pris .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.piege:active { transform: none; } .card.piege .name { font: 600 14px/1.3 var(--f-texte); } .card.piege.pris .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } /* avocat 18.50 : 2 lignes max, le sens ne se perd pas */
   .pg-act .lien, .pg-libre .lien { min-height: 40px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; }
   #sheetPal.mq input.pg-in:disabled { opacity: .5; }
   .pg-t { font-size: 13px; color: var(--muted); margin-top: 3px; } .pg-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
@@ -7607,7 +7607,7 @@ function cartePiege(s) {
     return `<div class="list liste-piege"><div class="card piege pris">
       <div class="icon">🗝️</div>
       <div class="body"><div class="name">${esc(x.nom || 'Ton piège')}</div>
-        <div class="pg-t">Libère-toi : <b>${esc(x.rep || '—')}</b> ou 2 express d'affilée (⏱️ ${k}/2)</div>
+        <div class="pg-t">Libère-toi : <b>${esc(x.rep || '—')}</b> ou 2 express d'affilée ${x.du === s.today ? ' dès demain' : ''} (⏱️ ${k}/2)</div>
         <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Je me suis libéré${fem(s)} · +${soin} PV</button>${x.annulable ? '<button class="lien" data-piege-annuler="chute">↩ Annuler la chute</button>' : ''}</div>
       </div></div></div>`;
   }
@@ -9010,9 +9010,9 @@ function vueStatsCompagnie(s, part) {
     ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
     ${stTuile('⭐', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
-  const axp = stAide('xp', 'Ligne en tirets : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP) ; au-dessus, ce sont tes annexes, boss et bonus. Courbe en pointillés : ta semaine en cours, jusqu\'à aujourd\'hui puis jusqu\'à dimanche si tu gardes ton rythme.');
-  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>en pointillés : cette semaine</span></div>${axp.t}
-    ${stCourbeXp(s, d, chrono)}</div>`; // ① ② maquette validée (Théo, 15/12) : semaine en cours en pointillés, toucher un point = la semaine
+  const axp = stAide('xp', 'Ligne en tirets : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP) ; au-dessus, ce sont tes annexes, boss et bonus. Le gros point : ta semaine en cours, avec l\'XP déjà gagné ; il avance avec les jours et monte avec ce que tu fais.');
+  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
+    ${stCourbeXp(s, d, chrono)}</div>`; // ① ② semaine en cours = XP déjà gagné, sans prévision (Théo, 15/12) ; toucher un point = la semaine
   const b12 = chrono.slice(-12);
   const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']] })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']])}
@@ -9107,7 +9107,7 @@ function stCourbeXp(s, d, chrono) {
   const W = 320, H = 132, pg = 6, pd = 14, ph = 12, pb = 18, n = chrono.length, hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
   const X = i => pg + (W - pg - pd) * i / (n - 1), Y = v => ph + (H - ph - pb) * (1 - v / hi);
   const xs = finies.map((w, i) => X(i)), ys = finies.map(w => Y(Number(w.xp) || 0));
-  const xT = X(n - 1), yT = Y(Number(cur.xp) || 0);
+  const xT = X(n - 2 + e / 7), yT = Y(Number(cur.xp) || 0);
   const ligne = xs.map((x, i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + ys[i].toFixed(1)).join(' ');
   const aire = ligne + ` L${xs[xs.length - 1].toFixed(1)} ${H - pb} L${xs[0].toFixed(1)} ${H - pb} Z`;
   const pts = finies.map(w => w.lundi).concat([cur.lundi]), px = xs.concat([xT]), py = ys.concat([yT]);
@@ -9593,7 +9593,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
 .stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
-.stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; text-wrap: balance; } .stx-c .st-ax { font-size: 11px; } /* ergonome C2 : ≥ 10 px à 360 px */ .stx-phr b { color: var(--text); } .stx-phr .stx-proj { color: var(--gold); }
+.stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; text-wrap: balance; } .stx-c .st-ax { font-size: 11px; } /* ergonome C2 : ≥ 10 px à 360 px */ .stx-phr b { color: var(--text); }
 .stx-bulle { margin-top: 6px; } .stx-aide { margin: 0; font-size: 12px; color: var(--muted); }
 .stx-b { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 40px 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); font-size: 13px; line-height: 1.4; color: var(--muted); }
 .stx-b b { color: var(--text); font-size: 13.5px; } .stx-x { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
