@@ -3364,8 +3364,10 @@ function renderAuj(){
   const corpsAuj=A.some(x=>x.k!=="en"&&!estFait(x)), R=aRattraper(A.some(x=>x.k!=="en"));
   const todo=A.filter(x=>!estFait(x)), principal=todo.find(x=>x.k!=="en")||todo[0]||R[0];
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
+  const premiere=d=>{if(!prevusDu(d).length)return false;for(let k=1;k<=10;k++){const x=addDays(d,-k);if(enPauseLe(x))return true;if(prevusDu(x).length)return false}return false};
+  const veilleReprise=!A.length&&premiere(addDays(t,1)); // ergonome 15/12 (C2) : le bandeau « Demain, la reprise » suffit, pas de 2e « Demain »
   let prochain="";
-  if(!principal){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())}\u00a0: ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
+  if(!principal&&!veilleReprise){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())}\u00a0: ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
   const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
@@ -3376,9 +3378,8 @@ function renderAuj(){
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
   ${finPlan?finPlanHTML(WP.length):""}
   ${(()=>{ // idées de l'ergonome pour la reprise (check-up 15/12) : première journée de séances après une pause, et sa veille
-    const premiere=d=>{if(!prevusDu(d).length)return false;for(let k=1;k<=10;k++){const x=addDays(d,-k);if(enPauseLe(x))return true;if(prevusDu(x).length)return false}return false};
     if(premiere(t)&&!A.some(estFait))return `<p class="aj-reprise">🔥 <b>C'est reparti !</b> Première séance après la pause : vas-y doucement, l'important est de cocher.</p>`;
-    const dem=addDays(t,1);if(!A.length&&premiere(dem))return `<p class="aj-reprise">🌅 <b>Demain, la reprise</b> : ${prevusDu(dem).map(x=>detailIt(x).tag).join(" + ")}. Une bonne nuit, et c'est parti.</p>`;return ""})()}
+    const dem=addDays(t,1);if(veilleReprise)return `<p class="aj-reprise">🌅 <b>Demain, la reprise</b> : ${prevusDu(dem).map(x=>detailIt(x).tag).join(" + ")}. Une bonne nuit, et c'est parti.</p>`;return ""})()}
   ${enPauseLe(t)&&!enPause?`<p class="aj-pause">⏸️ Anglais en pause · reprise le ${dateLongue(repriseEn(t))}</p>`:""}
   ${principal?carteIt(principal,true):enPause||`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
