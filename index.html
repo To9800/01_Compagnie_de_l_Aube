@@ -9391,7 +9391,7 @@ function vueStatsCarnet(s) {
     ${stJaugeBut(D, rec)}
     <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
       ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']], c => c.parts[0][0] ? nbF(Math.round(c.parts[0][0] * 10) / 10) + '\u00a0km courus' : 'aucun km à la montre')}
-      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
+      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · 12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
     </div>`;
   } else if (sousCarnetSt === 'str') {
