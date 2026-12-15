@@ -5494,7 +5494,7 @@ function blocArmurerie() {
   // on ne montre que ce que tu possèdes et ce qui se gagne cette saison ; le reste est résumé en une ligne
   const souv = new Set(A.souvenirsRodage || []); // objets du Rodage : montrés dans « Souvenirs », pas cadenassés dans la Garde-robe
   const visible = x => cosmPossede(x.id) || (!A.hautsFaits && !souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
-  const tout = cosmListe(s), liste = tout.filter(visible), caches = tout.filter(x => !visible(x) && !souv.has(x.id)).length;
+  const tout = cosmListe(s), liste = tout.filter(visible); // plus de compte d'objets cachés (Théo, 15/12 : « + 7 objets sert à rien, l'info est à supprimer »)
   const objets = slot => liste.filter(x => x.slot === slot);
   const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
   const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
@@ -5519,7 +5519,7 @@ function blocArmurerie() {
     <div class="gr-onglets">${onglets}${cachees ? `<button class="gr-b gr-plus" data-gr-tout="1" aria-label="Voir les ${cachees} autres emplacements">＋ ${cachees} autre${cachees > 1 ? 's' : ''}</button>` : grTout ? '<button class="gr-b gr-plus" data-gr-tout="0">− Moins</button>' : ''}</div>
     <div class="orn-info" id="info-cosm"></div><div class="orn-info" id="info-${E[0]}"></div>
     <div class="orn-liste gr-liste">${tuilesCosm}${tuilesOrn}</div>
-    ${A.hautsFaits ? '<p class="muted" style="font-size:12px;margin:-4px 2px 10px">✦ Les autres objets de la saison se gagnent par leurs défis : touche « ? » dans le 🎒 Sac.</p>' : caches ? `<p class="muted" style="font-size:12px;margin:-4px 2px 10px">✦ + ${caches} objets à découvrir dans les saisons à venir</p>` : ''}
+    ${A.hautsFaits ? '<p class="muted" style="font-size:12px;margin:-4px 2px 10px">✦ Les autres objets de la saison se gagnent par leurs défis : touche « ? » dans le 🎒 Sac.</p>' : ''}
     ${blocSouvenirs(s)}
     ${sansCoffres(s) ? '' : `<div class="section"><h2>Marchand</h2><span>✦ ${A.eclats} éclats</span></div>`}
     ${A.hautsFaits ? '' : (() => { const reste = liste.filter(x => !cosmPossede(x.id) && deSaison(x, A.saison.id, s)), achat = reste.filter(x => x.butin).length, chemin = reste.length - achat;
@@ -5535,7 +5535,6 @@ function sacGarde(s) {
   const visible = x => cosmPossede(x.id) || (!souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible);
   const objets = slot => liste.filter(x => x.slot === slot);
-  const secrets = slot => tout.filter(x => x.slot === slot && !visible(x) && !souv.has(x.id)).length;
   const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
   const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
@@ -5559,7 +5558,6 @@ function sacGarde(s) {
     const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">?</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) o.av = null; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
-  const sec = secrets(E);
   const grille = L.map((o, k) => { const fin = k % 5 === 4 || k === L.length - 1, deb = k - k % 5, pos = L.findIndex(y => y.cle === sacOuvert);
     return tuile(o) + (fin && pos >= deb && pos <= k ? detailSac(s, L[pos], pos % 5, E) : ''); }).join('');
   const nomH = String(s.heros || '').split(' ')[0];
@@ -5573,7 +5571,6 @@ function sacGarde(s) {
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
-    ${sec ? `<p class="sac-sec">+ ${sec} objet${sec > 1 ? 's' : ''} à découvrir dans les saisons à venir</p>` : ''}
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p></div>`;
 }
 let sacOuvert = '';
@@ -5613,7 +5610,7 @@ function detailSac(s, o, col, slot) {
   else if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.hf) { const h = o.hf;
-    corps = h.perdu ? `<p>✗ Manqué : « ${esc(h.t)} ». Ce boss est reparti : ce défi ne peut plus être relevé.</p>` : h.mystere ? `<p>À gagner : « ${esc(h.t)} » (boss d'un mois à venir : son nom apparaît le jour où il arrive).</p>`
+    corps = h.perdu ? `<p>✗ Manqué : « ${esc(h.t)} ». ${h.perdu === 'conge' ? 'Tu étais en congé tout ce mois-là : ce défi ne peut plus être relevé.' : 'Ce boss est reparti : ce défi ne peut plus être relevé.'}</p>` : h.mystere ? `<p>À gagner : « ${esc(h.t)} » (boss d'un mois à venir : son nom apparaît le jour où il arrive).</p>`
       : h.s ? `<p>🤫 Défi secret : il se révèle le jour où tu le relèves.</p>`
       : `<p>À gagner : « ${esc(h.t)} »${h.c ? ' <span class="sac-team">🤝 avec la Compagnie</span>' : ''}</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, h.f / h.n) * 100)}%"></i></div><p class="sac-d-s">${h.f} / ${h.n}${h.c ? ' · ce que fait toute la Compagnie compte pour toi ; en vacances ou en congé tu ne bloques personne, mais un boss vaincu pendant ton congé ne compte pas pour toi' : ''}</p>`; }
   else if (o.av) { const pr = S.palier + (S.cout ? (S.dansPalier || 0) / S.cout : 0);
@@ -8815,17 +8812,15 @@ function vueStatsCompagnie(s, part) {
     ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
     ${stTuile('⭐', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
-  const axp = stAide('xp', 'Pointillés : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP). Au-dessus, ce sont tes annexes, boss et bonus.');
-  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
-    ${stCourbe(chrono.map(w => ({ x: jmCourt(w.lundi), v: w.xp })), { ref: 1500, refTxt: '1 500', titre: 'XP par semaine', min: 0 })}</div>`;
+  const axp = stAide('xp', 'Ligne en tirets : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP) ; au-dessus, ce sont tes annexes, boss et bonus. Courbe en pointillés : ta semaine en cours, jusqu\'à aujourd\'hui puis jusqu\'à dimanche si tu gardes ton rythme.');
+  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>en pointillés : cette semaine</span></div>${axp.t}
+    ${stCourbeXp(s, d, chrono)}</div>`; // ① ② maquette validée (Théo, 15/12) : semaine en cours en pointillés, toucher un point = la semaine
   const b12 = chrono.slice(-12);
   const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']] })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']])}
     <div class="st-t st-t2"><b>Réussite</b><span>quêtes du jour, %</span></div>
     ${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.taux })), { h: 92, c: '#7fd3a0', fmt: v => v + ' %', titre: 'taux de réussite' })}</div>`;
-  const qs = (d.quetes || []).filter(q => q.faites + q.ratees > 0);
-  const parQuete = qs.length ? `<div class="panel st-bloc"><div class="st-t"><b>Par quête</b><span>8 dernières semaines</span></div>
-    ${qs.map(q => `<div class="st-q"><span class="st-qn">${esc(nomVu(((state && state.habitudes) || []).find(h => h.nom === q.quete) || { nom: q.quete }))}</span><span class="st-qb"><i style="width:${q.taux || 0}%"></i></span><b>${q.taux == null ? '—' : q.taux + ' %'}</b></div>`).join('')}</div>` : '';
+  const parQuete = stParQuete(s, d); // ⑤ cliquable (maquette validée, 15/12)
   const A = d.annexes || [], nA4 = finies.slice(0, 4).reduce((a, w) => a + w.annexes, 0), nA4p = finies.slice(4, 8).reduce((a, w) => a + w.annexes, 0);
   const annexes = chrono.some(w => w.annexes) ? `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>${nA4} en 4 semaines${stFleche(nA4, nA4p)}</span></div>
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']])}
@@ -8839,9 +8834,10 @@ function vueStatsCompagnie(s, part) {
     <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
-  if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + copie; // Côte à côte en premier (Théo, 14/12)
-  if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
-  return tuiles + xp + quetes + parQuete + annexes + epiques + des + copie;
+  const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
+  if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + stDuel(s) + copie; // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
+  if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + marche + tuiles + xp + quetes + parQuete + annee + annexes + epiques + des + copie;
+  return marche + tuiles + xp + quetes + parQuete + annee + annexes + epiques + des + copie;
 }
 /** Bloc « Cette semaine » : la semaine en cours en 3 chiffres, puis le bilan (récap) de la semaine passée, déplié du lundi au mercredi. */
 function stSemaine(s) {
@@ -8868,6 +8864,191 @@ function stCompagnie(s, d) {
     ${K.pactes && K.pactes.sur ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'ces 6 dernières semaines') : ''}
     ${K.ensembleRecord ? stTuile('🔥', K.ensembleRecord, soloConge(s) ? 'jours d\'affilée' : 'jours ensemble', 'votre record d\'affilée') : ''}
   </div>`;
+}
+/* ---------- Stats d'après la maquette validée (Théo, 15/12 : « Oui pour tout ») ----------
+ * ① semaine en cours en pointillés vers « ≈ N dimanche à ton rythme » · ② toucher un point de la courbe = le détail de la semaine
+ * ③ « Ta prochaine marche » + petits défis · ④ duel amical par famille de quêtes (Ensemble) · ⑤ « Par quête » qui s'ouvre au toucher
+ * ⑥ « Ton année » : une case par jour. Tout est calculé ici, sur ce que le moteur envoie déjà (statsHeros, habitudes, calendrier, coups des boss). */
+const stPl = (n, un, plus) => `${nbF(n)}\u00a0${n > 1 ? (plus || un + 's') : un}`;
+const stLundi = iso => isoPlus(iso, -indexJour(iso));
+const stSansAcc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** ③ Ta prochaine marche : battre sa meilleure réussite si c'est encore possible cette semaine, sinon sa meilleure semaine d'XP ; puis 2 petits défis. */
+function stMarche(s, d) {
+  const W = d.semaines || [], cur = W[0]; if (!cur) return '';
+  const finies = W.slice(1).filter(w => w.faites + w.ratees + w.annexes + w.express > 0);
+  const habs = (s.habitudes || []).filter(h => !h.enPause && Number(h.objectif) > 0);
+  const reste = Math.max(0, Math.round(habs.reduce((a, h) => a + Number(h.objectif), 0)) - cur.faites - cur.ratees);
+  const bestT = finies.reduce((m, w) => w.taux != null && w.taux > m ? w.taux : m, -1), totFin = cur.faites + cur.ratees + reste;
+  const tauxFin = totFin ? Math.round(100 * (cur.faites + reste) / totFin) : 0, rec = finies.reduce((m, w) => Math.max(m, Number(w.xp) || 0), 0);
+  let titre, pct;
+  if (bestT >= 0 && bestT < 100 && reste > 0 && tauxFin > bestT) { titre = `Encore <em>${stPl(reste, 'quête du jour', 'quêtes du jour')}</em> d'ici dimanche, sans raté, pour battre ta meilleure réussite (${bestT}&nbsp;%)`; pct = cur.faites / totFin; }
+  else if (rec > 0 && cur.xp <= rec) { titre = `Encore <em>${nbF(rec - cur.xp + 1)}&nbsp;XP</em> d'ici dimanche pour battre ta meilleure semaine (${nbF(rec)}&nbsp;XP)`; pct = cur.xp / (rec + 1); }
+  else if (rec > 0) { titre = `<em>Nouveau record</em> : ${nbF(cur.xp)}&nbsp;XP cette semaine, ta meilleure (avant : ${nbF(rec)})`; pct = 1; }
+  else { titre = 'Ta première semaine : chaque quête du jour compte'; pct = totFin ? cur.faites / totFin : 0; }
+  // petits défis : une annexe de plus que d'habitude, et la quête la plus fragile tenue à son rythme
+  const nA = finies.slice(0, 4), moyA = nA.length ? nA.reduce((a, w) => a + w.annexes, 0) / nA.length : 0, cA = Math.max(1, Math.min(6, Math.round(moyA) + 1));
+  const tx = n => { const q = (d.quetes || []).find(x => x.quete === n); return q && q.taux != null ? q.taux : 101; };
+  const fr = habs.filter(h => Math.round(Number(h.objectif)) >= 2).sort((a, b) => ((Number(a.semaine) || 0) >= Math.round(a.objectif)) - ((Number(b.semaine) || 0) >= Math.round(b.objectif)) || tx(a.nom) - tx(b.nom))[0];
+  const defi = (ok, t) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</span>`;
+  const defis = [defi(cur.annexes >= cA, `${stPl(cA, 'annexe')} cette semaine (${Math.min(cur.annexes, cA)}/${cA})`)];
+  if (fr) { const o = Math.round(Number(fr.objectif)), f = Math.min(o, Number(fr.semaine) || 0); defis.push(defi(f >= o, `${esc(nomVu(fr))} : ${o} fois cette semaine (${f}/${o})`)); }
+  return `<div class="panel st-bloc st-marche"><b class="stm-t">Ta prochaine marche</b><p class="stm-p">${titre}</p>
+    <span class="stm-b" role="img" aria-label="${Math.round(100 * Math.min(1, pct))} % du chemin"><i style="width:${Math.round(100 * Math.max(0, Math.min(1, pct)))}%"></i></span>
+    <div class="stm-d"><small>Petits défis :</small>${defis.join('')}</div></div>`;
+}
+/** ① ② XP par semaine : semaines finies en trait plein, semaine en cours en pointillés jusqu'à aujourd'hui puis jusqu'à dimanche (à ton rythme) ; toucher un point = la semaine. */
+let stxSel = null, stxC = null;
+function stCourbeXp(s, d, chrono) {
+  const cur = chrono[chrono.length - 1], finies = chrono.slice(0, -1), e = Math.min(7, indexJour(s.today) + 1);
+  const f4 = finies.slice(-4).filter(w => w.xp > 0), moy4 = f4.length ? f4.reduce((a, w) => a + w.xp, 0) / f4.length : 0;
+  const rythme = e >= 3 || !moy4 ? (Number(cur.xp) || 0) / e : moy4 / 7, proj = Math.round((Number(cur.xp) || 0) + rythme * (7 - e));
+  const phrase = `<b>${nbF(cur.xp)}</b> aujourd'hui${e < 7 ? ` → <b class="stx-proj">≈&nbsp;${nbF(proj)} dimanche</b> à ton rythme` : ''}`;
+  if (!finies.length) return `<p class="st-note">Ta première semaine : ${phrase}.</p>`;
+  const W = 320, H = 132, pg = 6, pd = 14, ph = 12, pb = 18, n = chrono.length, hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
+  const X = i => pg + (W - pg - pd) * i / (n - 1), Y = v => ph + (H - ph - pb) * (1 - v / hi);
+  const xs = finies.map((w, i) => X(i)), ys = finies.map(w => Y(Number(w.xp) || 0));
+  const xT = X(n - 2) + (X(n - 1) - X(n - 2)) * e / 7, yT = Y(Number(cur.xp) || 0), xP = X(n - 1), yP = Y(proj);
+  const ligne = xs.map((x, i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + ys[i].toFixed(1)).join(' ');
+  const aire = ligne + ` L${xs[xs.length - 1].toFixed(1)} ${H - pb} L${xs[0].toFixed(1)} ${H - pb} Z`;
+  const pts = finies.map(w => w.lundi).concat([cur.lundi]), px = xs.concat([xT]), py = ys.concat([yT]);
+  stxC = { s, d, pts, px, py, W, proj, e, semaines: chrono };
+  const i0 = stxSel ? pts.indexOf(stxSel) : -1;
+  return `<div class="stx-c" data-stx-c="1"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="XP par semaine ; cette semaine ${nbF(cur.xp)} XP, environ ${nbF(proj)} dimanche à ton rythme">
+    <defs><linearGradient id="stxG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pg}" x2="${W - pd}" y1="${Y(1500).toFixed(1)}" y2="${Y(1500).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(1500) - 4).toFixed(1)}" class="st-ax">1 500</text>
+    <path d="${aire}" fill="url(#stxG)"/><path d="${ligne}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M${xs[xs.length - 1].toFixed(1)} ${ys[ys.length - 1].toFixed(1)} L${xT.toFixed(1)} ${yT.toFixed(1)}${e < 7 ? ` L${xP.toFixed(1)} ${yP.toFixed(1)}` : ''}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>
+    ${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.3" fill="var(--gold)" opacity=".7"/>`).join('')}
+    <circle cx="${xT.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="var(--gold)"/>${e < 7 ? `<circle cx="${xP.toFixed(1)}" cy="${yP.toFixed(1)}" r="4.5" fill="none" stroke="var(--gold)" stroke-width="2"/>` : ''}
+    <circle class="stx-sel" cx="${px[Math.max(0, i0)].toFixed(1)}" cy="${py[Math.max(0, i0)].toFixed(1)}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.5"${i0 >= 0 ? '' : ' visibility="hidden"'}/>
+    <text x="${pg}" y="${H - 4}" class="st-ax">${esc(jmCourt(finies[0].lundi))}</text><text x="${W - pd}" y="${H - 4}" text-anchor="end" class="st-ax">cette sem.</text></svg></div>
+    <p class="stx-phr">${phrase}</p><div class="stx-bulle" aria-live="polite">${stxBulle(i0)}</div>`;
+}
+function stxBulle(i) {
+  const C = stxC; if (!C || i < 0 || i >= C.pts.length) return '<p class="stx-aide">👆 Touche un point de la courbe : le détail de ta semaine.</p>';
+  const w = C.semaines[i], d = C.d, enCours = i === C.pts.length - 1, f = w.faites, t = w.faites + w.ratees;
+  const B = (d.boss || []).find(b => b.type === 'semaine' && b.debut === w.lundi), bc = enCours && C.s.boss && C.s.boss.semaine && C.s.boss.semaine.debut === w.lundi ? C.s.boss.semaine : null;
+  const boss = B ? (B.issue === 'vaincu' ? 'boss vaincu' + (B.jour ? ' ' + esc(B.jour) : '') : 'le boss s\'est enfui') : bc && bc.statut === 'Vaincu' ? 'boss vaincu' : '';
+  const L = [t ? `${nbF(f)} quête${f > 1 ? 's' : ''} du jour sur ${nbF(t)}` : 'aucune quête du jour notée', w.annexes ? stPl(w.annexes, 'annexe') : '', w.express ? stPl(w.express, 'express', 'express') : '', boss].filter(Boolean).join(' · ');
+  const xps = C.semaines.slice(0, -1).map(x => Number(x.xp) || 0).filter(v => v > 0).sort((a, b) => b - a), r = enCours ? -1 : xps.indexOf(Number(w.xp) || 0) + 1;
+  const rang = r === 1 ? 'Ta meilleure semaine 🏆' : r > 1 && r <= 3 ? `Ta ${r}e meilleure semaine` : !enCours && w.xp >= 1500 ? 'Au-dessus d\'une semaine parfaite (1 500)' : '';
+  return `<div class="stx-b"><button type="button" class="stx-x" data-stx-x="1" aria-label="Fermer le détail">✕</button><b>${enCours ? 'Cette semaine' : 'Semaine du ' + esc(jmCourt(w.lundi))} · ${nbF(w.xp)}&nbsp;XP${enCours ? ' pour l\'instant' : ''}</b>
+    <span>${L}</span>${enCours && C.e < 7 ? `<span>≈&nbsp;${nbF(C.proj)}&nbsp;XP dimanche à ton rythme</span>` : rang ? `<span>${rang}</span>` : ''}</div>`;
+}
+function stxToucher(e) {
+  const box = e.target.closest && e.target.closest('[data-stx-c]'); if (!box || !stxC) return;
+  if (e.type === 'pointermove' && !(e.buttons || e.pointerType === 'touch')) return;
+  const r = box.querySelector('svg').getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * stxC.W;
+  let i = 0; stxC.px.forEach((p, k) => { if (Math.abs(p - x) < Math.abs(stxC.px[i] - x)) i = k; });
+  stxSel = stxC.pts[i];
+  const c = box.querySelector('.stx-sel'); c.setAttribute('cx', stxC.px[i].toFixed(1)); c.setAttribute('cy', stxC.py[i].toFixed(1)); c.removeAttribute('visibility');
+  const b = box.parentNode.querySelector('.stx-bulle'); if (b) b.innerHTML = stxBulle(i);
+}
+document.addEventListener('pointerdown', stxToucher); document.addEventListener('pointermove', stxToucher);
+document.addEventListener('click', e => { if (!e.target.closest('[data-stx-x]')) return; stxSel = null; const b = document.querySelector('.stx-bulle'), c = document.querySelector('.stx-sel'); if (b) b.innerHTML = stxBulle(-1); if (c) c.setAttribute('visibility', 'hidden'); });
+/** Coups des boss en cours (mois, puis semaine) : chaque quête faite ou ratée de chaque héros du combat, sans doublon. */
+function stCoups(s) {
+  const B = s.boss || {}, vu = {}, out = [];
+  [B.mois, B.semaine].forEach(b => ((b && b.coups) || []).forEach((c, i) => { if (!c || !c.date) return; const k = c.ligne != null ? c.heros + '|' + c.ligne : [c.date, c.heros, c.quete, c.type, c.valeur].join('|'); if (vu[k]) return; vu[k] = 1; out.push(c); }));
+  const debut = out.reduce((m, c) => !m || c.date < m ? c.date : m, '');
+  return { coups: out, debut };
+}
+/** ⑤ Par quête : une ligne par quête du jour ; la toucher ouvre son détail (8 semaines, série, cette semaine, ton meilleur jour). */
+const stQOuv = new Set();
+function stParQuete(s, d) {
+  const qs = (d.quetes || []).filter(q => q.faites + q.ratees > 0); if (!qs.length) return '';
+  const H = (s.habitudes || []), mes = stCoups(s).coups.filter(c => String(c.heros) === String(s.heros || ''));
+  const det = (q, h) => {
+    const C = mes.filter(c => c.quete === q.quete), ok = C.filter(c => c.type !== 'riposte'), parJ = [0, 0, 0, 0, 0, 0, 0]; ok.forEach(c => parJ[indexJour(c.date)]++);
+    const mj = ok.length >= 4 ? parJ.indexOf(Math.max(...parJ)) : -1;
+    const sems = {}; C.forEach(c => { const l = stLundi(c.date), o = sems[l] = sems[l] || { f: 0, r: 0 }; if (c.type === 'riposte') o.r++; else o.f++; });
+    const L = Object.keys(sems).sort();
+    const barres = L.length >= 2 ? `<div class="stq-sem">${L.map(l => { const o = sems[l], p = Math.round(100 * o.f / Math.max(1, o.f + o.r)); return `<span><i style="height:${Math.max(6, p)}%"></i><small>${esc(jmCourt(l))}</small></span>`; }).join('')}</div>` : '';
+    const o = h ? Math.round(Number(h.objectif) || 0) : 0, serie = h && h.serieNb > 0 ? Number(h.serie) || 0 : 0;
+    return `<div class="stq-d">${barres}<p>8 semaines : <b>${nbF(q.faites)}</b> réussie${q.faites > 1 ? 's' : ''} · <b>${nbF(q.ratees)}</b> ratée${q.ratees > 1 ? 's' : ''}</p>
+      ${h ? `<p>Série en cours : <b>${nbF(serie)}</b> · record : <b>${nbF(h.record || 0)}</b>${o ? ` · cette semaine : <b>${nbF(Math.min(o, Number(h.semaine) || 0))}/${o}</b>` : ''}</p>` : ''}
+      ${mj >= 0 ? `<p>Ton meilleur jour : <b>le ${JOURS_LONGS[mj]}</b> <small>(depuis le ${esc(jmCourt(stCoups(s).debut))})</small></p>` : ''}</div>`;
+  };
+  return `<div class="panel st-bloc"><div class="st-t"><b>Par quête</b><span>touche une ligne · 8 semaines</span></div>
+    ${qs.map(q => { const h = H.find(x => x.nom === q.quete), ouv = stQOuv.has(q.quete);
+      return `<button type="button" class="st-q stq-l${ouv ? ' ouv' : ''}" data-stq="${esc(q.quete)}" aria-expanded="${ouv}"><span class="st-qn">${esc(nomVu(h || { nom: q.quete }))}</span><span class="st-qb"><i style="width:${q.taux || 0}%"></i></span><b>${q.taux == null ? '—' : q.taux + '&nbsp;%'}</b><em aria-hidden="true">${ouv ? '▴' : '›'}</em></button>${ouv ? det(q, h) : ''}`; }).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-stq]'); if (!b) return; const k = b.dataset.stq; if (stQOuv.has(k)) stQOuv.delete(k); else stQOuv.add(k); render(); });
+/** ⑥ Ton année : une case par jour (jusqu'à 26 semaines). Le moteur envoie les 12 dernières semaines (calendrier) : le téléphone les garde, l'année se remplit semaine après semaine. */
+const cleAnnee = () => 'annee|' + (herosActif || (state && state.heros) || '');
+function stJours(s) {
+  let A = {}; try { A = JSON.parse(localStorage.getItem(cleAnnee()) || '{}') || {}; } catch (e) { A = {}; }
+  let chg = false;
+  const prendre = L => (L || []).forEach(j => { if (!j || !j.d || j.futur || j.d > s.today) return; const v = [Number(j.f) || 0, Number(j.r) || 0, j.v ? 1 : 0, j.avant ? 1 : 0]; if (String(A[j.d]) !== String(v)) { A[j.d] = v; chg = true; } });
+  prendre(stx.data && stx.data.jours); prendre(s.calendrier && s.calendrier.jours); // stx.data.jours : si un jour le moteur envoie plus de 12 semaines
+  const lim = isoPlus(s.today, -400); Object.keys(A).forEach(k => { if (k < lim || !Array.isArray(A[k])) { delete A[k]; chg = true; } });
+  if (chg) { try { localStorage.setItem(cleAnnee(), JSON.stringify(A)); } catch (e) {} }
+  return A;
+}
+let stAn = null;
+function stAnnee(s, d) {
+  const A = stJours(s), cles = Object.keys(A).filter(k => !A[k][3]).sort(); if (!cles.length) return '';
+  const lunF = stLundi(s.today), nb = Math.max(1, Math.min(26, Math.round((versDate(lunF) - versDate(stLundi(cles[0]))) / 6048e5) + 1)), lun0 = isoPlus(lunF, -7 * (nb - 1));
+  const faits = cles.map(k => A[k][0]).filter(f => f > 0).sort((a, b) => a - b), seuil = Math.max(2, faits.length ? faits[Math.floor(faits.length / 2)] : 2); // journée pleine : sans raté, au moins ta journée habituelle
+  const bv = {}; (d.boss || []).forEach(b => { if (b.issue !== 'vaincu') return; let v = b.victoire; if (!v && b.type === 'semaine' && b.jour) { const i = JOURS_LONGS.indexOf(String(b.jour).toLowerCase()); if (i >= 0) v = isoPlus(b.debut, i); }
+    if (!v && b.type === 'mois') { const m = /jour (\d+)/.exec(b.jour || ''); if (m) v = isoPlus(b.debut, Number(m[1]) - 1); } if (v) bv[v] = b.nom; });
+  ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t]; if (b && b.vaincuLe) bv[b.vaincuLe] = b.nom; });
+  const niv = k => { const x = A[k]; if (!x || k > s.today) return 'fu'; if (x[3]) return 'av'; if (x[2] && !x[0]) return 'va'; return x[1] ? 'n1' : !x[0] ? 'n0' : x[0] >= seuil ? 'n3' : 'n2'; };
+  let best = 0, cur = 0, fin = ''; for (let k = lun0; k <= s.today; k = isoPlus(k, 1)) { const x = A[k]; if (x && x[2] && !x[0]) continue; if (x && !x[1] && x[0] > 0) { cur++; if (cur > best) { best = cur; fin = k; } } else cur = 0; }
+  const jours = []; for (let i = 0; i < nb * 7; i++) jours.push(isoPlus(lun0, i));
+  stAn = { jours, A, bv, nb, today: s.today };
+  const mois = k => versDate(k).toLocaleDateString('fr-FR', { month: 'long' });
+  return `<div class="panel st-bloc"><div class="st-t"><b>Ton année</b><span>1 case = 1 jour</span></div>
+    <div class="an-g" data-annee="1" style="--n:${nb}" role="img" aria-label="Tes jours depuis ${esc(mois(lun0))}">${jours.map(k => `<i class="${niv(k)}${bv[k] ? ' bv' : ''}${k === s.today ? ' auj' : ''}"></i>`).join('')}</div>
+    <div class="an-l"><span>${esc(mois(lun0))} → ${esc(mois(s.today))}${nb < 26 ? ` <small>(${nbF(nb)} sem.)</small>` : ''}</span><span class="an-leg">rien <i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i> journée pleine</span></div>
+    <p class="an-p">Plus longue suite de jours sans raté : <b>${nbF(best)}</b>${best && fin ? ` <small>(jusqu'au ${esc(jmCourt(fin))})</small>` : ''} · <span class="an-nw"><span class="an-st">★</span> = boss vaincu</span></p>
+    <p class="an-det" aria-live="polite">👆 Touche une case : ta journée.</p></div>`;
+}
+function stAnToucher(e) {
+  const g = e.target.closest && e.target.closest('[data-annee]'); if (!g || !stAn) return;
+  if (e.type === 'pointermove' && !(e.buttons || e.pointerType === 'touch')) return;
+  const cs = g.children, r0 = cs[0].getBoundingClientRect(), rN = cs[cs.length - 1].getBoundingClientRect();
+  const col = Math.max(0, Math.min(stAn.nb - 1, Math.round((e.clientX - r0.left - r0.width / 2) / Math.max(1, (rN.left - r0.left) / Math.max(1, stAn.nb - 1)))));
+  const row = Math.max(0, Math.min(6, Math.round((e.clientY - r0.top - r0.height / 2) / Math.max(1, (rN.top - r0.top) / 6))));
+  const i = col * 7 + row, k = stAn.jours[i]; if (!k) return;
+  [...g.querySelectorAll('.sel')].forEach(x => x.classList.remove('sel')); cs[i].classList.add('sel');
+  const x = stAn.A[k], p = g.parentNode.querySelector('.an-det'); if (!p) return;
+  const quand = `${JOURS_LONGS[indexJour(k)]} ${jmCourt(k)}`;
+  p.innerHTML = `<b>${esc(quand.charAt(0).toUpperCase() + quand.slice(1))}</b> : ` + (k > stAn.today ? 'à venir' : !x ? 'rien de noté' : x[3] ? 'avant ton arrivée dans la Compagnie'
+    : [x[0] ? stPl(x[0], 'quête faite', 'quêtes faites') : 'aucune quête faite', x[1] ? stPl(x[1], 'raté') : '', x[2] ? 'vacances' : ''].filter(Boolean).join(', ')) + (stAn.bv[k] ? ` · ★ ${esc(stAn.bv[k])} vaincu` : '');
+}
+document.addEventListener('pointerdown', stAnToucher); document.addEventListener('pointermove', stAnToucher);
+/** ④ Duel amical, quête par quête (Stats › Ensemble) : les quêtes faites de chaque héros depuis le début du boss du mois, rangées par famille
+ *  (sport, lecture, sommeil…) pour comparer ce qui se compare ; le plus assidu de chaque famille prend la coupe. Pas d'XP en jeu. */
+const FAMILLES_DUEL = [['sport', '🏃', 'Sport', 'séance', /cours|course|sport|renfo|muscu|velo|marche|natation|nage|piscine|yoga|etire|pompe|gym|footing|abdo|cardio|squat|tennis|danse|escalade|boxe|randon|seance|armure|eclaireur/],
+  ['lecture', '📖', 'Lecture', 'fois', /\blire\b|lecture|livre|pages?\b|chapitre|grimoire/], ['sommeil', '🌙', 'Sommeil', 'nuit', /couch|dorm|sommeil|nuit|reveil|couvre-feu/],
+  ['langues', '🗣️', 'Langues', 'fois', /anglais|espagnol|allemand|italien|japonais|chinois|langue|duolingo/], ['calme', '🧘', 'Calme', 'fois', /medit|respir|gratitude|journal intime/],
+  ['ecrans', '📵', 'Écrans', 'jour', /ecran|telephone|reseaux|scroll/], ['maison', '🏠', 'Maison', 'fois', /range|menage|vaisselle|linge|cuisin|repas|fourneau/], ['eau', '💧', 'Eau', 'jour', /\beau\b|boire|hydrat/]];
+function familleDuel(nom, s, heros) {
+  const moi = String(heros) === String(s.heros || ''), h = moi ? [...(s.habitudes || []), ...(s.annexes || [])].find(x => x.nom === nom) : null;
+  const c = moi ? null : ((s.compagnons || []).find(x => x.nom === heros) || {}).quetes, q = c ? c.find(x => x.nom === nom) : null;
+  const t = stSansAcc(nom + ' ' + ((h && h.sous) || ''));
+  const f = FAMILLES_DUEL.find(F => F[4].test(t)); if (f) return f;
+  const carac = (h && h.carac) || (q && q.carac); return carac ? [carac, ICONES[carac] || '•', carac, 'fois', null] : null;
+}
+function stDuel(s) {
+  const { coups, debut } = stCoups(s); if (!coups.length) return '';
+  const par = {}, heros = [];
+  coups.forEach(c => { if (c.type === 'riposte' || estNomExpress(c.quete) || /^Entraînement/.test(c.quete)) return; const F = familleDuel(c.quete, s, c.heros); if (!F) return;
+    if (!heros.includes(c.heros)) heros.push(c.heros); const o = par[F[0]] = par[F[0]] || { F, n: {} }; o.n[c.heros] = (o.n[c.heros] || 0) + 1; });
+  heros.sort((a, b) => (String(b) === String(s.heros)) - (String(a) === String(s.heros)));
+  if (heros.length < 2) return '';
+  const nom = h => esc(String(nomAmbiance(h, s) || h).split(' ')[0]), coul = h => couleurClasseDe(h, s);
+  const fam = Object.values(par).map(o => Object.assign(o, { tot: Object.values(o.n).reduce((a, v) => a + v, 0), act: Object.keys(o.n).length }));
+  const duels = fam.filter(o => o.act >= 2).sort((a, b) => b.tot - a.tot).slice(0, 5), seuls = fam.filter(o => o.act < 2).sort((a, b) => b.tot - a.tot);
+  const a = stAide('duel', 'Chaque quête faite compte une fois, depuis le début du boss du mois. Les quêtes sont rangées par famille (sport, lecture, sommeil…) pour comparer ce qui se compare ; sinon, par caractéristique. Pas d\'XP en jeu : juste pour le plaisir.');
+  const bloc = o => { const max = Math.max(...Object.values(o.n)), gag = heros.filter(h => (o.n[h] || 0) === max), u = v => v > 1 ? (o.F[3] === 'fois' ? 'fois' : o.F[3] + 's') : o.F[3];
+    return `<div class="du-f"><div class="du-t"><span>${o.F[1]} ${esc(o.F[2])}</span><em>${gag.length > 1 ? `🤝 égalité · ${nbF(max)} ${u(max)}` : `🏆 ${nom(gag[0])} · ${nbF(max)} ${u(max)}`}</em></div>
+      ${heros.map(h => `<div class="du-l"><span class="du-b"><i style="width:${Math.max(2, Math.round(100 * (o.n[h] || 0) / max))}%;background:${coul(h)}"></i></span><b>${nbF(o.n[h] || 0)}</b></div>`).join('')}</div>`; };
+  return `<h3 class="st-bt">Duel amical${a.q}</h3>${a.t}<div class="panel st-bloc st-duel"><div class="st-t"><b>Quête par quête</b><span>depuis le ${esc(jmCourt(debut))}</span></div>
+    <div class="du-leg">${heros.map(h => `<span><i style="background:${coul(h)}"></i>${nom(h)}</span>`).join('')}</div>
+    ${duels.length ? duels.map(bloc).join('') : '<p class="st-note">Pas encore de famille de quêtes en commun : le duel commence dès que deux héros font du sport, de la lecture…</p>'}
+    ${seuls.length ? `<p class="st-note du-seul">Sans adversaire : ${seuls.slice(0, 4).map(o => `${o.F[1]} ${esc(o.F[2])} (${nom(Object.keys(o.n)[0])})`).join(' · ')}</p>` : ''}</div>`;
 }
 /** « Ce qu'il te faut » (Théo, 13/12 : « combien il m'en faut pour améliorer mon XP et battre plus facilement les boss… plus t'en fais, moins ça rapporte ») :
  *  ton rythme des 4 semaines, le repère du livret (6 par semaine, 5 avec l'express), le compteur du boss de la semaine en cours, la règle des 3 annexes du jour. */
@@ -9140,7 +9321,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-q::before { content: ''; position: absolute; width: 17px; height: 17px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
 .sac-neuf { position: absolute; left: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
 .sac-t.eq .sac-neuf { left: 22px; } .sac-p .sac-neuf { left: auto; right: 5px; top: 5px; width: 9px; height: 9px; }
-.sac-sec { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 2px 0; padding: 9px; border: 1px dashed var(--line); border-radius: 14px; }
 .sac-aide { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
 .sac-detail { grid-column: 1 / -1; position: relative; margin: 6px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .sac-detail::before { content: ''; position: absolute; top: -7px; left: calc(var(--x) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
@@ -9176,6 +9356,41 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ens-fil .fil-l:last-of-type { border-bottom: 0; } .ens-fil .fil-l span { min-width: 0; } .ens-fil .fil-l small { flex: none; font-size: 12px; color: var(--muted); }
 .ens-tout { all: unset; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gold); border-top: 1px solid var(--line); }
 .st-page { padding-bottom: 8px; }
+/* Stats d'après la maquette validée (Théo, 15/12) : chiffres alignés, aucune animation, cibles ≥ 40 px */
+.st-page { font-variant-numeric: tabular-nums; }
+.st-marche { display: flex; flex-direction: column; gap: 6px; border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); margin-top: 10px; }
+.stm-t { font: 800 12px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.stm-p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; } .stm-p em { font-style: normal; color: var(--gold); }
+.stm-b { display: block; height: 8px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; } .stm-b i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, #000), var(--gold)); }
+.stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
+.stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
+.stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
+.stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; } .stx-phr b { color: var(--text); } .stx-phr .stx-proj { color: var(--gold); }
+.stx-bulle { margin-top: 6px; } .stx-aide { margin: 0; font-size: 12px; color: var(--muted); }
+.stx-b { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 40px 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); font-size: 13px; line-height: 1.4; color: var(--muted); }
+.stx-b b { color: var(--text); font-size: 13.5px; } .stx-x { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.st-q.stq-l { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(56px, 18vw, 84px) 42px 14px; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--text); }
+.stq-l em { font-style: normal; color: var(--muted); text-align: center; } .stq-l.ouv .st-qn { color: var(--gold); }
+.stq-d { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.stq-d p { margin: 2px 0; } .stq-d b { color: var(--text); } .stq-d small { font-size: 11.5px; }
+.stq-sem { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin-bottom: 6px; } .stq-sem span { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.stq-sem i { display: block; width: 100%; max-width: 28px; border-radius: 4px 4px 1px 1px; background: linear-gradient(180deg, var(--gold), #7fd3a0); } .stq-sem small { font-size: 10px; white-space: nowrap; }
+.an-g { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(var(--n), minmax(0, 22px)); gap: 2px; touch-action: pan-y; cursor: pointer; padding: 4px 0; -webkit-user-select: none; user-select: none; }
+.an-g i, .an-leg i { display: block; aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,.07); position: relative; }
+.an-g i.n0, .an-leg i.n0 { background: rgba(255,255,255,.07); } .an-g i.n1, .an-leg i.n1 { background: color-mix(in srgb, #7fd3a0 30%, #2a2f33); } .an-g i.n2, .an-leg i.n2 { background: color-mix(in srgb, #7fd3a0 75%, #1c2a26); } .an-g i.n3, .an-leg i.n3 { background: var(--gold); }
+.an-g i.av, .an-g i.fu { background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); } .an-g i.va { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 55%, transparent); }
+.an-g i.auj { box-shadow: 0 0 0 1px var(--text); } .an-g i.sel { box-shadow: 0 0 0 2px var(--text); z-index: 1; }
+.an-g i.bv::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 8px; line-height: 1; color: #fff6d8; text-shadow: 0 0 2px #000; }
+.an-l { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--muted); } .an-l small { font-size: 11px; }
+.an-leg { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .an-leg i { width: 10px; }
+.an-nw { white-space: nowrap; } .an-p, .an-det { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; } .an-p b, .an-det b { color: var(--text); } .an-st { color: var(--gold); text-shadow: none; }
+.st-duel { display: flex; flex-direction: column; gap: 10px; }
+.du-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); } .du-leg span { display: inline-flex; align-items: center; gap: 5px; } .du-leg i { width: 10px; height: 10px; border-radius: 50%; }
+.du-f { display: flex; flex-direction: column; gap: 3px; } .du-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--text); }
+.du-t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .du-t em { flex: none; font-style: normal; font-size: 12.5px; color: var(--gold); white-space: nowrap; }
+.du-l { display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; gap: 8px; } .du-l b { font-size: 11.5px; color: var(--muted); text-align: right; }
+.du-b { height: 7px; border-radius: 4px; background: rgba(255,255,255,.05); overflow: hidden; } .du-b i { display: block; height: 100%; border-radius: 4px; }
+.du-seul { margin-top: 0; }
 .st-bt { display: flex; align-items: center; gap: 6px; margin: 18px 2px 6px; font: 700 13px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
 .st-bt .st-qm { margin-left: 2px; }
 .st-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .st-mini { padding: 9px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
