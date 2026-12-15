@@ -8924,7 +8924,7 @@ function stMarche(s, d) {
   const nA = finies.slice(0, 4), moyA = nA.length ? nA.reduce((a, w) => a + w.annexes, 0) / nA.length : 0, cA = Math.max(1, Math.min(6, Math.round(moyA) + 1));
   const tx = n => { const q = (d.quetes || []).find(x => x.quete === n); return q && q.taux != null ? q.taux : 101; };
   const fr = habs.filter(h => Math.round(Number(h.objectif)) >= 2).sort((a, b) => ((Number(a.semaine) || 0) >= Math.round(a.objectif)) - ((Number(b.semaine) || 0) >= Math.round(b.objectif)) || tx(a.nom) - tx(b.nom))[0];
-  const defi = (ok, t) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</span>`;
+  const defi = (ok, t) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '<i class="stm-o" role="img" aria-label="pas encore"></i>'} ${t}</span>`; // rond dessiné, pas la lettre O (DA 6, 15/12)
   const defis = [defi(cur.annexes >= cA, `${stPl(cA, 'annexe')} cette semaine (${Math.min(cur.annexes, cA)}/${cA})`)];
   if (fr) { const o = Math.round(Number(fr.objectif)), f = Math.min(o, Number(fr.semaine) || 0); defis.push(defi(f >= o, `${esc(nomVu(fr))} : ${o} fois cette semaine (${f}/${o})`)); }
   return `<div class="panel st-bloc st-marche"><b class="stm-t">Ta prochaine marche</b><p class="stm-p">${titre}</p>
@@ -8937,7 +8937,7 @@ function stCourbeXp(s, d, chrono) {
   const cur = chrono[chrono.length - 1], finies = chrono.slice(0, -1), e = Math.min(7, indexJour(s.today) + 1);
   const f4 = finies.slice(-4).filter(w => w.xp > 0), moy4 = f4.length ? f4.reduce((a, w) => a + w.xp, 0) / f4.length : 0;
   const rythme = e >= 3 || !moy4 ? (Number(cur.xp) || 0) / e : moy4 / 7, proj = Math.round((Number(cur.xp) || 0) + rythme * (7 - e));
-  const phrase = `<b>${nbF(cur.xp)}</b> aujourd'hui${e < 7 ? ` → <b class="stx-proj">≈&nbsp;${nbF(proj)} dimanche</b> à ton rythme` : ''}`;
+  const phrase = `<b>${nbF(cur.xp)}</b>&nbsp;XP cette semaine${e < 7 ? ` → <b class="stx-proj">≈&nbsp;${nbF(proj)} dimanche</b> à&nbsp;ton&nbsp;rythme` : ''}`; // ergonome B3, DA 2 (15/12)
   if (!finies.length) return `<p class="st-note">Ta première semaine : ${phrase}.</p>`;
   const W = 320, H = 132, pg = 6, pd = 14, ph = 12, pb = 18, n = chrono.length, hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
   const X = i => pg + (W - pg - pd) * i / (n - 1), Y = v => ph + (H - ph - pb) * (1 - v / hi);
@@ -8950,9 +8950,10 @@ function stCourbeXp(s, d, chrono) {
   const i0 = stxSel ? pts.indexOf(stxSel) : -1;
   return `<div class="stx-c" data-stx-c="1"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="XP par semaine ; cette semaine ${nbF(cur.xp)} XP, environ ${nbF(proj)} dimanche à ton rythme">
     <defs><linearGradient id="stxG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+    <rect x="${X(n - 2).toFixed(1)}" y="${ph - 6}" width="${(X(n - 1) - X(n - 2)).toFixed(1)}" height="${H - pb - ph + 6}" fill="var(--gold)" opacity=".06"/><!-- DA 1 (15/12) : la semaine en cours, en repère -->
     <line x1="${pg}" x2="${W - pd}" y1="${Y(1500).toFixed(1)}" y2="${Y(1500).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(1500) - 4).toFixed(1)}" class="st-ax">1 500</text>
     <path d="${aire}" fill="url(#stxG)"/><path d="${ligne}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M${xs[xs.length - 1].toFixed(1)} ${ys[ys.length - 1].toFixed(1)} L${xT.toFixed(1)} ${yT.toFixed(1)}${e < 7 ? ` L${xP.toFixed(1)} ${yP.toFixed(1)}` : ''}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>
+    <path d="M${xT.toFixed(1)} ${yT.toFixed(1)}${e < 7 ? ` L${xP.toFixed(1)} ${yP.toFixed(1)}` : ''}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>
     ${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.3" fill="var(--gold)" opacity=".7"/>`).join('')}
     <circle cx="${xT.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="var(--gold)"/>${e < 7 ? `<circle cx="${xP.toFixed(1)}" cy="${yP.toFixed(1)}" r="4.5" fill="none" stroke="var(--gold)" stroke-width="2"/>` : ''}
     <circle class="stx-sel" cx="${px[Math.max(0, i0)].toFixed(1)}" cy="${py[Math.max(0, i0)].toFixed(1)}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.5"${i0 >= 0 ? '' : ' visibility="hidden"'}/>
@@ -8970,16 +8971,29 @@ function stxBulle(i) {
   return `<div class="stx-b"><button type="button" class="stx-x" data-stx-x="1" aria-label="Fermer le détail">✕</button><b>${enCours ? 'Cette semaine' : 'Semaine du ' + esc(jmCourt(w.lundi))} · ${nbF(w.xp)}&nbsp;XP${enCours ? ' pour l\'instant' : ''}</b>
     <span>${L}</span>${enCours && C.e < 7 ? `<span>≈&nbsp;${nbF(C.proj)}&nbsp;XP dimanche à ton rythme</span>` : rang ? `<span>${rang}</span>` : ''}</div>`;
 }
-function stxToucher(e) {
-  const box = e.target.closest && e.target.closest('[data-stx-c]'); if (!box || !stxC) return;
-  if (e.type === 'pointermove' && !(e.buttons || e.pointerType === 'touch')) return;
-  const r = box.querySelector('svg').getBoundingClientRect(), x = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width * stxC.W;
+/* Toucher la courbe (ergonome B1, 15/12) : rien au pointerdown. Toucher simple (relâché sans bouger) = la semaine ; glisser surtout à
+ * l'horizontale = le point suit le doigt ; un geste surtout vertical (défiler la page) n'ouvre rien. */
+let stxG = null;
+function stxChoisir(box, cx) {
+  if (!box || !box.isConnected || !stxC) return;
+  const r = box.querySelector('svg').getBoundingClientRect(), x = (cx - r.left) / r.width * stxC.W;
   let i = 0; stxC.px.forEach((p, k) => { if (Math.abs(p - x) < Math.abs(stxC.px[i] - x)) i = k; });
   stxSel = stxC.pts[i];
   const c = box.querySelector('.stx-sel'); c.setAttribute('cx', stxC.px[i].toFixed(1)); c.setAttribute('cy', stxC.py[i].toFixed(1)); c.removeAttribute('visibility');
   const b = box.parentNode.querySelector('.stx-bulle'); if (b) b.innerHTML = stxBulle(i);
 }
-document.addEventListener('pointerdown', stxToucher); document.addEventListener('pointermove', stxToucher);
+function stxToucher(e) {
+  if (e.type === 'pointerdown') { const box = e.target.closest && e.target.closest('[data-stx-c]'); stxG = box && stxC && e.isPrimary !== false ? { box, x: e.clientX, y: e.clientY, h: false } : null; return; }
+  if (!stxG) return;
+  if (e.type === 'pointercancel') { stxG = null; return; }
+  const dx = Math.abs(e.clientX - stxG.x), dy = Math.abs(e.clientY - stxG.y);
+  if (e.type === 'pointermove') {
+    if (!stxG.h) { if (dy > 8 && dy >= dx) { stxG = null; return; } if (dx > 8 && dx > 1.5 * dy) stxG.h = true; }
+    if (stxG.h) stxChoisir(stxG.box, e.clientX); return;
+  }
+  if (e.type === 'pointerup') { if (stxG.h || (dx < 10 && dy < 10)) stxChoisir(stxG.box, e.clientX); stxG = null; }
+}
+document.addEventListener('pointerdown', stxToucher); document.addEventListener('pointermove', stxToucher); document.addEventListener('pointerup', stxToucher); document.addEventListener('pointercancel', stxToucher);
 document.addEventListener('click', e => { if (!e.target.closest('[data-stx-x]')) return; stxSel = null; const b = document.querySelector('.stx-bulle'), c = document.querySelector('.stx-sel'); if (b) b.innerHTML = stxBulle(-1); if (c) c.setAttribute('visibility', 'hidden'); });
 /** Coups des boss en cours (mois, puis semaine) : chaque quête faite ou ratée de chaque héros du combat, sans doublon. */
 function stCoups(s) {
@@ -8997,8 +9011,11 @@ function stParQuete(s, d) {
     const C = mes.filter(c => c.quete === q.quete), ok = C.filter(c => c.type !== 'riposte'), parJ = [0, 0, 0, 0, 0, 0, 0]; ok.forEach(c => parJ[indexJour(c.date)]++);
     const mj = ok.length >= 4 ? parJ.indexOf(Math.max(...parJ)) : -1;
     const sems = {}; C.forEach(c => { const l = stLundi(c.date), o = sems[l] = sems[l] || { f: 0, r: 0 }; if (c.type === 'riposte') o.r++; else o.f++; });
-    const L = Object.keys(sems).sort();
-    const barres = L.length >= 2 ? `<div class="stq-sem">${L.map(l => { const o = sems[l], p = Math.round(100 * o.f / Math.max(1, o.f + o.r)); return `<span><i style="height:${Math.max(6, p)}%"></i><small>${esc(jmCourt(l))}</small></span>`; }).join('')}</div>` : '';
+    // DA 4 (15/12) : toujours les 8 lundis jusqu'à aujourd'hui ; semaine sans donnée = cadre vide ; réussi en vert, raté en brique (hauteur = quêtes notées)
+    const L8 = [7, 6, 5, 4, 3, 2, 1, 0].map(k => isoPlus(stLundi(s.today), -7 * k)), mx = Math.max(1, ...L8.map(l => sems[l] ? sems[l].f + sems[l].r : 0));
+    const jm = l => `${Number(l.slice(8, 10))}/${Number(l.slice(5, 7))}`;
+    const barres = Object.keys(sems).length ? `<div class="stq-sem">${L8.map(l => { const o = sems[l]; if (!o || !(o.f + o.r)) return `<span><i class="stq-v" aria-hidden="true"></i><small>${jm(l)}</small></span>`;
+      return `<span role="img" aria-label="Semaine du ${esc(jmCourt(l))} : ${o.f} réussie${o.f > 1 ? 's' : ''}, ${o.r} ratée${o.r > 1 ? 's' : ''}"><i style="height:${Math.max(12, Math.round(100 * (o.f + o.r) / mx))}%">${o.r ? `<i class="stq-r" style="flex:${o.r}"></i>` : ''}${o.f ? `<i class="stq-ok" style="flex:${o.f}"></i>` : ''}</i><small>${jm(l)}</small></span>`; }).join('')}</div>` : '';
     const o = h ? Math.round(Number(h.objectif) || 0) : 0, serie = h && h.serieNb > 0 ? Number(h.serie) || 0 : 0;
     return `<div class="stq-d">${barres}<p>8 semaines : <b>${nbF(q.faites)}</b> réussie${q.faites > 1 ? 's' : ''} · <b>${nbF(q.ratees)}</b> ratée${q.ratees > 1 ? 's' : ''}</p>
       ${h ? `<p>Série en cours : <b>${nbF(serie)}</b> · record : <b>${nbF(h.record || 0)}</b>${o ? ` · cette semaine : <b>${nbF(Math.min(o, Number(h.semaine) || 0))}/${o}</b>` : ''}</p>` : ''}
@@ -9034,8 +9051,10 @@ function stAnnee(s, d) {
   stAn = { jours, A, bv, nb, today: s.today };
   const mois = k => versDate(k).toLocaleDateString('fr-FR', { month: 'long' });
   return `<div class="panel st-bloc"><div class="st-t"><b>Ton année</b><span>1 case = 1 jour</span></div>
-    <div class="an-g" data-annee="1" style="--n:${nb}" role="img" aria-label="Tes jours depuis ${esc(mois(lun0))}">${jours.map(k => `<i class="${niv(k)}${bv[k] ? ' bv' : ''}${k === s.today ? ' auj' : ''}"></i>`).join('')}</div>
-    <div class="an-l"><span>${esc(mois(lun0))} → ${esc(mois(s.today))}${nb < 26 ? ` <small>(${nbF(nb)} sem.)</small>` : ''}</span><span class="an-leg">rien <i class="n0"></i><i class="n1"></i><i class="n2"></i><i class="n3"></i> journée pleine</span></div>
+    <div class="an-w"><div class="an-j" aria-hidden="true"><span>L</span><span></span><span></span><span>J</span><span></span><span></span><span>D</span></div>
+    <div class="an-g" data-annee="1" style="--n:${nb}" role="img" aria-label="Tes jours depuis ${esc(mois(lun0))}">${jours.map(k => `<i class="${niv(k)}${bv[k] ? ' bv' : ''}${k === s.today ? ' auj' : ''}"></i>`).join('')}</div></div>
+    <div class="an-l"><span>${esc(mois(lun0))} → ${esc(mois(s.today))}${nb < 26 ? ` <small>(${nbF(nb)} sem.)</small>` : ''}</span></div>
+    <p class="an-leg"><span><i class="n0"></i> rien</span><span><i class="n1"></i> ratés</span><span><i class="n2"></i> sans raté</span><span><i class="n3"></i> journée pleine</span>${jours.some(k => niv(k) === 'va') ? '<span><i class="va"></i> vacances</span>' : ''}</p>
     <p class="an-p">Plus longue suite de jours sans raté : <b>${nbF(best)}</b>${best && fin ? ` <small>(jusqu'au ${esc(jmCourt(fin))})</small>` : ''} · <span class="an-nw"><span class="an-st">★</span> = boss vaincu</span></p>
     <p class="an-det" aria-live="polite">👆 Touche une case : ta journée.</p></div>`;
 }
@@ -9398,9 +9417,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .stm-p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; } .stm-p em { font-style: normal; color: var(--gold); }
 .stm-b { display: block; height: 8px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; } .stm-b i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, #000), var(--gold)); }
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
-.stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
+.stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
-.stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; } .stx-phr b { color: var(--text); } .stx-phr .stx-proj { color: var(--gold); }
+.stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; text-wrap: balance; } .stx-c .st-ax { font-size: 11px; } /* ergonome C2 : ≥ 10 px à 360 px */ .stx-phr b { color: var(--text); } .stx-phr .stx-proj { color: var(--gold); }
 .stx-bulle { margin-top: 6px; } .stx-aide { margin: 0; font-size: 12px; color: var(--muted); }
 .stx-b { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 40px 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); font-size: 13px; line-height: 1.4; color: var(--muted); }
 .stx-b b { color: var(--text); font-size: 13.5px; } .stx-x { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
@@ -9409,15 +9428,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .stq-d { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .stq-d p { margin: 2px 0; } .stq-d b { color: var(--text); } .stq-d small { font-size: 11.5px; }
 .stq-sem { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin-bottom: 6px; } .stq-sem span { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
-.stq-sem i { display: block; width: 100%; max-width: 28px; border-radius: 4px 4px 1px 1px; background: linear-gradient(180deg, var(--gold), #7fd3a0); } .stq-sem small { font-size: 10px; white-space: nowrap; }
+.stq-sem span > i { display: flex; flex-direction: column; width: 100%; max-width: 28px; border-radius: 4px 4px 1px 1px; overflow: hidden; } .stq-sem .stq-ok { background: #7fd3a0; } .stq-sem .stq-r { background: #8a4a4a; } .stq-sem span > i.stq-v { height: 100%; background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); } .stq-sem small { font-size: 10px; white-space: nowrap; }
 .an-g { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, auto); grid-template-columns: repeat(var(--n), minmax(0, 22px)); gap: 2px; touch-action: pan-y; cursor: pointer; padding: 4px 0; -webkit-user-select: none; user-select: none; }
 .an-g i, .an-leg i { display: block; aspect-ratio: 1; border-radius: 2px; background: rgba(255,255,255,.07); position: relative; }
-.an-g i.n0, .an-leg i.n0 { background: rgba(255,255,255,.07); } .an-g i.n1, .an-leg i.n1 { background: color-mix(in srgb, #7fd3a0 30%, #2a2f33); } .an-g i.n2, .an-leg i.n2 { background: color-mix(in srgb, #7fd3a0 75%, #1c2a26); } .an-g i.n3, .an-leg i.n3 { background: var(--gold); }
+.an-g i.n0, .an-leg i.n0 { background: rgba(255,255,255,.15); } .an-g i.n1, .an-leg i.n1 { background: #8a4a4a; } .an-g i.n2, .an-leg i.n2 { background: color-mix(in srgb, #7fd3a0 75%, #1c2a26); } .an-g i.n3, .an-leg i.n3 { background: var(--gold); }
+.an-leg i.va { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 55%, transparent); }
 .an-g i.av, .an-g i.fu { background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); } .an-g i.va { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 55%, transparent); }
 .an-g i.auj { box-shadow: 0 0 0 1px var(--text); } .an-g i.sel { box-shadow: 0 0 0 2px var(--text); z-index: 1; }
 .an-g i.bv::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 8px; line-height: 1; color: #fff6d8; text-shadow: 0 0 2px #000; }
 .an-l { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--muted); } .an-l small { font-size: 11px; }
-.an-leg { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .an-leg i { width: 10px; }
+.an-w { display: flex; gap: 3px; } .an-j { display: grid; grid-template-rows: repeat(7, 1fr); gap: 2px; padding: 4px 0; font-size: 9px; line-height: 1; color: var(--muted); } .an-j span { display: flex; align-items: center; }
+.an-w .an-g { flex: 1; min-width: 0; }
+.an-leg { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 4px 0 0; font-size: 12px; color: var(--muted); } .an-leg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .an-leg i { width: 10px; }
 .an-nw { white-space: nowrap; } .an-p, .an-det { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; } .an-p b, .an-det b { color: var(--text); } .an-st { color: var(--gold); text-shadow: none; }
 .st-duel { display: flex; flex-direction: column; gap: 10px; }
 .du-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); } .du-leg span { display: inline-flex; align-items: center; gap: 5px; } .du-leg i { width: 10px; height: 10px; border-radius: 50%; }
@@ -9433,7 +9455,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .st-passe { all: unset; box-sizing: border-box; cursor: pointer; margin-top: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .st-passe b { font: 700 14px var(--f-texte); color: var(--text); } .st-passe span { font-size: 12px; color: var(--muted); } .st-passe span::after { content: ' ▾'; } .st-passe[aria-expanded="true"] span::after { content: ' ▴'; }
 .st-passe-c > .panel { margin-top: 6px; } .st-titre { margin: 14px 2px 4px; font: 700 20px var(--f-titre); color: var(--text); }
-.st-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.st-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .st-tuiles > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* DA 5 (15/12) : pas de trou */
 .st-tuile { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0; } .st-lien { font: inherit; color: inherit; text-align: left; cursor: pointer; } .st-lien small { color: var(--gold); }
 .st-tuile .st-ic { font-size: 13px; } .st-tuile b { font: 800 22px/1.15 var(--f-texte); color: var(--text); white-space: nowrap; } .st-tuile .st-lab { font-size: 12.5px; color: var(--text); opacity: .9; }
 .st-tuile small { font-size: 12px; color: var(--muted); }
@@ -13420,7 +13442,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
     g = null; if (e.touches.length !== 1) return;
     const t = e.touches[0], w = window.innerWidth;
     if (t.clientX < 30 || t.clientX > w - 30) return; // bord de l'écran : réservé au « retour » du téléphone
-    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe, [data-cd]') || defileCote(e.target)) return;
+    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe, [data-cd], [data-stx-c], [data-annee]') || defileCote(e.target)) return;
     g = { x: t.clientX, y: t.clientY };
   }, { passive: true });
   document.addEventListener('touchcancel', () => { g = null; }, { passive: true });
