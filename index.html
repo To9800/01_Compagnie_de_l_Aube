@@ -1782,7 +1782,7 @@
   .jour-ligne { display: flex; align-items: center; gap: 8px; }
   .jour-ligne > :first-child { flex: 1; }
   .mq-crayon { position: relative; color: var(--muted); width: 48px; min-width: 48px; padding: 0; font-size: 20px; }
-  .mq-crayon .pastille { position: absolute; top: -7px; right: -4px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
+  .mq-crayon .pastille { position: absolute; top: -7px; right: 2px; min-width: 18px; height: 18px; line-height: 18px; padding: 0 4px; font-size: 11px; }
   .bf-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
   .bf-details > summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font: 600 13.5px var(--f-texte); list-style: none; }
   .bf-details > summary::after { content: '▾'; margin-left: 6px; }
@@ -1845,7 +1845,7 @@
   .mh-l .lv { flex: none; min-width: 42px; font: 800 12px var(--f-titre, inherit); color: var(--gold); }
   .mh-l summary b { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .mh-l summary em { font-style: normal; font-size: 11.5px; color: var(--gold); white-space: nowrap; max-width: 42%; overflow: hidden; text-overflow: ellipsis; }
-  .mh-l.lock summary { opacity: .5; } .mh-l.lock .lv { color: var(--muted); }
+  .mh-l.lock summary { opacity: .8; } /* contraste 4,5:1 (ergonome 16/12) */ .mh-l.lock .lv { color: var(--muted); }
   details.mh-l.dispo { margin: 4px -10px !important; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important; border-radius: 12px !important; background: color-mix(in srgb, var(--gold) 10%, transparent) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 18%, transparent) !important; }
   details.mh-l.dispo > summary b { color: var(--gold) !important; }
   .mh-l.def summary em { color: var(--pv, #e07a6f); }
@@ -6685,7 +6685,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         'La première quête faite après un raté soigne <b>double</b>. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
         ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
         '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
-        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
+        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul (page « Les talents »).',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.']; } },
@@ -6707,7 +6707,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         '🗡 <b>Coups spéciaux</b> le mardi et le jeudi (le samedi pour le boss du mois), annoncés la veille : la quête marquée « 🗡 » le contre et ouvre une <b>Brèche</b> (' + txtBreche() + ').',
         '📜 Les quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. <b>Compagnie › Boss</b> vous dit <b>combien d\'annexes il vous manque</b> pour l\'abattre (en contrant ses coups spéciaux' + sfxExpress(s).replace(' (', ' ; ').replace(/\)$/, '') + ').']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, B = s.boss || {}, j = String(s.today || '');
-      return ['🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 %</b>) ; s\'il vous échappe, le suivant est un peu plus faible. Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
+      return ['🧠 <b>Le boss apprend</b> : tombé avant vendredi, le suivant arrive plus solide (<b>+10 à 15 %</b>) ; s\'il vous échappe, le suivant est un peu plus faible. Après deux défaites d\'affilée, le boss suivant arrive affaibli.',
         '📈 Sa force suit aussi vos quêtes du jour <b>vraiment faites</b> sur 4 semaines' + (j < '2027-01-01' ? ' (boss du mois : dès janvier 2027)' : '') + '.',
         '<b>Bonus plafonnés</b> : ensemble, les bonus du jour ne dépassent jamais <b>+20 %</b>, en XP comme en coups ; ' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche (+25 %) et ton talent Coup puissant (jusqu\'à +30 %).' : 'seule la Brèche (+25 %) s\'y ajoute.'),
         'Sous 30 % de sa vie, il est <b>Enragé</b> ; sous 20 %, il tente un <b>dernier recours</b>.',
@@ -8507,7 +8507,7 @@ document.addEventListener('click', e => {
 });
 /* ---------- Ouverture d'une saison : une petite cinématique, une fois par téléphone ---------- */
 const OUVERTURES = { pre: { nom: 'Le Rodage', sous: 'Pré-saison · jusqu\'au 31 décembre', lot: 'tete_aube', heros: true,
-  texte: 'Ton aventure commence au campement. Un chemin de 15 paliers mène au château de l\'Aube : chaque quête t\'en rapproche, coffres et trésors jalonnent la route.' } };
+  texte: 'Ton aventure commence au campement. Un chemin de 15 paliers mène au château de l\'Aube : chaque quête t\'en rapproche, et des objets se débloquent en chemin.' } };
 /* Changement de saison sans cinématique à lui (intermède, Revenants, saison du roulement quand le code de la Saison 3 n'est pas sur le téléphone) :
  * le moteur envoie l'annonce les 14 premiers jours (armurerie.saison.annonce) ; elle devient une ouverture, même scène, une fois par téléphone
  * (clé ouverture|id). Saisons 2 et 3 (type « saison ») : leur propre ouverture, dans leur code ; roulement : saison3/suite.js crée la sienne
@@ -10111,7 +10111,7 @@ function vueGrimoire(s) {
         : 'Au-delà de ton rythme : un quart de l\'XP habituelle (100 XP → 25 XP)' + txtEnPlus(state) + '. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
     'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
     'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP.' + txtAnnexes30(s) + ' Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'écran <b>Combat</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).</small>'
+    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP.' + txtAnnexes30(s) + ' Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié. Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'onglet <b>Compagnie › Boss</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).</small>'
       + (soloConge(s) ? ' Tu joues seul : les boss sont calculés pour toi seul (un boss du mois commencé à deux perd seulement la part de PV de ton compagnon d\'armes).' : '')]; // phrase solo hors du <small> : lisible (ergonome, 09/12)
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
@@ -11608,7 +11608,7 @@ function render() {
         const jxp = `<div class="hxc-j"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
         const reglages = `<button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button>`, joker = `<span class="joker" title="Jokers de la semaine">🃏 ${s.jokersRestants}/${s.jokersParSemaine}</span>`;
         const flamme = serie ? `<span class="hxs" title="Meilleure série en cours : ${serie} validations d'affilée"><i>🔥</i><b>${serie}</b></span>` : '';
-        const l1A = l1.replace('JOKER_L1', iconesHeros(s) + joker), l1B = l1.replace('JOKER_L1', '');
+        const l1A = l1.replace('JOKER_L1', iconesHeros(s)) /* ergonome 16/12 : 🃏 retiré de la carte (le titre du Magicien était coupé à 360 px) ; les jokers restent dans « 💤 Repos » */, l1B = l1.replace('JOKER_L1', '');
         return `<div class="hx-row hxc hxa">
         ${medaille}
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
