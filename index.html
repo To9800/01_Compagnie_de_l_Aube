@@ -134,6 +134,14 @@
   .pg-act .btn { min-height: 40px; padding: 8px 12px; } .btn.piege-b { background: transparent; color: #e8a493; border: 1px solid #b4574a; } .btn.rouge { background: #a33a2c; color: #fff; } .btn.vert { background: #2f6a3e; color: #fff; }
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 6px 10px; font-size: 13.5px; margin: 6px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
+  #sheetPal.mq input.pg-in, input.pg-in { background: var(--panel, #0e1822); color: var(--ink, #e8e2d4); border: 1px solid var(--line, #2a3a48); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 15px; } input.pg-in::placeholder { color: var(--muted); opacity: .7; } input.pg-in:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .pg-q { margin-left: auto; width: 32px; height: 32px; min-width: 44px; min-height: 40px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); font: 700 16px var(--f-texte); cursor: pointer; } .pg-q[aria-expanded="true"] { background: var(--gold); color: #1a1208; }
+  .pg-sch { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin: 8px 0; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .pg-sch-e { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 4px; text-align: center; } .pg-sch-e span { font-size: 22px; line-height: 1; } .pg-sch-e small { font-size: 11px; line-height: 1.25; color: var(--muted); }
+  .pg-sch-e.rouge small { color: #e8a493; } .pg-sch-e.or small { color: var(--gold); } .pg-sch-e.vert small { color: #8fd19e; } .pg-sch-f { color: var(--muted); font-size: 13px; flex: none; }
+  .pg-aide { margin: 4px 0 10px; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  .pg-idees { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .pg-idee { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 13px var(--f-texte); cursor: pointer; } .pg-idee:active { border-color: var(--gold); }
+  .pg-cartes { display: grid; gap: 8px; margin: 8px 0 10px; } .pg-carte { display: grid; gap: 2px; padding: 10px 12px; border: 1px dashed #b46a5a88; border-radius: 14px; background: linear-gradient(#3a223040, transparent), var(--card); } .pg-carte b { font: 600 14.5px/1.3 var(--f-texte); } .pg-carte span { color: var(--muted); font-size: 12px; } .pg-carte small { color: var(--gold); font-size: 13.5px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
   #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
   .mq-case input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; border: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; background: var(--panel); }
@@ -3368,6 +3376,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ge-note { font-size: 12px; margin: 6px 0 0; }
 .ge-hist { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; }
 .ge-hist summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 13.5px var(--f-texte); list-style: none; } .ge-hist summary::-webkit-details-marker { display: none; }
+.ge-arch-b { width: 100%; min-height: 40px; text-align: left; background: none; border: 0; color: var(--ink); font: 13.5px var(--f-texte); padding: 4px 0; cursor: pointer; } .ge-arch-b small { display: block; color: var(--muted); font-size: 12px; }
 .ge-hist ul { list-style: none; margin: 0; padding: 0 0 8px; } .ge-hist li { font-size: 12.5px; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .ge-hist li small { display: block; color: var(--muted); }
 .sous-onglets i.pastille { width: auto; height: auto; min-width: 18px; box-sizing: border-box; text-align: center; border-radius: 99px; vertical-align: 0; }
 .sous-onglets i.pastille.point { min-width: 0; width: 8px; height: 8px; padding: 0; top: -2px; right: 6px; } /* le chiffre ou « NEW » tient dans sa pastille (il débordait d'un rond de 9 px) */
@@ -7645,17 +7654,38 @@ function bandeauPiege(s) {
   const maud = (s.habitudes || []).some(h => maudite(s, h)); // une quête maudite touche le plancher plus tôt : moins de malus pour elle (avocat 15/12)
   return `<p class="pg-bandeau">🪤 <b>Pris${fem(s)} au piège</b> · ${moins > 0 ? (maud ? 'jusqu\'à ' : '') + '<b>−' + moins + '\u00a0% d\'XP</b>' : 'pas de malus en plus'}</p>`; // une seule ligne (Théo, 15/12 : « il faut le mettre en compact… 3 lignes, c'est pas possible »)
 }
-/** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation. */
+/** Mes quêtes › Mes pièges : 1 ou 2 pièges facultatifs, avec leur réparation.
+ *  Théo, 15/12 : « plus interactif », « les trucs blancs… irritent les yeux », « mieux expliquer avec un point d'interrogation, avec un schéma ».
+ *  Pièges enregistrés = cartes (✎ Modifier) ; formulaire sombre avec idées à toucher ; « ? » = schéma. */
+let pgEdit = false, pgAide = false;
+const PG_IDEES = [['📱', 'Scroller au lit', 'Lire 10 pages au lit à la place'], ['🍔', 'Commander à manger le soir', 'Cuisiner un vrai repas le lendemain'],
+  ['⏰', 'Repousser le réveil', 'Me lever au 1er réveil demain'], ['🍫', 'Grignoter devant un écran', 'Une journée sans grignotage'], ['🛋️', 'Zapper ma séance de sport', 'La rattraper le lendemain']];
+function schemaPiege(P) {
+  const e = (i, t, c) => `<div class="pg-sch-e${c ? ' ' + c : ''}"><span>${i}</span><small>${t}</small></div>`, f = '<b class="pg-sch-f" aria-hidden="true">→</b>';
+  return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${P.chute || 6} PV<br>quêtes −10 %`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2 express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
+    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80 %. Déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
+}
 function blocPieges(s) {
   const P = s.pieges; if (!P) return '';
-  const L = (P.liste || []).concat([{}, {}]).slice(0, 2), pris = !!P.pris;
+  const liste = (P.liste || []).filter(p => p && p.nom), pris = !!P.pris, edit = pgEdit || !liste.length;
+  const L = liste.concat([{}, {}]).slice(0, 2);
   const champ = (i, k, ph, v) => `<input type="text" class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
-  return `<div class="section"><h2>🪤 Mes pièges</h2><span>facultatif</span></div>
-    <p class="ge-chap">Le piège où tu tombes trop facilement. Tomber : −${P.chute || 6} PV (et pas de bonus de journée complète ce jour-là ; déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}), puis quêtes du jour et coups au boss −10 % (le piège ne te fait jamais descendre sous 80 %) jusqu'à te libérer : ta réparation, ou 2 express d'affilée dès le lendemain (+${P.soin || 4} PV). Il ne se lève jamais tout seul. Ne pas tomber ne rapporte rien : c'est juste pour toi.</p>
-    ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Le piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
-      <small>Pour en sortir (la réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
-    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : '<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>'}`;
+  const tete = `<div class="section"><h2>🪤 Mes pièges</h2><button class="pg-q" data-pg-aide="1" aria-expanded="${pgAide}" aria-label="Comment ça marche ?">?</button></div>
+    <p class="ge-chap">Facultatif : le travers où tu tombes trop facilement, et comment t'en sortir.</p>${pgAide ? schemaPiege(P) : ''}`;
+  if (!edit) return tete + `<div class="pg-cartes">${liste.map(p => `<div class="pg-carte"><b>🪤 ${esc(p.nom)}</b><span aria-hidden="true">↓</span><small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
+    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn contour plein" data-pg-edit="1">✎ Modifier mes pièges</button>`}`;
+  return tete + `<div class="pg-idees" role="group" aria-label="Idées de pièges">${PG_IDEES.map((x, i) => `<button class="pg-idee" data-pg-idee="${i}">${x[0]} ${esc(x[1])}</button>`).join('')}</div>
+    ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Mon piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
+      <small>🔧 Pour en sortir (ta réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
+    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>${liste.length ? '<button class="btn contour plein" data-pg-edit="0">Annuler</button>' : ''}`}`;
 }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-pg-aide]')) { pgAide = !pgAide; render(); return; }
+  const ed = e.target.closest('[data-pg-edit]'); if (ed) { pgEdit = ed.dataset.pgEdit === '1'; render(); return; }
+  const id = e.target.closest('[data-pg-idee]'); if (id) { const x = PG_IDEES[Number(id.dataset.pgIdee)], v = i => document.querySelector(`[data-pg-champ="${i}|nom"]`);
+    const i = [0, 1].find(k => v(k) && !v(k).value.trim()); if (i === undefined) { toast('Deux pièges au plus : vide une case d\'abord', 'info'); return; }
+    v(i).value = x[1]; const r = document.querySelector(`[data-pg-champ="${i}|rep"]`); if (r && !r.value.trim()) r.value = x[2]; v(i).focus(); return; }
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
@@ -7665,7 +7695,7 @@ document.addEventListener('click', e => {
   const an = e.target.closest('[data-piege-annuler]'); if (an) { regler('piegeAnnuler', an.dataset.piegeAnnuler).then(ok => ok && toast('↩ Annulé')); return; }
   if (e.target.closest('[data-pg-sauver]')) {
     const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
-    regler('piegesRegler', L).then(ok => ok && toast(L.length ? '🪤 Pièges enregistrés' : 'Plus de piège'));
+    regler('piegesRegler', L).then(ok => { if (ok) { pgEdit = false; render(); toast(L.length ? '🪤 Pièges enregistrés' : 'Plus de piège'); } });
   }
 });
 /** Livret, annonce et Grimoire (compteur en direct, 01/12) : l'express compte dans le compteur (seulement avec un moteur qui connaît l'express) */
@@ -10095,6 +10125,7 @@ function vueEditeurQuetes(s) {
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
     ${blocAnnexesEpiques(s)}
     ${blocPieges(s)}
+    ${blocAnnexesArchivees(s)}
     ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small></li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
@@ -10132,8 +10163,10 @@ function blocAnnexesEpiques(s) {
     <span class="ge-t"><b>${esc(e.sous || e.nom)}</b><small>${esc([`${e.faites}/${e.visees} séances`, e.statut === 'À venir' && e.debut ? 'commence le ' + dateCourte(e.debut) : e.echeance ? 'fin le ' + dateCourte(e.echeance) : '', e.statut === 'Accompli' ? `${xpFr(e.recompense)} XP gagnés` : `${xpFr(e.recompense)} XP à la clé`].filter(Boolean).join(' · '))}</small>
     <span class="ge-jauge" aria-hidden="true"><i style="width:${pct}%"></i></span>${e.statut && e.statut !== 'À venir' ? `<small class="${{ 'Accompli': 'st-done', 'Dans les temps': 'st-ok', 'En retard': 'st-late', 'Échoué': 'st-fail' }[e.statut] || ''}">${esc(e.statut)}</small>` : ''}</span></button></div></div>`; };
   const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
+  // Théo, 15/12 : « les quêtes liées au voyage… ça pollue… mets-les en archivé tout en bas » : passagères et échéances passées, repliées en fin de liste (rien n'est supprimé)
+  const archivee = a => !!a.passagere || (a.echeance && String(a.echeance) < String(s.today || '')), anV = an.filter(a => !archivee(a)), anA = an.filter(archivee);
   return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
-    <div class="ge-liste">${an.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
+    <div class="ge-liste">${anV.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
     <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>
     <div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
     <div class="ge-liste">${ep.map(ligneE).join('') || '<div class="empty">Aucune quête épique pour l\'instant.</div>'}</div>
@@ -10141,6 +10174,12 @@ function blocAnnexesEpiques(s) {
     <span class="ge-t"><b>${esc(t)}</b><small>choisie à ta création · toucher pour la lancer</small></span></button><button class="ge-x" data-ep-ecarter="${esc(t)}" aria-label="Pas pour moi : retirer cette idée" title="Pas pour moi">✕</button></div></div>`).join('')}</div>` : ''}
     <button class="btn contour plein" data-ed-ep="" ${nbE >= maxE ? 'disabled' : ''}>+ Nouvelle quête épique</button>
     ${nbE >= maxE ? `<p class="muted ge-note">${maxE} quêtes épiques en cours : termines-en ou abandonnes-en une avant d'en lancer une nouvelle.</p>` : ''}`;
+}
+/** Annexes archivées (voyages, échéances passées) : tout en bas de Mes quêtes, repliées (Théo, 15/12). */
+function blocAnnexesArchivees(s) {
+  const E = (s.mesQuetes || {}).edition; if (!E) return '';
+  const A = (E.annexes || []).filter(a => !!a.passagere || (a.echeance && String(a.echeance) < String(s.today || ''))); if (!A.length) return '';
+  return `<details class="ge-hist ge-arch"><summary>🧳 Annexes archivées (${A.length})</summary><ul>${A.map(a => `<li><button class="ge-arch-b" data-ed-an="${esc(a.nom)}">${a.passagere ? '🧳 ' : ''}${esc(a.sous || a.nom)}<small>${esc([a.echeance ? 'jusqu\'au ' + dateCourte(a.echeance) : '', a.fois ? `faite ${a.fois} fois` : ''].filter(Boolean).join(' · '))}</small></button></li>`).join('')}</ul></details>`;
 }
 let edForm = null; // { type: 'an' | 'ep', nom | null, arme: horodatage du 1er toucher de suppression }
 /** Suppression en deux touchers (ergonome, 10/12) : le 1er arme le bouton (5 s), un 2e trop rapide (< 0,6 s, double toucher) est ignoré. Rend true quand on peut supprimer. */
