@@ -140,6 +140,7 @@ label{font-weight:600;font-size:.92rem;display:grid;gap:4px;color:var(--muted)}
 .week{border:1px solid var(--line2);border-radius:var(--r);background:var(--surface);overflow:hidden;padding:0}
 .week>summary,.week>header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 14px;background:var(--sunk);flex-wrap:wrap;color:var(--fg);list-style:none}
 .week>summary::-webkit-details-marker{display:none}
+.week>summary>h3{flex:1 1 100%} /* ergonome 15/12 (C5) : titre sur sa ligne, date et chevron dessous, pour toutes les semaines */
 .week[open]>summary{border-bottom:1px solid var(--line2)}
 .week.cur{border-color:var(--run)} .week.cur>summary{background:var(--run-soft)}
 .sess{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px 14px;border-top:1px solid var(--line2)}
@@ -2570,7 +2571,7 @@ function renderRun(){
   ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
   return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?(runVue===""?'id="curweek"':'open id="curweek"'):""}>
-    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wd}/3 ${wd===3?"✦":""}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
+    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wi>=0&&i>wi?"à venir":`${wd}/3 ${wd===3?"✦":i<wi?"· passée":""}`}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
     ${rows.map(s=>{
       /* ergonome 14/12 : « à rattraper » seulement si la séance peut encore se faire (même règle que les ronds d'Aujourd'hui) ;
          une séance dure manquée ne se rattrape jamais : elle est dite « ratée » */
@@ -3332,12 +3333,17 @@ function renderAuj(){
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
   const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
+  /* ergonome 15/12 (C3) : un jour de séance du corps, la course ou le renfo manqué plus tôt n'a pas de carte (jamais deux le même jour),
+     mais son rond dit « à rattraper » : on dit quel jour libre le permet (même règle que rattrapablesSemaine) */
+  const glisseCorps=(()=>{if(!A.some(x=>x.k!=="en"))return null;const dim=addDays(mondayOf(t),6);
+    for(let d=addDays(t,1);d<=dim;d=addDays(d,1))if(!prevusDu(d).some(x=>x.k!=="en")){const it=aRattraper(false).find(x=>x.k!=="en");return it?{it,d}:null}return null})();
   p.innerHTML=`<p class="aj-date">Quête du jour · ${jourLong(t)} ${jourMois(t)}</p>${noteSansFractions()}
   ${finPlan?finPlanHTML(WP.length):""}
-  ${enPauseLe(t)&&!enPause?`<p class="aj-pause">⏸️ Anglais en pause jusqu'au ${dateLongue(repriseEn(t))}</p>`:""}
+  ${enPauseLe(t)&&!enPause?`<p class="aj-pause">⏸️ Anglais en pause · reprise le ${dateLongue(repriseEn(t))}</p>`:""}
   ${principal?carteIt(principal,true):enPause||`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
+  ${glisseCorps?`<p class="aj-pause">↪ La séance de ${esc(detailIt(glisseCorps.it).tag.toLowerCase())} de ${jourLong(glisseCorps.it.date)} peut encore se faire ${jourLong(glisseCorps.d)}, ton jour libre.</p>`:""}
   ${bilanSemaine()}
   ${vide?"":rondsSemaine()}`;
   p.querySelector("[data-voir-decal]")&&(p.querySelector("[data-voir-decal]").onclick=()=>{setTab("run");runVue="plan";renderRun();
@@ -3366,7 +3372,7 @@ function bossDuJour(it){
     if(it.k==="run"){const w=it.w,cle=BOSS_SEM[Math.max(0,Math.min(11,w.abs))];if(!cle)return "";
       const done=w.s.filter(s=>state.run.logs[s.key]).length;return window.sceneBoss({cle,id:"run"+w.abs,kicker:"Boss de la semaine",nom:regionOf(w)[1],pv:RUN_PER_WEEK-done,max:RUN_PER_WEEK,sous:"une sortie = un coup"})}
     if(it.k==="str"){const S=strWeeks(),n=S.filter(x=>state.str.logs[x.key]).length;return window.sceneBoss({cle:"gargouille",id:"gargouille",kicker:"Boss du renfo",nom:"Gargouille de la Raideur",pv:S.length-n,max:S.length,sous:"une séance = un coup"})}
-    const O=state.en.oubli;return O?window.sceneBoss({cle:"oubli",id:"oubli",kicker:"Boss de la mémoire",nom:"L'Oubli",pv:O.hp,max:O.max,sous:"chaque mot retrouvé le blesse"}):""; // redessiné le 25/11 en grimoire qui s'efface
+    const O=state.en.oubli;return O?window.sceneBoss({cle:"oubli",id:"oubli",kicker:"Boss de la mémoire",nom:"L'Oubli",pv:O.hp,max:O.max,sous:"chaque mot retrouvé le blesse"}):""; // dessin propre au Carnet (phalène qui mange les mots, 15/12) : oubliSvg de l'enlumineur
   }catch(e){return ""}
 }
 /* ---------- Bilan du dimanche (25/11, idée validée par Théo) : le dimanche et le lundi, 3 lignes sur la semaine + la suivante ----------
@@ -3509,10 +3515,52 @@ const FISSURES=["M58 52 L54 60 L59 66 L55 74","M70 70 L76 76 L72 83 L78 90","M47
 function fissures(pv,max){const n=Math.min(4,Math.ceil((max-pv)/max*4));if(!n)return "";
   return `<svg class="eb-fis" viewBox="0 0 120 130" aria-hidden="true">${FISSURES.slice(0,n).map(d=>`<path d="${d}"/><path class="l" d="${d}"/>`).join("")}</svg>`}
 
+/* L'Oubli du Carnet (15/12, fiche : « à redessiner : il se lit comme un fantôme ») : une grande phalène de nuit qui mange les mots.
+   Silhouette nette (ailes en V, antennes en plumes, corps velu), ailes rayées de lignes d'écriture qui pâlissent vers le bout,
+   un bout de page entre les mandibules, des miettes de page qui tombent. Dessin propre au Carnet : l'app garde le sien (décision du 25/11).
+   Pas de texte dans le dessin (bible §4). Mode calme : tout s'arrête (règle html.calme .boss-svg *). */
+let nOubli=0;
+function oubliSvg(){const p="obl"+(++nOubli); // identifiants uniques : le boss peut être dessiné deux fois (Aujourd'hui + Anglais)
+  const aile=(cote)=>`<g class="b-aile-${cote==="g"?"g":"d"}" style="animation-duration:2.8s"><g${cote==="g"?"":` transform="translate(120 0) scale(-1 1)"`}>
+      <path d="M55 68 C46 70 32 76 25 88 C21 96 26 104 34 102 C43 99 51 89 56 77 Z" fill="url(#${p}h)" stroke="#221b36" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M27 96 C31 99 38 98 44 90" stroke="#e4dff6" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/><path d="M33 86 C38 84 44 80 49 75" stroke="#2a2240" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".6"/>
+      <path d="M55 50 C45 40 30 27 13 21 C8 19.5 5.5 22.5 7 27 C10 40 12 52 18 62 C29 67 43 67 55 65 Z" fill="url(#${p}a)" stroke="#221b36" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 27 C24 30 33 36 41 45" stroke="#f1eefb" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/>
+      <path d="M44 52 L19 37 M47 58 L17 45 M49 62.5 L21 54" stroke="#ece8f8" stroke-width="1.5" stroke-dasharray="4 2.6" stroke-linecap="round" fill="none" opacity=".7"/>
+      <path d="M8 27 l-3 1 M10 38 l-3.4 .4 M13 50 l-3 1.4" stroke="#221b36" stroke-width="1.4" stroke-linecap="round"/></g></g>`;
+  const antenne=(cote)=>`<g${cote==="g"?"":` transform="translate(120 0) scale(-1 1)"`}><path d="M55 30 C51 23 45 16 38 12" stroke="#a69ec8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>
+      <path d="M57 33 C52 24 45 16 37 11" stroke="#221b36" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+  const miette=(x,y,r,del,o)=>`<g class="b-chute" style="animation-delay:${del}s"><g transform="translate(${x} ${y}) rotate(${r})" opacity="${o}"><path d="M0 0 h7 l-1 2 l1 2 l-1 2 h-6 z" fill="#f2eddc" stroke="#7d74a8" stroke-width=".7" stroke-linejoin="round"/><path d="M1.4 2 h3.6 M1.4 4 h2.6" stroke="#8a82a8" stroke-width=".6"/></g></g>`;
+  return `<svg viewBox="0 0 120 130" class="boss-svg mv-flotte" style="--aura:210,205,255" aria-hidden="true"><defs>
+    <linearGradient id="${p}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4cff0"/><stop offset=".45" stop-color="#8a81b6"/><stop offset="1" stop-color="#4a4270"/></linearGradient>
+    <linearGradient id="${p}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aaa2cc"/><stop offset="1" stop-color="#4e4675"/></linearGradient>
+    <radialGradient id="${p}c" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#7a70a0"/><stop offset="1" stop-color="#2c2444"/></radialGradient>
+    <radialGradient id="${p}y" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6e0ff"/><stop offset="1" stop-color="#8fa2e0"/></radialGradient>
+    <radialGradient id="${p}g"><stop offset="0" stop-color="#cfc8ff" stop-opacity=".30"/><stop offset="1" stop-color="#cfc8ff" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="60" cy="124" rx="30" ry="4" fill="#000" opacity=".4"/>
+    <circle cx="60" cy="60" r="56" fill="url(#${p}g)"/>
+    <g class="b-corps">
+    ${aile("g")}${aile("d")}
+    ${antenne("g")}${antenne("d")}
+    <path d="M54 70 C52 84 55 97 60 104 C65 97 68 84 66 70 Z" fill="url(#${p}c)" stroke="#221b36" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M54.6 78 q5.4 2 10.8 0 M55 86 q5 2 10 0 M56.4 94 q3.6 1.6 7.2 0" stroke="#1a142a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="61" rx="10" ry="12" fill="url(#${p}c)" stroke="#221b36" stroke-width="1.6"/>
+    <path d="M56 54 q-2 6 0 12 M64 54 q2 6 0 12" stroke="#8f86b8" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M48.5 51 q2.4 3.6 4.6 .6 q2.3 3.6 4.6 .4 q2.3 3.6 4.6 0 q2.3 3.6 4.6 -.4 q2.3 3 4.6 -.6 q-2 -5 -11.5 -5.4 q-9.5 .4 -11.5 5.4 Z" fill="#ebe7f7" stroke="#8a82a8" stroke-width="1" stroke-linejoin="round"/>
+    <circle cx="60" cy="40" r="9.5" fill="url(#${p}c)" stroke="#221b36" stroke-width="1.6"/>
+    <g class="b-oeil"><ellipse cx="55.4" cy="39.6" rx="3.6" ry="4.2" fill="url(#${p}y)" stroke="#221b36" stroke-width=".9"/><ellipse cx="64.6" cy="39.6" rx="3.6" ry="4.2" fill="url(#${p}y)" stroke="#221b36" stroke-width=".9"/>
+      <circle cx="55.8" cy="41" r="1.2" fill="#2a2240"/><circle cx="64.2" cy="41" r="1.2" fill="#2a2240"/><circle cx="54.6" cy="38" r=".9" fill="#fff"/><circle cx="63.8" cy="38" r=".9" fill="#fff"/></g>
+    <g transform="translate(61 44.6) rotate(24)"><path d="M0 0 h11 l-1.4 1.8 l1.8 1.6 l-1.6 1.8 l1.4 1.8 h-11.2 z" fill="#f4efe0" stroke="#6a628e" stroke-width=".8" stroke-linejoin="round"/><path d="M2 2.2 h6 M2 4.8 h4.4" stroke="#8a82a8" stroke-width=".7"/></g>
+    <path d="M56.4 47.2 l1.6 2 M63.6 47.2 l-1.6 2" stroke="#221b36" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
+    ${miette(14,108,-18,0,.9)}${miette(96,104,22,-1.2,.75)}${miette(30,116,10,-2.3,.6)}
+    ${[[8,72,1.6,.6],[112,70,1.4,.5],[22,64,1.1,.4],[100,58,1,.35],[90,118,1.3,.45]].map(([x,y,r,o])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e4dff6" opacity="${o}"/>`).join("")}
+  </svg>`}
+
 /** Scène de boss : dessin animé de l'app, nom, PV en crans, état « touché » / « vaincu ». */
 function sceneBoss(o){
   const pv=Math.max(0,o.pv), max=Math.max(1,o.max), d=vuPV(o.id,pv,max), vaincu=pv<=0;
-  const svg=dessin?dessin(o.cle,"cn"+o.id):"";
+  const svg=o.cle==="oubli"?oubliSvg():dessin?dessin(o.cle,"cn"+o.id):"";
   const aura=(svg.match(/--aura:([\d, ]+)/)||[])[1]||"255,120,90";
   const crans=max<=24?`<div class="eb-pv" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${pv}" aria-label="Points de vie">${Array.from({length:max},(_,i)=>`<i class="${i<pv?"":"vide"}${d&&i>=pv&&i<pv+d?" perdu":""}"></i>`).join("")}</div>`
     :`<div class="eb-pv continu" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${pv}" aria-label="Points de vie"><i style="--p:${pv/max*100}%;background:linear-gradient(90deg,var(--boss-pv1),var(--boss-pv2))"></i></div>`;
