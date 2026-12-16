@@ -6539,6 +6539,40 @@ function bilanEssaiDonnees(s) {
   }
   try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (err) { return null; }
 }
+/* Bilan de fin de saison (Théo, 16/12 : « le même bilan à chaque fin de saison (30 juin), sur le modèle de celui du 31/12, pour garder une trace
+ * de ta progression ») : saisons numérotées (s1, s2…, roulement compris ; jamais le Rodage ni l'intermède). Le téléphone note le départ de la saison
+ * la 1re fois qu'il la voit (niveau, scores, défauts), puis chaque jour l'état du jour ; le dernier jour (saison.fin) : ligne « 🏁 Bilan de ta saison »
+ * et carte en tête de Carac. & talents, revue 7 jours après. Rien de la saison suivante n'y est nommé. */
+function bilanSaisonDonnees(s) {
+  const S = ((s && s.armurerie) || {}).saison || {}, k = 'saisonBilan|' + (s && s.heros);
+  const lire = c => { try { return JSON.parse(localStorage.getItem(c) || 'null'); } catch (err) { return null; } };
+  const ecrire = (c, v) => { try { localStorage.setItem(c, JSON.stringify(v)); } catch (err) {} };
+  if (/^s\d+$/.test(S.id || '') && S.debut && S.fin && s.today >= S.debut && s.today <= S.fin) {
+    const st = (s.stats || []).map(x => ({ nom: x.nom, score: Number(x.score) })).filter(x => isFinite(x.score));
+    const defs = ((s.talents || {}).liste || []).filter(t => t.defaut).map(t => ({ carac: t.carac, nom: t.nom }));
+    const kd = 'saisonDebut|' + S.id + '|' + s.heros; let D = lire(kd);
+    if (!D) { D = { le: s.today, niveau: Number(s.niveau) || 1, stats: st, defauts: defs }; ecrire(kd, D); }
+    if (S.id === 's1') { D = Object.assign({}, D, { le: S.debut, niveau: 1, stats: (s.stats || []).map(x => ({ nom: x.nom, score: Number(x.base) })).filter(x => isFinite(x.score) && x.score > 0) }); if (D.stats.length < 7) D.stats = st; else D.defauts = D.stats.filter(x => x.score <= 8 && TALENTS_APP[x.nom] && TALENTS_APP[x.nom].defaut).map(x => ({ carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom })); } // S1 : départ connu (11·11·10·10·10·8·8, niveau 1), même si le téléphone ne l'a vue qu'après le 01/01
+    const d = { id: S.id, nom: S.nom || '', debut: S.debut, fin: S.fin, depuis: D.le, niveau0: D.niveau, niveau: Number(s.niveau) || 1,
+      stats: st.map(x => { const z = (D.stats || []).find(y => y.nom === x.nom); return { nom: x.nom, avant: z ? z.score : x.score, score: x.score }; }),
+      talents: ((s.talents || {}).liste || []).filter(t => !t.defaut && t.depuis >= S.debut).map(t => ({ nom: t.nom, niveau: t.niveau })),
+      leves: (D.defauts || []).filter(x => !defs.some(y => y.carac === x.carac)).map(x => x.nom) };
+    ecrire(k, d); return d;
+  }
+  return lire(k);
+}
+const bilanSaisonAVoir = s => { const d = s && s.today ? bilanSaisonDonnees(s) : null; try { return !!(d && s.today === d.fin && !localStorage.getItem('saisonBilanVu|' + d.id + '|' + s.heros)); } catch (err) { return false; } };
+function bilanSaison(s) {
+  const d = bilanSaisonDonnees(s); if (!d || s.today < d.fin || s.today > isoPlus(d.fin, 7)) return '';
+  const monte = d.stats.filter(x => x.score > x.avant), pts = monte.reduce((a, x) => a + x.score - x.avant, 0), nv = d.niveau - d.niveau0;
+  const num = (d.id.match(/\d+/) || [''])[0], titre = `Saison ${num}${d.nom ? ' · ' + esc(String(d.nom).replace(/^Saison \d+\s*·\s*/, '')) : ''}`;
+  return `<div class="panel mh-bilan-essai" id="ancre-bilan-saison"><h3>🏁 Bilan de ta saison <small>${titre}</small></h3>
+    <p class="mbe-chiffres">${nv > 0 ? `<b>+${nv}</b> niveau${nv > 1 ? 'x' : ''} (${d.niveau0} → ${d.niveau}) · ` : ''}<b>+${pts}</b> point${pts > 1 ? 's' : ''} de caractéristique</p>
+    ${monte.length ? `<ul class="mbe-l">${monte.map(x => `<li>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.avant} → ${x.score}</b></li>`).join('')}</ul>` : '<p>Aucune caractéristique n\'a pris de point cette saison.</p>'}
+    ${d.talents.length ? `<p>🎖️ ${d.talents.map(t => `${esc(t.nom)} ${ROMAIN[t.niveau] || 'I'}`).join(' · ')}</p>` : ''}
+    ${d.leves.length ? `<p>⛓️‍💥 Défaut${d.leves.length > 1 ? 's' : ''} levé${d.leves.length > 1 ? 's' : ''} : ${d.leves.map(esc).join(' · ')}</p>` : ''}
+    <p class="mbe-fin">${s.today > d.fin ? 'La saison est finie : cette page garde la trace de ce que tu y as gagné.' : 'Dernier jour de la saison : voilà le chemin parcouru depuis ton départ, le ' + dateCourte(d.depuis).replace(/\.$/, '') + '.'}</p></div>`;
+}
 const bilanEssaiAVoir = s => { try { return !!(s && s.essai && s.today === BILAN_ESSAI_JOUR && !localStorage.getItem('essaiBilanVu|' + s.heros)); } catch (err) { return false; } };
 function bilanEssai(s) {
   if (!s || !s.essai || s.today < BILAN_ESSAI_JOUR) { bilanEssaiDonnees(s); return ''; }
@@ -11704,7 +11738,7 @@ function render() {
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
-    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
+    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s) + bilanSaison(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
     ${talentsCompact(s)}
     ${blocApercu2027(s)}`
     : sousMH === 'exploits' ? `
@@ -12310,17 +12344,19 @@ function iconesHeros(s) {
   return actionsDuJour(s).filter(x => x.length >= 5).map(([ic, t, c, an, n]) => `<button class="hx-act" data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''} aria-label="${esc(t)}">${ic}${n ? `<b>${n}</b>` : ''}</button>`).join('');
 }
 function bandeauAction(s) {
-  const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp && !bilanEssaiAVoir(s)) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
+  const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp && !bilanEssaiAVoir(s) && !bilanSaisonAVoir(s)) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
   const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
+  const bs = bilanSaisonAVoir(s) ? `<button data-action-cible="bilan-saison"><span class="ic">🏁</span><span><i aria-hidden="true">🏁</i>Bilan de ta saison</span><b>›</b></button>` : '';
   const be = bilanEssaiAVoir(s) ? `<button data-action-cible="bilan-essai"><span class="ic">🧪</span><span><i aria-hidden="true">🧪</i>Bilan de ton essai</span><b>›</b></button>` : '';
   const recap = rp ? `<button data-recap="${rp}"><span class="ic">🎬</span><span><i aria-hidden="true">🎬</i>Récap de la semaine</span><b>›</b></button>` : '';
-  return `<div class="bd-action">${recap}${be}${L.map(ligne).join('')}</div>`;
+  return `<div class="bd-action">${recap}${be}${bs}${L.map(ligne).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
   const c = b.dataset.actionCible;
-  if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
+  if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); } catch (err) {} }
+  else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
   else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
   else if (c === 'sort') { onglet = 'heros'; sousHeros = 'perso'; }
