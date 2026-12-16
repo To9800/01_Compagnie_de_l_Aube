@@ -6592,7 +6592,7 @@ const jour7AVoir = s => { const M = momentAVoir(s); return !!M; }; // nom gardé
 function moment(s) {
   const M = momentDu(s), d = momentDonnees(s, M); if (!d) return '';
   const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8), mois = M.id === 'jour30', cent = M.id === 'jour100';
-  const boss = mois ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''}${d.bossM ? ' · 👑 le boss du mois de janvier est tombé' : ' · le boss du mois de janvier tient encore'}</p>`
+  const boss = mois ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''}${d.bossM ? ' · 👑 le boss du mois de janvier est tombé' : (s.today > '2027-01-31' ? ' · le boss du mois de janvier n\'est pas tombé' : ' · le boss du mois de janvier tient encore')}</p>`
     : cent ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''} · 👑 ${d.bossM} boss du mois sur 3 (janvier → mars)</p>` : '';
   const h = `<div class="panel mh-bilan-essai" id="ancre-${M.id}"><h3>${M.ic} ${M.titre} <small>${M.sous}</small></h3>
     <p class="mbe-chiffres">Niveau <b>${d.niveau}</b> · <b>+${pts}</b> point${pts > 1 ? 's' : ''} de caractéristique · <b>${d.defis}</b> défi${d.defis > 1 ? 's' : ''} relevé${d.defis > 1 ? 's' : ''}</p>
@@ -10375,7 +10375,7 @@ function ouvrirFormAnnexe(nom) {
 const CARAC_MOTS_APP = [
   ['Force', /muscu|renfo|pompe|abdo|gainage|squat|halt[eè]re|force|crossfit|boxe|traction|dips|kettlebell|planche/i],
   ['Agilité', /yoga|[ée]tirement|souplesse|danse|pilates|escalade|jongl|dessin|piano|guitare|instrument|couture|tricot|cr[ée]ati|peinture|peindre|bricol|jardin|photo|poterie/i],
-  ['Endurance', /course|courir|run|footing|jogging|(?<![a-zé])marche|\d+\s*(000\s*)?pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine|tennis|foot\b|basket|badminton|ski\b|hydrat/i],
+  ['Endurance', /course|courir|run|footing|jogging|(?:^|[^a-zé])marche|\d+\s*(000\s*)?pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine|tennis|foot\b|basket|badminton|ski\b|hydrat/i],
   ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|\bcours\b|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math|formation|quiz|m[ée]moris|culture|programm|excel/i],
   ['Sagesse', /m[ée]dit|respir|journal|gratitude|[ée]crire|[ée]criture|pri[eè]re|coucher|dormir|sommeil|sieste|nature|r[ée]flexion|calme|pause|d[ée]connex|planifi|agenda|bilan/i],
   ['Volonté', /[ée]cran|t[ée]l[ée]phone|r[ée]seau|sucre|alcool|tabac|cigarette|r[ée]veil|lever|douche froide|m[ée]nage|ranger|rangement|vaisselle|budget|[ée]conom|je[uû]ne|imp[oô]t|papier|administrat|factur|courrier|d[ée]sencombr/i],
