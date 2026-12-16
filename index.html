@@ -3473,7 +3473,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .fq-boite .fq-r { display: flex; align-items: baseline; gap: 8px; } .fq-boite .fq-r > span { flex: 1; } .fq-boite .fq-r b { color: var(--gold); white-space: nowrap; }
 .fq-boite small { color: var(--muted); font-size: 12.5px; }
 .mh-marche { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 40px; margin: 0 0 10px; padding: 9px 30px 9px 12px; position: relative; border: 1px solid rgba(212,168,92,.45); border-radius: 12px; background: rgba(212,168,92,.08); font-size: 14px; line-height: 1.4; } .mh-marche b { color: var(--gold); } .mh-m-fl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--gold); }
-.mh-m-det { margin: -6px 0 10px; padding: 8px 12px 10px; border: 1px solid rgba(212,168,92,.3); border-top: 0; border-radius: 0 0 12px 12px; font-size: 13.5px; line-height: 1.4; } .mh-m-det ul { list-style: none; margin: 0 0 8px; padding: 0; } .mh-m-det li { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.12); } .mh-m-det li span { display: block; font-weight: 600; } .mh-m-det li em { font-style: normal; opacity: .85; font-size: 12.5px; } .mh-m-det li em b { color: var(--gold); } .mh-m-det .btn { min-height: 40px; }
+.mh-m-det { margin: -6px 0 10px; padding: 8px 12px 10px; border: 1px solid rgba(212,168,92,.3); border-top: 0; border-radius: 0 0 12px 12px; font-size: 13.5px; line-height: 1.4; } .mh-m-det ul { list-style: none; margin: 0 0 8px; padding: 0; } .mh-m-det li { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.12); } .mh-m-det li > span { display: block; font-weight: 600; } .mh-m-det li em { font-style: normal; opacity: .85; font-size: 12.5px; } .mh-m-det li em b { color: var(--gold); } .mh-m-det .btn { min-height: 40px; }
 .card.marche-vise { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(212,168,92,.55); }
 .mh-course { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 13.5px; line-height: 1.4; } .mh-course small { display: block; opacity: .8; font-size: 12.5px; margin-top: 2px; }
 .mh-bilan-essai { margin: 0 0 12px; border: 1px solid rgba(212,168,92,.55); } .mh-bilan-essai h3 { margin: 0 0 6px; font-size: 16px; } .mh-bilan-essai h3 small { font-weight: 400; opacity: .75; font-size: 12px; } .mh-bilan-essai p { margin: 6px 0; font-size: 13.5px; line-height: 1.4; } .mbe-chiffres b { color: var(--gold); font-size: 16px; } .mbe-l { margin: 4px 0; padding-left: 18px; font-size: 13.5px; } .mbe-fin { opacity: .85; font-style: italic; }
@@ -6493,7 +6493,7 @@ function prochaineMarche(s) {
     const j = h => h.jour || {}, rang = h => j(h).fait ? 2 : h.aFaire && !j(h).rate && !j(h).repos ? 0 : 1;
     const li = Q.slice().sort((a, b) => rang(a) - rang(b)).map(h => { const sec = h.carac !== c, v = Math.round((Number(h.xp) || 0) * (sec ? part : 1));
       const et = j(h).fait ? '✓ faite aujourd\'hui' : h.aFaire && !j(h).rate && !j(h).repos ? '<b>à faire aujourd\'hui</b>' : h.type === 'Semaine' ? 'quand tu veux' : 'pas aujourd\'hui';
-      return `<li><span>${nomCarte(h)}</span><em>+${xpFr(v)} XP${sec ? ' · 2e carac.' : ''} · ${et}</em></li>`; });
+      return `<li><span>${nomCarte(h)}</span><em>+${xpFr(v)} XP en ${esc(c)}${sec ? ' (2e carac.)' : ''} · ${et}</em></li>`; });
     det = `<div class="mh-m-det">${li.length ? `<ul>${li.join('')}</ul><button class="btn" data-marche-aller="${esc(c)}">⚔️ Aller à mes quêtes</button>`
       : `Aucune de tes quêtes ne fait monter ${esc(c)}. Ajoute-la en 2e caractéristique d'une quête (✎ Mes quêtes), ou fais l'entraînement de la semaine s'il la vise.`}</div>`;
   }
@@ -6523,8 +6523,8 @@ function ligneCourse(s) {
   const C = courseEssai(s); if (!C) return '';
   const qui = x => x.moi ? 'toi' : esc(String(nomAmbiance(x.nom, s) || x.nom).split(" ")[0]);
   const tete = !C.d1 ? 'personne n\'a encore éveillé de talent : le premier gagne la gloire'
-    : `${C.gagnants.map(x => `🥇 ${qui(x)} (${esc(x.p.nom)} ${ROMAIN[x.p.niveau] || 'I'}, le ${dateCourte(x.p.le)})`).join(' · ')}${C.gagnants.length > 1 ? ' · ex aequo' : ''}`;
-  const reste = C.d1 ? C.L.filter(x => !C.gagnants.includes(x)).map(x => x.p ? `${qui(x)} le ${dateCourte(x.p.le)}` : `${qui(x)} : pas encore`).join(' · ') : '';
+    : `${C.gagnants.map(x => `🥇 ${qui(x)} (${esc(x.p.nom)} ${ROMAIN[x.p.niveau] || 'I'}, le\u00a0${dateCourte(x.p.le).replace(' ', '\u00a0')})`).join(' · ')}${C.gagnants.length > 1 ? ' · ex aequo' : ''}`;
+  const reste = C.d1 ? C.L.filter(x => !C.gagnants.includes(x)).map(x => x.p ? `${qui(x)} le\u00a0${dateCourte(x.p.le).replace(' ', '\u00a0')}` : `${qui(x)} : pas encore`).join(' · ') : '';
   return `<div class="mh-course">🏁 <b>Course au 1er talent</b> : ${tete}${reste ? `<small>${reste}</small>` : ''}</div>`;
 }
 const BILAN_ESSAI_JOUR = '2026-12-31';
@@ -6553,7 +6553,7 @@ function bilanEssai(s) {
     ${d.talents.length ? `<p>🎖️ ${d.talents.map(t => `${esc(t.nom)} ${ROMAIN[t.niveau] || 'I'}`).join(' · ')}</p>` : ''}
     ${d.leves.length ? `<p>⛓️‍💥 Défaut${d.leves.length > 1 ? 's' : ''} levé${d.leves.length > 1 ? 's' : ''} : ${d.leves.map(t => esc(t.nom)).join(' · ')}</p>` : ''}
     ${course ? `<p>${course}</p>` : ''}
-    <p class="mbe-fin">${apres ? 'Le 1er janvier, tout est reparti du départ : ces points-là, tu sais maintenant comment les regagner.' : 'Demain, 1er janvier, tout repart du départ (11 · 11 · 10 · 10 · 10 · 8 · 8) : tu sais maintenant ce que tes quêtes te rapportent.'}</p></div>`;
+    <p class="mbe-fin">${apres ? 'Le 1er janvier, tout est reparti du départ : ces points-là, tu sais maintenant comment les regagner.' : 'Demain, 1er janvier, tes caractéristiques reviennent à leur départ : tu sais maintenant ce que tes quêtes te rapportent.'}</p></div>`;
 }
 const aDefautApp = st => Number(st && st.score) <= 8;
 function progCarac(s, st) {
@@ -11297,7 +11297,7 @@ function carteHabitude(h, petite) {
     : !petite && libre && h.type === 'Semaine' && h.hebdo && h.hebdo.reste > 0 ? (h.marge != null && h.marge <= 0 ? '<span class="chip r">⚠️ à faire aujourd\'hui</span>' : '') // ergonome B3/B4 : « encore … » dans la ligne d'infos, la puce seulement quand c'est obligatoire
     : h.jour.fait ? '' : chipJour(h.jour); // une quête faite porte le sceau de cire
   const frais = h.jour.fait && sceauxFrais[h.nom] && Date.now() - sceauxFrais[h.nom] < 2500;
-  return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} " data-q="${esc(h.nom)}">
+  return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} ${marcheVise && Date.now() < marcheVise.jusqua && (h.carac === marcheVise.c || h.carac2 === marcheVise.c) ? 'marche-vise' : ''}" data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
@@ -11704,7 +11704,7 @@ function render() {
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
-    ${bilanEssai(s)}${prochaineMarche(s)}${ligneCourse(s)}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
+    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
     ${talentsCompact(s)}
     ${blocApercu2027(s)}`
     : sousMH === 'exploits' ? `
