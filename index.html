@@ -132,7 +132,7 @@
   .pg-act .lien, .pg-libre .lien, .pg-ligne .lien { min-height: 40px; min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; }
   #sheetPal.mq input.pg-in:disabled { opacity: .5; }
   .pg-t { font-size: 13px; color: var(--muted); margin-top: 3px; } .pg-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-  .pg-act .btn { min-height: 40px; padding: 8px 12px; } .card.piege.pg-pris { display: flex; align-items: center; gap: 8px; padding: 8px 10px; } .pg-pris .body { flex: 1; min-width: 0; } .pg-pris .name { -webkit-line-clamp: 2 !important; } .pg-pris .pg-t { margin-top: 1px; line-height: 1.3; } .pg-pris .pg-act { margin: 0; flex-direction: column; align-items: stretch; flex: none; gap: 2px; } .pg-pris .pg-act .btn { padding: 8px 10px; white-space: nowrap; } .pg-ann { color: var(--muted); }
+  .pg-act .btn { min-height: 40px; padding: 8px 12px; } .card.piege.pg-pris { display: flex; align-items: center; gap: 8px; padding: 8px 10px; } .pg-pris .body { flex: 1; min-width: 0; } .pg-pris .name { -webkit-line-clamp: 2 !important; } .pg-pris .pg-t { margin-top: 1px; line-height: 1.3; } .pg-pris .pg-act { margin: 0; flex-direction: column; align-items: stretch; flex: none; gap: 2px; } .pg-pris .pg-act .btn { padding: 8px 10px; white-space: nowrap; } .pg-ann { color: var(--muted); } .pg-rap { font-size: 12.5px; color: #e9b872; margin-top: 2px; line-height: 1.3; }
   .pg-ligne > span { flex-basis: 100%; } .pg-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; font-size: 13px; color: var(--muted); } .pg-puce { min-height: 40px; padding: 0 12px; border-radius: 20px; background: transparent; color: #e8a493; border: 1px dashed #b4574a; font: 500 13px var(--f-texte); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pg-ligne .btn { min-height: 40px; padding: 8px 12px; } .btn.piege-b { background: transparent; color: #e8a493; border: 1px solid #b4574a; } .btn.rouge { background: #a33a2c; color: #fff; } .btn.vert { background: #2f6a3e; color: #fff; }
   .pg-bandeau { background: #4a233099; border-radius: 10px; padding: 6px 10px; font-size: 13.5px; margin: 6px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pg-libre { font-size: 13.5px; margin: 10px 4px; color: var(--muted); }
   .pg-bloc { display: grid; gap: 4px; margin: 8px 0 12px; } .pg-bloc small { color: var(--muted); } .pg-in { width: 100%; box-sizing: border-box; min-height: 40px; }
@@ -398,6 +398,7 @@
     padding: 16px 22px; text-align: center; animation: pop 2.6s forwards; min-width: 240px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
   .bonus-pop b { display: block; font-family: var(--f-titre); color: var(--gold); font-size: 22px; }
   .bonus-pop span { font-size: 13px; color: var(--text); }
+  .tal-pop { animation-duration: 4s; max-width: min(340px, 88vw); } .tal-pop i { display: block; font-style: normal; font-size: 34px; line-height: 1.1; } .tal-pop b { font-size: 20px; } .tal-pop small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
   @keyframes pop { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.9); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
     80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -20px); } }
   .compagnie { text-align: center; padding-top: 16px; }
@@ -6521,16 +6522,23 @@ function talentsHtml(s, autre) {
 /** Petit moment, une fois : « Talent éveillé : … » / « Défaut surmonté : … » (rien la toute première fois, sauf ce qui vient d'arriver). */
 let talentsVusLe = '';
 function talentsAFaire() {
-  const s = state; if (!s || !s.talents || talentsVusLe === s.today) return;
+  const s = state; if (!s || !s.talents) return;
+  const sig = s.today + '|' + (s.talents.liste || []).map(t => t.carac + t.niveau + (t.defaut ? 'd' : '')).join(',') + '|' + (s.talents.surmontes || []).length; if (talentsVusLe === sig) return; // revu dès qu'un talent change (fête le jour même, Théo 16/12)
   if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win')) return; // un autre écran : au prochain passage
   const k = 'talentsVus|' + (herosActif || ''); let vus = null;
   try { vus = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return; }
   const recent = d => d && plusJours(d, 7) >= s.today, cles = [], neufs = [];
-  (s.talents.liste || []).forEach(t => { if (t.defaut) return; const c = t.carac + '|' + t.niveau; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.depuis)) neufs.push('Talent éveillé : ' + t.nom + ' ' + ROMAIN[t.niveau]); });
-  (s.talents.surmontes || []).forEach(t => { const c = t.carac + '|leve'; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.leve)) neufs.push('Défaut surmonté : ' + t.nom); });
-  talentsVusLe = s.today;
+  (s.talents.liste || []).forEach(t => { if (t.defaut) return; const c = t.carac + '|' + t.niveau; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.depuis)) neufs.push({ ic: '🎖️', t: 'Talent éveillé : ' + t.nom + ' ' + ROMAIN[t.niveau], d: (ICONES[t.carac] || '') + ' ' + t.carac + ' ' + ([0, 12, 15, 18][t.niveau] || '') + ' · ' + effetTalent(s, t) }); });
+  (s.talents.surmontes || []).forEach(t => { const c = t.carac + '|leve'; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.leve)) neufs.push({ ic: '⛓️‍💥', t: 'Défaut surmonté : ' + t.nom, d: (ICONES[t.carac] || '') + ' ' + t.carac + ' : il ne te freine plus' }); });
+  talentsVusLe = sig;
   try { localStorage.setItem(k, JSON.stringify(Array.from(new Set((vus || []).concat(cles))))); } catch (e) {}
-  if (neufs.length) { vib([20, 40, 60]); toast('✦ ' + neufs.join(' · ') + ' (fiche Héros)', 'ok'); }
+  if (!neufs.length) return;
+  vib([20, 40, 60, 40, 90]);
+  if (!confort().animations) { toast('✦ ' + neufs.map(n => n.t).join(' · ') + ' (Mon héros › Carac. & talents)', 'ok'); return; }
+  neufs.forEach((n, i) => setTimeout(() => { // fête du talent (Théo, 16/12 : « fais la fête talent débloqué ») : carte au centre, 4 s, rien en mode calme
+    const el = document.createElement('div'); el.className = 'bonus-pop tal-pop';
+    el.innerHTML = `<i>${n.ic}</i><b>${esc(n.t)}</b><span>${esc(n.d)}</span><small>Mon héros › Carac. &amp; talents</small>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 4100); }, 600 + i * 4300));
 }
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
@@ -7533,7 +7541,7 @@ function cartePiege(s) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris pg-pris">
       <div class="body"><div class="name">🗝️ ${esc(x.nom || 'Ton piège')}</div>
-        <div class="pg-t">🔧 ${esc(x.rep || '—')} · ou ⏱️ ${k}/2 express${x.du === s.today ? ' dès demain' : ''}</div></div>
+        <div class="pg-t">🔧 ${esc(x.rep || '—')} · ou ⏱️ ${k}/2 express${x.du === s.today ? ' dès demain' : ''}</div>${(() => { const j = x.du ? ecartJours(x.du, s.today) : 0; return j >= 3 ? `<div class="pg-rap">⏳ Pris${fem(s)} depuis ${j} jours : ta réparation te libère tout de suite (+${soin} PV)</div>` : ''; })()}</div>
       <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Libéré${fem(s)}${prisTerre || aTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien pg-ann" data-piege-annuler="chute" aria-label="Annuler la chute">↩ Annuler</button>' : ''}</div>
       </div></div>`;
   }
