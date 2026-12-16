@@ -6622,7 +6622,7 @@ function journalBord(s) {
   return `<div class="section"><h2>📖 Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
     <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb; render(); });
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb; render(); });
 const aDefautApp = st => Number(st && st.score) <= 8;
 function progCarac(s, st) {
   if (st && st.cout !== undefined && st.cout !== null) { const max = !!st.max, cout = Number(st.cout) || 0, dans = Number(st.dans) || 0;
