@@ -6585,7 +6585,7 @@ function momentDonnees(s, M) {
   return { niveau: Number(s.niveau) || 1, monte: st.filter(x => x.score > x.base), defauts: st.filter(x => x.base <= 8 && TALENTS_APP[x.nom] && TALENTS_APP[x.nom].defaut),
     defis: H.filter(h => h.ok).length, proche, bossS: T.filter(t => t.type !== 'mois').length, bossM: T.filter(t => t.type === 'mois').length };
 }
-const momentAVoir = s => { const M = momentDu(s); try { return !!(M && s.today <= M.voir && momentDonnees(s, M) && !localStorage.getItem(M.id + 'Vu|' + s.heros)) && M; } catch (err) { return false; } };
+const momentAVoir = s => { const M = momentDu(s); try { return !!(M && s.today <= M.voir && momentDonnees(s, M) && !localStorage.getItem(M.id + 'Vu|' + s.heros) && !dejaVuAvant(s, M.id)) && M; } catch (err) { return false; } };
 const jour7AVoir = s => { const M = momentAVoir(s); return !!M; }; // nom gardé (contrat des décisions)
 function moment(s) {
   const M = momentDu(s), d = momentDonnees(s, M); if (!d) return '';
@@ -6603,11 +6603,21 @@ function moment(s) {
 }
 const jour7 = moment; // nom gardé (contrat des décisions)
 /* Ce qui s'affiche en tête de Carac. & talents (bilan d'essai, bilan de saison, moment de la saison), chacun aussi gardé dans le journal de bord. */
+/* Pas de pollution (Théo, 16/12 : « il ne faut pas que ces annonces soient tout le temps, sinon c'est de la pollution ») :
+ * une carte reste en tête une seule journée, celle où on la voit pour la première fois ; ensuite elle ne vit plus que dans le journal de bord. */
+const cleJdbVu = s => 'jdbVu|' + ((s && s.heros) || '');
+function jdbVu(s) { try { return JSON.parse(localStorage.getItem(cleJdbVu(s)) || '{}') || {}; } catch (e) { return {}; } }
+function enTeteUnJour(s, id, html) {
+  if (!html || !s || !s.today) return ''; const V = jdbVu(s);
+  if (!V[id]) { V[id] = s.today; try { localStorage.setItem(cleJdbVu(s), JSON.stringify(V)); } catch (e) {} }
+  return V[id] === s.today ? html : '';
+}
+const dejaVuAvant = (s, id) => { const d = jdbVu(s)[id]; return !!(d && s && d < s.today); };
 function momentsDuJour(s) {
-  const e = bilanEssai(s), b = bilanSaison(s);
+  const e = bilanEssai(s), b = bilanSaison(s), m = moment(s), M = momentDu(s), idS = 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || '');
   if (e) noterJournal(s, 'essai', '🧪 Bilan de ton essai', BILAN_ESSAI_JOUR, e);
-  if (b) noterJournal(s, 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || ''), '🏁 Bilan de ta saison', s.today, b);
-  return e + b + moment(s);
+  if (b) noterJournal(s, idS, '🏁 Bilan de ta saison', s.today, b);
+  return enTeteUnJour(s, 'essai', e) + enTeteUnJour(s, idS, b) + (M ? enTeteUnJour(s, M.id, m) : '');
 }
 /* 📖 Journal de bord : chaque bilan ou moment montré est gardé sur le téléphone (par héros), pour le relire plus tard, au même endroit.
  * Une entrée par moment (la dernière version vue), ≈ 1,5 Ko chacune, quelques-unes par an : rien ne déborde jusqu'en 2050. */
