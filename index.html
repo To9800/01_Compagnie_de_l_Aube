@@ -3487,6 +3487,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .leg-c span { display: flex; flex-direction: column; align-items: center; font-size: 18px; } .leg-c small { font-size: 9.5px; color: var(--muted); }
 .leg-lien { display: block; margin: 4px auto 0; min-height: 40px; padding: 0 14px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline dotted; cursor: pointer; }
 .ar-bt { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; } .ar-bt .btn { flex: 1 1 130px; }
+.cv-maj{font-size:12px;color:var(--muted,#9aa);margin:6px 2px 0}.cv-maj.echec{color:#e0a24b}.cv-maj .lien{min-height:40px}
+.titre-eveille{display:inline-block;font-size:11px;font-weight:600;color:#e8c46a;border:1px solid rgba(232,196,106,.5);border-radius:10px;padding:0 6px;margin-left:4px;vertical-align:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -6499,7 +6501,7 @@ function prochaineMarche(s) {
   }
   return `<button type="button" class="mh-marche" data-marche="1" aria-expanded="${marcheOuverte}">🪜 <b>Ta prochaine marche</b> : ${ICONES[c] || ''} ${esc(c)} ${n}${quoi} dans <b>${xpFr(x.pg.reste)} XP</b>${nq ? ` (≈ ${nq} quête${nq > 1 ? 's' : ''})` : ''}<i class="mh-m-fl" aria-hidden="true">${marcheOuverte ? '▴' : '▾'}</i></button>${det}`;
 }
-document.addEventListener('click', e => {
+if (typeof document !== 'undefined') document.addEventListener('click', e => { // garde : ce bloc est aussi lu par tests/talents.test.js (sans page)
   if (e.target.closest('[data-marche]')) { marcheOuverte = !marcheOuverte; render(); return; }
   const b = e.target.closest('[data-marche-aller]'); if (!b) return;
   const c = b.dataset.marcheAller; marcheOuverte = false; marcheVise = { c, jusqua: Date.now() + 4000 };
@@ -6518,6 +6520,12 @@ function courseEssai(s) {
   if (L.length < 2) return null;
   const dates = L.filter(x => x.p).map(x => x.p.le).sort(), d1 = dates[0] || '';
   return { L, d1, gagnants: L.filter(x => x.p && x.p.le === d1) };
+}
+/** Petit titre « Premier éveillé » pour le gagnant de la course (Théo, 16/12, idée A du suivi), jusqu'au 31/12 seulement. */
+function premierEveille(s, nom) {
+  if (!s || !s.today || s.today >= '2027-01-01') return '';
+  const C = courseEssai(s); if (!C || !C.gagnants.some(x => x.nom === nom)) return '';
+  return ` <span class="titre-eveille" title="Premier talent de l'essai éveillé dans la Compagnie">🏁 Premier éveillé</span>`;
 }
 function ligneCourse(s) {
   const C = courseEssai(s); if (!C) return '';
@@ -11733,7 +11741,7 @@ function render() {
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
   const vueHeros = `` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? sacGarde(s) /* la route disparaît du Sac (Théo, 14/12 : « la route, tu peux carrément la faire disparaître ») */
     : `
-    <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b><span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
+    <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b>${premierEveille(s, s.heros)}<span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
     ${s.xpSuivant != null ? `<div class="mh-xp"><i class="t"><i style="width:${Math.round((s.progression || 0) * 100)}%"></i></i><em><b>${xpFr(s.xpSuivant)}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>` : ''}
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
@@ -11968,7 +11976,21 @@ let compVue = null;
 let lgVie = false; // vue « toute ta vie » (80 ans) en option
 document.addEventListener('click', e => { if (e.target.closest('[data-lg-vie]')) { lgVie = !lgVie; dernierHtml = ''; render(); dessinerGrille(); } });
 /** Fiche du compagnon au format Mon héros (Théo, 13/12) : haut fixe, sous-onglets Quêtes · Carac. & talents · Parcours, lecture seule. */
-let sousCV = 'quetes';
+let sousCV = 'quetes', compMaj = null;
+function ouvrirFicheFraiche(nom, neuf) {
+  chargerFiche(nom).then(c => { if (neuf || (compVue && compVue.heros === c.heros)) { compVue = c; compMaj = null; render(); if (neuf) window.scrollTo(0, 0); } })
+    .catch(err => { document.querySelectorAll('[data-voir].busy').forEach(b => b.classList.remove('busy'));
+      if (neuf) toast('Impossible d\'ouvrir sa fiche : ' + (err.message || err));
+      else if (compVue && compVue.heros === nom) { compMaj = { nom, t: compMaj && compMaj.t, echec: 1 }; render(); } });
+}
+/** Ligne sous le haut de la fiche quand elle montre une copie gardée (mise à jour en cours ou ratée). */
+function ligneMajCompagnon(c) {
+  if (!compMaj || compMaj.nom !== c.heros) return '';
+  const d = compMaj.t ? new Date(compMaj.t) : null, auj = d && d.toDateString() === new Date().toDateString();
+  const quand = !d ? '' : (auj ? 'de ' : 'du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ', ') + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0');
+  return compMaj.echec ? `<div class="cv-maj echec">⚠️ Copie ${esc(quand)} : pas pu la mettre à jour. <button class="lien" data-cv-maj="1">Réessayer</button></div>`
+    : `<div class="cv-maj">⏳ Mise à jour de sa fiche…${quand ? ` (copie ${esc(quand)})` : ''}</div>`;
+}
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓</span>' : h.jour.rate ? '<span class="chip r">raté</span>' : h.jour.repos ? '<span class="chip p">repos</span>' : h.aFaire ? '<span class="chip n">à faire</span>' : '';
@@ -11980,10 +12002,10 @@ function vueCompagnonDetail(c) {
   if (!['quetes', 'carac', 'parcours'].includes(sousCV)) sousCV = 'quetes';
   const tete = `<div class="mh-fixe cv-fixe"><button class="lien retour" data-retour="1">‹ La Compagnie</button>
     <div class="cv-id"><div class="comp-av cv-av" data-vitrine-comp="1" role="button" aria-label="Voir en grand">${orner(cl.dessin(pal, 'cd', lookDe(c.look)), ornCompagnon(c), 'cd')}</div>
-      <div class="cv-t"><b>${esc(c.heros)}</b><span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
+      <div class="cv-t"><b>${esc(c.heros)}</b>${premierEveille(state, c.heros)}<span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
         <div class="mh-xp cv-pv"><i class="t"><i style="width:${pv}%;background:linear-gradient(90deg,#c9584b,#e07a5f)"></i></i><em><b>${c.pv}</b>/${pvM} PV${c.d20 ? ` · 🎲 ${c.d20.de}` : ''}</em></div></div></div>
     <div class="sous-onglets trois mh-sous">${[['quetes', '⚔️', 'Quêtes'], ['carac', '✦', 'Carac. & talents'], ['parcours', '🧭', 'Parcours']].map(([k, ic, tt]) => `<button class="${sousCV === k ? 'on' : ''}" data-sous-cv="${k}"><span class="ic">${ic} </span>${tt}</button>`).join('')}</div></div>`;
-  const quetes = `<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
+  const quetes = `${ligneMajCompagnon(c)}<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
     <div class="panel">${sem.length ? sem.map(h => ligne(h, `<span class="cv-d">${etat(h)}<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span></span>`)).join('') : '<div class="muted">Aucune quête du jour.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>déjà accomplies</span></div>
     <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}`;
@@ -12011,12 +12033,14 @@ document.addEventListener('click', e => {
     const nom = v.dataset.voir;
     if (!compVue || compVue.heros !== nom) sousCV = 'quetes'; // chaque fiche s'ouvre sur Quêtes (ergonome 13/12)
     const memo = fichesComp[nom];
+    // Copie gardée sur le téléphone montrée tout de suite, marquée « mise à jour… » jusqu'à la réponse (Théo, 16/12 : fiche restée à 0/4 alors que l'Arène disait 1/2)
+    compMaj = memo ? { nom, t: memo.t, charge: 1 } : null;
     if (memo) { compVue = memo.data; render(); window.scrollTo(0, 0); }
     else v.classList.add('busy');
-    chargerFiche(nom).then(c => { if (!memo || (compVue && compVue.heros === c.heros)) { compVue = c; render(); if (!memo) window.scrollTo(0, 0); } })
-      .catch(err => { v.classList.remove('busy'); if (!memo) toast('Impossible d\'ouvrir sa fiche : ' + (err.message || err)); });
+    ouvrirFicheFraiche(nom, !memo);
     return;
   }
+  if (e.target.closest('[data-cv-maj]') && compVue) { compMaj = { nom: compVue.heros, t: compMaj && compMaj.t, charge: 1 }; render(); ouvrirFicheFraiche(compVue.heros, false); return; }
   if (e.target.closest('[data-retour]')) { compVue = null; render(); return; }
   if (e.target.closest('[data-tab]')) compVue = null;
 }, true);
@@ -12761,6 +12785,12 @@ const EFFETS_REGLAGE = {
     if (o.action !== 'modifier') return;
     const ap = x => { if (!x || x.nom !== o.quete) return; Object.keys(c).forEach(k => { if (k !== 'nom') x[k] = c[k]; }); };
     (E.epiques || []).forEach(ap); if (Array.isArray(n.epiques)) n.epiques.forEach(ap); },
+  // express et congés tout de suite (Théo, 16/12 : « fais les 3 ») : le moteur envoie les idées suivantes (express.suivantes, moteur 6.999)
+  expressAutreIdee: n => { const E = n.express; if (!E || E.fait || !Array.isArray(E.suivantes) || !E.suivantes.length) return; const t = E.texte; E.texte = E.suivantes[0]; E.suivantes = E.suivantes.slice(1).concat(E.idees > E.suivantes.length ? [] : [t]); },
+  expressEcarter: n => { const E = n.express; if (!E || !Array.isArray(E.suivantes) || !E.suivantes.length || !(E.idees > 1)) return; E.texte = E.suivantes[0]; E.suivantes = E.suivantes.slice(1); E.idees--; },
+  congeHeros: (n, o) => { const c = (n.congeHeros || []).find(x => x.nom === (o && o.nom)); if (!c) return;
+    if (o.actif && c.etat === 'present') Object.assign(c, { etat: 'part', du: c.prochain }); else if (!o.actif && c.etat === 'conge') Object.assign(c, { etat: 'revient', au: c.prochain });
+    else if (!o.actif && c.etat === 'part') c.etat = 'present'; else if (o.actif && c.etat === 'revient') c.etat = 'conge'; },
   basculerPause: (n, nom) => { const h = n.habitudes.find(x => x.nom === nom); if (h) h.enPause = !h.enPause; },
   reglerConfort: (n, c) => { n.reglages.confort = c; },
   reglerDevise: (n, d) => { n.reglages.devise = d; },
@@ -12807,9 +12837,6 @@ const EFFETS_REGLAGE = {
   // Mes quêtes (moteur 6.41) : effet immédiat à l'écran, le moteur confirme
   annulerChangement: (n, id) => { const M = n.mesQuetes; if (!M) return; M.quetes.forEach(q => { q.prevus = (q.prevus || []).filter(p => p.id !== id); }); M.quetes = M.quetes.filter(q => !q.aVenir || q.prevus.length); },
   repondreProposition: (n, q) => { if (n.mesQuetes) n.mesQuetes.propositions = (n.mesQuetes.propositions || []).filter(p => p.quete !== q); },
-  planifierQuete: (n, c) => { if (!c) return;
-    if (c.action === 'modifier' && c.champs && c.champs.sous) [n.habitudes, (n.mesQuetes || {}).quetes || []].forEach(L => L.forEach(x => { if (x.nom === c.quete) x.sous = c.champs.sous; }));
-    if (c.action === 'pause' && c.effet === 'maintenant') n.habitudes.forEach(x => { if (x.nom === c.quete) x.enPause = true; }); },
   accepterPacte: n => { if (n.camp && n.camp.pacte) Object.assign(n.camp.pacte, { accepte: true, ok: true, detail: 'pacte scellé' }); }
 };
 async function regler(fn, ...args) {
