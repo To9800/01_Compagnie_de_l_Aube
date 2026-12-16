@@ -5975,7 +5975,6 @@ function vignetteEtape(e, w) {
  * Plein écran : ciel et horizon de la saison (DECORS_ROUTE, la Saison 1 ajoute le sien dans saison1.js), route qui serpente vers le château,
  * une borne de pierre par palier avec sa vraie récompense, les deux héros à leur place ; on glisse le doigt pour avancer ou reculer. */
 // deux vues du chemin (Théo, 25/11 : « garde une vision 2D et une vision 3D ») : la piste 2D reste à l'écran, le bouton « Vue 3D » ouvre la route
-const routeAllumee = () => { try { return localStorage.getItem('chemin3d') !== '0' && window.CHEMIN_3D !== false; } catch (e) { return window.CHEMIN_3D !== false; } };
 /* Décor du Rodage (refait le 25/11, Théo : « il faut du décor ») : aube sur la vallée, nuages, trois chaînes de montagnes enneigées, collines,
  * forêt variée (sapins, chênes, bouleaux), buissons, rochers, fleurs, lanternes et panneaux le long de la route pavée, village et château au bout */
 // D.mer (facultatif) : une bande de mer à l'horizon, avec une voile
@@ -6172,55 +6171,13 @@ document.addEventListener('click', e => { // le compteur d'éclats ouvre la bout
 });
 /* Ce qu'un coffre du chemin peut contenir AUJOURD'HUI : mêmes poids et mêmes règles que tirerCoffreLocal (Armurerie.js),
  * objets du catalogue de la SAISON COURANTE seulement (au Rodage : rien d'autre que le Rodage), encore non possédés. */
-function contenuCoffre(type, s) {
-  const A = s.armurerie, sa = A.saison.id, a = {}; (A.possede || []).forEach(id => { a[id] = 1; });
-  const w = POIDS_COF[type] || POIDS_COF.rare, tot = w.reduce((x, y) => x + y, 0);
-  const dispo = rar => cosmListe(s).filter(x => x.butin && !x.horsCoffre && x.rarete === rar && !a[x.id] && deSaison(x, sa, s));
-  const regles = reglesCoffre(sa, s.today);
-  const existe = rar => cosmListe(s).some(x => x.butin && !x.horsCoffre && x.rarete === rar && deSaison(x, sa, s));
-  if (type === 'legendaire' && regles && dispo('legendaire').length) return [{ r: 'legendaire', pct: 100, liste: dispo('legendaire'), existe: true, regles, monte: false }]; // gardien : 100 % légendaire tant qu'il en reste
-  return RARETES_COF.map((r, k) => ({ r, pct: Math.round(w[k] / tot * 100), liste: dispo(r), existe: existe(r), regles, monte: regles && k < 2 && RARETES_COF.slice(k + 1, 3).some(r2 => dispo(r2).length) })).filter(x => x.pct > 0);
-}
-function detailEtape(E, s) {
-  const cl = 'ph-detail' + (parcoursAnim === 'detail' ? ' entre' : '');
-  const x = `<button class="pd-x" data-etape="${E.n}" aria-label="Fermer le détail">×</button>`;
-  const vers = '<button class="pd-mar" data-marchand-go="1">Voir le marchand ›</button>';
-  const tete = `<div class="pd-t"><b>Palier ${E.n} · ${esc(E.nom)}</b><span>${E.fait ? 'gagné' : 'encore ' + xpFr(E.reste) + ' XP'}</span>${x}</div>`;
-  if (E.type === 'surprise' || E.type === 'etape') return `<div class="${cl}">${tete}<p>${E.type === 'etape' ? 'Une étape de la route, sans récompense : la suivante n\'est plus loin.' : `Un objet que tu n'as pas encore, le plus souvent ${(RARETE_NOM[E.r.coffre] || '').toLowerCase()}, débloqué dès que tu passes le palier. Tout est à toi : le sceau légendaire de la saison, puis « Collection complète ✓ ».`}</p></div>`;
-  if (E.type !== 'coffre') return `<div class="${cl}">${tete}<p>${E.it ? (RARETE_NOM[E.it.rarete] || '') + ' · à porter dans ta garde-robe.' : 'Les éclats s\'échangent chez le marchand contre l\'objet de ton choix. ' + vers}</p></div>`;
-  const C = contenuCoffre(E.r.coffre, s), eclatsPossibles = C.some(c => !c.liste.length && !c.monte);
-  const ligne = C.map(c => `<span class="pd-p r-${c.r}"><i></i>${RARETE_NOM[c.r]} ${c.pct} %</span>`).join('');
-  return `<div class="${cl}">${tete}<p class="pd-l">${ligne}</p>
-    ${parcoursObjets ? C.map(x => `<div class="pd-r r-${x.r}"><span class="pd-n"><i></i>${RARETE_NOM[x.r]}<em>${x.pct} %</em></span>
-      <span class="pd-o">${x.liste.length ? x.liste.slice(0, 5).map(o => `<span class="pd-ic" title="${esc(o.nom)}">${apercuCosm(o)}</span>`).join('') + (x.liste.length > 5 ? `<small>+${x.liste.length - 5}</small>` : '')
-        : `<small>${x.monte ? 'un objet plus rare à la place' : !x.existe ? `pas d'objet ${RARETE_NOM[x.r].toLowerCase()} en coffre cette saison : ${DOUBLON_COF[x.r] * 2} éclats pour le marchand` : `tu les as tous : ${DOUBLON_COF[x.r] * 2} éclats à la place`}</small>`}</span></div>`).join('') + (eclatsPossibles ? `<p>${vers}</p>` : '') : ''}
-    <button class="pd-voir" data-pd-objets="1" aria-expanded="${parcoursObjets}">${parcoursObjets ? 'Masquer les objets' : 'Voir les objets'}</button>
-    ${E.r.coffre === 'legendaire' && C[0] && C[0].regles ? '<p class="pd-note">Coffre légendaire : un objet légendaire tant qu\'il en reste.</p>' : ''}</div>`;
-}
 /* position du compagnon d'armes (déjà montrée par l'ancien plateau : on ne la perd pas) */
-const allieParcours = s => { const c = (s.compagnons || [])[0]; return c && c.palierSaison != null ? `${esc(nomCompagnon(c))} : palier ${c.palierSaison}` : ''; };
 /* Option C « L'Horizon » (v2) : panorama en silhouettes aux couleurs du thème ; le soleil de l'Aube monte avec ta progression
  * et se lève tout à fait au dernier palier. Replié = panorama + ligne « prochaine » ; déplié = 6 prochaines récompenses + gros lot.
  * Le Livret des règles est rangé dans le « ? » de l'en-tête. Aucun émoji : coffres, éclats, épée et objets sont dessinés. */
 const EPEE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.5 2.5 L21.5 4.5 L10 16 L8 14 Z" fill="#dfe4ec" stroke="#5a6070" stroke-width=".8"/><path d="M20 3 L10.6 12.4" stroke="#fff" stroke-width=".8" opacity=".8"/>
   <path d="M5.5 11.5 L12.5 18.5" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 15.4 L4.6 19.4" stroke="#6a4424" stroke-width="2.6" stroke-linecap="round"/><circle cx="3.8" cy="20.2" r="1.6" fill="var(--gold)"/></svg>`;
 /* La récompense qui vient (Théo, 25/11 : « prochaine, palier… je trouve assez moche ») : médaillon (A) choisi par Théo ; b / c gardés (localStorage « recompVar ») */
-function recompHTML(s, P, S, E, fini, ancien) {
-  let v = 'a'; try { v = localStorage.getItem('recompVar') || 'a'; } catch (e) {} // Théo, 25/11 : le médaillon (A)
-  if (!v || fini || !P) return ancien();
-  const reste = Math.max(0, S.cout - S.dansPalier), p = Math.max(.03, Math.min(1, S.dansPalier / S.cout)), chev = '<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></i>';
-  if (v === 'a' && P.type === 'etape') { const Q = E.find(e => !e.fait && e.type !== 'etape'); // sans coffres : on vise la prochaine vraie récompense
-    if (Q) { const tot = (Q.n - S.palier) * S.cout, q = Math.max(.03, Math.min(1, 1 - Q.reste / tot));
-      return `<button class="rec rec-a" data-parcours="1"><span class="rec-med" style="--p:${q.toFixed(3)}"><span>${vignetteEtape(Q, 34)}</span></span>
-    <span class="rec-t"><b>${esc(Q.nom)}</b><small>encore <strong>${xpFr(Q.reste)} XP</strong> · palier ${Q.n}</small></span>${chev}</button>`; } }
-  if (v === 'a') return `<button class="rec rec-a" data-parcours="1"><span class="rec-med" style="--p:${p.toFixed(3)}"><span>${vignetteEtape(P, 34)}</span></span>
-    <span class="rec-t"><b>${esc(P.nom)}</b><small>encore <strong>${xpFr(reste)} XP</strong> avant de l'obtenir</small></span>${chev}</button>`;
-  if (v === 'b') { const L = E.slice(S.palier, S.palier + 4);
-    return `<button class="rec rec-b" data-parcours="1">${L.map((e, k) => `<span class="rec-c ${k ? '' : 'ici'}">${k ? '' : `<span class="rec-med" style="--p:${p.toFixed(3)}">`}<span class="rec-i">${vignetteEtape(e, k ? 26 : 32)}</span>${k ? '' : '</span>'}<small>${k ? esc(NOM_COURT[(e.r || {}).item] || e.nom).split(' ').slice(0, 2).join(' ') : xpFr(reste) + ' XP'}</small></span>`).join('<i class="rec-fl">›</i>')}</button>`; }
-  return `<button class="rec rec-c" data-parcours="1"><span class="rec-i">${vignetteEtape(P, 28)}</span><span class="rec-t"><span>${esc(P.nom)} <em>t'attend dans</em> <strong>${xpFr(reste)} XP</strong></span><span class="rec-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></span></span>${chev}</button>`;
-}
-const nomCourtSaison = S => S.id === 'pre' ? 'Rodage' : String(S.nom || 'Saison').split('·')[0].trim();
-const finSaisonTexte = S => S && S.fin && S.fin < '2090' ? `${esc(nomCourtSaison(S))} jusqu'au ${dateCourte(S.fin)}` : '';
 const CAMP_ETE = `<svg class="camp-ete" viewBox="0 0 320 110" aria-hidden="true"><defs><linearGradient id="ceCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2350"/><stop offset=".55" stop-color="#5a4a8a"/><stop offset="1" stop-color="#f0a070"/></linearGradient>
   <radialGradient id="ceHalo"><stop offset="0" stop-color="#ffe08a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>
   <rect width="320" height="110" fill="url(#ceCiel)"/><circle cx="262" cy="26" r="1.2" fill="#fff6c8"/><circle cx="40" cy="18" r="1" fill="#fff6c8"/><circle cx="150" cy="12" r=".9" fill="#fff6c8"/>
@@ -6232,17 +6189,6 @@ const CAMP_ETE = `<svg class="camp-ete" viewBox="0 0 320 110" aria-hidden="true"
   <path d="M0 96 Q40 88 80 95 T160 94 T240 96 T320 93 L320 110 L0 110Z" fill="#2e6a32"/><path d="M0 102 Q60 96 120 102 T240 101 T320 100 L320 110 L0 110Z" fill="#1e4a2a"/>
   <circle class="ce-luc" cx="150" cy="72" r="1.6" fill="#ffe08a"/><circle class="ce-luc" style="animation-delay:-1.1s" cx="246" cy="64" r="1.4" fill="#ffe08a"/><circle class="ce-luc" style="animation-delay:-2.3s" cx="60" cy="66" r="1.5" fill="#ffe08a"/></svg>`;
 /* Saison sans chemin (intermède d'été) : pas de paliers ; les boss donnent des coffres d'objets déjà connus */
-function parcoursSansChemin(s) {
-  const A = s.armurerie, S = A.saison, coffres = (A.coffres || []).length, suiv = S.suivante && S.suivante.debut;
-  return `<section class="parcours ph ph-sans">
-    <div class="ph-inter">${CAMP_ETE}<b>${esc(S.nom || 'Intermède')}</b>
-      <p>${sansCoffres(s) ? 'Pas de chemin cette fois : chaque boss vaincu te débloque un <b class="or">objet</b> du Rodage ou de la Saison 1 que tu n\'as pas encore.' : 'Pas de chemin cette fois : chaque boss vaincu donne un <b class="or">coffre</b> d\'objets du Rodage et de la Saison 1 que tu n\'as pas encore, sinon des éclats.'}</p>
-      ${suiv ? `<small>La suite de l'aventure commence le ${dateCourte(suiv)}.</small>` : ''}</div>
-    ${coffres && !sansCoffres(s) ? `<button class="btn ph-geste" id="ancre-coffre" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
-    ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
-    <div class="ph-actions ${sansCoffres(s) ? 'sans-mar' : ''}"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
-  </section>`;
-}
 /* « Débloqué sur la route » : ce que le moteur vient d'ouvrir seul (A.ramasse = [{ item, nom, rarete, eclats? }]) ; « Compris » le range (marquerVu). Aperçu : deux objets du chemin. */
 function ramasseHTML(s, E) {
   const A = s.armurerie; let L = A.ramasse || [];
@@ -6253,100 +6199,7 @@ function ramasseHTML(s, E) {
 }
 let ramasseVuApercu = false;
 document.addEventListener('click', e => { if (!e.target.closest('[data-ramasse-ok]')) return; ramasseVuApercu = true; if (distant) api('marquerVu', 'ramasse|' + ((state.armurerie || {}).ramasse || []).length).catch(() => {}); if (state.armurerie) state.armurerie.ramasse = []; render(); });
-function parcoursHTML(s) {
-  const A = s.armurerie; if (!A || !A.saison) return '';
-  const S = A.saison, N = S.paliers, E = etapesParcours(s), P = E[S.palier] || null, fini = S.palier >= N, coffres = (A.coffres || []).length;
-  if (!N) return parcoursSansChemin(s);
-  const titre = titreChemin(S);
-  const pct = fini ? 1 : (S.palier + S.dansPalier / S.cout) / N;
-  const X = n => 26 + n / N * 290, Y = x => 96 + 5 * Math.sin(x / 38);
-  let d = ''; for (let x = 26; x <= 316; x += 5) d += (d ? ' L' : 'M') + x + ' ' + Y(x).toFixed(1);
-  const xm = fini ? 300 : X(S.palier + S.dansPalier / S.cout); // chemin fini : le héros se tient devant la porte du château (critique)
-  // le soleil : à moitié sous les collines au départ, haut et rayonnant au dernier palier
-  const D0 = decorSaison(S.id), sy = 60 - 10 * pct, sx = (D0.astre2D && D0.astre2D.x) || 240, rayons = fini || pct > .5;
-  const dense = N > 20; // à 50 paliers : losanges pour les seuls gros lots, un point pour les coffres épiques, rien pour le reste (la grille dépliée détaille)
-  const marques = E.map(e => { const x = X(e.n), y = Y(x);
-    if (e.gros) return `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)} l5.5 8 l-5.5 8 l-5.5 -8z" class="ph-gros ${e.fait ? 'fait' : ''}"/>`;
-    if (dense && !((e.type === 'coffre' || e.type === 'surprise') && e.r.coffre === 'epique')) return '';
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${e.type === 'coffre' || e.type === 'surprise' ? (dense ? 3.6 : 5.5) : e.type === 'etape' ? 2.2 : 4}" class="ph-pt ${e.type} ${e.fait ? 'fait' : ''}"/>`; }).join('');
-  const comp = (s.compagnons || [])[0], xa = comp && comp.palierSaison != null ? X(Math.min(N, comp.palierSaison)) : null;
-  // Panorama illustré (25/11, Théo : « la piste 2D c'est une horreur ») : le même monde que la route 3D (DECORS_ROUTE de la saison), vu de côté
-  const D = decorSaison(S.id), Fo = D.foret || { pres: '#1e4a2a', pres2: '#2e6a32', loin: '#5a6a8a' }, M3 = D.monts3 || ['#6a6a9a', '#4a5282', '#2e4a5a'];
-  const ciel = D.ciel || ['#1a2350', '#5a4a8a', '#f0a070'], col = D.collines || [D.sol ? D.sol[0] : '#3a7a3e', '#2e6a34'];
-  const crete = (y0, amp, pas, seed) => { let p = `M0 128 L0 ${y0}`; for (let x = 0; x <= 360; x += pas) p += ` L${x} ${(y0 - amp * (.35 + hashPl(x / pas + seed) * .65)).toFixed(1)}`; return p + ' L360 128Z'; };
-  // Point d'extension de la saison : foret.forme2D = 'palmier' → palmiers (tronc courbe + palmes) au lieu des sapins
-  const palmiers2D = (y, h, c, seed) => { let t = '', p = ''; for (let x = -6; x <= 366; x += 9) { if (hashPl(x + seed * 5) < .35) continue;
-      const hh = h * (.85 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5, cx = xx + hh * .14, cy = y - hh;
-      t += `M${xx.toFixed(1)} ${y} Q${(xx + hh * .22).toFixed(1)} ${(y - hh * .5).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}`;
-      for (const g of [-170, -128, -52, -10]) { const r = g * Math.PI / 180, l = hh * .55, ex = cx + Math.cos(r) * l, ey = cy + Math.sin(r) * l * .4 + l * .38, mx = cx + Math.cos(r) * l * .5, my = cy + Math.sin(r) * l * .5 - l * .14;
-        p += `M${cx.toFixed(1)} ${cy.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}Q${mx.toFixed(1)} ${(my + l * .22).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)}Z`; } }
-    return `<path d="${t}" fill="none" stroke="${melangeHex(c, '#5a3a1e', .55)}" stroke-width="${Math.max(1, h / 11).toFixed(1)}" stroke-linecap="round"/><path d="${p}" fill="${c}"/>`; };
-  const rangee = (y, h, c, seed, rond) => { if (Fo.forme2D === 'palmier') return palmiers2D(y, h, c, seed); let a = '', b = ''; for (let x = -6; x <= 366; x += 9) { const hh = h * (.7 + hashPl(x + seed) * .5), xx = x + hashPl(x + seed * 3) * 5;
-      if (rond && hashPl(x + seed * 7) > .6) b += `M${(xx - hh * .4).toFixed(1)} ${(y - hh * .45).toFixed(1)} a${(hh * .4).toFixed(1)} ${(hh * .38).toFixed(1)} 0 1 1 ${(hh * .8).toFixed(1)} 0 a${(hh * .4).toFixed(1)} ${(hh * .38).toFixed(1)} 0 1 1 ${(-hh * .8).toFixed(1)} 0Z`;
-      else a += `M${xx.toFixed(1)} ${(y - hh).toFixed(1)} L${(xx + hh * .32).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx + hh * .2).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx + hh * .42).toFixed(1)} ${y} L${(xx - hh * .42).toFixed(1)} ${y} L${(xx - hh * .2).toFixed(1)} ${(y - hh * .45).toFixed(1)} L${(xx - hh * .32).toFixed(1)} ${(y - hh * .45).toFixed(1)}Z`; }
-    return `<path d="${a}" fill="${c}"/>${b ? `<path d="${b}" fill="${c}"/>` : ''}`; };
-  const reperes = D.repere ? Array.from({ length: 5 }, (_, i) => Math.round((i + .5) * N / 5)).map((n, k) => { const x = X(n + .5), y = Y(x) - 6;
-      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.32)" class="ph-lieu">${D.repere(k)}</g>`; }).join('') : '';
-  const pano = `<svg class="ph-svg" viewBox="0 0 360 128" role="img" aria-label="${titre} : palier ${S.palier} sur ${N}">
-      <defs><radialGradient id="phSol"><stop offset="0" stop-color="#fff6d0"/><stop offset=".55" stop-color="#ffd36a"/><stop offset="1" stop-color="#f2a541"/></radialGradient>
-        <radialGradient id="phHalo"><stop offset="0" stop-color="#ffd36a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="phCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ciel[0]}"/><stop offset=".65" stop-color="${ciel[1]}"/><stop offset="1" stop-color="${ciel[2]}"/></linearGradient>
-        <linearGradient id="phBrume" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ciel[2]}" stop-opacity="0"/><stop offset="1" stop-color="${ciel[2]}" stop-opacity=".55"/></linearGradient></defs>
-      <rect width="360" height="128" fill="url(#phCiel)"/>
-      ${Array.from({ length: 12 }, (_, k) => `<circle cx="${(hashPl(k + 3) * 360).toFixed(0)}" cy="${(4 + hashPl(k + 40) * 30).toFixed(0)}" r="${(.5 + hashPl(k) * .7).toFixed(1)}" class="ph-etoile" style="animation-delay:${(hashPl(k + 9) * 4).toFixed(1)}s"/>`).join('')}
-      <g class="ph-astre"><circle cx="${sx}" cy="${sy.toFixed(1)}" r="40" fill="url(#phHalo)"/>
-        ${rayons ? `<g class="ph-rayons" style="transform-origin:${sx}px ${sy.toFixed(1)}px">${Array.from({ length: 12 }, (_, k) => `<path d="M${sx} ${(sy - 17).toFixed(1)} V${(sy - 25).toFixed(1)}" transform="rotate(${k * 30} ${sx} ${sy.toFixed(1)})"/>`).join('')}</g>` : ''}
-        <circle cx="${sx}" cy="${sy.toFixed(1)}" r="13" fill="url(#phSol)"/></g>
-      ${[[60, 20, .9], [196, 14, .7], [300, 28, .8]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${D.nuages || '#f8d8c8'}" opacity=".5"><ellipse rx="22" ry="5"/><ellipse cx="-8" cy="-4" rx="9" ry="5"/><ellipse cx="7" cy="-5" rx="11" ry="6"/></g>`).join('')}
-      ${D.fond2D ? D.fond2D() : `<path d="${crete(70, 24, 30, 1)}" fill="${M3[0]}"/>`}${D.fond2D ? '' : ''}${D.fond2D ? '' : (() => { const h = x => 70 - 24 * (.35 + hashPl(x / 30 + 1) * .65); return [60, 90, 120, 150, 180, 210, 240, 270, 300, 330].filter(x => h(x) < h(x - 30) && h(x) < h(x + 30)).map(x => { const y = h(x); return `<path d="M${x - 8} ${(y + 7).toFixed(1)} L${x} ${y.toFixed(1)} L${x + 8} ${(y + 7).toFixed(1)} L${x + 4} ${(y + 5).toFixed(1)} L${x} ${(y + 8).toFixed(1)} L${x - 4} ${(y + 5).toFixed(1)}Z" fill="#f4eefa"/>`; }).join(''); })()}
-      ${D.mer ? `<rect y="62" width="360" height="10" fill="${D.mer}"/>` : ''}
-      <path d="${crete(78, 12, 24, 7)}" fill="${M3[1]}"/>
-      <rect y="60" width="360" height="26" fill="url(#phBrume)"/>
-      <path d="M0 84 Q60 72 120 80 T240 78 T360 74 V128 H0Z" fill="${col[0]}"/>
-      ${rangee(84, 12, Fo.loin, 11, true)}
-      <path d="M0 92 Q70 84 150 90 T300 88 T360 86 V128 H0Z" fill="${col[1]}"/>
-      ${rangee(94, 15, Fo.pres2 || Fo.pres, 23, true)}
-      ${D.bout2D ? D.bout2D() : `<g transform="translate(338 96) scale(1.15)"><path d="M-17 0 V-22 h5 v4 h3 v-4 h5 V-32 l4 -6 l4 6 V-22 h5 v4 h3 v-4 h5 V0Z" fill="#4a4458" stroke="#2e2838" stroke-width=".8"/><path d="M-17 0 V-22 h5 v4 h3 v-4 h5 V0Z" fill="#a8a2b4"/><path d="M0 -38 V-46 l6 2 l-6 2" fill="#f2c94c" stroke="#5a3a1e" stroke-width=".6"/><rect x="-2" y="-26" width="4" height="5" rx="2" fill="#ffe08a" class="ph-fenetre"/></g>`}
-      <path d="M0 104 Q60 98 120 102 T240 100 T360 98 V128 H0Z" fill="${(D.sol || ['#4a8a46', '#1e4a24'])[0]}"/>
-      ${reperes}
-      <path d="${d}" fill="none" stroke="${D.bord || '#5a3a1e'}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${(D.route || ['#d8b07a'])[0]}" stroke-width="7" stroke-linecap="round"/>
-      <path d="${d}" fill="none" stroke="${D.paves || '#b89060'}" stroke-width="7" stroke-dasharray="1.6 4" stroke-linecap="round" opacity=".7"/>
-      <path d="${d}" class="ph-fait" pathLength="1" stroke-dasharray="${pct.toFixed(3)} 1"/>
-      ${marques}
-      ${rangee(129, 16, melangeHex(Fo.pres, '#000000', .35), 37, true)}${Array.from({ length: 14 }, (_, k) => { const x = 8 + k * 26 + hashPl(k + 5) * 10, y = 112 + hashPl(k + 7) * 8; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.3" fill="${['#f2c94c', '#e86a9a', '#ffffff'][k % 3]}"/>`; }).join('')}
-      <g transform="translate(26 ${Y(26).toFixed(1)})"><path d="M0 0 V-14 l9 3.5 l-9 3.5" class="ph-drapeau"/></g>
-          </svg>
-    <span class="ph-toi" style="left:${(xm / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xm)) / 128 * 100).toFixed(1)}%">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'phm', s)}<i class="ph-nom moi">Toi</i></span>${routeAllumee() && xa != null ? `<span class="ph-lui${(Math.abs(xa - xm) < 14 ? xm - 12 : xa) < 40 + String(nomCompagnon(comp)).length * 7 ? ' bord' : ''}" style="left:${((Math.abs(xa - xm) < 14 ? xm - 12 : xa) / 360 * 100).toFixed(1)}%;bottom:${((126 - Y(xa)) / 128 * 100).toFixed(1)}%">${orner(classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } }).dessin(palierDe(Number(comp.niveau) || 1, classeDe({ classe: { nom: comp.classe && comp.classe.nom ? comp.classe.nom : comp.classe } })), 'phl', lookDe(comp.look)), ornCompagnon(comp), 'phl')}<i class="ph-nom">${esc(nomCompagnon(comp))}</i></span>` : ''}
-    <span class="ph-titre"><b>${titre}</b><button class="ph-regles${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0" aria-label="Livret des règles"><span aria-hidden="true">📜</span> Règles</button><em>${S.palier}<small> / ${N}</small></em></span>`;
-  const SC = sansCoffres(s), suite = E.filter(e => !e.fait && !(SC && e.type === 'etape')).slice(0, 6), fin = E[N - 1];
-  const carte = e => `<button class="ph-c ${e.proch ? 'proch' : ''} ${e.gros ? 'gros' : ''} ${parcoursEtape === e.n ? 'choisi' : ''}" data-etape="${e.n}" aria-expanded="${parcoursEtape === e.n}"><span class="ph-v ${e.it ? 's-' + e.it.slot : ''}">${vignetteEtape(e, 30)}</span><b>${esc(e.nom)}</b><small>Palier ${e.n}<span> · </span><em>${xpFr(e.reste)} XP</em></small></button>`;
-  const choisi = parcoursEtape ? E[parcoursEtape - 1] : null, dansGrille = choisi && (suite.includes(choisi) || choisi === fin);
-  const restants = E.filter(e => !e.fait && !(SC && e.type === 'etape')), nCof = restants.filter(e => e.type === 'coffre' || e.type === 'surprise').length;
-  const rang = e => `<li class="${e.proch ? 'proch' : ''} ${e.gros ? 'gros' : ''} ${choisi === e ? 'choisi' : ''}"><button data-etape="${e.n}" aria-expanded="${choisi === e}"><span class="pt-n">${e.n}</span>
-      <span class="ph-v pt-v ${e.it ? 's-' + e.it.slot : ''}">${vignetteEtape(e, 22)}</span><span class="pt-nom">${esc(e.nom)}${e.it && e.it.rarete ? `<small> · ${RARETE_NOM[e.it.rarete]}</small>` : ''}</span><span class="pt-xp">${xpFr(e.reste)} XP</span></button>
-      ${choisi === e && (parcoursTout || !dansGrille) ? detailEtape(e, s) : ''}</li>`;
-  // le détail s'ouvre juste sous la rangée de la case touchée (ergonome), pas sous le gros lot
-  const iC = dansGrille ? suite.indexOf(choisi) : -1, apres = iC < 0 ? -1 : Math.min(suite.length, (Math.floor(iC / 3) + 1) * 3) - 1;
-  const grille = suite.map((e, k) => carte(e) + (k === apres ? detailEtape(choisi, s) : '')).join('');
-  const corps = parcoursOuvert ? `<div class="ph-corps${parcoursAnim === 'corps' ? ' entre' : ''}">
-      ${restants.length > 6 ? `<button class="ph-tout" data-parcours-tout="1" aria-expanded="${parcoursTout}"><span>Tout le chemin</span><small>${SC ? `${restants.length} récompenses · ${nCof} surprise${nCof > 1 ? 's' : ''}` : `${restants.length} paliers · ${nCof} coffre${nCof > 1 ? 's' : ''}`}</small><i aria-hidden="true">${parcoursTout ? '−' : '+'}</i></button>` : ''}
-      ${parcoursTout || !suite.length ? '' : `<div class="ph-grille">${grille}</div>`}
-      ${!parcoursTout && !fin.fait && !suite.includes(fin) ? `<button class="ph-final" data-etape="${fin.n}"><span class="ph-v">${vignetteEtape(fin, 36)}</span><span><small>Au bout du chemin · palier ${fin.n}</small><b>${esc(fin.nom)}</b></span></button>` : ''}
-      ${choisi === fin && !fin.fait && !parcoursTout && iC < 0 ? detailEtape(choisi, s) : ''}
-      ${parcoursTout ? `<ol class="ph-liste">${restants.map(rang).join('')}</ol>` : ''}
-      ${allieParcours(s) || finSaisonTexte(S) ? `<div class="ph-pied">${allieParcours(s) ? `<span>${allieParcours(s)}</span>` : ''}${finSaisonTexte(S) ? `<span>${finSaisonTexte(S)}</span>` : ''}</div>` : ''}</div>` : '';
-  return `<section class="parcours ph ${parcoursOuvert ? 'ouvert' : ''}">
-    <div class="ph-pano">${pano}${routeAllumee() ? '<button class="ph-3d" data-route="1" aria-label="Voir le chemin en 3D"><span aria-hidden="true">⛰️</span> 3D</button>' : ''}</div>
-    ${SC ? ramasseHTML(s, E) : ''}
-    <div class="rec-boite${fini ? '' : ' avec-grim'}">${recompHTML(s, P, S, E, fini, () => `<button class="ph-ligne ph-proch${fini ? ' fini' : ''}" data-parcours="1" aria-expanded="${parcoursOuvert}">${fini ? '<span class="ph-lt"><b>Chemin terminé, bravo !</b></span>' : `<span class="ph-v ph-mini">${vignetteEtape(P, 30)}</span><span class="ph-lt"><small>Prochaine récompense · palier ${P.n}</small><b>${esc(P.nom)}</b>
-      <span class="ph-jauge" role="progressbar" aria-label="XP vers ce palier" aria-valuemin="0" aria-valuemax="${S.cout}" aria-valuenow="${S.dansPalier}"><i style="width:${Math.max(2, Math.min(100, S.dansPalier / S.cout * 100)).toFixed(1)}%"></i></span>
-</span>`}${'<i class="ph-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4 L6 8 L10 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'}</button>`)}
-    ${fini ? '' : `<button class="ph-grim" data-grimoire="1" aria-label="${xpFr(S.dansPalier)} sur ${xpFr(S.cout)} XP vers ce palier : voir d'où vient ton XP dans Mes quêtes">📒 d'où vient ton XP ›</button>`}</div>
-    ${coffres && !SC ? `<button class="btn ph-geste" id="ancre-coffre" data-coffre="1"><span aria-hidden="true">🎁</span> Ouvrir mon coffre (${coffres})</button>` : ''}
-    <div class="ph-actions${SC ? ' sans-mar' : ''}"><button class="btn mini" data-vitrine="1" data-armurerie="1"><span aria-hidden="true">🧥</span> Garde-robe${nouveauxCosm(s).length ? `<i class="gr-neufs">${nouveauxCosm(s).length} nouveau${nouveauxCosm(s).length > 1 ? 'x' : ''}</i>` : ''}</button><button class="btn mini ph-mar" data-marchand-go="1" aria-label="${A.eclats} éclats, ouvrir le marchand">${ECLAT_SVG(13)} ${A.eclats} éclats ›</button></div>
-    ${corps}
-  </section>`;
-}
+/* parcoursHTML (route du Sac) retirée le 16/12 (Théo : « tu peux pas le faire maintenant ? ») : plus appelée depuis le Sac v2 du 14/12. */
 
 /* Le « ? » du livret luit tant que le héros ne l'a jamais ouvert (critique) */
 function livretJamaisVu() { try { return !localStorage.getItem('livretVu'); } catch (e) { return false; } }
