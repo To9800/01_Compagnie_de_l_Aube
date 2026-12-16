@@ -1336,6 +1336,7 @@
   .coup { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .coup:last-child { border-bottom: 0; }
   .coup .qui { font-weight: 700; width: 64px; flex: none; overflow: hidden; text-overflow: ellipsis; }
+  .coups-leg-d > summary { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; list-style: none; cursor: pointer; min-height: 40px; display: flex; align-items: center; margin: 4px 15px 0; font-size: 12.5px; color: var(--gold); } .coups-leg-d > summary::-webkit-details-marker { display: none; }
   .coups-leg { margin: 10px 15px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } /* légende des signes du Journal des coups (10/12) */
   .coup .quoi { flex: 1; min-width: 0; } .coup .quoi small { display: block; color: var(--muted); font-size: 11.5px; }
   .coup .val { font-weight: 800; color: #ff8b7a; font-variant-numeric: tabular-nums; }
@@ -1904,7 +1905,7 @@
   .theme b { font-size: 13px; line-height: 1.15; } .theme small { font-size: 11px; opacity: .7; line-height: 1.2; } /* ergonome (01/12) : aide lisible */
   .theme.on { outline: 2px solid var(--gold); outline-offset: 1px; }
   .th-pal { display: flex; gap: 3px; } .th-pal i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.15); }
-  details.titres > summary.voir-tout { list-style: none; cursor: pointer; text-align: center; font-size: 12.5px; color: var(--gold); padding: 8px 0 2px; }
+  details.titres > summary.voir-tout { text-transform: none !important; letter-spacing: 0 !important; list-style: none; cursor: pointer; text-align: center; font-size: 12.5px; color: var(--gold); padding: 8px 0 2px; }
   details.titres > summary.voir-tout::-webkit-details-marker { display: none; }
   .tal { padding: 9px 0; border-bottom: 1px solid var(--line); } .tal:last-of-type { border-bottom: 0; }
   .tal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
@@ -3230,6 +3231,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .grim-sous { display: block; margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--line); color: var(--muted); }
 .grim-regles { margin: 0; padding: 10px 14px 10px 32px; } .grim-regles li { font-size: 13px; line-height: 1.45; padding: 4px 0; }
 .grim-livret, .grim-lien { min-height: 40px; padding: 8px 0; font-size: 13px; display: inline-block; }
+.grim-ed .ge-onglets { position: sticky; top: 0; z-index: 6; background: var(--panel); } /* reste en haut en défilant, comme Mon héros (ergonome 16/12) */
 .grim-ed .ge-sec { margin-top: 4px; } .grim-ed .lien.retour { font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; }
 .ge-chap { margin: 0 0 8px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .ge-res { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); font-size: 13.5px; line-height: 1.45; margin-bottom: 12px; } .ge-res b { color: var(--gold); }
@@ -6653,7 +6655,7 @@ function journalBord(s) {
   jdbRecuperer(s);
   const J = lireJdb(s), L = Object.keys(J).map(id => Object.assign({ id }, J[id])).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (!L.length) return '';
-  return `<div class="section"><h2>📖 Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
+  return `<div class="section"><h2>Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
     <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb;
@@ -7773,8 +7775,7 @@ function blocPieges(s) { // réserve de 5 pièges dont 2 actifs, et idées de l'
   const liste = (P.liste || []).filter(p => p && p.nom), pris = !!P.pris, edit = pgEdit || !liste.length, nAct = liste.filter(p => !p.off).length;
   const L = liste.length < PG_MAX ? liste.concat([{}]) : liste.slice(0, PG_MAX);
   const champ = (i, k, ph, v) => `<input type="text" class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
-  const tete = `<div class="section"><h2>🪤 Mes pièges</h2><button class="pg-q" data-pg-aide="1" aria-expanded="${pgAide}" aria-label="Comment ça marche ?">?</button></div>
-    <p class="ge-chap">Facultatif : les travers où tu tombes trop facilement, et comment t'en sortir. Jusqu'à ${PG_MAX} gardés, ${PG_ACTIFS} actifs à la fois${liste.length ? ` (<b>${nAct}/${PG_ACTIFS}</b> actif${nAct > 1 ? 's' : ''})` : ''}.</p>${pgAide ? schemaPiege(P) : ''}`;
+  const tete = `<p class="ge-chap">Les travers où tu tombes facilement, et comment t'en sortir${liste.length ? ` · <b>${nAct}/${PG_ACTIFS}</b> actif${nAct > 1 ? 's' : ''}` : ''} <button class="st-qm" data-pg-aide="1" aria-expanded="${pgAide}" aria-label="Comment marchent les pièges ?"></button></p>${pgAide ? `<p class="ge-chap">Facultatif. Jusqu'à ${PG_MAX} pièges gardés, ${PG_ACTIFS} actifs à la fois.</p>` + schemaPiege(P) : ''}`;
   if (!edit) return tete + `<div class="pg-cartes">${liste.map((p, i) => `<div class="pg-carte${p.off ? ' pg-off' : ''}"><div class="pg-c-t"><b>🪤 ${esc(p.nom)}</b>
       <button class="pg-sw${p.off ? '' : ' on'}" data-pg-off="${i}" role="switch" aria-checked="${!p.off}" aria-label="${esc(p.nom)} : ${p.off ? 'en pause' : 'actif'}" ${pris ? 'disabled' : ''}><i></i><span>${p.off ? 'En pause' : 'Actif'}</span></button></div>
       <small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
@@ -8390,7 +8391,7 @@ function blocTitres(s) {
   const aConquerir = autres.filter(t => !t.secret).sort((a, b) => ratio(b) - ratio(a));
   const vus = [...new Set([...gagnes.filter(t => t.id === T.choisi), ...gagnes.filter(t => t.id !== T.choisi), ...aConquerir, ...autres])].slice(0, 2);
   const reste = T.liste.filter(t => !vus.includes(t));
-  return `<div class="section"><h2>🏅 Titres</h2><span>${gagnes.length} / ${T.liste.length} gagnés</span></div>
+  return `<div class="section"><h2>Titres</h2><span>${gagnes.length} / ${T.liste.length} gagnés</span></div>
     <div class="panel titres">${vus.map(ligne).join('')}
     <details class="titres" ${titresOuverts ? 'open' : ''}><summary class="voir-tout">${titresOuverts ? 'Réduire ▴' : `Voir les ${reste.length} autres titres ▾`}</summary>
       ${reste.map(ligne).join('')}</details></div>`;
@@ -9220,7 +9221,7 @@ function vueStatsCompagnie(s, part) {
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
     if (!vueCoteDispo(s)) return sem + stCompagnie(s, d) + stDuel(s) + copie;
-    const pe = `<div class="st-puces st-ens">${[['tableau', '📋 Le tableau'], ['compagnie', '🤝 Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
+    const pe = `<div class="st-puces st-ens">${[['tableau', 'Le tableau'], ['compagnie', 'Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
     return pe + (sousEns === 'compagnie' ? sem + stCompagnie(s, d) + stDuel(s) + copie : vueCote(s));
   } // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
   const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
@@ -9631,7 +9632,7 @@ function vueStats(s) {
   if ((sousStats === 'carnet' && !carnet) || (sousStats === 'ensemble' && !ens)) sousStats = 'moi';
   const ong = [['moi', '🧍', 'Moi'], ens && ['ensemble', '🤝', 'Ensemble'], carnet && ['carnet', '📖', 'Carnet']].filter(Boolean);
   const barre = ong.length > 1 ? `<div class="sous-onglets${ong.length > 2 ? ' trois' : ''}">${ong.map(([k, ic, t]) => `<button class="${sousStats === k ? 'on' : ''}" data-sous-stats="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>` : '';
-  return `<div class="st-page"><h2 class="st-titre">📊 Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : vueStatsCompagnie(s, sousStats)}</div>`;
+  return `<div class="st-page"><h2 class="st-titre">Mes stats</h2>${barre}${sousStats === 'carnet' ? vueStatsCarnet(s) : vueStatsCompagnie(s, sousStats)}</div>`;
 }
 /** Stats › Côte à côte (Théo, 13/12 : « comparer… nous trois », la 3e héroïne est d'accord) : les héros en colonnes, 5 chiffres,
  *  les progrès plutôt qu'un classement (aucun rang, aucune couronne). Moteur : statsCote (6.80, lecture seule). */
@@ -10206,11 +10207,10 @@ function blocJournal(s) {
     </div>`;
 }
 
-/* ----- Le Grimoire ----- */
-function vueGrimoire(s) {
-  const M = s.mesQuetes, J = blocJournal(s);
-  if (!M) return J || '<div class="empty grim-doux">📒 Mes quêtes s\'ouvre très bientôt.</div>';
-  const props = (M.propositions || []).map(p => {
+/** Propositions d'objectif ou de niveau (« À décider ») : en tête de ✎ Mes quêtes › Du jour */
+function propositionsHTML(s) {
+  const M = s.mesQuetes || {};
+  return (M.propositions || []).map(p => {
     const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = 'aujourd\'hui', g = p.galon; // accepté : tout de suite (Théo, 16/12 ; avant : au lundi)
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
     const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} dès ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
@@ -10224,6 +10224,12 @@ function vueGrimoire(s) {
       : `<div class="grim-prop bas"><p>🌱 « ${nom} » coince ces temps-ci. On redescend à <b>${decFr(p.vers)} ${u}</b> pour repartir du bon pied ? Une quête faite vaut mieux qu'une quête parfaite.</p>
         <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je m'accroche</button></div></div>`;
   }).join('');
+}
+/* ----- Le Grimoire ----- */
+function vueGrimoire(s) {
+  const M = s.mesQuetes, J = blocJournal(s);
+  if (!M) return J || '<div class="empty grim-doux">📒 Mes quêtes s\'ouvre très bientôt.</div>';
+  const props = ''; // « À décider » est en tête de ✎ Mes quêtes › Du jour (ergonome 16/12 : la pastille du ✎ y mène)
   const parDate = {}; (M.quetes || []).forEach(q => (q.prevus || []).forEach(p => { if (p.effet) parDate[p.effet] = (parDate[p.effet] || 0) + 1; }));
   const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
@@ -10239,12 +10245,10 @@ function vueGrimoire(s) {
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
-    <div class="section"><h2>Mes quêtes</h2><span>${nAct} quête${nAct > 1 ? 's' : ''} du jour</span></div>
     ${prevus}
     <button class="btn ${props ? 'contour' : 'or'} plein grim-mod" data-grim-edit="1">✎ Modifier mes quêtes</button>
     ${J}
-    <div class="section"><h2>Les règles en 5 lignes</h2><span>chaque quête à son niveau</span></div>
-    <ol class="panel grim-regles">${regles.map(r => `<li>${r}</li>`).join('')}</ol>
+    <details class="ge-hist grim-regles-d"><summary>📏 Les règles en 5 lignes</summary><ol class="panel grim-regles">${regles.map(r => `<li>${r}</li>`).join('')}</ol></details>
     <button class="lien grim-livret" data-regles="0">📖 Tout le livret ›</button>`;
 }
 
@@ -10261,7 +10265,7 @@ function resumeEnveloppe(s) {
 }
 function ligneQuete(s, q) {
   const m = s.pv < s.seuilEpuise || s.arc ? Number(s.malus) || 1 : 1;
-  const fav = favQ(s, q.carac), xp = q.xpParReussite != null && !q.aVenir && !q.enPause && !q.horsEnveloppe ? `+${xpFr(q.xpParReussite)} XP` + (m < 1 ? ` (${xpFr(q.xpParReussite * m)} tant que tu es Épuisé)` : '') : q.horsEnveloppe && !q.enPause && !q.aVenir ? 'pas d\'XP avant lundi (PV et série comptent)' : '';
+  const fav = favQ(s, q.carac), xp = q.xpParReussite != null && !q.aVenir && !q.enPause && !q.horsEnveloppe ? `+${xpFr(q.xpParReussite)} XP` : q.horsEnveloppe && !q.enPause && !q.aVenir ? 'pas d\'XP avant lundi (PV et série comptent)' : '';
   const infos = [objectifQ(q), rythmeQ(q), q.partagee ? '' : ddTxt(ddQ(q)), xp, fav ? '★ favorite' : ''].filter(Boolean).map(esc).join(' · ');
   const prev = (q.prevus || []).map(p => `<div class="ge-prevu"><span>⏳ ${p.effet ? 'Lundi ' + esc(jourMois(p.effet)) : 'Bientôt'} : ${esc(texteChangement(p, q))}</span><button class="btn mini" data-grim-annul="${esc(p.id)}">Annuler</button></div>`).join('');
   // pause d'une quête trop longue (ergonome, 10/12) : « Pause » / « Reprendre » sur la ligne, sans passer par la fiche
@@ -10278,10 +10282,9 @@ function vueEditeurQuetes(s) {
     if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['pause', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
-    <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
-    <div class="section ge-sec"><h2>Mes quêtes</h2></div>
+    <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Journal de l\'XP' : 'Quêtes du jour'}</button>
     <div class="sous-onglets trois ge-onglets">${[['jour', '⚔️', 'Du jour'], ['annexes', '📜', 'Annexes'], ['epiques', '🏔️', 'Épiques'], ['pieges', '🪤', 'Pièges']].map(([k, ic, t]) => `<button class="${sousMq === k ? 'on' : ''}" data-sous-mq="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>
-    ${sousMq === 'jour' ? `<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste. Une nouvelle quête démarre au lundi choisi.' : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
+    ${sousMq === 'jour' ? `${(pr => pr ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${pr}` : '')(propositionsHTML(s))}<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste. Une nouvelle quête démarre au lundi choisi.' : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
     <div class="ge-res">${resumeEnveloppe(s)}</div>
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
@@ -10328,10 +10331,10 @@ function blocAnnexesEpiques(s, quoi) {
   const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
   // Théo, 15/12 : « les quêtes liées au voyage… ça pollue… mets-les en archivé tout en bas » : passagères et échéances passées, repliées en fin de liste (rien n'est supprimé)
   const archivee = a => !!a.echeance && String(a.echeance) < String(s.today || ''), anV = an.filter(a => !archivee(a)), anA = an.filter(archivee); // ergonome 15/12 (B1) : un voyage en cours reste visible ; fini, il part aux archives
-  if (quoi === 'an') return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
+  if (quoi === 'an') return `<p class="ge-chap">Quand tu veux, en plus de tes quêtes du jour.</p>
     <div class="ge-liste">${anV.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
     <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>`;
-  return `<div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
+  return `<p class="ge-chap">Tes grands objectifs, sur plusieurs mois.</p>
     <div class="ge-liste">${ep.map(ligneE).join('') || '<div class="empty">Aucune quête épique pour l\'instant.</div>'}</div>
     ${(E.creation || []).length && nbE < maxE ? `<div class="ge-liste">${E.creation.map(t => `<div class="ge-q epic"><div class="ge-l"><button class="ge-b" data-ed-ep="" data-ep-titre="${esc(t)}"><span class="ge-ic" aria-hidden="true">💡</span>
     <span class="ge-t"><b>${esc(t)}</b><small>choisie à ta création · toucher pour la lancer</small></span></button><button class="ge-x" data-ep-ecarter="${esc(t)}" aria-label="Pas pour moi : retirer cette idée" title="Pas pour moi">✕</button></div></div>`).join('')}</div>` : ''}
@@ -10663,6 +10666,8 @@ document.addEventListener('focusin', e => { if ((e.target.id === 'mqTous' || e.t
 function cocherRythme(id) { const r = document.querySelector('#sheetPal input[name="mqType"][value="' + (id === 'mqFois' ? 'Semaine' : 'Rythme') + '"]'); if (r) r.checked = true; }
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#sheetPal.mq')) { majCalcQuete(); majFormEpique(); if (document.getElementById('anXp')) majFormAnnexe(); } });
 /** Ouvre le Grimoire (depuis l'Aventure, le Profil, l'annonce) ; avec un nom : l'éditeur, puis le formulaire de cette quête */
+/** Ferme ✎ Mes quêtes et revient d'où l'on vient : les Quêtes du jour, ou le Journal de l'XP (ergonome 16/12 : le retour menait toujours au Journal) */
+function fermerEditeur() { sousOnglet = grimEdit && grimEdit.de === 'grimoire' ? 'grimoire' : 'quetes'; grimEdit = null; }
 function ouvrirGrimoire(nom) {
   fermerMenu(); const ov = document.getElementById('bossVue'); if (ov && ov.classList.contains('on')) { vuReglesSiAnnonce(); ov.classList.remove('on'); document.body.classList.remove('bloque'); }
   if (typeof fermerVitrine === 'function' && document.querySelector('#vitrine.on')) fermerVitrine();
@@ -10674,10 +10679,10 @@ function ouvrirGrimoire(nom) {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-tab]')) grimEdit = null;
   const g = e.target.closest('[data-grimoire]'); if (g) { e.preventDefault(); ouvrirGrimoire();
-    if (g.dataset.grimMes && state && state.mesQuetes) { sousMq = 'jour'; grimEdit = g.dataset.grimAide ? { pause: true } : {}; render(); window.scrollTo(0, 0); } // Réglages → « Mettre une quête en pause » : Mes quêtes, avec la date de reprise
+    if (g.dataset.grimMes && state && state.mesQuetes) { sousMq = 'jour'; grimEdit = g.dataset.grimAide ? { pause: true, de: 'quetes' } : { de: 'quetes' }; render(); window.scrollTo(0, 0); } // Réglages → « Mettre une quête en pause » : Mes quêtes, avec la date de reprise
     return; }
-  if (e.target.closest('[data-grim-edit]')) { grimEdit = {}; render(); window.scrollTo(0, 0); return; }
-  if (e.target.closest('[data-grim-retour]')) { grimEdit = null; render(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-grim-edit]')) { sousMq = 'jour'; grimEdit = { de: 'grimoire' }; render(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('[data-grim-retour]')) { fermerEditeur(); render(); window.scrollTo(0, 0); return; }
   if (e.target.closest('[data-jx-plus]')) { jxpPlus = !jxpPlus; render(); return; }
   const gq = e.target.closest('[data-grim-q]'); if (gq) { ouvrirFormQuete(gq.dataset.grimQ); return; }
   const gp = e.target.closest('[data-grim-pause]'); if (gp) { ouvrirFormQuete(gp.dataset.grimPause, 'pause'); return; }
@@ -11007,7 +11012,7 @@ function legendeCoups(coups, B, s) {
   if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ${pc(R.resiste || 0.8)}`);
   { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ${pc(a.armure)}`); }
   if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05))}`);
-  return L.length ? `<p class="coups-leg">${L.join('<br>')}</p>` : '';
+  return L.length ? `<details class="coups-leg-d"><summary>❔ Les signes à côté des coups</summary><p class="coups-leg">${L.join('<br>')}</p></details>` : ''; // replié (ergonome 16/12)
 }
 function vueCombat(s) {
   const B = s.boss || {};
@@ -11802,7 +11807,7 @@ function render() {
   const nouv = nouvellesDe(s, dimanche), nonVues = nouv.filter(n => !nouvelleVue(n.id)).length;
   const vueNouvelles = vueFil(s, nouv); nouvellesHTML = vueNouvelles; nouvellesNonLues = nonVues; const nbProp = ((s.mesQuetes || {}).propositions || []).length;
   const vueQuetes = `
-    ${sousOnglet === 'grimoire' ? `<div class="mq-tete"><button class="mq-retour" data-sous="quetes">‹ Retour</button><h2>Mes quêtes</h2></div>` : ''}
+    ${sousOnglet === 'grimoire' ? `<button class="lien retour" data-tab="heros">‹ Mon héros</button>` : ''}
     ${sousOnglet === 'grimoire' ? vueGrimoire(s) + '<div style="height:20px"></div>' : `
     ${bandeauHorsLigne(s)}
     ${bandeauAction(s)}
@@ -12391,7 +12396,7 @@ function vueCompagnieOnglets(s, faits, total, coop, aBoss) {
   if (sousComp === 'ensemble') sousComp = 'arene';
   if (!dispo.some(x => x[0] === sousComp)) sousComp = dispo[0][0];
   const attend = actionsEnsemble(s).length;
-  const barre = dispo.length > 1 ? `<div class="sous-onglets">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'arene' && attend && sousComp !== k ? '<i class="pastille point" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
+  const barre = dispo.length > 1 ? `<div class="sous-onglets trois">${dispo.map(([k, ic, t]) => `<button class="${sousComp === k ? 'on' : ''}" data-sous-comp="${k}"><span class="ic">${ic} </span>${t}${k === 'arene' && attend && sousComp !== k ? '<i class="pastille point" aria-label="Une action attend"></i>' : ''}</button>`).join('')}</div>` : '';
   return barre + (sousComp === 'boss' ? vueCombat(s) : vueCompagnie(s, faits, total) + areneEnsemble(s));
 }
 /** Arène, sous le duel (Théo, 13/12 soir : « le chapitre de la semaine plus compact… quitte à mettre des points d'interrogation ») :
@@ -12550,7 +12555,7 @@ function vueProfil(s) {
       <div class="rec"><b>${rec.meilleureSerie.jours || 0}</b><span>Plus longue série (validations)${rec.meilleureSerie.nom ? '<br>' + esc(rec.meilleureSerie.nom) : ''}</span></div>
       <div class="rec"><b>${rec.meilleureSemaine.xp ? rec.meilleureSemaine.xp.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0') : '—'}</b><span>Meilleure semaine (XP)${rec.meilleureSemaine.lundi ? '<br>sem. du ' + dateCourte(rec.meilleureSemaine.lundi) : ''}</span></div>
       <div class="rec"><b>${rec.quetes}</b><span>Quêtes accomplies</span></div>
-      <div class="rec"><b>${rec.parfaites} · ${rec.reussies}</b><span>Semaines parfaites · réussies</span></div>
+      <div class="rec"><b style="white-space:nowrap">${rec.parfaites} · ${rec.reussies}</b><span>Semaines parfaites · réussies</span></div>
       <div class="rec"><b>${rec.jours}</b><span>Jours d'aventure</span></div>
       <div class="rec"><b>${rec.bonusSerie}</b><span>Paliers de série franchis</span></div>
     </div>`;
@@ -12682,12 +12687,12 @@ function vueProfil(s) {
     </div>`);
 
   if (modeProfil === 'grille') return `
-    <button class="back" data-tab="heros">‹ Retour</button>
+    <button class="back" data-tab="heros">‹ Mon héros</button>
     <div class="section"><h2>Ta vie en semaines</h2><span>Life grid</span></div>
     ${grille}`;
   if (modeProfil === 'journal') return `
     <button class="back" data-tab="profil" data-mode="reglages">‹ Réglages</button>
-    <div class="section"><h2>📖 Journal</h2><span>7 jours glissants</span></div>
+    <div class="section"><h2>Journal</h2><span>7 jours glissants</span></div>
     ${vueJournal(s)}<div style="height:20px"></div>`;
   if (modeProfil === 'maitre' && SV) {
     const g = SV.global === 'rouge' ? 'rouge' : SV.global === 'vert' ? 'vert' : 'orange';
@@ -12814,7 +12819,7 @@ function vueProfil(s) {
     const sec = (ic, titre, sous) => `<div class="reg-sec"><h2>${titre}</h2>${sous ? `<span>${sous}</span>` : ''}</div>`; // pas d'icône dans les titres de section (DA, 10/12)
     const maitre = SV ? regSuivi : regCongeHTML(s); // ancien moteur sans suivi : les congés restent joignables
     return `
-    <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
+    <button class="back" data-tab="${ongletPrec}">‹ ${({ quetes: 'Quêtes', heros: 'Mon héros', compagnie: 'Compagnie', stats: 'Stats', carnet: 'Carnet' })[ongletPrec] || 'Retour'}</button>
     <div class="section"><h2>Réglages</h2></div>
     <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis journal, livret, thème ; confort et compte en bas -->
     ${maitre ? `<div class="reg-seul">${maitre}</div>` : ''}
@@ -12825,7 +12830,7 @@ function vueProfil(s) {
     <div style="height:16px"></div>`;
   }
   return `
-    <button class="back" data-tab="${ongletPrec}">‹ Retour</button>
+    <button class="back" data-tab="${ongletPrec}">‹ ${({ quetes: 'Quêtes', heros: 'Mon héros', compagnie: 'Compagnie', stats: 'Stats', carnet: 'Carnet' })[ongletPrec] || 'Retour'}</button>
     <div class="id-card">
       <div class="id-av" data-vitrine="1" role="button" aria-label="Voir ton personnage en grand">${avatar(pal, 'p', s)}</div>
       <div>
@@ -13679,7 +13684,11 @@ window.addEventListener('popstate', () => {
   if (ouvert('d20ov')) { fermerD20(); return ok(); }
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
   if (compVue) { if (sousCV !== 'quetes') { sousCV = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } compVue = null; render(); return ok(); }
-  if (grimEdit) { grimEdit = null; render(); window.scrollTo(0, 0); return ok(); } // éditeur « Mes quêtes » → le Grimoire
+  if (grimEdit && sousMq !== 'jour') { sousMq = 'jour'; render(); window.scrollTo(0, 0); return ok(); } // un cran à la fois (ergonome 16/12) : sous-onglet → Du jour
+  if (grimEdit) { fermerEditeur(); render(); window.scrollTo(0, 0); return ok(); } // éditeur → d'où l'on vient
+  if (onglet === 'quetes' && sousOnglet === 'grimoire') { onglet = 'heros'; sousOnglet = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } // Journal de l'XP → Mon héros
+  if (onglet === 'compagnie' && !compVue && sousComp !== 'arene') { sousComp = 'arene'; render(); window.scrollTo(0, 0); return ok(); }
+  if (onglet === 'stats' && sousStats !== 'moi') { sousStats = 'moi'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
     const fr = document.querySelector('#carnetBox iframe'); try { if (fr && fr.contentWindow && fr.contentWindow.carnetRetour && fr.contentWindow.carnetRetour()) return ok(); } catch (e) {}
   }
@@ -13718,7 +13727,8 @@ document.addEventListener('click', e => {
     else if (cible === 'heros') sousHeros = 'perso';
     if (cible === 'stats' && onglet !== 'stats') sousMoi = 'resume'; // Stats rouvre sur Résumé (ergonome, 15/12)
     if (cible === 'stats' && bilanAVoir(state)) { sousStats = 'ensemble'; sousEns = 'compagnie'; } // la pastille « bilan à voir » mène au bilan, rangé dans Ensemble (13/12)
-    if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
+    if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes';
+    if (cible !== 'quetes' && sousOnglet === 'grimoire') sousOnglet = 'quetes'; // quitter le Journal de l'XP le ferme // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
     if (cible === 'profil') modeProfil = t.dataset.mode === 'reglages' || t.dataset.mode === 'journal' || t.dataset.mode === 'maitre' || t.dataset.mode === 'grille' ? t.dataset.mode : 'profil';
@@ -14042,7 +14052,6 @@ else if (herosActif) lancer(); else choisirHerosEcran();
 (function () {
   let g = null;
   const ouvert = () => document.body.classList.contains('bloque')
-    || (typeof grimEdit !== 'undefined' && !!grimEdit)
     || !!document.querySelector('#vitrine.on, #reglesOv.on, #bilanOv.on, #souvOv.on, #coffreOv.on, #d20ov.on, #bossVue.on, .lvl-ov, .am-ov, .cine, .boss-win, .sheet.on, .sheet-bg.on');
   const saisie = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
   const defileCote = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 2) return true; } return false; };
@@ -14061,6 +14070,9 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   }, { passive: true });
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
+    if (onglet === 'quetes' && typeof grimEdit !== 'undefined' && grimEdit) { // ✎ Mes quêtes : on glisse d'un sous-onglet à l'autre, jamais hors de l'éditeur (ergonome 16/12)
+      const p = [...document.querySelectorAll('.sous-onglets [data-sous-mq]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
+      if (i >= 0 && j >= 0 && j < p.length) p[j].click(); return true; }
     // Stats › Carnet (Théo, 14/12 : « quand je le slide, que ça change d'onglet ») : Global · Anglais · Course · Renfo d'abord ; aux bouts, les onglets de Stats
     if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet], .st-puces [data-st-moi], .st-puces [data-st-ens]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
       if (i >= 0 && j >= 0 && j < p.length) { p[j].click(); return true; } }
