@@ -5632,46 +5632,7 @@ function cosmVu(ids) { if (!ids.length) return; const v = cosmVus() || []; ids.f
   try { localStorage.setItem(cleCosmVus(), JSON.stringify(v)); } catch (e) {} }
 function marquerCosmVus() { const n = nouveauxCosm(state); if (nouveauxVitrine === null) nouveauxVitrine = n; if (!n.length) return;
   try { localStorage.setItem(cleCosmVus(), JSON.stringify(((state.armurerie || {}).possede || []).filter(Boolean))); } catch (e) {} }
-function blocArmurerie() {
-  const s = state, A = s.armurerie; if (!A) return '';
-  const orn = ornementsDe(s) || {};
-  // on ne montre que ce que tu possèdes et ce qui se gagne cette saison ; le reste est résumé en une ligne
-  const souv = new Set(A.souvenirsRodage || []); // objets du Rodage : montrés dans « Souvenirs », pas cadenassés dans la Garde-robe
-  const vide = !!A.vide && !A.hautsFaits; // Sac vidé avant le 01/01 (Théo, 16/12, capture de la garde-robe : « pourquoi il y a des sceaux visibles ? ils reviennent en S5-S6 ») : comme le Sac, rien à gagner d'ici là
-  const visible = x => cosmPossede(x.id) || (!vide && !A.hautsFaits && !souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
-  const tout = cosmListe(s), liste = tout.filter(visible); // plus de compte d'objets cachés (Théo, 15/12 : « + 7 objets sert à rien, l'info est à supprimer »)
-  const objets = slot => liste.filter(x => x.slot === slot);
-  const petits = slot => ornAnciensCoupes(s) ? [] : slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
-  const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
-  const neufs = nouveauxVitrine || [];
-  const montre = () => true; // tous les emplacements d'un coup, en compact (Théo, 16/12 : « en compact mais pas voir plus ») ; un emplacement sans objet n'a pas de bouton
-  if (slotGarde !== 'sceau' && !compte(slotGarde)[1]) slotGarde = (GARDE_ROBE.find(g => compte(g[0])[1]) || ['sceau'])[0]; // emplacement vide : on ouvre le premier qui a quelque chose
-  const onglets = GARDE_ROBE.filter(montre).map(([id, ic, nom]) => { const [a, t] = compte(id); const nf = neufs.some(n => objets(id).some(x => x.id === n)); return t || id === 'sceau' ? `<button class="gr-b ${slotGarde === id ? 'on' : ''} ${nf ? 'a-neuf' : ''}" data-garde="${id}" title="${nom} · ${a} / ${t} gagnés" aria-label="${nom} : ${a} sur ${t} gagnés"><span aria-hidden="true">${ic}</span><b>${nom}</b></button>` : ''; }).join('');
-  const E = GARDE_ROBE.find(g => g[0] === slotGarde) || GARDE_ROBE[0];
-  // le sceau de base (celui du thème) reste choisissable : le toucher retire le sceau porté (Théo, 25/11)
-  const sceauBase = E[0] === 'sceau' ? `<div class="orn-t ${orn.sceau ? '' : 'eq'}"><button class="orn-b" data-orn="sceau|" aria-label="Sceau de base"><span class="orn-ic"><span class="ap-sc">${sceauSvg({ classe: s.classe })}</span></span><b>De base</b></button></div>` : '';
-  const tuilesCosm = sceauBase + objets(E[0]).map(x => { const ok = cosmPossede(x.id), eq = orn[E[0]] === x.id || (E[0] === 'repaire' && !orn.repaire && repaireDe(s) === x.id);
-    return `<div class="orn-t cosm ${A.hautsFaits ? '' : 'r-' + x.rarete} ${eq ? 'eq' : ''} ${ok ? '' : 'lock'}"><button class="orn-b" data-orn="${E[0]}|${eq ? '' : x.id}" data-id="${x.id}" ${ok ? '' : 'data-lock="1"'} aria-label="${esc(x.nom)}">
-      <span class="orn-ic">${apercuCosm(x)}</span><b>${esc(NOM_COURT[x.id] || x.nom)}</b>${ok ? '' : '<i class="cad">🔒</i>'}${neufs.indexOf(x.id) >= 0 ? '<i class="neuf">Nouveau</i>' : ''}</button>${ok ? `<button class="orn-q info" data-cosm-info="${x.id}" aria-label="À propos de cet objet">i</button>` : `<button class="orn-q" data-cosm-info="${x.id}" aria-label="Comment l'obtenir">?</button>`}</div>`; }).join('');
-  const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
-  const tuilesOrn = petits(E[0]).map(o => { const ok = ornementDebloque(s, o), eq = E[0] === 'poche' ? pocheActuel === o.id : orn[E[0]] === o.id;
-    return `<div class="orn-t ${eq ? 'eq' : ''} ${ok ? '' : 'lock'}"><button class="orn-b" data-orn="${E[0]}|${eq ? '' : o.id}" ${ok ? '' : 'data-lock="1"'} aria-label="${esc(o.nom)}"><span class="orn-ic">${miniOrnement(o)}</span><b>${esc(o.nom)}</b>${ok ? '' : '<i class="cad">🔒</i>'}</button>
-      ${ok ? `<button class="orn-q info" data-orn-info="${o.id}" aria-label="À propos de cet objet">i</button>` : `<button class="orn-q" data-orn-info="${o.id}" aria-label="Comment le gagner">?</button>`}</div>`; }).join('');
-  const prix = ((s.catalogueCosm || {}).prix) || {};
-  const marchand = true ? `<div class="marchand" id="marchand">${liste.filter(x => x.butin && !cosmPossede(x.id) && deSaison(x, A.saison.id, s)).sort((a, b) => (a.prix || prix[a.rarete] || 0) - (b.prix || prix[b.rarete] || 0)).map(x =>
-    `<div class="mar-l r-${x.rarete}"><span class="orn-ic">${apercuCosm(x)}</span><div><b>${esc(x.nom)}</b><small>${RARETE_NOM[x.rarete]}</small></div><button class="btn mini ${A.eclats >= (x.prix || prix[x.rarete] || 0) ? 'or' : ''}" data-acheter="${x.id}">✦ ${x.prix || prix[x.rarete] || '?'}</button></div>`).join('') || '<p class="muted">Tu as déjà tout !</p>'}</div>` : '';
-  return `<div id="armurerie"><div class="section"><h2>Garde-robe</h2><button class="lien-regles" data-regles="garde">📖 Comment ça marche ?</button></div>
-    <div class="gr-onglets">${onglets}</div>
-    <div class="orn-info" id="info-cosm"></div><div class="orn-info" id="info-${E[0]}"></div>
-    <div class="orn-liste gr-liste">${tuilesCosm}${tuilesOrn}</div>
-    ${A.hautsFaits ? '<p class="muted" style="font-size:12px;margin:-4px 2px 10px">✦ Les autres objets de la saison se gagnent par leurs défis : touche « ? » dans le 🎒 Sac.</p>' : ''}
-    ${blocSouvenirs(s)}
-    ${sansCoffres(s) ? '' : `<div class="section"><h2>Marchand</h2><span>✦ ${A.eclats} éclats</span></div>`}
-    ${vide ? '<p class="mar-reste">🎒 <b>Sac vidé pour le 1er janvier.</b> Dès la Saison 1, chaque objet se gagne par son défi ; ton sceau de base reste.</p>' : A.hautsFaits ? '' : (() => { const reste = liste.filter(x => !cosmPossede(x.id) && deSaison(x, A.saison.id, s)), achat = reste.filter(x => x.butin).length, chemin = reste.length - achat;
-      return reste.length ? `<p class="mar-reste">Encore <b>${reste.length}</b> objet${reste.length > 1 ? 's' : ''} à gagner cette saison : ${sansCoffres(s) ? 'sur le chemin et contre les boss' : `<b>${achat}</b> ici ou dans les coffres${chemin ? `, <b>${chemin}</b> seulement sur le chemin` : ''}`}.</p>` : '<p class="mar-reste">✓ Tu as tous les objets de la saison.</p>'; })()}
-    ${sansCoffres(s) ? '' : marchand}
-    ${A.saison.id === 'pre' ? apercuSaison1() : ''}</div>`;
-}
+/* blocArmurerie (garde-robe de la vitrine) retirée le 16/12 (Théo : « garde seulement le Sac, enlève la garde-robe ») */
 /** Onglet 🎒 Sac (Théo, 13/12 soir : « avoir directement notre garde-robe… plus compacte et plus facile pour changer notre attirail ») :
  *  ton héros habillé en haut, puis une rangée par emplacement où tu as quelque chose ; toucher un objet = le porter (le retoucher = le retirer). La route vient dessous. */
 function sacGarde(s) {
@@ -5717,7 +5678,7 @@ function sacGarde(s) {
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button></div>`; /* livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
+    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}${A.saison && A.saison.id === 'pre' ? apercuSaison1() : ''}</div>`; /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
@@ -8761,11 +8722,11 @@ function dessinerVitrine() {
       <div class="vit-ombre"></div>
     </div>
     <p class="vit-aide">Incline-le du doigt · touche-le pour le saluer</p>
-    ${moi && state.armurerie ? `<div class="vit-acts">${(state.armurerie.coffres || []).length ? `<button class="btn or vit-coffre" data-coffre="1">🎁 Ouvrir un coffre <b>${state.armurerie.coffres.length}</b></button>` : ''}<button class="btn vit-ancre" data-vit-garde="1">🧥 Garde-robe ↓</button></div>` : ''}
+    ${moi && state.armurerie ? `<div class="vit-acts">${(state.armurerie.coffres || []).length ? `<button class="btn or vit-coffre" data-coffre="1">🎁 Ouvrir un coffre <b>${state.armurerie.coffres.length}</b></button>` : ''}<button class="btn vit-ancre" data-vit-garde="1">🎒 Mon Sac</button></div>` : ''}
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
-    ${moi ? blocArmurerie() : ''}
+    ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
 
   </div>`;
   brancherRotation();
@@ -8800,7 +8761,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-vitrine]')) { ouvrirVitrine(); return; }
   if (e.target.closest('[data-vitrine-comp]') && compVue) { ouvrirVitrine(compVue); return; }
   if (e.target.closest('[data-vit-close]') || e.target.id === 'vitrine') { fermerVitrine(); return; }
-  if (e.target.closest('[data-vit-garde]')) { const g = document.getElementById('armurerie'); if (g) g.scrollIntoView({ behavior: confort().animations ? 'smooth' : 'auto', block: 'start' }); return; }
+  if (e.target.closest('[data-vit-garde]')) { fermerVitrine(); onglet = 'heros'; sousHeros = 'aventure'; render(); window.scrollTo(0, 0); return; } // « 🎒 Mon Sac » : la seule garde-robe (Théo, 16/12)
   const qi = e.target.closest('[data-orn-info]');
   if (qi) {
     const o = ORNEMENTS.find(x => x.id === qi.dataset.ornInfo); if (!o) return;
