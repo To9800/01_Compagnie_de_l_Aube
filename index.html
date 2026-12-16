@@ -8324,9 +8324,9 @@ function blocTitres(s) {
 }
 /** Compteur d'un titre pas encore gagné (moteur : t.avance = { n, but, quand }) : petite barre + « 37 / 40 » (Théo, 16/12). */
 function avanceTitre(t) {
-  const a = !t.obtenu && t.avance; if (!a || !(a.but > 1)) return '';
-  const pc = Math.max(0, Math.min(100, Math.round(100 * a.n / a.but)));
-  return `<span class="titre-av"><i style="width:${pc}%"></i></span><span class="titre-n">${a.n} / ${a.but}${a.quand ? ' ' + esc(a.quand) : ''}</span>`;
+  const a = !t.obtenu && t.avance, n = Number(a && a.n) || 0, but = Number(a && a.but) || 0; if (!a || !(but > 1)) return '';
+  const pc = Math.max(0, Math.min(100, Math.round(100 * n / but)));
+  return `<span class="titre-av"><i style="width:${pc}%"></i></span><span class="titre-n">${n} / ${but}${a.quand ? ' ' + esc(a.quand) : ''}</span>`;
 }
 let titresOuverts = false;
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.titres')) { titresOuverts = e.target.open; const sm = e.target.querySelector('summary'); if (sm) sm.textContent = e.target.open ? 'Réduire ▴' : `Voir les ${e.target.querySelectorAll('.titre-l').length} autres titres ▾`; } }, true);
