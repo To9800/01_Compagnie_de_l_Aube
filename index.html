@@ -13353,7 +13353,7 @@ function ouvrirMenuExpress() {
   const q = expressQ(state); if (!q) return;
   const e = state.express, fait = q.jour.fait > 0, idees = Number(e.idees) || 0, el = document.getElementById('sheetPal');
   el.innerHTML = `<h3>⏱️ ${esc(q.sous)}</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">Express du jour · ${ICONES[q.carac] || ''} ${esc(q.carac)} · 5&nbsp;min. Ignorée, elle ne coûte rien&nbsp;: ni raté, ni joker.${state.today >= '2027-01-04' ? ' Elle vise surtout tes 2 caractéristiques les plus faibles (2 fois par semaine chacune).' : ' Dès le 4 janvier, elle visera surtout tes 2 caractéristiques les plus faibles.'}</p>
+    <p class="muted" style="font-size:13px;margin:0 0 4px">Express du jour · ${ICONES[q.carac] || ''} ${esc(q.carac)} · 5&nbsp;min. Ignorée, elle ne coûte rien&nbsp;: ni raté, ni joker.${state.today >= '2027-01-04' ? ' Elle vise surtout tes 2 caractéristiques les plus faibles (2 fois par semaine chacune, avec 2 idées différentes) ; tes 2 plus fortes se reposent.' : ' Dès le 4 janvier, elle visera surtout tes 2 caractéristiques les plus faibles.'}</p>
     ${fait ? '' : '<button data-express="fait">✅ Fait</button>'}
     ${!fait && idees > 1 ? '<button data-express="autre">🔄 Une autre idée</button>' : ''}
     ${idees > 1 ? `<button data-express="ecarter">✖️ Ne plus me proposer « ${esc(q.sous)} »</button>` : ''}
