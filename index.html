@@ -6573,7 +6573,7 @@ function bilanEssai(s) {
  *  puis reste dans le 📖 Journal de bord (Parcours). Lu dans la fiche : niveau, départ des caracs (base), hauts faits, trophées de la saison. */
 const MOMENTS_ = [
   { id: 'jour7', ic: '🌅', titre: 'Ta première semaine', sous: 'Jour 7 de la Saison 1', debut: '2027-01-07', voir: '2027-01-10', fin: '2027-01-14' },
-  { id: 'jour30', ic: '🗓️', titre: 'Ton premier mois', sous: 'Jour 30 de la Saison 1', debut: '2027-01-31', voir: '2027-02-03', fin: '2027-02-07' },
+  { id: 'jour30', ic: '🗓️', titre: 'Ton premier mois', sous: 'Jour 30 de la Saison 1', debut: '2027-01-30', voir: '2027-02-02', fin: '2027-02-06' },
   { id: 'jour100', ic: '💯', titre: 'Tes 100 jours', sous: 'Jour 100 de la Saison 1', debut: '2027-04-10', voir: '2027-04-13', fin: '2027-04-17' }];
 const JOUR7_ = MOMENTS_[0];
 const momentDu = s => (s && s.today && MOMENTS_.find(M => s.today >= M.debut && s.today <= M.fin)) || null;
@@ -6742,13 +6742,14 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.']; } },
   { t: 'Le chemin', id: 'chemin', get s() { return rgSchema('chemin'); }, // « Les surprises » fusionnée ici (15/12) ; plus de coffres depuis le 13/12
-    v: [[rgMiniRoute(26), '750 XP', '= 1 palier'], ['🗓️', '≈ 2 paliers', 'par semaine'], ['🎁', 'Surprise', 'se débloque toute seule'], ['🎯', '+1 000 XP', 'entraînement : ta carac. la plus faible']],
-    p: ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
-      'Certains paliers cachent un objet ou une <b>surprise</b> : il se <b>débloque tout seul</b>, jamais en double. Les boss vaincus en débloquent aussi.',
+    get v() { return [[rgMiniRoute(26), '750 XP', '= 1 palier'], ['🗓️', '≈ 2 paliers', 'par semaine'], state && state.armurerie && state.armurerie.vide ? ['🎒', 'Sac vidé', 'jusqu\'au 1er janvier'] : ['🎁', 'Surprise', 'se débloque toute seule'], ['🎯', '+1 000 XP', 'entraînement : ta carac. la plus faible']]; },
+    get p() { const vide = state && state.armurerie && state.armurerie.vide; // Sac vidé le 16/12 : plus rien ne se gagne avant le 01/01 (MJ, check-up 16/12)
+      return ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
+      vide ? '🎒 <b>Sac vidé</b> : plus rien ne se gagne avant le 1er janvier ; en Saison 1, chaque objet a son défi.' : 'Certains paliers cachent un objet ou une <b>surprise</b> : il se <b>débloque tout seul</b>, jamais en double. Les boss vaincus en débloquent aussi.',
       'Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.',
-      'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.'],
-    d: ['Dans le 🎒 Sac, « 4/9 » sur un objet grisé : tu es au palier 4, il t\'attend au 9. Une rareté complète monte d\'un cran, jusqu\'au légendaire ; quand tu as tout : « Collection complète ✓ ».',
-      'Le chemin du Rodage s\'arrête le <b>31 décembre</b> : tout ce que tu y as gagné est déjà ouvert.'] },
+      'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.']; },
+    get d() { return [...(state && state.armurerie && state.armurerie.vide ? [] : ['Dans le 🎒 Sac, « 4/9 » sur un objet grisé : tu es au palier 4, il t\'attend au 9. Une rareté complète monte d\'un cran, jusqu\'au légendaire ; quand tu as tout : « Collection complète ✓ ».']),
+      'Le chemin du Rodage s\'arrête le <b>31 décembre</b> : tout ce que tu y as gagné est déjà ouvert.']; } },
   { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
         <p class="rg-sem-l"><span>🛡️ armure : coups ÷2</span><span>🗡️ coup spécial à contrer</span><span>🚩 peut tomber dès mercredi</span></p></div>`; })(),
@@ -10379,11 +10380,11 @@ function ouvrirFormAnnexe(nom) {
 const CARAC_MOTS_APP = [
   ['Force', /muscu|renfo|pompe|abdo|gainage|squat|halt[eè]re|force|crossfit|boxe|traction|dips|kettlebell|planche/i],
   ['Agilité', /yoga|[ée]tirement|souplesse|danse|pilates|escalade|jongl|dessin|piano|guitare|instrument|couture|tricot|cr[ée]ati|peinture|peindre|bricol|jardin|photo|poterie/i],
-  ['Endurance', /course|courir|run|footing|jogging|marche|pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine|tennis|foot\b|basket|badminton|ski\b|hydrat/i],
-  ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|cours|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math|formation|quiz|m[ée]moris|culture|programm|excel/i],
+  ['Endurance', /course|courir|run|footing|jogging|(?<![a-zé])marche|\d+\s*(000\s*)?pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine|tennis|foot\b|basket|badminton|ski\b|hydrat/i],
+  ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|\bcours\b|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math|formation|quiz|m[ée]moris|culture|programm|excel/i],
   ['Sagesse', /m[ée]dit|respir|journal|gratitude|[ée]crire|[ée]criture|pri[eè]re|coucher|dormir|sommeil|sieste|nature|r[ée]flexion|calme|pause|d[ée]connex|planifi|agenda|bilan/i],
   ['Volonté', /[ée]cran|t[ée]l[ée]phone|r[ée]seau|sucre|alcool|tabac|cigarette|r[ée]veil|lever|douche froide|m[ée]nage|ranger|rangement|vaisselle|budget|[ée]conom|je[uû]ne|imp[oô]t|papier|administrat|factur|courrier|d[ée]sencombr/i],
-  ['Charisme', /appel|appeler|ami|famille|parent|message|sortir|sourire|compliment|b[ée]n[ée]volat|aider|chant|th[ée][aâ]tre|rencontr|discut|f[eê]te|anniversaire|cadeau|remerci|couple|enfant|voisin/i]];
+  ['Charisme', /appel|appeler|\bamis?\b|famille|parent|message|sortir (entre|avec|voir)|sourire|compliment|b[ée]n[ée]volat|aider|chant|th[ée][aâ]tre|rencontr|discut|f[eê]te|anniversaire|cadeau|remerci|couple|enfant|voisin/i]];
 const CARAC_COMPLEMENT_ = { Force: 'Endurance', Endurance: 'Volonté', Agilité: 'Intelligence', Intelligence: 'Volonté', Sagesse: 'Endurance', Volonté: 'Sagesse', Charisme: 'Sagesse' };
 function caracsDevinees(nom, s) {
   const t = String(nom || '').trim(); if (t.length < 3) return [];
