@@ -6626,9 +6626,21 @@ function momentsDuJour(s) {
 const cleJdb = s => 'journalBord|' + ((s && s.heros) || '');
 function lireJdb(s) { try { return JSON.parse(localStorage.getItem(cleJdb(s)) || '{}') || {}; } catch (e) { return {}; } }
 function noterJournal(s, id, titre, date, html) { if (!s || !s.heros || !html) return; const J = lireJdb(s); if (J[id] && J[id].html === html) return;
-  J[id] = { titre, date: (J[id] && J[id].date) || date, html: String(html).replace(/ id="ancre-[^"]*"/, '') }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {} }
+  J[id] = { titre, date: (J[id] && J[id].date) || date, html: String(html).replace(/ id="ancre-[^"]*"/, '') }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {}
+  if (typeof distant !== 'undefined' && distant) api('garderJournalBord', Object.assign({ id }, J[id])).catch(() => {}); } // gardé aussi dans le Sheet : un téléphone neuf retrouve tout (Théo, 16/12)
+/* Une fois par ouverture : les cartes gardées dans le Sheet complètent celles du téléphone (téléphone neuf ou effacé). */
+let jdbRecu = false;
+function jdbRecuperer(s) {
+  if (jdbRecu || typeof distant === 'undefined' || !distant || !s || !s.heros) return; jdbRecu = true;
+  api('lireJournalBord').then(L => { const J = lireJdb(s); let neuf = false;
+    (L || []).forEach(x => { if (x && x.id && x.html && !J[x.id]) { J[x.id] = { titre: x.titre, date: x.date, html: x.html }; neuf = true; } });
+    const auServeur = {}; (L || []).forEach(x => { if (x && x.id) auServeur[x.id] = 1; });
+    Object.keys(J).filter(id => !auServeur[id]).slice(0, 5).forEach(id => api('garderJournalBord', Object.assign({ id }, J[id])).catch(() => {})); // gardées hors réseau : rattrapées
+    if (neuf) { try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {} if (onglet === 'heros' && sousMH === 'exploits') render(); } }).catch(() => { jdbRecu = false; });
+}
 let journalOuvert = '';
 function journalBord(s) {
+  jdbRecuperer(s);
   const J = lireJdb(s), L = Object.keys(J).map(id => Object.assign({ id }, J[id])).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (!L.length) return '';
   return `<div class="section"><h2>📖 Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
