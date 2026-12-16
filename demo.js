@@ -143,6 +143,8 @@ window.demo = (() => {
       titre, niveau: niv, xpTotale: xp, xpSuivant: Math.round(haut - xp),
       progression: Math.max(0, Math.min(1, (xp - bas) / (haut - bas))), pv, pvMax: 100,
       etat: pv <= 0 ? 'À terre' : pv >= 40 ? 'En forme' : 'Épuisé (XP ×' + String(malusD).replace('.', ',') + ')', xpParPoint: seuil,
+      apercu2027: { date: '2027-01-01', stats: [['Intelligence', 11], ['Sagesse', 11], ['Agilité', 10], ['Endurance', 10], ['Volonté', 10], ['Force', 8], ['Charisme', 8]].map(([nom, score]) => ({ nom, score, base: score, dans: 0, cout: 2000, reste: 2000, max: 0, bareme: 1 })),
+        talents: [], defauts: [{ carac: 'Force', nom: 'Bras lourds', leve: 9, xp: 2000 }, { carac: 'Charisme', nom: 'Solitaire', leve: 9, xp: 2000 }] },
       stats: statsD, talents: talD, encouragement: encouragementApp({ talents: talD }), malusSansTalent: 0.85,
       habitudes: JSON.parse(JSON.stringify(habs)),
       annexes: JSON.parse(JSON.stringify(annexes.filter(x => x.repetable || x.fois === 0 || x.jour.fait))),
@@ -150,7 +152,7 @@ window.demo = (() => {
       vacances: vacDemo || regDemo.vacances.some(v => v.enCours) ? { depuis: today } : null,
       reglages: JSON.parse(JSON.stringify(regDemo)), sheetUrl: 'https://docs.google.com/spreadsheets/',
       suivi: !duo() || moiDemo() === 'Theron Corvane' ? suiviDemo() : null, // suivi du maître de la Compagnie (1er héros seulement)
-      regles: { rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
+      regles: { courbe: { a: 10, k: 2.3 }, rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
       classe: classeD,
       look: herosActif === 'Kael' ? '#c99a74,#2b1d14,#3d6e9e' : '',
       compagnie: duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', moi: moiDemo() === 'Theron Corvane' }, { nom: 'Kael', classe: 'Voleur assassin', moi: moiDemo() === 'Kael' }].concat(trois() ? [{ nom: 'Lyra', classe: 'Apprentie', moi: lyraMoi(), apprenti: enRodage() }] : []) : [{ nom: 'Ton nom de héros', classe: 'Magicien' }],

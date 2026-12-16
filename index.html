@@ -3460,6 +3460,11 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .fq-puce.cons { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
 .fq-puce.maud { color: #d9a8ff; border-color: #5a2f6e; background: #1a1224; } .fq-puce.faib { color: #9fe0c8; border-color: #2d5a4e; background: #0f2420; }
 .fq-puce.res { color: #f0b9a8; border-color: #6e3b2f; }
+.ap27 { margin-top: 12px; } .ap27-b { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; color: var(--gold); }
+.ap27-p { font-size: 13px; color: var(--muted); margin: 6px 0; } .ap27-l { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.ap27-l b { font-size: 18px; } .ap27-n small { display: block; color: #e88; font-size: 12px; } .ap27-x { grid-column: 2 / 4; color: var(--muted); font-size: 12px; } .ap27-l.def b { color: #e88; }
+.fq-leg { margin: 0 0 8px; } .fq-leg summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font-size: 13px; }
+.fq-leg > div { display: grid; gap: 6px; padding: 2px 0 6px; } .fq-lg { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; } .fq-lg > i { font-style: normal; min-width: 30px; text-align: center; flex: none; }
 .fq-boite { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text); }
 .fq-boite .fq-t { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--gold); }
 .fq-boite .fq-r { display: flex; align-items: baseline; gap: 8px; } .fq-boite .fq-r > span { flex: 1; } .fq-boite .fq-r b { color: var(--gold); white-space: nowrap; }
@@ -4785,7 +4790,7 @@ document.addEventListener('click', e => {
 
 /** Veillée d'armes : le soir du 31/12 (dès 17 h), une lueur d'aube derrière ton héros, sans rien dévoiler */
 function veilleeArmes(h) {
-  const v = !!(typeof state !== 'undefined' && state && state.today === '2026-12-31' && h >= 17);
+  let v = false; try { v = !!(state && state.today === '2026-12-31' && h >= 17); } catch (e) {}
   document.documentElement.classList.toggle('veillee', v);
   if (!v) return;
   let vu = false; try { vu = !!localStorage.getItem('veillee2026'); } catch (e) {}
@@ -6591,9 +6596,9 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
           '🏕️ Si un compagnon arrête de jouer, le maître de la Compagnie peut le mettre en <b>congé</b> (Réglages) : il garde tout et revient d\'un bouton, au lundi suivant.']); } },
   { t: 'La garde-robe', id: 'garde', get s() { return rgSchema('garde'); },
     get v() { return [[rgCosm('cape_aube', 'cape') || '🧥', 'Emplacements', 'de la cape au sceau'], ['🔴', 'Point rouge', 'un nouvel objet à voir']]; },
-    p: ['Des <b>emplacements</b> de la cape au sceau. Dans le <b>🎒 Sac</b>, touche un objet gagné pour le <b>porter</b>.',
+    get p() { return ['Des <b>emplacements</b> de la cape au sceau. Dans le <b>🎒 Sac</b>, touche un objet gagné pour le <b>porter</b>.',
       'Un objet grisé avec un cadenas n\'est pas encore gagné : touche-le (ou son « ? ») pour savoir comment l\'avoir. Un <b>point rouge</b> = un nouvel objet à voir.',
-      (ornAnciensCoupes() ? 'Plus d\'objet gratuit : chaque objet se gagne par son défi.' : 'Les petits ornements (familier de poche, sol, emblème, lueur) viennent tout seuls avec ton niveau, tes séries et tes titres.') + ' Ton compagnon d\'armes voit ce que tu portes.'] },
+      (ornAnciensCoupes() ? 'Plus d\'objet gratuit : chaque objet se gagne par son défi.' : 'Les petits ornements (familier de poche, sol, emblème, lueur) viennent tout seuls avec ton niveau, tes séries et tes titres.') + ' Ton compagnon d\'armes voit ce que tu portes.']; } },
   { t: 'Ton familier', id: 'familier', get s() { return bestiaireFamilier(); },
     v: [['🔥', '3 · 7 · 14 · 30', 'jours d\'affilée sur une quête : juste joli']],
     p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à <b>10, 21, 45 et 90</b> jours. Il ne recule jamais.',
@@ -6930,7 +6935,7 @@ const ornAvecSerie = s => Object.assign({ _jours: joursDe(s), _serie: serieDe(s)
 const ornCompagnon = c => Object.assign({ _jours: joursDe(c), _serie: serieDe(c) }, (c && c.ornements) || {});
 /* Anciens petits ornements (luciole, feu follet, chouette, pétales, lueurs…) coupés dès le Sac vidé (Théo, 16/12 : « pourquoi il me reste encore des objets ? ») :
  * plus rien de gratuit, chaque objet se gagne par son défi. Le corbeau reste à la seule Rôdeuse (Théo : « l'animal totem de [la 3e héroïne] »). */
-function ornAnciensCoupes(s) { const A = ((s || (typeof state !== 'undefined' ? state : null)) || {}).armurerie || {}; return !!(A.vide || A.hautsFaits); }
+function ornAnciensCoupes(s) { let A = {}; try { A = ((s || state) || {}).armurerie || {}; } catch (e) {} return !!(A.vide || A.hautsFaits); } // try : jamais lu avant « let state » (check-up 16/12 : la 18.58 ne démarrait plus)
 function ornementDebloque(s, o) { if (ornAnciensCoupes(s)) return false; try { return !!o.ok(s); } catch (e) { return false; } }
 /** Ajoute les ornements équipés au dessin du personnage (cadre 200 × 260, pieds vers y = 242). */
 var PANOPLIE_COMPLETE = null; // rempli par le fichier d'une saison : (ornements, id) → { derriere, devant } quand une panoplie complète est portée
@@ -8885,6 +8890,7 @@ document.addEventListener('click', e => {
  * Compagnie : api statsHeros (moteur 6.76, lecture pure, dernière copie gardée sur le téléphone par héros).
  * Carnet : calculé ici depuis la sauvegarde du Carnet sur ce téléphone (localStorage « quetes-state »), rien n'est envoyé. */
 let sousStats = 'moi'; // Stats scindées (Théo, 13/12) : Moi · Ensemble · Carnet
+let sousEns = 'tableau'; // Stats › Ensemble : Le tableau · La Compagnie & le duel (Théo, 16/12)
 let sousMoi = 'resume'; // Stats › Moi en 4 sous-onglets (Théo, 15/12 : « ça fait trop one page… des sous-onglets par catégorie ») : Résumé · Quêtes · Annexes · Épiques & dés
 let stx = { heros: null, data: null, le: '', etat: 'rien' }, stxEnCours = false;
 const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
@@ -8986,7 +8992,11 @@ function vueStatsCompagnie(s, part) {
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
-  if (part === 'ensemble') return (vueCoteDispo(s) ? vueCote(s) : '') + sem + stCompagnie(s, d) + stDuel(s) + copie; // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
+  if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
+    if (!vueCoteDispo(s)) return sem + stCompagnie(s, d) + stDuel(s) + copie;
+    const pe = `<div class="st-puces st-ens">${[['tableau', '📋 Le tableau'], ['compagnie', '🤝 Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
+    return pe + (sousEns === 'compagnie' ? sem + stCompagnie(s, d) + stDuel(s) + copie : vueCote(s));
+  } // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
   const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
   if (!(sousMoi in pages)) sousMoi = 'resume';
   const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
@@ -9379,6 +9389,7 @@ document.addEventListener('click', e => { const z = e.target.closest && e.target
   sel.setAttribute('x', z.getAttribute('x')); sel.setAttribute('visibility', deja ? 'hidden' : 'visible');
   bu.textContent = deja ? '👆 Touche une barre : le détail de la semaine.' : z.dataset.stbT; bu.classList.toggle('on', !deja); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); window.scrollTo(0, 0); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-st-ens]'); if (!b) return; sousEns = b.dataset.stEns; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
 /** 🧳 Annexes passagères (voyages) : une simple ligne au fond de Stats › Annexes, pas mise en avant (Théo, 15/12 : « met le au fond… pas besoin de le mettre en avant »). */
 function stVoyages(d) {
@@ -9784,7 +9795,24 @@ function ficheQuete(s, h, r) {
   if (rang || Number(h.serie) > 0) L.push(`<small>${rang ? `${badgeGalon(h, true)} ${rang}` : ''}${rang && Number(h.serie) > 0 ? ' · ' : ''}${Number(h.serie) > 0 ? `🔥 ${Number(h.serie)} d'affilée${Number(h.record) > 0 ? ` (record ${Number(h.record)})` : ''}` : ''}</small>`); // le mot du rang quitte la carte (l'écusson y reste)
   const det = r && r.det && r.det.length ? ` Aujourd'hui : ${r.det.map(esc).join(' · ')}.` : '';
   L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e progresse en plus, de la moitié` : ''}. ${quart}${det}</p></details>`);
-  return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${r ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
+  return legendeCarte(s, h, r) + (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${r ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
+}
+/** Légende de la carte, en haut du menu ⋯ (Théo, 16/12 : « quand on clique sur les 3 petits points, voir la légende de ce qu'il y a sur la quête… l'étoile, les étincelles, les flammes, les petits triangles verts… ») :
+ *  seulement les signes affichés sur CETTE carte, chacun avec sa phrase ; aucune règle ne change. */
+function legendeCarte(s, h, r) {
+  const L = [], b = s.boss && s.boss.semaine, enCombat = b && b.statut === 'En cours', add = (i, t) => L.push(`<span class="fq-lg"><i>${i}</i>${t}</span>`);
+  if ((queteConseillee(s) || {}).nom === h.nom) add('⭐', 'Conseillée : elle fait monter ta caractéristique la plus basse.');
+  if (r && r.sens === 'haut') add('<b class="xp-fl haut">▲</b>', 'Un bonus joue aujourd\'hui : elle rapporte plus que d\'habitude.');
+  if (r && r.sens === 'bas') add('<b class="xp-fl bas">▼</b>', 'Elle rapporte moins que d\'habitude (passage en plus, malédiction, épuisé…).');
+  if (enCombat && h.carac && h.carac === b.faible) add('⚡', 'Faiblesse du boss : tes coups font plus mal.');
+  if (enCombat && h.carac && h.carac === b.resiste) add('🧱', 'Le boss résiste : tes coups font moins mal.');
+  if (maudite(s, h)) add('💀', 'Maudite par le boss : moins d\'XP aujourd\'hui.');
+  if (Number(h.serie) > 0 && Number(h.serieNb) > 0) add('🔥', `Ta série : ${Number(h.serie)} réussite${Number(h.serie) > 1 ? 's' : ''} d'affilée, sans raté.`);
+  add(`<b>${Number(h.semaine) || 0}/${Number(h.objectif) || 0}</b>`, 'Fois faites cette semaine, sur ton objectif.');
+  if (s.capacites && s.capacites.sortPrepare === h.nom) add('✨', 'Ton sort est préparé sur elle : +20 % d\'XP à la validation.');
+  if (s.capacites && s.capacites.oeil === h.nom) add('🪶', 'L\'œil du corbeau : +20 % jusqu\'à dimanche.');
+  if (h.galon && Number(h.galon.niveau) > 0) add(badgeGalon(h, true), 'Son rang : il monte quand tu la tiens longtemps.');
+  return L.length ? `<details class="fq-leg"><summary>🔎 Ce que montre la carte</summary><div>${L.join('')}</div></details>` : '';
 }
 /** Fiche technique d'une annexe dans le menu ⋯ (Théo, 14/12 : « au niveau des quêtes annexes, t'as rien mis ») : même boîte que les quêtes du jour, aucune nouvelle règle */
 function ficheAnnexe(s, a) {
@@ -11560,7 +11588,8 @@ function render() {
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
-    ${talentsCompact(s)}`
+    ${talentsCompact(s)}
+    ${blocApercu2027(s)}`
     : sousMH === 'exploits' ? `
     ${blocTitres(s)}
     <div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div>
@@ -11708,6 +11737,21 @@ function etoileStats(s, coul) {
     <p class="et-leg"><span><i class="et-k i"></i>talents 12 · 15 · 18</span><span><i class="et-k def"></i>défaut sous 8</span><span class="faible">● à entraîner</span></p></div>`;
 }
 /* Caractéristiques d'un héros (soi ou compagnon) */
+/** Aperçu du départ du 1er janvier (Théo, 16/12 : « mettre les caractéristiques… tout ce qui arrive au 1er janvier dès maintenant… je teste » ; « ainsi que les talents… comme si on commençait au 1er janvier » ;
+ *  choix « Aperçu sans effet ») : calculé par le moteur (apercu2027), montré seulement avant le 01/01, aucun effet sur le jeu. */
+let apercu27Ouvert = false;
+function blocApercu2027(s) {
+  const A = s.apercu2027; if (!A || !(A.stats || []).length) return '';
+  const tete = `<button class="ap27-b" data-ap27="1" aria-expanded="${apercu27Ouvert}">👀 Mon départ du 1er janvier <span>${apercu27Ouvert ? '▴' : '▾'}</span></button>`;
+  if (!apercu27Ouvert) return `<div class="panel ap27">${tete}</div>`;
+  const def = {}; (A.defauts || []).forEach(d => { def[d.carac] = d; });
+  const lignes = A.stats.slice().sort((x, y) => y.score - x.score).map(x => { const d = def[x.nom];
+    return `<div class="ap27-l${d ? ' def' : ''}"><span class="ap27-i">${ICONES[x.nom] || '⭐'}</span><span class="ap27-n">${esc(x.nom)}${d ? `<small>⚠ défaut : ${esc(d.nom)}</small>` : ''}</span><b>${x.score}</b><small class="ap27-x">${x.max ? 'max.' : `${nbF(x.reste)}\u00a0XP → ${x.score + 1}`}</small></div>`; }).join('');
+  const tal = (A.talents || []).length ? A.talents.map(t => `${esc(t.nom)} ${'I'.repeat(t.niveau)}`).join(' · ') : 'Aucun talent au départ : le 1er s\'obtient à 12 (2\u00a0000\u00a0XP sur un point fort).';
+  return `<div class="panel ap27">${tete}<p class="ap27-p">Aperçu seulement : rien ne change avant le 1er janvier. Tes points se gagnent ensuite au barème.</p>${lignes}
+    <p class="ap27-p"><b>Talents :</b> ${tal}</p>${(A.defauts || []).length ? `<p class="ap27-p">Un défaut se lève au 1er point gagné ; ton entraînement de la semaine le vise.</p>` : ''}</div>`;
+}
+document.addEventListener('click', e => { if (!e.target.closest('[data-ap27]')) return; apercu27Ouvert = !apercu27Ouvert; render(); });
 /** Mon héros en 3 sous-onglets Héros · Carac. & talents · Exploits (Théo, 13/12 : « une seule page, on va jamais jusqu'au bout… des sous-onglets… et en slide passer d'un onglet à l'autre ») */
 let sousMH = 'heros';
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mh]'); if (!b) return; sousMH = b.dataset.sousMh; render(); window.scrollTo(0, 0); });
@@ -12924,6 +12968,7 @@ function toast(msg, type) {
  * La carte, l'XP et les PV bougent dès le toucher (prédiction locale). Les envois partent ensuite
  * un par un vers le Sheet ; quand le dernier revient, l'état exact du serveur remplace la prédiction.
  */
+let envoisAttente = [], envoisAnnules = new Set(); // saisies directes pas encore parties (annulation fusionnée)
 let fileEnvois = Promise.resolve(), envoisEnCours = 0, confirme = null, rafaleAvant = null; // rafaleAvant : état avant une rafale de saisies (montée de niveau fêtée seulement à la fin)
 /* Fiche demandée AVANT la dernière saisie : elle ne la connaît pas, elle ne remplace jamais l'écran (Théo, 10/12 : carte validée qui redevient « à faire » quelques secondes, ou pour de bon, quand on valide juste après l'ouverture) */
 let saisieLe = 0;
@@ -12941,14 +12986,23 @@ function derniereSaisie(q) {
 /* Ajoute (ou retire, si dXp < 0) de l'XP à l'état prédit, avec la barre et le niveau */
 function bougerXp(n, res, dXp) {
   res.dXp = dXp;
-  const span = n.progression < 1 && n.progression > 0 ? n.xpSuivant / (1 - n.progression) : n.xpSuivant || 0;
+  const C = n.regles && n.regles.courbe, av = Number(n.niveau) || 1;
   n.xpTotale = Number(n.xpTotale) + dXp;
-  if (dXp > 0 && dXp >= n.xpSuivant && n.xpSuivant > 0) { // la montée de niveau se voit tout de suite
-    n.niveau = Number(n.niveau) + 1; res.monte = n.niveau;
-    n.progression = 0.03; n.xpSuivant = Math.max(1, Math.round(span * 1.1)); // le Sheet donnera la valeur exacte
-  } else if (dXp < 0 && span > 0 && -dXp > span * (Number(n.progression) || 0) + 0.5 && Number(n.niveau) > 1) { // annuler défait aussi la montée de niveau (Théo, 14/12)
-    n.niveau = Number(n.niveau) - 1; n.progression = 0.97; n.xpSuivant = Math.max(1, Math.round(span * 0.03)); // le Sheet donnera la valeur exacte
-    if (niveauCelebre && niveauCelebre > n.niveau) niveauCelebre = n.niveau;
+  if (C && C.a > 0 && C.k > 0) { // niveau exact d'après la courbe du Sheet (a × L^k), dans les deux sens et sur plusieurs niveaux (check-up fluidité 16/12 : la 3e héroïne, niveau 1 → 3 puis Annuler)
+    const x = Math.max(0, n.xpTotale), seuil = L => C.a * Math.pow(L, C.k);
+    let L = Math.max(1, Math.floor(Math.pow(x / C.a, 1 / C.k) + 1e-9));
+    while (L > 1 && seuil(L) > x) L--; while (seuil(L + 1) <= x) L++;
+    const bas = L > 1 ? seuil(L) : 0, haut = seuil(L + 1);
+    n.niveau = L; n.xpSuivant = Math.max(0, Math.round(haut - x)); n.progression = Math.max(0, Math.min(1, (x - bas) / (haut - bas)));
+    if (L > av) res.monte = L;
+    return;
+  }
+  const span = n.progression < 1 && n.progression > 0 ? n.xpSuivant / (1 - n.progression) : n.xpSuivant || 0; // ancien moteur sans courbe : un niveau à la fois
+  if (dXp > 0 && dXp >= n.xpSuivant && n.xpSuivant > 0) {
+    n.niveau = av + 1; res.monte = n.niveau;
+    n.progression = 0.03; n.xpSuivant = Math.max(1, Math.round(span * 1.1));
+  } else if (dXp < 0 && span > 0 && -dXp > span * (Number(n.progression) || 0) + 0.5 && av > 1) {
+    n.niveau = av - 1; n.progression = 0.97; n.xpSuivant = Math.max(1, Math.round(span * 0.03));
   } else {
     n.xpSuivant = Math.max(0, n.xpSuivant - dXp);
     if (span > 0) n.progression = Math.max(0, Math.min(1, n.progression + dXp / span));
@@ -13056,6 +13110,11 @@ function predire(s, nom, statut) {
   });
   n.pv += res.dPv;
   if (!n.arc) n.etat = n.pv < n.seuilEpuise ? (Number(n.malus) < 1 ? `Épuisé (XP ${pc(n.malus)})` : 'Épuisé') : 'En forme';
+  if (Number(n.niveau) !== Number(s.niveau)) { // palier franchi ou défait : capacités et titre suivent tout de suite (check-up 16/12 : niveau 20 puis Annuler)
+    const cl = classeDe(n), pA = cl.paliers[palierDe(Number(s.niveau) || 1, cl)], pN = cl.paliers[palierDe(Number(n.niveau) || 1, cl)];
+    if (pA && pN && pA !== pN && n.titre === pA.titre) n.titre = pN.titre;
+    ((n.capacites || {}).liste || []).forEach(c => { if (c.n > 1 && c.n > Math.min(Number(s.niveau), Number(n.niveau)) && c.n <= Math.max(Number(s.niveau), Number(n.niveau))) c.debloquee = Number(n.niveau) >= c.n; });
+  }
   return res;
 }
 
@@ -13116,10 +13175,10 @@ function agir(nom, statut) {
     if (pred.brise) setTimeout(() => { effetCoup('eclat'); toast('✨ Contré : ' + pred.brise.join(' et ') + ' ! Brèche : ' + txtBreche() + ' de dégâts aujourd\'hui'); }, 900);
     if (pred.sbireAbattu) setTimeout(() => toast('👹 Sbire abattu ! +20 XP chacun'), 1300);
     if (pred.subi) setTimeout(() => { effetCoup('subi'); toast(pred.subi.capacite === 'vol' ? '🃏 Le boss te vole ton joker !' : '📢 Le boss hurle : sa riposte compte double'); }, 900);
-    if (pred.monte) { // montée de niveau fêtée tout de suite, sans attendre la réponse du Sheet
+    if (pred.monte && !(niveauCelebre >= pred.monte)) { // montée de niveau fêtée tout de suite ; jamais deux fois le même niveau (Fait, Annuler, Fait : check-up 16/12)
       niveauCelebre = pred.monte;
-      const cl = classeDe(state);
-      if (palierDe(pred.monte, cl) > palierDe(pred.monte - 1, cl)) setTimeout(() => evolution(pred.monte, state.titre, false, avantSaisie), 350);
+      const cl = classeDe(state), nAv = Number((avantSaisie || {}).niveau) || pred.monte - 1;
+      if (palierDe(pred.monte, cl) > palierDe(nAv, cl)) setTimeout(() => evolution(pred.monte, state.titre, false, avantSaisie), 350);
       else setTimeout(() => niveauSup(pred.monte, state.titre, false, avantSaisie), 350);
     }
   } else { busy.add(nom); render(); }
@@ -13139,11 +13198,17 @@ function agir(nom, statut) {
   }
   envoisEnCours++;
   ajouterEnVol(item);
-  const appel = () => api('saisirHorsLigne', [Object.assign({ direct: true }, item)]).then(etat => {
+  if (item.type === 'undo') { // annuler une saisie qui attend encore son tour : ni l'une ni l'autre ne partent (check-up 16/12 : Fait + Annuler = 2 allers-retours)
+    const v = envoisAttente.filter(x => x.type === 'saisie' && x.quete === nom && x.date === item.date).pop();
+    if (v) { envoisAnnules.add(v.id); envoisAnnules.add(item.id); }
+  } else envoisAttente.push(item);
+  const appel = () => { envoisAttente = envoisAttente.filter(x => x.id !== item.id);
+    if (envoisAnnules.has(item.id)) { envoisAnnules.delete(item.id); return Promise.resolve(confirme || state); }
+    return api('saisirHorsLigne', [Object.assign({ direct: true }, item)]).then(etat => {
     const r = (etat.horsLigne || [])[0];
     if (r && !r.ok) throw new Error(r.message);
     return etat;
-  });
+  }); };
   fileEnvois = fileEnvois.then(appel).then(apres => {
     envoisEnCours--; busy.delete(nom); retirerEnVol(item.id);
     const avant = confirme; confirme = apres;
@@ -13317,7 +13382,7 @@ document.addEventListener('click', e => {
     if (cible === 'tresor') { cible = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
     else if (cible === 'heros') sousHeros = 'perso';
     if (cible === 'stats' && onglet !== 'stats') sousMoi = 'resume'; // Stats rouvre sur Résumé (ergonome, 15/12)
-    if (cible === 'stats' && bilanAVoir(state)) sousStats = 'ensemble'; // la pastille « bilan à voir » mène au bilan, rangé dans Ensemble (13/12)
+    if (cible === 'stats' && bilanAVoir(state)) { sousStats = 'ensemble'; sousEns = 'compagnie'; } // la pastille « bilan à voir » mène au bilan, rangé dans Ensemble (13/12)
     if (cible === 'quetes' && t.closest('nav.tabs')) sousOnglet = 'quetes'; // l'onglet Quêtes ramène à la liste (Mes quêtes se ferme)
     if (cible === 'profil' && onglet !== 'profil') ongletPrec = onglet;
     regConfirme = ''; congeConfirme = ''; mtBossTous = false; // une confirmation ne reste pas ouverte d'une page à l'autre (ergonome, 10/12)
@@ -13661,7 +13726,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
   window.glisserOnglet = function (sens) {
     if (typeof onglet === 'undefined' || onglet === 'profil') return false;
     // Stats › Carnet (Théo, 14/12 : « quand je le slide, que ça change d'onglet ») : Global · Anglais · Course · Renfo d'abord ; aux bouts, les onglets de Stats
-    if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet], .st-puces [data-st-moi]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
+    if (onglet === 'stats') { const p = [...document.querySelectorAll('.st-puces [data-st-carnet], .st-puces [data-st-moi], .st-puces [data-st-ens]')], i = p.findIndex(b => b.classList.contains('on')), j = i + sens;
       if (i >= 0 && j >= 0 && j < p.length) { p[j].click(); return true; } }
     // refonte (13/12) : seuls les sous-onglets de Compagnie restent (Arène · Boss)
     const sous = onglet === 'compagnie' && compVue ? [...document.querySelectorAll('.sous-onglets [data-sous-cv]')] : onglet === 'compagnie' ? [...document.querySelectorAll('.sous-onglets [data-sous-comp]')] : onglet === 'heros' && typeof sousHeros !== 'undefined' && sousHeros !== 'aventure' ? [...document.querySelectorAll('.sous-onglets [data-sous-mh]')] : onglet === 'stats' ? [...document.querySelectorAll('.sous-onglets [data-sous-stats]')] : []; // Stats : Compagnie · Carnet (ergonome, 13/12)
