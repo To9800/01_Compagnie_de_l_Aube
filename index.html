@@ -2074,7 +2074,8 @@
   .mt-val { margin: 6px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; } .mt-val small { font-size: 13px; font-weight: 400; margin-left: 4px; color: var(--muted); }
   .reg-lien small.mt-etat { display: flex; gap: 6px; align-items: flex-start; } .reg-lien small.mt-etat .pst { margin: 1px 0 0; vertical-align: 0; }
   .mt-sous { font-size: 12px; color: var(--muted); line-height: 1.35; }
-  .mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit; white-space: nowrap; cursor: pointer; }
+  .mt-bugs { margin: 6px 0 4px; padding-left: 18px; font-size: 12.5px; line-height: 1.35; max-height: 260px; overflow: auto; } .mt-bugs li { margin: 0 0 6px; overflow-wrap: anywhere; }
+.mt-copier { display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); font-weight: 600; font-size: 13px; line-height: 1.2; font-family: inherit; white-space: nowrap; cursor: pointer; }
   .mt-carte { padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
   .mt-carte h3 { margin: 0 0 10px; font-size: 16px; }
   .mt sup { font-size: .7em; vertical-align: .35em; line-height: 0; }
@@ -6599,7 +6600,7 @@ function moment(s) {
     ${boss}
     ${leves.length ? `<p>⛓️‍💥 Défaut${leves.length > 1 ? 's' : ''} levé${leves.length > 1 ? 's' : ''} : ${leves.map(x => esc(TALENTS_APP[x.nom].defaut.nom)).join(' · ')}</p>` : ''}
     ${restent.length ? `<p>⛓️ Encore à lever : ${restent.map(x => `${esc(TALENTS_APP[x.nom].defaut.nom)} (${esc(x.nom)} ${x.score})`).join(' · ')}</p>` : d.defauts.length ? '<p>✨ Tes deux défauts sont déjà tombés !</p>' : ''}
-    ${d.proche ? `<p>🎯 Ton défi le plus proche : « ${esc(d.proche.t)} » (${d.proche.f} / ${d.proche.n})</p>` : ''}
+    ${d.proche ? `<p>🎯 Ton défi le plus proche : «&nbsp;${esc(d.proche.t)}&nbsp;» (${d.proche.f} / ${d.proche.n})</p>` : ''}
     <p class="mbe-fin">${cent ? 'Cent jours tenus : plus de la moitié de la saison est faite, le sprint vers fin juin commence.' : mois ? (d.defis > 1 ? 'Un mois de route : la saison court jusqu\'à fin juin, et tes défis t\'attendent.' : 'Un mois de route : la saison court jusqu\'à fin juin, il reste tout le temps de relever tes défis.') : d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
   noterJournal(s, M.id, M.ic + ' ' + M.titre, s.today, h); return h;
 }
@@ -6619,16 +6620,16 @@ function momentsDuJour(s) {
   const e = bilanEssai(s), b = bilanSaison(s), m = moment(s), M = momentDu(s), idS = 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || '');
   if (e) noterJournal(s, 'essai', '🧪 Bilan de ton essai', BILAN_ESSAI_JOUR, e);
   if (b) noterJournal(s, idS, '🏁 Bilan de ta saison', s.today, b);
-  return enTeteUnJour(s, 'essai', e) + enTeteUnJour(s, idS, b) + (M ? enTeteUnJour(s, M.id, m) : '');
+  return (s.today <= BILAN_ESSAI_JOUR ? enTeteUnJour(s, 'essai', e) : '') + enTeteUnJour(s, idS, b) + (M ? enTeteUnJour(s, M.id, m) : '');
 }
 /* 📖 Journal de bord : chaque bilan ou moment montré est gardé sur le téléphone (par héros), pour le relire plus tard, au même endroit.
  * Une entrée par moment (la dernière version vue), ≈ 1,5 Ko chacune, quelques-unes par an : rien ne déborde jusqu'en 2050. */
 const cleJdb = s => 'journalBord|' + ((s && s.heros) || '');
 function lireJdb(s) { try { return JSON.parse(localStorage.getItem(cleJdb(s)) || '{}') || {}; } catch (e) { return {}; } }
 function noterJournal(s, id, titre, date, html) { if (!s || !s.heros || !html) return; const J = lireJdb(s), net = String(html).replace(/ id="ancre-[^"]*"/, '');
-  if (J[id] && J[id].html === net) return; // déjà gardée telle quelle : rien n'est renvoyé (gardien, 16/12 : avant, un envoi à chaque affichage)
-  J[id] = { titre, date: (J[id] && J[id].date) || date, html: net }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {}
-  if (distant) apiFond('garderJournalBord', Object.assign({ id }, J[id])).catch(() => {}); } // gardé aussi dans le Sheet, en fond, un envoi à la fois // gardé aussi dans le Sheet : un téléphone neuf retrouve tout (Théo, 16/12)
+  if (J[id] && (J[id].html === net || (J[id].vu && J[id].vu < s.today))) return; // déjà gardée telle quelle, ou figée après son 1er jour (avocat 16/12 : « Jour 7 » garde les chiffres du jour 7)
+  J[id] = { titre, date: (J[id] && J[id].date) || date, html: net, vu: (J[id] && J[id].vu) || s.today }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {}
+  if (distant) apiFond('garderJournalBord', { id, titre: J[id].titre, date: J[id].date, html: net }).catch(() => {}); } // gardé aussi dans le Sheet, en fond, un envoi à la fois // gardé aussi dans le Sheet : un téléphone neuf retrouve tout (Théo, 16/12)
 /* Une fois par ouverture : les cartes gardées dans le Sheet complètent celles du téléphone (téléphone neuf ou effacé). */
 let jdbRecu = false;
 const jdbCarteSure = h => !/</.test(String(h || '').replace(/<\/?(div|h3|small|p|b|ul|li)(\s+class="[\w -]*")?\s*>/g, '')); // même liste blanche que le moteur
@@ -6648,7 +6649,9 @@ function journalBord(s) {
   return `<div class="section"><h2>📖 Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
     <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>`;
 }
-if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb; render(); });
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb;
+  const y0 = b.getBoundingClientRect().top, id = b.dataset.jdb; render(); // pas de saut sous le doigt (ergonome 16/12)
+  const n = [...document.querySelectorAll('[data-jdb]')].find(x => x.dataset.jdb === id); if (n) window.scrollBy(0, n.getBoundingClientRect().top - y0); });
 const aDefautApp = st => Number(st && st.score) <= 8;
 function progCarac(s, st) {
   if (st && st.cout !== undefined && st.cout !== null) { const max = !!st.max, cout = Number(st.cout) || 0, dans = Number(st.dans) || 0;
@@ -6740,16 +6743,9 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul (page « Les talents »).',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
-        '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.']; } },
-  { t: 'Le chemin', id: 'chemin', get s() { return rgSchema('chemin'); }, // « Les surprises » fusionnée ici (15/12) ; plus de coffres depuis le 13/12
-    get v() { return [[rgMiniRoute(26), '750 XP', '= 1 palier'], ['🗓️', '≈ 2 paliers', 'par semaine'], state && state.armurerie && state.armurerie.vide ? ['🎒', 'Sac vidé', 'jusqu\'au 1er janvier'] : ['🎁', 'Surprise', 'se débloque toute seule'], ['🎯', '+1 000 XP', 'entraînement : ta carac. la plus faible']]; },
-    get p() { const vide = state && state.armurerie && state.armurerie.vide; // Sac vidé le 16/12 : plus rien ne se gagne avant le 01/01 (MJ, check-up 16/12)
-      return ['Un palier = <b>750 XP</b>, la moitié d\'une semaine parfaite : environ <b>2 paliers par semaine</b>. Annexes, boss et défis te font aller plus vite.',
-      vide ? '🎒 <b>Sac vidé</b> : plus rien ne se gagne avant le 1er janvier ; en Saison 1, chaque objet a son défi.' : 'Certains paliers cachent un objet ou une <b>surprise</b> : il se <b>débloque tout seul</b>, jamais en double. Les boss vaincus en débloquent aussi.',
-      'Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.',
-      'Toi et ton compagnon d\'armes avancez au même pas, même avec des quêtes différentes.']; },
-    get d() { return [...(state && state.armurerie && state.armurerie.vide ? [] : ['Dans le 🎒 Sac, « 4/9 » sur un objet grisé : tu es au palier 4, il t\'attend au 9. Une rareté complète monte d\'un cran, jusqu\'au légendaire ; quand tu as tout : « Collection complète ✓ ».']),
-      'Le chemin du Rodage s\'arrête le <b>31 décembre</b> : tout ce que tu y as gagné est déjà ouvert.']; } },
+        '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
+        '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.']; } },
+  // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
   { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
         <p class="rg-sem-l"><span>🛡️ armure : coups ÷2</span><span>🗡️ coup spécial à contrer</span><span>🚩 peut tomber dès mercredi</span></p></div>`; })(),
@@ -7246,9 +7242,8 @@ document.addEventListener('click', async e => { // Salle du maître : le détail
 document.addEventListener('click', e => { // Salle du maître (Théo, 12/12) : « ✓ Tout marquer traité », confirmation en ligne (2e toucher)
   const b = e.target.closest('[data-traiter-bugs]'); if (!b) return; e.preventDefault();
   if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = 'Toucher encore : tout marquer traité'; setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.textContent = '✓ Tout marquer traité'; } }, 5000); return; }
-  b.disabled = true; b.textContent = '✓ …';
-  regler('toutMarquerTraite').then(ok => { if (!ok) return; const n = ((state && state.traitees) || {}).n || 0; toast(n ? `✓ ${n} erreur${n > 1 ? 's' : ''} marquée${n > 1 ? 's' : ''} traitée${n > 1 ? 's' : ''}` : 'Rien à marquer', 'ok'); })
-    .finally(() => { dernierHtml = ''; render(); });
+  b.disabled = true; toast('✓ Erreurs marquées traitées', 'ok'); // tout de suite à l'écran (Théo, 16/12 : « ça prend une éternité ») ; le Sheet suit en arrière-plan
+  regler('toutMarquerTraite').finally(() => { dernierHtml = ''; render(); });
 });
 onglet = 'quetes'; // le joueur (20/11) : à chaque ouverture, on arrive sur l'onglet Quêtes
 if (onglet === 'profil') onglet = 'heros';
@@ -9007,7 +9002,7 @@ function nouvellesDe(s, dimanche) {
   if (m && m.pret) L.push({ id: 'saga|' + m.lundi, g: m.monVote == null ? 'action' : 'recit', ic: '📜', t: `Chapitre ${m.numero || ''} · ${esc(titreChapitre(m))}`,
     d: m.monVote == null ? 'Le Maître du Jeu attend ton choix pour la semaine' : 'Lire la Saga dans la Compagnie', act: 'data-tab="compagnie"', btn: m.monVote == null ? 'Voter' : '' });
   const P = s.camp && s.camp.pacte;
-  if (P && !P.accepte && P.par !== s.heros) L.push({ id: 'pacte|' + (P.id || '') + '|' + (m ? m.lundi : ''), g: 'action', ic: '🤝', t: 'Un pacte t\'attend', d: `« ${esc(P.texte)} » · proposé par ${esc(nomCompagnon(P.par))}`, act: 'data-tab="compagnie"', btn: 'Sceller' });
+  if (P && !P.accepte && P.par !== s.heros && (P.oui || []).indexOf(s.heros) < 0) L.push({ id: 'pacte|' + (P.id || '') + '|' + (m ? m.lundi : ''), g: 'action', ic: '🤝', t: 'Un pacte t\'attend', d: `« ${esc(P.texte)} » · proposé par ${esc(nomCompagnon(P.par))}`, act: 'data-tab="compagnie"', btn: 'Sceller' });
   const B = beneditionActive(s);
   if (B) L.push({ id: 'bene|' + m.lundi + '|' + m.decision, g: 'effet', ic: '🎁', t: 'Bénédiction de la semaine', d: effetQ(s, m.choix[m.decision].effet, B.texte), fin: resteNouv(s, dim) });
   if (m && m.rebond) L.push({ id: 'rebond|' + m.lundi, g: 'effet', ic: '⚡', t: 'Rebondissement', d: effetQ(s, m.rebond.effet, m.rebond.effetTexte), fin: resteNouv(s, dim), x: m.rebond.texte });
@@ -9699,7 +9694,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
 .ens-ic { font-size: 18px; width: 24px; text-align: center; flex: none; } .ens-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small.ens-ben { color: var(--gold); -webkit-line-clamp: 4; line-clamp: 4; } .ef-qui { display: block; }
+.ens-c > b, .ens-titre b { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small { font-size: 12px; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } .ens-c small.ens-ben { color: var(--gold); -webkit-line-clamp: 4; line-clamp: 4; } .ens-c small.ens-elu, .ens-c small.ens-plein { display: block; overflow: visible; } .ef-qui { display: block; }
 .ens-titre { max-width: 100%; } .ens-titre b { min-width: 0; }
 .ens-titre { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 40px; margin: -6px 0 -8px; } .ens-titre i { font-style: normal; font-size: 11px; color: var(--muted); }
 .ens-st { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
@@ -10344,7 +10339,7 @@ function ouvrirFormAnnexe(nom) {
       <button class="cancel" data-pal-close="1">Fermer</button>`;
   else corps = `<h3>${a ? (ICONES[a.carac] || '📜') + ' ' + esc(a.sous || a.nom) : '+ Nouvelle quête annexe'}</h3>
       <p class="mq-aide">Une annexe se fait quand tu veux, en plus de tes quêtes du jour : elle rapporte de l'XP et frappe le boss.${a ? '' : ' Elle est disponible tout de suite.'}</p>
-      <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>${a ? '' : '<small class="mq-sous mq-devine" id="anDevine" hidden>✨ Caractéristiques devinées d\'après le nom : change-les si tu veux.</small>'}
+      <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>${a ? '' : '<small class="mq-sous mq-devine" id="anDevine" style="visibility:hidden">✨ Caractéristiques devinées d\'après le nom : change-les si tu veux.</small>'}
       <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="anCarac">${a ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
         <label class="mq-l">2ᵉ caractéristique (facultatif)<select id="anCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
       <div class="mq-l mq-niv">Niveau
@@ -10369,7 +10364,7 @@ function ouvrirFormAnnexe(nom) {
       const g = caracsDevinees(n.value, s), h = document.getElementById('anDevine'); let mis = false;
       if (c1 && !c1.dataset.touche) { c1.value = g[0] || ''; mis = mis || !!g[0]; }
       if (c2 && !c2.dataset.touche) { c2.value = g[1] && g[1] !== c1.value ? g[1] : ''; mis = mis || !!c2.value; }
-      if (h) h.hidden = !mis; majFormAnnexe();
+      if (h) h.style.visibility = mis ? '' : 'hidden'; majFormAnnexe(); // place réservée : les listes ne sautent pas (ergonome 16/12)
     });
   }
 }
@@ -10740,23 +10735,20 @@ document.addEventListener('click', e => {
 
 const VIDE_NOUVELLES = '<div class="empty">Rien de neuf pour l\'instant. Le Maître du Jeu écrit chaque lundi, les événements arrivent au fil des saisons.</div>';
 /* ---------- Nouvelles, option A : « le fil du jour » (à faire, nouveau, en vigueur, déjà lu replié) ---------- */
-function vueFil(s, L) {
+function vueFil(s, L) { // une simple liste (Théo, 16/12 : la notion « non lu / déjà lu / tout est lu » n'est pas pertinente)
+  L = L.filter(n => !/^(bene|rebond)\|/.test(n.id)); // bénédiction et rebondissement : sous le chapitre, dans la Compagnie (Théo, 16/12)
   if (!L.length) return VIDE_NOUVELLES;
-  const nv = n => !nouvelleVue(n.id), k = L.filter(nv).length;
   const ligne = (n, i) => { const tag = n.act ? 'button' : 'div';
-    return `<${tag} class="nf-l ${nv(n) ? 'neuf' : ''} ${n.g === 'action' ? 'afaire' : ''}" data-nv="${esc(n.id)}" ${n.act || ''} style="--i:${i}">
+    return `<${tag} class="nf-l ${n.g === 'action' ? 'afaire' : ''}" data-nv="${esc(n.id)}" ${n.act || ''} style="--i:${i}">
       <span class="nf-ic" aria-hidden="true">${n.ic}</span>
       <span class="nf-c"><b class="nf-t">${n.t}</b><span class="nf-d">${n.d}${n.fin ? ` · <em>${n.fin}</em>` : ''}</span>${n.x && !n.act ? plie(n.x, 'nf-x', 2) : ''}</span>
-      ${n.btn ? `<span class="nf-b">${n.btn}</span>` : n.act ? '<span class="nf-ch" aria-hidden="true">›</span>' : ''}${nv(n) ? '<i class="nf-pt" aria-label="non lu"></i>' : ''}</${tag}>`; };
+      ${n.btn ? `<span class="nf-b">${n.btn}</span>` : n.act ? '<span class="nf-ch" aria-hidden="true">›</span>' : ''}</${tag}>`; };
   const tri = a => a.slice().sort((x, y) => rangNouvelle(y) - rangNouvelle(x));
-  const faire = tri(L.filter(n => n.g === 'action')), neuf = tri(L.filter(n => (n.g === 'recit' || n.g === 'info') && nv(n))),
-    vig = tri(L.filter(n => n.g === 'effet')), lus = L.filter(n => (n.g === 'recit' || n.g === 'info') && !nv(n)), bilan = L.filter(n => n.g === 'bilan');
+  const faire = tri(L.filter(n => n.g === 'action')), reste = tri(L.filter(n => n.g !== 'action' && n.g !== 'bilan')), bilan = L.filter(n => n.g === 'bilan');
   let i = 0; const bloc = (titre, a, cls) => a.length ? `<div class="nf-sec">${titre}</div><div class="${cls || ''}">${a.map(n => ligne(n, i++)).join('')}</div>` : '';
   return `<div class="nf ${nfEntree ? 'entree' : ''}">
-    <div class="nf-tete"><span>${k ? `<b>${k}</b> non lue${k > 1 ? 's' : ''}` : '✓ Tout est lu'}</span>${k ? '<button class="nf-tout" data-tout-lu="1">Tout marquer lu</button>' : ''}</div>
-    ${bloc('À faire', faire)}${bloc('Nouveau', neuf)}${bloc('En vigueur cette semaine', vig, 'nf-vig')}
+    ${bloc('À faire', faire)}${bloc('Les nouvelles', reste)}
     ${bilan.map(n => `<div class="nf-sec">Bilan du dimanche</div><div data-nv="${esc(n.id)}">${n.html}</div>`).join('')}
-    ${lus.length ? `<button class="nf-lus" data-nf-lus="1" aria-expanded="${nfLusOuverts}">Déjà lu · ${lus.length} <span>${nfLusOuverts ? '▴' : '▾'}</span></button>${nfLusOuverts ? lus.map(n => ligne(n, i++)).join('') : ''}` : ''}
   </div>`;
 }
 
@@ -11591,7 +11583,7 @@ function quotaAnnexes(s) {
 }
 /** Carte compacte d'une annexe : seulement ce qui presse (bilan du mois, échéance, ×N aujourd'hui, sort) ; « répétable », « unique », « une fois par mois »,
  *  « faite N fois » dans ⋯ (ficheAnnexe) (proposition du 15/12) */
-const ligneAnnexe = (a, defE) => '<span class="cm">' + [a.entrainement ? `<b class="exp-t">🏋️ ${defE ? `soigne ${esc(defE.nom)}` : 'Entraînement'}</b>` : '', a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
+const ligneAnnexe = (a, defE) => '<span class="cm">' + [a.entrainement ? `<b class="exp-t">🏋️ ${defE ? `entraîne ${esc(a.carac)} · lève « ${esc(defE.nom)} »` : 'Entraînement'}</b>` : '', a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
 function carteAnnexe(a) {
   const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
@@ -11980,17 +11972,17 @@ function etoileStats(s, coul) {
   const N = L.length, C = 120, R = 82, min = 6, max = Math.max(20, ...L.map(x => Number(x.score) || 0)), r = v => R * Math.max(0, Math.min(1, (v - min) / (max - min)));
   const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + Math.cos(a) * r(v), C + Math.sin(a) * r(v)]; };
   const poly = v => L.map((st, i) => pt(i, v === undefined ? Number(st.score) : v).map(x => x.toFixed(1)).join(',')).join(' ');
-  const faible = L.reduce((a, b) => Number(b.score) < Number(a.score) ? b : a, L[0]).nom, c = coul || 'var(--gold)';
+  const bas = Math.min(...L.map(x => Number(x.score))), basses = new Set(L.filter(x => Number(x.score) === bas).map(x => x.nom)), faible = { has: n => basses.has(n) }, c = coul || 'var(--gold)'; // Théo 16/12 : toutes les plus basses en orange (avant : la première seulement, pas forcément celle de l'entraînement)
   const anneau = (v, cls) => `<polygon points="${poly(v)}" class="et-a ${cls}"/>`;
   const labels = L.map((st, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, x = C + Math.cos(a) * (R + 22), y = C + Math.sin(a) * (R + 18) + 4;
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="et-l${st.nom === faible ? ' faible' : ''}">${esc(COURT[st.nom] || st.nom)} <tspan class="et-s">${st.score}</tspan></text>`; }).join('');
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="et-l${faible.has(st.nom) ? ' faible' : ''}">${esc(COURT[st.nom] || st.nom)} <tspan class="et-s">${st.score}</tspan></text>`; }).join('');
   return `<div class="etoile"><svg viewBox="0 0 240 240" role="img" aria-label="Caractéristiques : ${L.map(x => x.nom + ' ' + x.score).join(', ')}">
     ${anneau(18, 'iii')}${anneau(15, 'ii')}${anneau(12, 'i')}${anneau(8, 'def')}
     ${L.map((st, i) => { const [x, y] = pt(i, max); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="et-axe"/>`; }).join('')}
     <polygon points="${poly()}" class="et-p" style="fill:${c};stroke:${c};filter:drop-shadow(0 0 5px ${c})"/>
-    ${L.map((st, i) => { const [x, y] = pt(i, Number(st.score)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${st.nom === faible ? 4.5 : 3.2}" style="fill:${st.nom === faible ? '#ff9f43' : c}" class="et-pt"/>`; }).join('')}
+    ${L.map((st, i) => { const [x, y] = pt(i, Number(st.score)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${faible.has(st.nom) ? 4.5 : 3.2}" style="fill:${faible.has(st.nom) ? '#ff9f43' : c}" class="et-pt"/>`; }).join('')}
     ${labels}</svg>
-    <p class="et-leg"><span><i class="et-k i"></i>talents 12 · 15 · 18</span><span><i class="et-k def"></i>défaut sous 8</span><span class="faible">● à entraîner</span></p></div>`;
+    <p class="et-leg"><span><i class="et-k i"></i>talents 12 · 15 · 18</span><span><i class="et-k def"></i>défaut à 8 ou moins</span><span class="faible">● la plus basse : à entraîner</span></p></div>`;
 }
 /* Caractéristiques d'un héros (soi ou compagnon) */
 /** Aperçu du départ du 1er janvier (Théo, 16/12 : « mettre les caractéristiques… tout ce qui arrive au 1er janvier dès maintenant… je teste » ; « ainsi que les talents… comme si on commençait au 1er janvier » ;
@@ -12417,9 +12409,9 @@ function areneEnsemble(s) {
   if (hc) pacte = ligne('🤝', P ? `<b>« ${esc(P.texte)} »</b><small>${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</small>` : `<b>Pacte de la semaine</b><small>tu en proposeras dès le lundi 4 janvier</small>`, '', aP);
   else if (!P) pacte = ligne('🤝', `<b>Pacte de la semaine</b>${C.solo ? '<small>Tu joues seul cette semaine : choisis-en un, il est scellé tout de suite</small>' : ''}`, '<span class="ens-st a-faire">à choisir</span>', aP, 'action', 'ancre-pacte')
     + `<div class="ens-choix">${(C.modeles || []).map(x => `<button class="pacte-m" data-pacte="${x.id}">${esc(x.texte)}</button>`).join('')}</div>`;
-  else if (!P.accepte) pacte = P.par === s.heros
-    ? ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>en attente de ${nV > 1 ? 'l\'un de tes compagnons' : esc(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</small>`, '<span class="ens-st">proposé</span>', aP, '', 'ancre-pacte')
-    : ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>proposé par ${esc(nomCompagnon(P.par))}</small>`, '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, 'action', 'ancre-pacte');
+  else if (!P.accepte) pacte = P.par === s.heros || (P.oui || []).indexOf(s.heros) >= 0 // 2 sur 3 (Théo, 16/12) : qui a déjà dit oui attend aussi
+    ? ligne('🤝', `<b>Pacte proposé : « ${esc(P.texte)} »</b><small>${P.par === s.heros ? 'tu l\'as proposé' : 'tu as dit oui'} · en attente de ${nV > 1 ? (indexJour(s.today) >= 2 ? 'une autre voix' : 'tes compagnons (dès mercredi, 2 voix sur 3 suffisent)') : esc(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</small>`, '<span class="ens-st">proposé</span>', aP, '', 'ancre-pacte')
+    : ligne('🤝', `<b>Pacte proposé : « ${esc(P.texte)} »</b><small>proposé par ${esc(nomCompagnon(P.par))}</small>`, '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, 'action', 'ancre-pacte');
   else { const E = etatPacte(s, P); pacte = ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>pacte${P.detail ? ' · ' + esc(P.detail) : ''}</small>`, `<span class="ens-st ${E.cls}">${E.txt}</span>`, aP, '', 'ancre-pacte'); }
   // --- Chapitre de la semaine (Saga)
   let saga = '';
@@ -12432,18 +12424,20 @@ function areneEnsemble(s) {
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && (Array.isArray(m.votants) ? m.votants.indexOf(n) >= 0 : !(s.compagnie || []).some(c => c.nom === n && c.apprenti)));
     const regle = hs ? `Tu voteras dès le lundi ${m.voteDes ? esc(lundiLong(m.voteDes).replace(/^lundi /i, '')) : estApprentie(s) && s.today < '2026-12-21' ? '21 décembre' : '4 janvier'}.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
     const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ([+−][\d,]+\s?%) : /, 'XP $1 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
-    const sous = elu ? `<small class="ens-ben ens-elu">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
+    const sous = elu ? `<small class="ens-ben ens-elu">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
     saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
       voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
       + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
       + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b></button>`).join('')}</div>` : '')
       + (m.rebond ? ligne('⚡', `<b>Rebondissement</b><small>${effetLisible(s, m.rebond.effet && m.rebond.effet.type === 'carac' ? 'carac_' + m.rebond.effet.carac : '', m.rebond.effetTexte)}</small>`, '', null, 'calme') : '');
   }
+  const Bn = m && m.pret ? beneditionActive(s) : null; // Bénédiction juste sous le chapitre (Théo, 16/12 : elle était tout en bas)
+  if (Bn) saga += ligne('🎁', `<b>Bénédiction de la semaine</b><small class="ens-ben ens-plein">${effetQ(s, m.choix[m.decision].effet, Bn.texte)} · jusqu'à dimanche</small>`, '', null, 'calme');
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
-    ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 || nouvellesNonLues ? ' (' + [F.length > 4 ? F.length : '', nouvellesNonLues ? nouvellesNonLues + ' non lue' + (nouvellesNonLues > 1 ? 's' : '') : ''].filter(Boolean).join(' · ') + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
+    ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
   return `${vueRetro(s)}<div class="panel ens">${pacte}${saga}</div>${fil}`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-fil-tout]')) return; filTout = !filTout; render(); });
@@ -12494,7 +12488,7 @@ function actionsEnsemble(s) {
   if ((!(s.compagnons || []).length && !soloConge(s)) || horsSaga(s)) return L; // apprentie : ni pacte ni vote (08/12) ; vote du chapitre dès le 21/12 (14/12)
   if (horsCamp(s)) {} // apprentie : pas encore de pacte
   else if (C && !P && (C.modeles || []).length) L.push(soloConge(s) ? 'choisir' : 'proposer');
-  else if (P && !P.accepte && P.par !== s.heros) L.push('pacte');
+  else if (P && !P.accepte && P.par !== s.heros && (P.oui || []).indexOf(s.heros) < 0) L.push('pacte');
   if (m && m.pret && m.monVote == null && m.decision == null) L.push('vote');
   return L;
 }
@@ -12730,7 +12724,7 @@ function vueProfil(s) {
         ${iciTxt ? `<p class="mt-effet">${iciTxt}</p>` : ''}
         <div class="eq-jauge" role="img" aria-label="Jour de chute des derniers boss de la semaine : ${nZ('facile')} tôt, ${nZ('bien')} entre jeudi et samedi, ${nZ('serre')} le dimanche, ${nZ('dur')} enfuis">${colonnes}</div>
         <div class="eq-zones"><span class="eq-col facile" style="display:block">trop tôt</span><span class="eq-col bien" style="display:block">la cible</span><span class="eq-col serre" style="display:block">serré</span><span class="eq-col dur" style="display:block">enfui</span></div>
-        ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss de la semaine.${ici >= 0 ? (prov ? ' ? : cette semaine, première estimation.' : ' ★ : cette semaine' + (BS.statut === 'Vaincu' ? '.' : ', prévision.')) : ''}</p>` : ''}
+        ${passes.length ? `<p class="mt-aide">Points : les ${passes.length} derniers boss de la semaine, sous le jour où chacun est tombé (✕ : enfui) ; « ×2 » = deux boss tombés ce jour-là.${ici >= 0 ? (prov ? ' ? : cette semaine, première estimation.' : ' ★ : cette semaine' + (BS.statut === 'Vaincu' ? '.' : ', prévision.')) : ''}</p>` : ''}
         <p class="mt-aide" style="margin-top:8px">Le jeu s'ajuste déjà seul chaque lundi sur les derniers combats et la forme de la Compagnie ; ton réglage s'ajoute par‑dessus : change-le seulement si le verdict tient plusieurs semaines.</p>
       </div>`;
     return `
@@ -12761,7 +12755,8 @@ function vueProfil(s) {
         ${SV.roulementFin && SV.roulementFin.fin ? `<p class="mt-aide mt-suite">Puis une nouvelle saison tous les 6 mois, <b>déjà écrite jusqu'à la ${esc(SV.roulementFin.nom || '')}</b> (${esc(versDate(SV.roulementFin.fin).getFullYear())}), et même au-delà : ensuite, le moteur continue seul.</p>` : ''}
       </div>
       <div class="mt-tuiles">
-        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', (SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours') + (SV.erreurs.lentes ? ` · ${SV.erreurs.lentes} lenteur${SV.erreurs.lentes > 1 ? 's' : ''} ou coupure${SV.erreurs.lentes > 1 ? 's' : ''} réseau, sans gravité` : ''), (SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '') + (SV.erreurs.n || SV.erreurs.lentesRepetees ? '<button class="mt-copier" data-traiter-bugs>✓ Tout marquer traité</button>' : ''), true)}
+        ${tuile(SV.erreurs.pastille, 'Bugs', SV.erreurs.n, SV.erreurs.n > 1 ? 'erreurs' : 'erreur', (SV.erreurs.n ? `ces 7 jours · la dernière le ${dCourte((SV.erreurs.derniere || {}).quand ? SV.erreurs.derniere.quand.slice(0, 10) : s.today)}` : 'ces 7 jours') + (SV.erreurs.lentes ? ` · ${SV.erreurs.lentes} lenteur${SV.erreurs.lentes > 1 ? 's' : ''} ou coupure${SV.erreurs.lentes > 1 ? 's' : ''} réseau, sans gravité` : ''), (SV.erreurs.n && (SV.erreurs.liste || []).length ? `<ul class="mt-bugs">${SV.erreurs.liste.slice().reverse().slice(0, 12).map(x => `<li><b>${esc(dCourte(String(x.quand || '').slice(0, 10)))}${String(x.quand || '').length > 11 ? ' ' + esc(String(x.quand).slice(11, 16)) : ''}</b> · ${esc(x.action || x.source || '?')}<br>${esc(String(x.message || '').slice(0, 220))}</li>`).join('')}</ul>` : '') // lisibles sur place (Théo, 16/12)
+          + (SV.erreurs.n ? '<button class="mt-copier" data-copier-bugs>Copier pour Claude</button>' : '') + (SV.erreurs.n || SV.erreurs.lentesRepetees ? '<button class="mt-copier" data-traiter-bugs>✓ Tout marquer traité</button>' : ''), true)}
         ${(() => { const off = navigator.onLine === false, min = derniereReponse ? Math.round((Date.now() - derniereReponse) / 60000) : null;
           return tuile(registrePanne ? 'rouge' : off || !distant ? 'gris' : 'vert', 'Registre (moteur)', registrePanne ? 'En panne' : off ? 'Hors ligne' : !distant ? 'Aperçu' : 'En ligne', '',
             registrePanne ? 'Google renvoie une erreur : préviens Claude' : off ? 'ton téléphone n\'a pas de réseau' : min === null ? (distant ? 'pas encore de réponse' : 'aperçu : pas de moteur') : min < 1 ? 'a répondu à l\'instant' : (min < 60 ? `a répondu il y a ${min} min` : `a répondu il y a ${Math.round(min / 60)} h`)); })()}
@@ -12861,6 +12856,7 @@ async function chargerProfil(force) {
 /** Appel d'un réglage : met à jour l'état et réaffiche. */
 /* Effet attendu de chaque réglage, appliqué tout de suite à l'écran (le Sheet confirme ensuite) */
 const EFFETS_REGLAGE = {
+  toutMarquerTraite: n => { const E = n.suivi && n.suivi.erreurs; if (E) Object.assign(E, { n: 0, liste: [], lentes: 0, lentesRepetees: 0, pastille: 'vert' }); }, // effet immédiat (16/12)
   // pièges : la carte change tout de suite, le registre confirme ensuite (Théo, 16/12 : « c'est pas très rapide quand on clique dessus »)
   piegeTomber: (n, i) => { const P = n.pieges, p = P && (P.liste || [])[i]; if (!p) return; const terre = 'terreAuj' in P ? !!P.terreAuj : !!n.arc;
     P.pris = { nom: p.nom, rep: p.rep, du: n.today, express: 0, annulable: true, aTerre: terre }; P.libere = null; if (!terre && typeof n.pv === 'number') n.pv = Math.max(0, n.pv - (P.chute || 6)); },
@@ -13856,6 +13852,7 @@ function lancer() {
     render(); celebrer(s.nouveauxBonus);
     if (!s.d20 && !d20Vu) setTimeout(() => { if (!document.getElementById('d20ov').classList.contains('on')) ouvrirD20(); }, 350); // jamais par-dessus une fenêtre déjà ouverte (04/12)
     setTimeout(() => prechargerFiches(state || s), 4000); // fiche du compagnon prête avant même d'ouvrir l'onglet
+    setTimeout(() => { if (!journalQ || journalQ.today !== isoLocal()) chargerJournal(); }, 9000); // Journal 7 jours prêt d'avance, une fois par jour (Théo, 16/12 : « Ouverture du journal… » très long)
   }).catch(e => {
     // Dernière version déjà affichée : on la garde et on prévient, au lieu d'effacer l'écran
     premierEtatRecu = true;
