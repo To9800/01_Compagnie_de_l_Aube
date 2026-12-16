@@ -10361,13 +10361,13 @@ function ouvrirFormAnnexe(nom) {
  *    la 1re trouvée devient la principale, une 2e différente devient la 2e ;
  * 2) si le nom ne donne qu'une caractéristique, la 2e est son complément habituel (le geste qui va souvent avec). Rien trouvé : on ne devine rien. */
 const CARAC_MOTS_APP = [
-  ['Force', /muscu|renfo|pompe|abdo|gainage|squat|halt[eè]re|force|crossfit|boxe/i],
-  ['Agilité', /yoga|[ée]tirement|souplesse|danse|pilates|escalade|jongl|dessin|piano|guitare|instrument|couture|tricot/i],
-  ['Endurance', /course|courir|run|footing|jogging|marche|pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine/i],
-  ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|cours|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math/i],
-  ['Sagesse', /m[ée]dit|respir|journal|gratitude|[ée]crire|[ée]criture|pri[eè]re|coucher|dormir|sommeil|sieste|nature|r[ée]flexion|calme/i],
-  ['Volonté', /[ée]cran|t[ée]l[ée]phone|r[ée]seau|sucre|alcool|tabac|cigarette|r[ée]veil|lever|douche froide|m[ée]nage|ranger|rangement|vaisselle|budget|[ée]conom|je[uû]ne/i],
-  ['Charisme', /appel|appeler|ami|famille|parent|message|sortir|sourire|compliment|b[ée]n[ée]volat|aider|chant|th[ée][aâ]tre/i]];
+  ['Force', /muscu|renfo|pompe|abdo|gainage|squat|halt[eè]re|force|crossfit|boxe|traction|dips|kettlebell|planche/i],
+  ['Agilité', /yoga|[ée]tirement|souplesse|danse|pilates|escalade|jongl|dessin|piano|guitare|instrument|couture|tricot|cr[ée]ati|peinture|peindre|bricol|jardin|photo|poterie/i],
+  ['Endurance', /course|courir|run|footing|jogging|marche|pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine|tennis|foot\b|basket|badminton|ski\b|hydrat/i],
+  ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|cours|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math|formation|quiz|m[ée]moris|culture|programm|excel/i],
+  ['Sagesse', /m[ée]dit|respir|journal|gratitude|[ée]crire|[ée]criture|pri[eè]re|coucher|dormir|sommeil|sieste|nature|r[ée]flexion|calme|pause|d[ée]connex|planifi|agenda|bilan/i],
+  ['Volonté', /[ée]cran|t[ée]l[ée]phone|r[ée]seau|sucre|alcool|tabac|cigarette|r[ée]veil|lever|douche froide|m[ée]nage|ranger|rangement|vaisselle|budget|[ée]conom|je[uû]ne|imp[oô]t|papier|administrat|factur|courrier|d[ée]sencombr/i],
+  ['Charisme', /appel|appeler|ami|famille|parent|message|sortir|sourire|compliment|b[ée]n[ée]volat|aider|chant|th[ée][aâ]tre|rencontr|discut|f[eê]te|anniversaire|cadeau|remerci|couple|enfant|voisin/i]];
 const CARAC_COMPLEMENT_ = { Force: 'Endurance', Endurance: 'Volonté', Agilité: 'Intelligence', Intelligence: 'Volonté', Sagesse: 'Endurance', Volonté: 'Sagesse', Charisme: 'Sagesse' };
 function caracsDevinees(nom, s) {
   const t = String(nom || '').trim(); if (t.length < 3) return [];
