@@ -4493,7 +4493,7 @@ function feuDeCampSvg() {
 /* ===== « Garder ce bilan » : une ligne en tête de Héros → Exploits =====
  * Dans render(), vueHeros, branche « exploits », juste AVANT ${blocTitres(s)} :   ${blocBilanGarde(s)} */
 function blocBilanGarde(s) {
-  const B = bilanGarde(); if (!B) return '';
+  const B = bilanGarde(); if (!B || (s && s.debutAffichage)) return ''; // tout à zéro (Théo, 16/12) : plus de bilan du Rodage après la bascule
   const C = B.compagnie || {}, P = B.periode || {}, nb = n => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
   return `<button class="bilan-garde" data-bilan-revoir="1"><span class="bg-ic" aria-hidden="true">📜</span><span class="bg-t"><b>Bilan du Rodage</b><small>${dateCourte(P.debut || '2026-11-02')} → ${dateCourte(P.fin || '2026-12-31')} · ${nb(C.xp)} XP ensemble</small></span><em>revoir ›</em></button>`;
 }
@@ -6647,7 +6647,7 @@ function talentsHtml(s, autre) {
   return `<div class="section"><h2>Talents</h2><span>s'éveillent à 12</span></div><div class="panel tal-liste">${L.map(t => `<div class="tal ${t.defaut ? 'def' : ''}">
       <div class="tal-top"><span>${ICONES[t.carac] || ''} <b>${esc(t.nom)}</b></span><span class="tal-niv">${esc(t.carac) + (t.defaut ? ' · défaut' : ' ' + ROMAIN[t.niveau])}</span></div>
       <div class="tal-eff">${esc(T3(effetTalent(s, t)) + (t.defaut ? resteDefaut(s, t.carac) : ''))}</div></div>`).join('')}
-    <div class="stat-note">${L.some(t => t.defaut) ? T3('Un défaut disparaît au premier point gagné : ton entraînement de la semaine le vise. ') : ''}Un talent compte à partir du jour où il s'éveille, et il reste le 1er janvier.</div></div>`;
+    <div class="stat-note">${L.some(t => t.defaut) ? T3('Un défaut disparaît au premier point gagné : ton entraînement de la semaine le vise. ') : ''}Un talent compte à partir du jour où il s'éveille, et il reste ensuite (seule exception : le 1er janvier 2027, tout repart du départ).</div></div>`;
 }
 /** Petit moment, une fois : « Talent éveillé : … » / « Défaut surmonté : … » (rien la toute première fois, sauf ce qui vient d'arriver). */
 let talentsVusLe = '';
@@ -6741,7 +6741,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       (ornAnciensCoupes() ? 'Plus d\'objet gratuit : chaque objet se gagne par son défi.' : 'Les petits ornements (familier de poche, sol, emblème, lueur) viennent tout seuls avec ton niveau, tes séries et tes titres.') + ' Ton compagnon d\'armes voit ce que tu portes.']; } },
   { t: 'Ton familier', id: 'familier', get s() { return bestiaireFamilier(); },
     v: [['🔥', '3 · 7 · 14 · 30', 'jours d\'affilée sur une quête : juste joli']],
-    p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à <b>10, 21, 45 et 90</b> jours. Il ne recule jamais.',
+    p: ['Ton familier grandit avec ta <b>meilleure série</b> (des jours d\'affilée sur une même quête) : 5 formes, à <b>10, 21, 45 et 90</b> jours. Il ne recule jamais ; seule exception, le 1er janvier 2027 : tout repart de zéro, il renaît petit.',
       'La 🔥 d\'une quête grandit à 3, 7, 14 et 30 réussites d\'affilée : pour le plaisir des yeux, sans bonus.',
       'Chaque saison a son familier.'] },
   { t: 'Les talents', id: 'talents', s: `<div class="rg-sch"><div class="tal-ech"><span class="def">8<small>défaut</small></span><i>→</i><span>12<small>I</small></span><i>→</i><span>15<small>II</small></span><i>→</i><span class="or">18<small>III</small></span></div></div>`,
@@ -6760,14 +6760,14 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get v() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; if (sa !== 'pre') return null;
-      return [['🌅', 'Niveau 1', 'pour tous · le 1er janvier'], [rgTrophee(24), 'Tu gardes', 'trophées, Journal, sceau de base'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
+      return [['🌅', 'Niveau 1', 'pour tous · le 1er janvier'], ['✨', 'Tout à zéro', 'comme au premier jour'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
     get p() { const S = (((typeof state !== 'undefined' && state && state.armurerie) || {}).saison || {}), sa = S.id || 'pre'; // pas la date : entre minuit et le recommencement, le moteur envoie encore le Rodage
       const suite = S.suivante && S.suivante.debut ? `La suite arrive le ${dateCourte(S.suivante.debut)}. Tout le reste est un secret.` : '';
       if (sa === 'pre') return ['Chaque saison a <b>ses objets</b> et <b>ses boss</b>.', // MJ 15/12 : titres recomptés, caractéristiques revenues à la classe (décision du 14/12, talents01)
         'Le <b>1er janvier</b>, toute la Compagnie repart à égalité : <b>niveau 1</b> (tes capacités se regagnent avec le niveau), caractéristiques à 10 (11 sur tes 2 points forts, 8 sur tes 2 points faibles), sans talent, <b>titres à reconquérir</b>.',
-        '<b>Tu gardes</b> ton Journal, tes <b>trophées</b> de boss et ton <b>sceau de base</b>. Les objets du Rodage sont déjà partis (Sac vidé le 16/12) : en Saison 1, chacun se gagne par son défi.',
+        '<b>Tout repart de zéro, comme au premier jour</b> : trophées de boss, titres, séries 🔥, rangs des quêtes (Novice), records et stats ; tes PV sont pleins, ta légende et ton familier recommencent. Les objets du Rodage sont déjà partis (Sac vidé le 16/12) : en Saison 1, chacun se gagne par son défi. Tu gardes ton <b>sceau de base</b>.',
         'La Saison 1 arrive le 1er janvier. Tout le reste est un secret.'];
-      if (sa === 's1') return ['Plus de chemin : chaque objet de la saison se gagne par <b>son défi</b> (touche « ? » dans le 🎒 Sac).', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage sont partis : tout se regagne par les défis.', 'Tes <b>trophées</b> de boss restent ; tes titres sont à reconquérir.',
+      if (sa === 's1') return ['Plus de chemin : chaque objet de la saison se gagne par <b>son défi</b> (touche « ? » dans le 🎒 Sac).', 'Le 1er janvier, la Compagnie est <b>repartie à neuf</b> : niveau 1 (tes capacités se regagnent avec le niveau). Les objets du Rodage sont partis : tout se regagne par les défis.', 'Comme au premier jour : trophées, titres, séries, rangs et records sont repartis de zéro le 1er janvier.',
         'La ' + esc(S.nom || 'Saison 1') + ' court jusqu\'au 30 juin.'];
       if (sa === 'intermede') return ['L\'<b>intermède d\'été</b> n\'a pas de chemin : chaque boss vaincu te débloque un <b>objet</b> du Rodage ou de la Saison 1 que tu n\'as pas encore.', 'En juillet, la <b>Procrastination</b> revient comme boss du mois : même force, <b>une étoile de plus</b>.', 'Ton niveau et tes objets restent.', suite].filter(Boolean);
       // saison finie sans suivante (moteur 6.64) : les Revenants de la saison passée ; le nom vient du moteur
@@ -9034,9 +9034,12 @@ let sousEns = 'tableau'; // Stats › Ensemble : Le tableau · La Compagnie & le
 let sousMoi = 'resume'; // Stats › Moi en 4 sous-onglets (Théo, 15/12 : « ça fait trop one page… des sous-onglets par catégorie ») : Résumé · Quêtes · Annexes · Épiques & dés
 let stx = { heros: null, data: null, le: '', etat: 'rien' }, stxEnCours = false;
 const cleStx = () => 'stats|' + (herosActif || (state && state.heros) || '');
+/** Tout à zéro au 01/01 (Théo, 16/12) : après la bascule, le moteur envoie debutAffichage ; une copie gardée sur le téléphone datée d'avant est ignorée. */
+const copieAvantZero = le => !!(state && state.debutAffichage && (!le || String(le) < state.debutAffichage));
 function chargerStats() {
   const h = cleStx();
-  if (stx.heros !== h) { stx = { heros: h, data: null, le: '', etat: 'rien' }; try { const c = JSON.parse(localStorage.getItem(h) || 'null'); if (c && c.data && c.data.semaines) Object.assign(stx, { data: c.data, le: c.le || '', etat: 'copie' }); } catch (e) {} }
+  if (stx.heros !== h) { stx = { heros: h, data: null, le: '', etat: 'rien' }; try { const c = JSON.parse(localStorage.getItem(h) || 'null'); if (c && c.data && c.data.semaines && !copieAvantZero(c.le)) Object.assign(stx, { data: c.data, le: c.le || '', etat: 'copie' }); } catch (e) {} }
+  else if (stx.data && stx.etat === 'copie' && copieAvantZero(stx.le)) stx = { heros: h, data: null, le: '', etat: 'rien' }; // copie lue avant la bascule (app restée ouverte)
   // une seule demande, puis pas avant 10 min (1 min après un échec) : le rendu qui suit la réponse ne relance rien (gardien, 13/12 : boucle sans fin)
   if (stxEnCours || (stx.demandeLe && Date.now() - stx.demandeLe < (stx.etat === 'ok' ? 6e5 : 6e4))) return;
   stxEnCours = true; stx.demandeLe = Date.now(); if (!stx.data) stx.etat = 'charge';
@@ -9303,6 +9306,8 @@ function stJours(s) {
   const prendre = L => (L || []).forEach(j => { if (!j || !j.d || j.futur || j.d > s.today) return; const v = [Number(j.f) || 0, Number(j.r) || 0, j.v ? 1 : 0, j.avant ? 1 : 0]; if (String(A[j.d]) !== String(v)) { A[j.d] = v; chg = true; } });
   prendre(stx.data && stx.data.jours); prendre(s.calendrier && s.calendrier.jours); // stx.data.jours : si un jour le moteur envoie plus de 12 semaines
   const lim = isoPlus(s.today, -400); Object.keys(A).forEach(k => { if (k < lim || !Array.isArray(A[k])) { delete A[k]; chg = true; } });
+  // tout à zéro (Théo, 16/12) : après la bascule, les jours d'avant le 01/01 gardés ici deviennent « avant » (rien n'est montré)
+  if (s.debutAffichage) Object.keys(A).forEach(k => { if (k < s.debutAffichage && String(A[k]) !== '0,0,0,1') { A[k] = [0, 0, 0, 1]; chg = true; } });
   if (chg) { try { localStorage.setItem(cleAnnee(), JSON.stringify(A)); } catch (e) {} }
   return A;
 }
@@ -11933,7 +11938,7 @@ function statsCompact(s) {
 /** Talents en lignes : nom et niveau ; l'effet en touchant (le défaut reste ouvert : il dit quoi entraîner). */
 function talentsCompact(s) {
   const L = ((s && s.talents) || {}).liste || []; if (!L.length) return '';
-  const a = stAide('mh-tal', `Un talent s'éveille à 12 dans une caractéristique, et grandit à 15 et 18. ${L.some(t => t.defaut) ? 'Un défaut (sous 8) disparaît au premier point gagné : ton entraînement de la semaine le vise. ' : ''}Un talent compte à partir du jour où il s'éveille, et il reste le 1er janvier.`);
+  const a = stAide('mh-tal', `Un talent s'éveille à 12 dans une caractéristique, et grandit à 15 et 18. ${L.some(t => t.defaut) ? 'Un défaut (sous 8) disparaît au premier point gagné : ton entraînement de la semaine le vise. ' : ''}Un talent compte à partir du jour où il s'éveille, et il reste ensuite (seule exception : le 1er janvier 2027, tout repart du départ).`);
   return `<div class="section"><h2>Talents${a.q}</h2><span>${L.filter(t => !t.defaut).length} éveillé${L.filter(t => !t.defaut).length > 1 ? 's' : ''}${L.some(t => t.defaut) ? ' · 1 défaut' : ''} · toucher</span></div>${a.t}
     <div class="panel mh-liste">${L.map(t => `<details class="mh-l ${t.defaut ? 'def' : ''}" ${t.defaut ? 'open' : ''}><summary><span class="lv">${ICONES[t.carac] || ''}</span><b>${esc(t.nom)}</b><em>${t.defaut ? 'défaut' : esc(String(t.carac).slice(0, 3)) + ' ' + ROMAIN[t.niveau]}</em></summary>
       <div class="mh-d">${esc(effetTalent(s, t) + (t.defaut ? resteDefaut(s, t.carac) : ''))}</div></details>`).join('')}</div>`;
@@ -12023,7 +12028,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 document.addEventListener('click', e => {
   if (e.target.closest('[data-vitrine-nom]')) {
     const nom = e.target.closest('[data-vitrine-nom]').dataset.vitrineNom;
-    const c = ((state && state.compagnons) || []).find(x => x.nom === nom), f = fichesComp[nom] && fichesComp[nom].data;
+    const c = ((state && state.compagnons) || []).find(x => x.nom === nom), f = fichesComp[nom] && !copieAvantZero(isoLocal(new Date(fichesComp[nom].t))) && fichesComp[nom].data;
     if (c || f) ouvrirVitrine(f || { heros: c.nom, classe: { nom: c.classe }, look: c.look, niveau: c.niveau, titre: c.titre, ornements: c.ornements });
     e.stopPropagation(); return;
   }
@@ -12032,7 +12037,7 @@ document.addEventListener('click', e => {
   if (v) {
     const nom = v.dataset.voir;
     if (!compVue || compVue.heros !== nom) sousCV = 'quetes'; // chaque fiche s'ouvre sur Quêtes (ergonome 13/12)
-    const memo = fichesComp[nom];
+    const memo = fichesComp[nom] && !copieAvantZero(isoLocal(new Date(fichesComp[nom].t))) ? fichesComp[nom] : null; // tout à zéro (16/12) : pas de copie d'avant le 01/01
     // Copie gardée sur le téléphone montrée tout de suite, marquée « mise à jour… » jusqu'à la réponse (Théo, 16/12 : fiche restée à 0/4 alors que l'Arène disait 1/2)
     compMaj = memo ? { nom, t: memo.t, charge: 1 } : null;
     if (memo) { compVue = memo.data; render(); window.scrollTo(0, 0); }
