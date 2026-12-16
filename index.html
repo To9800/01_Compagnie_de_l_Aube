@@ -1986,7 +1986,9 @@
   .lvl-anneau .lvl-num { align-items: stretch; gap: 0; } .lvl-anneau .lvl-num small { display: flex; align-items: center; }
   .lvl-anneau { margin-bottom: 22px; }
   .lvl-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; } .lvl-stats > span { white-space: nowrap; }
-  .lvl-box .btn[data-lvl-fin] { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -10px 18px 6px rgba(10,8,14,.85); }
+  .lvl-btns { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; justify-content: center; box-shadow: 0 -10px 18px 6px rgba(10,8,14,.85); background: rgba(10,8,14,.85); }
+  .lvl-btns .btn { min-width: 0; flex: 1 1 0; max-width: 200px; min-height: 44px; }
+  .lvl-btns .btn[data-lvl-ann] { background: transparent; border: 1px solid rgba(255,255,255,.25); color: inherit; }
 
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; max-width: min(92vw, 440px); width: max-content;
     background: #3a1f1f; color: #ffc2c2; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; display: none; text-align: center;
@@ -9788,13 +9790,14 @@ function ficheQuete(s, h, r) {
     L.push(`<div class="fq-r"><span>⚔ Ton héros <small>(= coups au boss)</small></span><b>+${xpFr(x)} XP</b></div>`);
     L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac || '')}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span><b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b></div>`);
   } else if (h.carac) { const x = Number(h.xp) || 0; L.push(`<div class="fq-r"><span>📈 ${ic(h.carac)} ${esc(h.carac)}${h.carac2 ? ` · ${ic(h.carac2)} ${esc(h.carac2)}` : ''}</span>${x > 0 ? `<b>+${xpFr(x)}${h.carac2 ? ` · +${xpFr(Math.round(x * part))}` : ''}</b>` : ''}</div>`); }
+  if (h.carac) L.push(`<small class="fq-sous">↳ fait monter ${h.carac2 ? `ces 2 caractéristiques (la 2e de moitié) vers leur` : 'cette caractéristique vers son'} prochain point, donc vers tes talents</small>`);
   L.push(`<small>📅 ${rythme}</small>`); L.push(`<small>❤️ +${Number((s.regles || {}).soinHab) || 4} PV, ou −${Number((s.regles || {}).pen) || 8} si ratée</small>`);
   const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
     : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
   const g = h.galon, rang = g && Number(g.niveau) > 0 ? `Rang ${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}` : '';
   if (rang || Number(h.serie) > 0) L.push(`<small>${rang ? `${badgeGalon(h, true)} ${rang}` : ''}${rang && Number(h.serie) > 0 ? ' · ' : ''}${Number(h.serie) > 0 ? `🔥 ${Number(h.serie)} d'affilée${Number(h.record) > 0 ? ` (record ${Number(h.record)})` : ''}` : ''}</small>`); // le mot du rang quitte la carte (l'écusson y reste)
-  const det = r && r.det && r.det.length ? ` Aujourd'hui : ${r.det.map(esc).join(' · ')}.` : '';
-  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e progresse en plus, de la moitié` : ''}. ${quart}${det}</p></details>`);
+  const det = r && r.det && r.det.length ? ` <br>Bonus et malus d'aujourd'hui, déjà compris dans l'XP ci-dessus : ${r.det.map(esc).join(', ')}.` : '';
+  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle de la quête : elle gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e reçoit en plus la moitié de cette XP (ton héros, lui, ne la compte qu'une fois)` : ''}. L'XP d'une caractéristique la fait monter vers son prochain point (Mon héros › Carac. & talents), et chaque point peut débloquer un talent. ${quart}${det}</p></details>`);
   return legendeCarte(s, h, r) + (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${r ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
 }
 /** Légende de la carte, en haut du menu ⋯ (Théo, 16/12 : « quand on clique sur les 3 petits points, voir la légende de ce qu'il y a sur la quête… l'étoile, les étincelles, les flammes, les petits triangles verts… ») :
@@ -9843,9 +9846,9 @@ function ficheAnnexe(s, a) {
 }
 /** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
 function detailXp(s, h, raison) {
-  const capa = s.capacites || {}, R = s.regles || {}, L = [], ajoute = (m, t) => { if (Math.abs(m - 1) > 0.001) L.push(pc(m) + ' : ' + t); };
+  const capa = s.capacites || {}, R = s.regles || {}, L = [], ajoute = (m, t) => { if (Math.abs(m - 1) > 0.001) L.push(t + ' ' + pc(m)); };
   ajoute(R.xpMult || 1, 'XP de la Compagnie');
-  ajoute((s.d20 && s.d20.mult) || 1, 'd20 du jour');
+  ajoute((s.d20 && s.d20.mult) || 1, s.d20 && s.d20.de ? `ton dé du jour (${s.d20.de})` : 'ton dé du jour');
   if (capa.sortPrepare === h.nom) ajoute(multSort(s), 'sort préparé');
   const B = beneditionActive(s);
   if (B && (B.type === 'tout' || (B.type === 'carac' && (h.carac === B.carac || h.carac2 === B.carac)))) ajoute(B.mult, 'bénédiction de la semaine');
@@ -12738,7 +12741,9 @@ function flotter(texte, couleur, nom, dessus) {
  * puis un petit récap (titre, XP, capacité ou ornements débloqués, caractéristiques, prochaine évolution).
  * `avant` = l'état juste avant la saisie (pour savoir ce qui vient de se débloquer).
  */
+let lvlAnnuler = null;
 function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
+  const ann = lvlAnnuler && Date.now() - lvlAnnuler.le < 60000 ? lvlAnnuler : null; lvlAnnuler = null;
   if (!confort().animations) { toast(`Niveau ${n}${nouveauTitre ? ' · ' + titre : ''}`); if (apres) setTimeout(apres, 1500); return; }
   document.querySelectorAll('.lvl-ov').forEach(x => x.remove());
   const s = state, CL = classeDe(s), pal = palierDe(n, CL);
@@ -12771,13 +12776,15 @@ function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
       <h2>Niveau ${n} atteint</h2>
       <p class="lvl-sous">${evolue ? `${esc(s.heros || '')} est devenu ${esc((CL.paliers[pal] || {}).titre || '')}` : `${esc(s.heros || '')} gagne en puissance`}</p>
       <ul class="lvl-recap">${recap.map((l, i) => l.replace('<li>', `<li style="--i:${i}">`)).join('')}</ul>
-      <button class="btn or" data-lvl-fin="1">Continuer</button>
+      <div class="lvl-btns">${ann ? `<button class="btn" data-lvl-ann="1">↩ Annuler</button>` : ''}<button class="btn or" data-lvl-fin="1">Continuer</button></div>
     </div>`;
   document.body.appendChild(el); document.body.classList.add('bloque');
   const num = el.querySelector('.lvl-num b');
   setTimeout(() => { num.textContent = n; num.classList.add('pop'); vib([60, 40, 140]); }, 1050);
   const fin = () => { if (!el.isConnected) return; el.classList.add('sortie'); document.body.classList.remove('bloque'); setTimeout(() => el.remove(), 400); if (apres) setTimeout(apres, 450); };
-  el.addEventListener('click', e => { if (e.target.closest('[data-lvl-fin]') || el.classList.contains('fini')) fin(); });
+  el.addEventListener('click', e => {
+    if (ann && e.target.closest('[data-lvl-ann]')) { apres = null; fin(); agir(ann.nom, ann.undo); return; } // annule la saisie : le niveau redescend tout de suite (bougerXp)
+    if (e.target.closest('[data-lvl-fin]') || el.classList.contains('fini')) fin(); });
   setTimeout(() => el.classList.add('fini'), 1800);
   setTimeout(fin, 15000);
 }
@@ -13212,6 +13219,7 @@ function agir(nom, statut) {
     if (pred.subi) setTimeout(() => { effetCoup('subi'); toast(pred.subi.capacite === 'vol' ? '🃏 Le boss te vole ton joker !' : '📢 Le boss hurle : sa riposte compte double'); }, 900);
     if (pred.monte && !(dejaFete() >= pred.monte)) { // montée de niveau fêtée tout de suite ; jamais deux fois le même niveau (Fait, Annuler, Fait : check-up 16/12)
       niveauCelebre = pred.monte; niveauCelebreJour = isoLocal();
+      lvlAnnuler = statut === 'Fait' || statut === 'hier' ? { nom, undo: statut === 'hier' ? 'hierUndo' : 'undo', le: Date.now() } : null; // bouton « Annuler » de l'écran de niveau (Théo, 16/12)
       const cl = classeDe(state), nAv = Number((avantSaisie || {}).niveau) || pred.monte - 1;
       if (palierDe(pred.monte, cl) > palierDe(nAv, cl)) setTimeout(() => evolution(pred.monte, state.titre, false, avantSaisie), 350);
       else setTimeout(() => niveauSup(pred.monte, state.titre, false, avantSaisie), 350);
