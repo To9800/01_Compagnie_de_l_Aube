@@ -10256,7 +10256,7 @@ const diviseurQ = (poids, n, pl) => pl > 0 ? Math.max(poids, pl, n > 0 ? poids *
 const phrasePlancher = total => total > 0 && total < 1499.5 ? ` Tes quêtes sont légères (moins de 7 réussites prévues, ou moins de 7 réussites Normales) : ta semaine parfaite vaudra <b>${xpFr(total)} XP</b>.` : '';
 function resumeEnveloppe(s) {
   const M = s.mesQuetes, E = M.enveloppe;
-  if (E && Number(E.poids) > 0) return `Ta semaine parfaite : <b>${xpFr(E.total)} XP</b>, partagés entre tes quêtes selon leur niveau. Une réussite ${ddTxt(10)} vaut <b>${xpFr(E.xp)} XP</b>, une ${ddTxt(18)} presque le double.${phrasePlancher(Number(E.total))}`;
+  if (E && Number(E.poids) > 0) return `Semaine parfaite : <b>${xpFr(E.total)} XP</b> à partager. Une réussite ${ddTxt(10)} : <b>${xpFr(E.xp)} XP</b> (Dur : presque ×2).${phrasePlancher(Number(E.total))}`; // texte raccourci (Théo, 16/12)
   return 'Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1 500 XP</b> pour chacun.';
 }
 function ligneQuete(s, q) {
@@ -10269,6 +10269,8 @@ function ligneQuete(s, q) {
   return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><div class="ge-l"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
     <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-commune' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${bP}</div>${prev}</div>`;
 }
+let sousMq = 'jour'; // Mes quêtes en 4 sous-onglets (Théo, 16/12 : « ça fait trop one page »)
+document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mq]'); if (!b) return; sousMq = b.dataset.sousMq; render(); window.scrollTo(0, 0); });
 function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
   const plein = M.limite && M.limite.utilisees >= M.limite.max;
@@ -10278,17 +10280,16 @@ function vueEditeurQuetes(s) {
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
     <div class="section ge-sec"><h2>Mes quêtes</h2></div>
-    <p class="ge-chap">Tes quêtes du jour, réglées par toi. ${modifImm(s) ? 'Tout ce que tu changes compte dès aujourd\'hui (niveau, caractéristiques, jours, nombre de fois…) ; l\'XP déjà gagnée ne bouge pas, et tes autres quêtes ne montent pas avant lundi (pour le boss et ta favorite ★, une nouvelle caractéristique compte dès lundi). Une nouvelle quête commence au lundi que tu choisis.' : 'Le nom, l\'objectif, la 2e caractéristique et les jours (au même nombre de fois, sans t\'en laisser moins à faire d\'ici dimanche) changent tout de suite ; le niveau, la 1re caractéristique et le nombre de fois, au lundi que tu choisis.'} Annexes et quêtes épiques : tout de suite.</p>
+    <div class="sous-onglets trois ge-onglets">${[['jour', '⚔️', 'Du jour'], ['annexes', '📜', 'Annexes'], ['epiques', '🏔️', 'Épiques'], ['pieges', '🪤', 'Pièges']].map(([k, ic, t]) => `<button class="${sousMq === k ? 'on' : ''}" data-sous-mq="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>
+    ${sousMq === 'jour' ? `<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste. Une nouvelle quête démarre au lundi choisi.' : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
     <div class="ge-res">${resumeEnveloppe(s)}</div>
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
     ${pause.length ? `<div class="section"><h2>En pause</h2><span>pas de raté, série gelée</span></div><div class="ge-liste">${pause.map(q => ligneQuete(s, q)).join('')}</div>` : ''}
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
-    ${blocAnnexesEpiques(s)}
-    ${blocPieges(s)}
-    ${blocAnnexesArchivees(s)}
-    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>` : ''}</li>`).join('')}</ul></details>` : ''}
+    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>` : ''}</li>`).join('')}</ul></details>` : ''}`
+    : sousMq === 'annexes' ? blocAnnexesEpiques(s, 'an') + blocAnnexesArchivees(s) : sousMq === 'epiques' ? blocAnnexesEpiques(s, 'ep') : (blocPieges(s) || '<div class="empty">Les pièges arrivent bientôt.</div>')}
   </div>`;
 }
 
@@ -10314,7 +10315,7 @@ const seancesPleine = (deb, jours, n, fois) => {
 const foisLieeQ = (s, nom) => { const q = ((s.mesQuetes || {}).quetes || []).find(x => x.nom === nom); return !q ? 0 : q.type === 'Rythme' && Number(q.tousLes) > 0 ? Math.min(7, Math.round(7 / Number(q.tousLes))) : Math.min(7, foisQ(q)); }; // comme rythmeHebdo_ du moteur
 const ddLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return q ? ddQ(q) : a ? Number(a.dd) || 10 : 10; };
 const nomLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return (q && q.sous) || (a && a.sous) || nom; };
-function blocAnnexesEpiques(s) {
+function blocAnnexesEpiques(s, quoi) {
   const E = (s.mesQuetes || {}).edition; if (!E) return '';
   const an = E.annexes || [], ep = E.epiques || [];
   const ligneA = a => `<div class="ge-q"><div class="ge-l"><button class="ge-b" data-ed-an="${esc(a.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[a.carac] || '📜'}</span>
@@ -10327,10 +10328,10 @@ function blocAnnexesEpiques(s) {
   const nbE = ep.filter(e => e.modifiable && !/^(Accompli|Échou)/.test(e.statut || '')).length, maxE = (E.epiqueBornes || {}).enCoursMax || 6;
   // Théo, 15/12 : « les quêtes liées au voyage… ça pollue… mets-les en archivé tout en bas » : passagères et échéances passées, repliées en fin de liste (rien n'est supprimé)
   const archivee = a => !!a.echeance && String(a.echeance) < String(s.today || ''), anV = an.filter(a => !archivee(a)), anA = an.filter(archivee); // ergonome 15/12 (B1) : un voyage en cours reste visible ; fini, il part aux archives
-  return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
+  if (quoi === 'an') return `<div class="section"><h2>Quêtes annexes</h2><span>quand tu veux, en plus</span></div>
     <div class="ge-liste">${anV.map(ligneA).join('') || '<div class="empty">Aucune quête annexe pour l\'instant.</div>'}</div>
-    <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>
-    <div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
+    <button class="btn contour plein" data-ed-an="">+ Ajouter une annexe</button>`;
+  return `<div class="section"><h2>Quêtes épiques</h2><span>tes grands objectifs</span></div>
     <div class="ge-liste">${ep.map(ligneE).join('') || '<div class="empty">Aucune quête épique pour l\'instant.</div>'}</div>
     ${(E.creation || []).length && nbE < maxE ? `<div class="ge-liste">${E.creation.map(t => `<div class="ge-q epic"><div class="ge-l"><button class="ge-b" data-ed-ep="" data-ep-titre="${esc(t)}"><span class="ge-ic" aria-hidden="true">💡</span>
     <span class="ge-t"><b>${esc(t)}</b><small>choisie à ta création · toucher pour la lancer</small></span></button><button class="ge-x" data-ep-ecarter="${esc(t)}" aria-label="Pas pour moi : retirer cette idée" title="Pas pour moi">✕</button></div></div>`).join('')}</div>` : ''}
@@ -10673,7 +10674,7 @@ function ouvrirGrimoire(nom) {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-tab]')) grimEdit = null;
   const g = e.target.closest('[data-grimoire]'); if (g) { e.preventDefault(); ouvrirGrimoire();
-    if (g.dataset.grimMes && state && state.mesQuetes) { grimEdit = g.dataset.grimAide ? { pause: true } : {}; render(); window.scrollTo(0, 0); } // Réglages → « Mettre une quête en pause » : Mes quêtes, avec la date de reprise
+    if (g.dataset.grimMes && state && state.mesQuetes) { sousMq = 'jour'; grimEdit = g.dataset.grimAide ? { pause: true } : {}; render(); window.scrollTo(0, 0); } // Réglages → « Mettre une quête en pause » : Mes quêtes, avec la date de reprise
     return; }
   if (e.target.closest('[data-grim-edit]')) { grimEdit = {}; render(); window.scrollTo(0, 0); return; }
   if (e.target.closest('[data-grim-retour]')) { grimEdit = null; render(); window.scrollTo(0, 0); return; }
