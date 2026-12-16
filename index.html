@@ -6573,7 +6573,8 @@ function bilanEssai(s) {
  *  puis reste dans le 📖 Journal de bord (Parcours). Lu dans la fiche : niveau, départ des caracs (base), hauts faits, trophées de la saison. */
 const MOMENTS_ = [
   { id: 'jour7', ic: '🌅', titre: 'Ta première semaine', sous: 'Jour 7 de la Saison 1', debut: '2027-01-07', voir: '2027-01-10', fin: '2027-01-14' },
-  { id: 'jour30', ic: '🗓️', titre: 'Ton premier mois', sous: 'Jour 30 de la Saison 1', debut: '2027-01-31', voir: '2027-02-03', fin: '2027-02-07' }];
+  { id: 'jour30', ic: '🗓️', titre: 'Ton premier mois', sous: 'Jour 30 de la Saison 1', debut: '2027-01-31', voir: '2027-02-03', fin: '2027-02-07' },
+  { id: 'jour100', ic: '💯', titre: 'Tes 100 jours', sous: 'Jour 100 de la Saison 1', debut: '2027-04-10', voir: '2027-04-13', fin: '2027-04-17' }];
 const JOUR7_ = MOMENTS_[0];
 const momentDu = s => (s && s.today && MOMENTS_.find(M => s.today >= M.debut && s.today <= M.fin)) || null;
 function momentDonnees(s, M) {
@@ -6589,8 +6590,9 @@ const momentAVoir = s => { const M = momentDu(s); try { return !!(M && s.today <
 const jour7AVoir = s => { const M = momentAVoir(s); return !!M; }; // nom gardé (contrat des décisions)
 function moment(s) {
   const M = momentDu(s), d = momentDonnees(s, M); if (!d) return '';
-  const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8), mois = M.id === 'jour30';
-  const boss = mois ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''}${d.bossM ? ' · 👑 le boss du mois de janvier est tombé' : ' · le boss du mois de janvier tient encore'}</p>` : '';
+  const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8), mois = M.id === 'jour30', cent = M.id === 'jour100';
+  const boss = mois ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''}${d.bossM ? ' · 👑 le boss du mois de janvier est tombé' : ' · le boss du mois de janvier tient encore'}</p>`
+    : cent ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''} · 👑 ${d.bossM} boss du mois sur 3 (janvier → mars)</p>` : '';
   const h = `<div class="panel mh-bilan-essai" id="ancre-${M.id}"><h3>${M.ic} ${M.titre} <small>${M.sous}</small></h3>
     <p class="mbe-chiffres">Niveau <b>${d.niveau}</b> · <b>+${pts}</b> point${pts > 1 ? 's' : ''} de caractéristique · <b>${d.defis}</b> défi${d.defis > 1 ? 's' : ''} relevé${d.defis > 1 ? 's' : ''}</p>
     ${d.monte.length ? `<ul class="mbe-l">${d.monte.map(x => `<li>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.base} → ${x.score}</b></li>`).join('')}</ul>` : ''}
@@ -6598,7 +6600,7 @@ function moment(s) {
     ${leves.length ? `<p>⛓️‍💥 Défaut${leves.length > 1 ? 's' : ''} levé${leves.length > 1 ? 's' : ''} : ${leves.map(x => esc(TALENTS_APP[x.nom].defaut.nom)).join(' · ')}</p>` : ''}
     ${restent.length ? `<p>⛓️ Encore à lever : ${restent.map(x => `${esc(TALENTS_APP[x.nom].defaut.nom)} (${esc(x.nom)} ${x.score})`).join(' · ')}</p>` : d.defauts.length ? '<p>✨ Tes deux défauts sont déjà tombés !</p>' : ''}
     ${d.proche ? `<p>🎯 Ton défi le plus proche : « ${esc(d.proche.t)} » (${d.proche.f} / ${d.proche.n})</p>` : ''}
-    <p class="mbe-fin">${mois ? (d.defis > 1 ? 'Un mois de route : la saison court jusqu\'à fin juin, et tes défis t\'attendent.' : 'Un mois de route : la saison court jusqu\'à fin juin, il reste tout le temps de relever tes défis.') : d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
+    <p class="mbe-fin">${cent ? 'Cent jours tenus : plus de la moitié de la saison est faite, le sprint vers fin juin commence.' : mois ? (d.defis > 1 ? 'Un mois de route : la saison court jusqu\'à fin juin, et tes défis t\'attendent.' : 'Un mois de route : la saison court jusqu\'à fin juin, il reste tout le temps de relever tes défis.') : d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
   noterJournal(s, M.id, M.ic + ' ' + M.titre, s.today, h); return h;
 }
 const jour7 = moment; // nom gardé (contrat des décisions)
