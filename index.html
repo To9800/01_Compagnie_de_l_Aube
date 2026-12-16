@@ -1149,11 +1149,6 @@
   #ouvertureOv.ouv-annonce .ouv-boss svg { filter: drop-shadow(5px -5px 10px rgba(255,224,138,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
   #ouvertureOv.ouv-annonce .ouv-box h1 span, #ouvertureOv.ouv-annonce .ouv-boss, #ouvertureOv.ouv-annonce .ouv-heros, #ouvertureOv.ouv-annonce p, #ouvertureOv.ouv-annonce .btn { animation-delay: 0s !important; }
   body.calme #ouvertureOv, body.calme #ouvertureOv * { animation: none !important; } body.calme .ouv-box h1 span { opacity: 1; } /* DA (10/12) : mode calme = ouverture immobile, tout visible, bouton tout de suite */
-  .apercu-s1 { margin: 10px 0; border: 1px solid #3a5a9a; border-radius: 14px; padding: 10px 12px; background: linear-gradient(180deg, #141c30, var(--panel)); }
-  .apercu-s1 summary { cursor: pointer; font-weight: 700; color: #8ad0ff; }
-  .s1-boss { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 8px; }
-  .s1-boss > div { display: grid; justify-items: center; gap: 2px; text-align: center; } .s1-boss small { font-size: 10.5px; line-height: 1.2; color: var(--muted); }
-  .s1-myst { width: 64px; height: 70px; display: grid; place-items: center; font: 800 30px var(--f-titre); color: #3a5a9a; border: 1px dashed #3a5a9a; border-radius: 12px; }
   .marchand { display: grid; gap: 6px; margin: 8px 0; }
   .mar-l { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
   .mar-l small { display: block; color: var(--muted); font-size: 11px; }
@@ -5691,11 +5686,11 @@ function sacGarde(s) {
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
     ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
-    ${vide ? '<p class="sac-vide">🎒 <b>Sac vidé pour le 1er janvier.</b> Dès la Saison 1, chaque objet se gagne par son défi. Ton sceau de base reste.</p>' : presqueSac(s, tout)}
+    ${vide ? '' : presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}${A.saison && A.saison.id === 'pre' ? apercuSaison1() : ''}</div>`; /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
+    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
@@ -6897,12 +6892,6 @@ document.addEventListener('click', e => {
   const pg = e.target.closest('[data-regles-page]'); if (pg) { ouvrirRegles(Math.max(0, Number(pg.dataset.reglesPage))); return; }
   if (e.target.closest('[data-regles-fin]') || e.target.id === 'reglesOv') fermerRegles();
 });
-/* --- Aperçu de la Saison 1 (pendant la pré-saison) --- */
-function apercuSaison1() {
-  return `<details class="apercu-s1"><summary>✦ La Saison 1 arrive le 1er janvier</summary>
-    <p class="muted" style="font-size:12.5px">De nouvelles récompenses à gagner. Tout reste secret jusqu'au jour J…</p>
-    <div class="s1-boss">${Array.from({ length: 6 }, () => '<div><div class="s1-myst">?</div></div>').join('')}</div></details>`;
-}
 /* --- Ouverture d'un coffre : il tremble, s'ouvre, l'objet apparaît --- */
 /* Même tirage que le moteur (Armurerie.js, tirerCoffre_) : l'objet s'affiche tout de suite, le moteur l'enregistre en arrière-plan */
 const POIDS_COF = { commun: [70, 25, 5, 0], rare: [20, 55, 22, 3], epique: [0, 30, 60, 10], legendaire: [0, 0, 30, 70] };
@@ -9776,7 +9765,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .sac-detail p { margin: 0 0 4px; font-size: 13.5px; } .sac-d-s { color: var(--muted); font-size: 12.5px !important; }
 .sac-d-x { all: unset; cursor: pointer; position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 .sac-d-b { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 4px 0; } .sac-d-b i { display: block; height: 100%; background: var(--gold); }
-.sac-vide { margin: 10px 0 0; padding: 9px 11px; border: 1px dashed var(--gold); border-radius: 10px; font-size: 13px; line-height: 1.4; }
 .sac-presque { margin: 10px 0 0; } .sac-presque h4 { margin: 0 2px 5px; font-size: 12.5px; color: var(--gold); }
 .sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
@@ -10279,7 +10267,7 @@ function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
   const plein = M.limite && M.limite.utilisees >= M.limite.max;
   const vusM = new Set(), aMaint = h => { // « Appliquer maintenant » (Théo, 16/12) : un bouton par quête qui attend encore un lundi
-    if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['pause', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
+    if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['pause', 'reprise', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Journal de l\'XP' : 'Quêtes du jour'}</button>
@@ -12990,7 +12978,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(Piège|Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
+    const refus = /^(Rien d'attendu|Piège|Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : ce réglage n\'est pas passé, réessaie plus tard' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
