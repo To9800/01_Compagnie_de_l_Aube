@@ -653,6 +653,7 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
 /* ---------- Aujourd'hui / Ma progression / Plus (25/11) ---------- */
 .nav3{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px;border:1px solid var(--line2);position:sticky;top:6px;z-index:5;margin:2px 0 4px}
 .nav3 button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 .86rem var(--body);cursor:pointer}
+.nav4 button{font-size:.8rem;padding:0 2px} /* Théo 16/12 : 4 onglets (avant : Aujourd'hui · Progression · ⋯ Plus) */
 .nav3 button[aria-current="page"]{background:var(--surface2);color:var(--fg);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 0 0 1px var(--line2)}
 .aj-date{margin:6px 2px 0;font-weight:800;color:var(--muted);font-size:.85rem}
 .aj{border-left:4px solid var(--c);display:grid;gap:6px}
@@ -670,6 +671,7 @@ html.calme .fx-coup-eclat,body.calme .fx-coup-eclat{display:none}
 .aj-fait{opacity:.75} .aj-fait .pill{justify-self:start}
 .aj-repos{border-left-color:var(--gold)} .aj-repos .aj-tag{color:var(--gold)}
 .aj-sous{margin:6px 2px 0;font:800 .72rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.aj-prog{display:block;margin:14px auto 4px;text-align:center}
 .aj-glisse{display:grid} .aj-glisse .lien{justify-self:end;margin-top:-6px}
 .aj-boss:empty{display:none}.aj-boss .enlu-boss{grid-template-columns:70px 1fr;padding:4px 10px 4px 2px;margin:0;overflow:visible}.aj-boss .eb-av{transform:scale(.7);transform-origin:center;margin:-12px -10px;overflow:visible}
 .aj-bilan{border-left:4px solid var(--gold);display:grid;gap:6px}.aj-bilan p{margin:0;line-height:1.5}.aj-mot{font-style:italic;color:var(--muted)}.aj-score{font:800 1.6rem var(--display,inherit);color:var(--gold)}.aj-score small{font-size:.9rem;color:var(--muted)}.aj-manque{color:#ff9f43}
@@ -750,7 +752,7 @@ body.focus .wrap{padding-top:8px}
     <button class="quest str" id="qStr" data-go="str"></button>
   </div>
 
-  <nav class="nav3" aria-label="Carnet"><button data-nav="auj" aria-current="page">Aujourd'hui</button><button data-nav="prog">Progression</button><button data-nav="plus" aria-label="Plus : anglais, course, renfo, réglages">⋯ Plus</button></nav>
+  <nav class="nav3 nav4" aria-label="Carnet"><button data-nav="auj" aria-current="page">Aujourd'hui</button><button data-nav="en">Anglais</button><button data-nav="run">Course</button><button data-nav="str">Renfo</button></nav>
   <div class="tabs" role="tablist" hidden>
     <button class="tab" role="tab" id="tab-en" data-tab="en" aria-selected="true">Anglais</button>
     <button class="tab" role="tab" id="tab-run" data-tab="run" aria-selected="false">Course</button>
@@ -1546,7 +1548,7 @@ function enteteAnglais(){
    un accueil = la séance guidée du jour + 4 portes (Parler, Écouter et répéter, Mots, Séries) + progression ; chaque porte ouvre SON écran. */
 let enVue="";
 /* Accueil d'Anglais, Course et Renfo : « ‹ Plus » et le titre de la rubrique en tête (ergonome 16/12 : seul l'onglet allumé disait où l'on est) */
-const retourPlus=t=>`<button class="btn sm en-ret" data-retour-plus="1">‹ Plus</button><h2 class="en-h">${t}</h2>`;
+const retourPlus=t=>""; // 4 onglets (Théo, 16/12) : l'onglet allumé dit où l'on est, plus de « ‹ Plus »
 const enRetour=t=>`<button class="btn sm en-ret" data-en-vue="">‹ Anglais</button><h2 class="en-h">${t}</h2>`;
 function renderEn(){
   const p=$("#p-en");
@@ -3407,7 +3409,9 @@ function renderAuj(){
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
   ${glisseCorps?`<p class="aj-pause">↪ La séance de ${esc(detailIt(glisseCorps.it).tag.toLowerCase())} de ${jourLong(glisseCorps.it.date)} peut encore se faire ${jourLong(glisseCorps.d)}, ton jour libre.</p>`:""}
   ${bilanSemaine()}
-  ${vide?"":rondsSemaine()}`;
+  ${vide?"":rondsSemaine()}
+  <button class="lien aj-prog" data-voir-prog="1">🏆 Ma progression · plan, forge et anglais ›</button>`;
+  p.querySelector("[data-voir-prog]")&&(p.querySelector("[data-voir-prog]").onclick=()=>setTab("prog")); // 4 onglets (Théo, 16/12) : la Progression s'ouvre d'ici
   p.querySelector("[data-voir-decal]")&&(p.querySelector("[data-voir-decal]").onclick=()=>{setTab("run");runVue="plan";renderRun();
     const d=document.getElementById("decal"),v=p.querySelector("[data-voir-decal]")&&p.querySelector("[data-voir-decal]").dataset.voirDecal,I=document.getElementById("dcR");if(I&&v&&!pausePlanActive())I.value=v;if(d){d.open=true;d.scrollIntoView({block:"start"})}});
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
@@ -3486,7 +3490,7 @@ function renderProg(){
   const phraseEn=enF>=E.goal?"Objectif atteint 🏆":enPause?`En pause jusqu'au ${frDate(repriseEn(t))} : ce qui est fait compte quand même`
     :dansLesTemps?"Dans les temps ✓":t>E.end?`Échéance passée : ${enF} sur ${E.goal}`:actifs(t,addDays(E.end,1))<7?`Encore ${E.goal-enF} séance${E.goal-enF>1?"s":""} d'ici le ${frDate(E.end)}`:`Il te faut ${String(parSemEn).replace(".",",")} séance${parSemEn>1?"s":""} par semaine d'ici le ${frDate(E.end)}`+(parSemEn<=3?" : 3 par semaine suffisent ✓":" : un jour d'anglais en plus t'aiderait");
   const ph=(f,p_)=>f>=p_?"à l'heure ✓":`${p_-f} en retard`;
-  p.innerHTML=`
+  p.innerHTML=`<button class="btn sm en-ret" data-retour-auj="1">‹ Aujourd'hui</button><h2 class="en-h">Ma progression</h2>
   <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
     <h2>${wi<0?`Départ le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Plan terminé":`Semaine ${wi+1} sur ${W.length}`}</h2>
     ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/Math.max(1,W[i].s.length))}
@@ -3499,6 +3503,7 @@ function renderProg(){
     <p>${phraseEn}${enPause?"":` · ce mois-ci : ${enMois.length} séance${enMois.length>1?"s":""}${minMois?`, ${minMois} min`:""}`}.</p></div>
   <p class="aj-sous">Le jeu du Carnet</p>
   <div class="card plus">${[["run","Course · plan et voyage","--run"],["str","Renfo · la forge","--str"],["en","Anglais · progression et journal","--en"]].map(([k,t,c])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true"></i><b>${t}</b><span aria-hidden="true">›</span></button>`).join("")}</div>`;
+  p.querySelector("[data-retour-auj]").onclick=()=>setTab("auj");
   p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{const k=b.dataset.voir;setTab(k); // ergonome 16/12 : ouvre directement la page annoncée
     if(k==="run"){runVue="plan";renderRun()}else if(k==="str"){strVue="forge";if(!pl)renderStr()}else if(k==="en"){enVue="journal";renderEn()}scrollTo(0,0)});
 }
@@ -3518,7 +3523,8 @@ document.getElementById("maison").onclick=()=>{try{if(window.parent!==window){wi
 function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
   /* Ergonome (01/12) : Course et Renfo s'ouvrent toujours sur leur accueil (les portes, elles, ne passent pas par setTab) */
   if(t==="run"&&runVue){runVue="";renderRun()} if(t==="str"&&strVue){strVue="";if(!pl)renderStr()}$("#gear").setAttribute("aria-pressed",t==="set");tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  const grp=t==="auj"||t==="prog"?t:"plus";document.querySelectorAll(".nav3 button").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===grp?"page":"false"));
+  const grp=t==="prog"||t==="plus"?"auj":t; // Progression et Plus s'ouvrent depuis Aujourd'hui (4 onglets, Théo 16/12)
+ document.querySelectorAll(".nav3 button").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===grp?"page":"false"));
   ["auj","prog","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);try{localStorage.setItem("quetes-tab",t)}catch(e){}}
 document.querySelectorAll(".nav3 button").forEach(b=>b.onclick=()=>setTab(b.dataset.nav));
 /* Retour du téléphone (ergonome 16/12) : remonte d'un cran dans le Carnet ; faux = on est déjà sur « Aujourd'hui », l'app peut fermer le Carnet */
@@ -3527,7 +3533,7 @@ window.carnetRetour=function(){
   if(tab==="str"&&strVue){strVue="";if(!pl)renderStr();scrollTo(0,0);return true}
   if(tab==="en"&&enVue){enVue="";renderEn();scrollTo(0,0);return true}
   if(tab==="set"){setTab(lastTab&&lastTab!=="set"?lastTab:"auj");return true}
-  if(tab==="en"||tab==="run"||tab==="str"){setTab("plus");return true}
+  if(tab!=="auj"){setTab("auj");return true} // 4 onglets (Théo, 16/12) : tout revient à Aujourd'hui
   if(tab!=="auj"){setTab("auj");return true}
   return false};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -3987,7 +3993,7 @@ if(typeof renderAll==="function")try{renderAll()}catch(e){}
 /* Glisser le doigt pour changer d'onglet (21/11/2026) : Anglais ↔ Course ↔ Renfo ; au bout, l'appli passe à son onglet voisin.
  * Ignoré : bord de l'écran (< 30 px), geste court ou pas assez horizontal, champ de saisie, séance guidée en cours, réglages, zone qui défile de côté. */
 (function () {
-  let g = null; const ORDRE_DETAIL = ["en", "run", "str"], ORDRE_ACCUEIL = ["auj", "prog", "plus"];
+  let g = null; const ORDRE_DETAIL = ["auj", "en", "run", "str"], ORDRE_ACCUEIL = ORDRE_DETAIL; // 4 onglets (Théo, 16/12)
   const saisie = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
   const defileCote = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (/(auto|scroll)/.test(s.overflowX) && n.scrollWidth > n.clientWidth + 2) return true; } return false; };
   const occupe = () => (typeof pl !== "undefined" && pl && !pl.done) || (typeof ses !== "undefined" && ses) || document.querySelector("dialog[open]");
