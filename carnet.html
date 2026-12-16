@@ -1545,6 +1545,8 @@ function enteteAnglais(){
 /* Onglet Anglais (Théo, 25/11 : « c'est brouillon… il faut que pour l'utilisateur ce soit nickel » ; tous les objectifs gardés, parler en premier) :
    un accueil = la séance guidée du jour + 4 portes (Parler, Écouter et répéter, Mots, Séries) + progression ; chaque porte ouvre SON écran. */
 let enVue="";
+/* Accueil d'Anglais, Course et Renfo : « ‹ Plus » et le titre de la rubrique en tête (ergonome 16/12 : seul l'onglet allumé disait où l'on est) */
+const retourPlus=t=>`<button class="btn sm en-ret" data-retour-plus="1">‹ Plus</button><h2 class="en-h">${t}</h2>`;
 const enRetour=t=>`<button class="btn sm en-ret" data-en-vue="">‹ Anglais</button><h2 class="en-h">${t}</h2>`;
 function renderEn(){
   const p=$("#p-en");
@@ -1576,7 +1578,7 @@ function renderEn(){
       <div class="en-portes">${portes.map(([k,ic,t,sous,info])=>`<button class="en-porte" data-en-vue="${k}"><span class="en-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sous}</small><em>${info}</em></button>`).join("")}</div>
       <button class="lien en-journal" data-en-vue="journal">🏆 Progression, hauts faits et journal ›</button>`;
   }
-  p.innerHTML=h;
+  p.innerHTML=(enVue?"":retourPlus("Anglais"))+h; p.querySelectorAll("[data-retour-plus]").forEach(b=>b.onclick=()=>setTab("plus"));
   p.querySelectorAll("[data-en-vue]").forEach(b=>b.onclick=()=>{enVue=b.dataset.enVue;renderEn();scrollTo(0,0)});
   p.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{state.en.active=b.dataset.mod;save();renderEn();renderQuestEn()});
   $("#go")&&($("#go").onclick=startMission);
@@ -2545,7 +2547,7 @@ let runVue="", strVue="";
 function rangerVues(p, vue, nomVar, classer, portes, entete, titre){
   const blocs=[...p.children]; if(!blocs.length)return;
   blocs.forEach(b=>{const v=classer(b); b.dataset.vue=v; b.hidden=!(v===vue||(vue===""&&v==="accueil"))});
-  if(vue===""){p.insertAdjacentHTML("afterbegin",entete||"");p.insertAdjacentHTML("beforeend",`<p class="aj-sous">Tout le reste</p><div class="en-portes">${portes.map(([k,ic,t,sous])=>`<button class="en-porte" data-vue-go="${k}"><span class="en-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sous}</small></button>`).join("")}</div>`)}
+  if(vue===""){p.insertAdjacentHTML("afterbegin",retourPlus(titre)+(entete||""));p.querySelectorAll("[data-retour-plus]").forEach(b=>b.onclick=()=>setTab("plus"));p.insertAdjacentHTML("beforeend",`<p class="aj-sous">Tout le reste</p><div class="en-portes">${portes.map(([k,ic,t,sous])=>`<button class="en-porte" data-vue-go="${k}"><span class="en-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${sous}</small></button>`).join("")}</div>`)}
   else p.insertAdjacentHTML("afterbegin",`<button class="btn sm en-ret" data-vue-go="">‹ ${titre}</button><h2 class="en-h">${(portes.find(x=>x[0]===vue)||[])[2]||""}</h2>`);
   p.querySelectorAll("[data-vue-go]").forEach(b=>b.onclick=()=>{if(nomVar==="run")runVue=b.dataset.vueGo;else strVue=b.dataset.vueGo;(nomVar==="run"?renderRun:renderStr)();scrollTo(0,0)});
 }
@@ -3312,6 +3314,8 @@ function rondsSemaine(){
   const j=LETTRES.map((L,i)=>{const d=addDays(mon,i),P=prevusDu(d),n=P.filter(estFait).length;fait+=n;tot+=P.length;
     const manque=P.filter(x=>!estFait(x)), etat=!P.length?"repos":n===P.length?"plein":d<t?(manque.every(x=>encore.has(x.key))?"glisse":"rate"):d===t?"auj":"prevu";
     return `<div class="rd ${etat}${d===t?" ajd":""}" aria-label="${DAYS[i]} : ${!P.length?"repos":n+" sur "+P.length}"><span class="rd-o">${n===P.length&&P.length?"✓":""}</span><span class="rd-p">${P.map(x=>`<i style="${estFait(x)?"background":"border-color"}:${COUL[x.k]}"></i>`).join("")}</span><b>${L}</b></div>`}).join("");
+  if(!tot){let d0="";for(let i=1;i<120&&!d0;i++){const d=addDays(t,i);if(prevusDu(d).length)d0=d} // ergonome 16/12 : plus de « 0 / 0 séances » et 7 ronds vides
+    return `<div class="card rds"><p class="small muted" style="margin:0">Pas de séance cette semaine${d0?` · reprise ${jourLong(d0)} ${jourMois(d0).replace(/\.$/,"")}`:""}.</p></div>`}
   return `<div class="card rds"><div class="row" style="justify-content:space-between"><span class="kicker">Ta semaine</span><span class="small mono">${fait} / ${tot} séances</span></div><div class="rd-l">${j}</div>
     <div class="rd-leg small muted"><span><i style="border:1.5px dashed var(--gold);box-sizing:border-box"></i>à rattraper</span><span><i style="border:1.5px dashed var(--bad);box-sizing:border-box"></i>raté</span><span><i style="background:var(--run)"></i>course</span><span><i style="background:var(--str)"></i>renfo</span><span><i style="background:var(--en)"></i>anglais</span></div></div>`;
 }
@@ -3384,7 +3388,7 @@ function renderAuj(){
   const premiere=d=>{if(!prevusDu(d).length)return false;for(let k=1;k<=10;k++){const x=addDays(d,-k);if(enPauseLe(x))return true;if(prevusDu(x).length)return false}return false};
   const veilleReprise=!A.length&&premiere(addDays(t,1)); // ergonome 15/12 (C2) : le bandeau « Demain, la reprise » suffit, pas de 2e « Demain »
   let prochain="";
-  if(!principal&&!veilleReprise){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":jourLong(d).replace(/^./,c=>c.toUpperCase())}\u00a0: ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
+  if(!principal&&!veilleReprise){for(let i=1;i<8&&!prochain;i++){const d=addDays(t,i),P=prevusDu(d);if(P.length)prochain=`${i===1?"Demain":(jourLong(d)+" "+jourMois(d)).replace(/^./,c=>c.toUpperCase())}\u00a0: ${P.map(x=>detailIt(x).tag).join(" + ")}`}}
   const WP=weeksPlan(), finPlan=WP.length&&addDays(WP[WP.length-1].monday,6)<t; // gardien 09/12 : plan de 12 semaines terminé → une carte, un bouton, jamais de relance automatique
   const enPause=!A.length&&!R.length&&!finPlan?pauseHTML(t):"";
   const vide=enPause&&[0,1,2,3,4,5,6].every(i=>!prevusDu(addDays(mondayOf(t),i)).length); // semaine entière en pause : pas de ronds vides « 0 / 0 »
@@ -3490,12 +3494,13 @@ function renderProg(){
   <div class="card pg" style="--c:var(--str)"><span class="kicker">Renfo · la forge</span>
     <h2>${strF} séance${strF>1?"s":""} sur ${S.length}</h2>${segs(S.length,i=>state.str.logs[S[i].key]?1:0)}
     <p>${strP?`${ph(strF,strP)} · chaque séance forge une pièce d'armure.`:(S[0]?.date||t)===t?"Première séance aujourd'hui.":finPhrase("Première séance le "+frDate(S[0].date))}</p></div>
-  <div class="card pg" style="--c:var(--en)"><span class="kicker">Anglais · ${esc(E.name)}</span>
+  <div class="card pg" style="--c:var(--en)"><span class="kicker">Anglais · ${esc(String(E.name||"").replace(/^anglais\s*:\s*/i,""))}</span>
     <h2>${enF} séance${enF>1?"s":""} sur ${E.goal}</h2>${segs(15,i=>(enF-i*3)/3)}
     <p>${phraseEn}${enPause?"":` · ce mois-ci : ${enMois.length} séance${enMois.length>1?"s":""}${minMois?`, ${minMois} min`:""}`}.</p></div>
   <p class="aj-sous">Le jeu du Carnet</p>
-  <div class="card plus">${[["run","Le voyage et ses boss","--run"],["str","L'armurerie du Veilleur","--str"],["en","La pierre runique et les hauts faits","--en"]].map(([k,t,c])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true"></i><b>${t}</b><span aria-hidden="true">›</span></button>`).join("")}</div>`;
-  p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>setTab(b.dataset.voir));
+  <div class="card plus">${[["run","Course · plan et voyage","--run"],["str","Renfo · la forge","--str"],["en","Anglais · progression et journal","--en"]].map(([k,t,c])=>`<button class="plus-l" data-voir="${k}" style="--c:var(${c})"><i class="plus-r" aria-hidden="true"></i><b>${t}</b><span aria-hidden="true">›</span></button>`).join("")}</div>`;
+  p.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{const k=b.dataset.voir;setTab(k); // ergonome 16/12 : ouvre directement la page annoncée
+    if(k==="run"){runVue="plan";renderRun()}else if(k==="str"){strVue="forge";if(!pl)renderStr()}else if(k==="en"){enVue="journal";renderEn()}scrollTo(0,0)});
 }
 /* ---------- Menu « ⋯ » ---------- */
 function renderPlus(){
@@ -3516,6 +3521,15 @@ function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
   const grp=t==="auj"||t==="prog"?t:"plus";document.querySelectorAll(".nav3 button").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===grp?"page":"false"));
   ["auj","prog","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);try{localStorage.setItem("quetes-tab",t)}catch(e){}}
 document.querySelectorAll(".nav3 button").forEach(b=>b.onclick=()=>setTab(b.dataset.nav));
+/* Retour du téléphone (ergonome 16/12) : remonte d'un cran dans le Carnet ; faux = on est déjà sur « Aujourd'hui », l'app peut fermer le Carnet */
+window.carnetRetour=function(){
+  if(tab==="run"&&runVue){runVue="";renderRun();scrollTo(0,0);return true}
+  if(tab==="str"&&strVue){strVue="";if(!pl)renderStr();scrollTo(0,0);return true}
+  if(tab==="en"&&enVue){enVue="";renderEn();scrollTo(0,0);return true}
+  if(tab==="set"){setTab(lastTab&&lastTab!=="set"?lastTab:"auj");return true}
+  if(tab==="en"||tab==="run"||tab==="str"){setTab("plus");return true}
+  if(tab!=="auj"){setTab("auj");return true}
+  return false};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 /* L'app ouvre le Carnet sur un écran précis (📖 des cartes course, renfo, anglais ; 13/12) */
 window.addEventListener("message",e=>{if(e.origin!==location.origin||window.parent===window||e.source!==window.parent)return;const d=e.data||{};if(d.t==="carnet-ouvrir"&&["auj","en","run","str"].includes(d.ecran))setTab(d.ecran)});

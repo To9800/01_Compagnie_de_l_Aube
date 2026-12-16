@@ -9,7 +9,7 @@ globalThis.COMPAGNIE = {
   VERSION_APP: '2026-12-16-17',
   NUMERO_APP: '18.68',      // +0.1 à chaque livraison
   /* Carnet de quêtes (carnet.html). Changer VERSION_CARNET force le téléphone à recharger le Carnet. */
-  VERSION_CARNET: '2026-12-16-02',
-  NUMERO_CARNET: '6.7'    // +0.1 à chaque livraison
+  VERSION_CARNET: '2026-12-16-03',
+  NUMERO_CARNET: '6.8'    // +0.1 à chaque livraison
 };
 globalThis.API_URL = globalThis.COMPAGNIE.API_URL;

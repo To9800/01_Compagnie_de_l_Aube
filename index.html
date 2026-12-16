@@ -13651,6 +13651,9 @@ window.addEventListener('popstate', () => {
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
   if (compVue) { if (sousCV !== 'quetes') { sousCV = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } compVue = null; render(); return ok(); }
   if (grimEdit) { grimEdit = null; render(); window.scrollTo(0, 0); return ok(); } // éditeur « Mes quêtes » → le Grimoire
+  if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
+    const fr = document.querySelector('#carnetBox iframe'); try { if (fr && fr.contentWindow && fr.contentWindow.carnetRetour && fr.contentWindow.carnetRetour()) return ok(); } catch (e) {}
+  }
   if (onglet === 'heros' && sousHeros !== 'perso' && sousHeros !== 'aventure') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'heros' && sousHeros !== 'aventure' && sousMH !== 'heros') { sousMH = 'heros'; render(); window.scrollTo(0, 0); return ok(); } // Carac. / Exploits → Héros, puis Quêtes
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
