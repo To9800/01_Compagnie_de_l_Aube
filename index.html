@@ -3447,6 +3447,13 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 #sheetPal.mq button.mq-pm { width: 44px; min-width: 44px; min-height: 42px; margin: 0; padding: 0; border-radius: 50%; text-align: center; font: 700 20px var(--f-texte); line-height: 1; }
 #sheetPal.mq button.mq-pm:disabled { opacity: .35; }
 #sheetPal.mq .mq-niv .mq-sous { margin: 2px 0 0; line-height: 1.4; }
+#sheetPal.mq .mq-devine { margin: -6px 0 10px; color: var(--accent, var(--muted)); }
+#sheetPal.mq .mq-devine[hidden] { display: none; }
+.jdb { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.jdb-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; background: var(--card, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.jdb-l span { flex: 1; font-weight: 600; }
+.jdb-l small { color: var(--muted); }
+.jdb .mh-bilan-essai { margin: 0 0 4px; }
 #sheetPal.mq .mq-calcniv { margin: 2px 0 0; color: var(--text); }
 #sheetPal.mq .mq-calc { font-size: 13.5px; margin: 0 0 4px; min-height: 18px; } #sheetPal.mq .mq-calc b { color: var(--gold); }
 #sheetPal.mq button.mq-ok { text-align: center; font-weight: 700; font-size: 15px; min-height: 48px; }
@@ -6561,29 +6568,61 @@ function bilanEssai(s) {
     ${course ? `<p>${course}</p>` : ''}
     <p class="mbe-fin">${apres ? 'Le 1er janvier, tout est reparti du départ : ces points-là, tu sais maintenant comment les regagner.' : 'Demain, 1er janvier, tes caractéristiques reviennent à leur départ : tu sais maintenant ce que tes quêtes te rapportent.'}</p></div>`;
 }
-/** « Jour 7 » (Théo, 16/12 : « oui fais le Jour 7 ») : bilan de ta première semaine de la Saison 1, du 07/01 au 14/01/2027 (Mon héros › Carac. & talents),
- *  une ligne « 🌅 Ta première semaine » dans Quêtes le 07/01 et jusqu'à ce qu'on la touche (au plus le 10/01). Lu dans la fiche : niveau, départ des caracs (base), hauts faits. */
-const JOUR7_ = { debut: '2027-01-07', voir: '2027-01-10', fin: '2027-01-14' };
-function jour7Donnees(s) {
-  const A = s && s.armurerie; if (!s || !s.today || s.today < JOUR7_.debut || s.today > JOUR7_.fin || !A || !A.hautsFaits || !(A.saison && A.saison.id === 's1')) return null;
+/** Premiers moments de la Saison 1 (Théo, 16/12 : « oui fais le Jour 7 » ; « fais le Jour 30 » ; « un seul journal de bord, il ne faut pas complexifier ») :
+ *  chaque moment se montre en tête de Mon héros › Carac. & talents pendant sa fenêtre, avec une ligne dans Quêtes jusqu'à ce qu'on la touche (au plus `voir`),
+ *  puis reste dans le 📖 Journal de bord (Parcours). Lu dans la fiche : niveau, départ des caracs (base), hauts faits, trophées de la saison. */
+const MOMENTS_ = [
+  { id: 'jour7', ic: '🌅', titre: 'Ta première semaine', sous: 'Jour 7 de la Saison 1', debut: '2027-01-07', voir: '2027-01-10', fin: '2027-01-14' },
+  { id: 'jour30', ic: '🗓️', titre: 'Ton premier mois', sous: 'Jour 30 de la Saison 1', debut: '2027-01-31', voir: '2027-02-03', fin: '2027-02-07' }];
+const JOUR7_ = MOMENTS_[0];
+const momentDu = s => (s && s.today && MOMENTS_.find(M => s.today >= M.debut && s.today <= M.fin)) || null;
+function momentDonnees(s, M) {
+  const A = s && s.armurerie; if (!M || !A || !A.hautsFaits || !(A.saison && A.saison.id === 's1')) return null;
   const st = (s.stats || []).map(x => ({ nom: x.nom, score: Number(x.score), base: Number(x.base) })).filter(x => isFinite(x.score) && isFinite(x.base) && x.base > 0);
   const HF = A.hautsFaits.objets || {}, H = Object.keys(HF).map(id => Object.assign({ id }, HF[id]));
   const proche = H.filter(h => !h.ok && !h.s && !h.perdu && !h.mystere && h.t && Number(h.n) > 0 && Number(h.f) > 0).sort((a, b) => b.f / b.n - a.f / a.n)[0] || null;
+  const T = (s.trophees || []).filter(t => String(t.date || '') >= '2027-01-01');
   return { niveau: Number(s.niveau) || 1, monte: st.filter(x => x.score > x.base), defauts: st.filter(x => x.base <= 8 && TALENTS_APP[x.nom] && TALENTS_APP[x.nom].defaut),
-    defis: H.filter(h => h.ok).length, proche };
+    defis: H.filter(h => h.ok).length, proche, bossS: T.filter(t => t.type !== 'mois').length, bossM: T.filter(t => t.type === 'mois').length };
 }
-const jour7AVoir = s => { try { return !!(jour7Donnees(s) && s.today <= JOUR7_.voir && !localStorage.getItem('jour7Vu|' + s.heros)); } catch (err) { return false; } };
-function jour7(s) {
-  const d = jour7Donnees(s); if (!d) return '';
-  const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8);
-  return `<div class="panel mh-bilan-essai" id="ancre-jour7"><h3>🌅 Ta première semaine <small>Jour 7 de la Saison 1</small></h3>
+const momentAVoir = s => { const M = momentDu(s); try { return !!(M && s.today <= M.voir && momentDonnees(s, M) && !localStorage.getItem(M.id + 'Vu|' + s.heros)) && M; } catch (err) { return false; } };
+const jour7AVoir = s => { const M = momentAVoir(s); return !!M; }; // nom gardé (contrat des décisions)
+function moment(s) {
+  const M = momentDu(s), d = momentDonnees(s, M); if (!d) return '';
+  const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8), mois = M.id === 'jour30';
+  const boss = mois ? `<p>⚔️ ${d.bossS} boss de la semaine abattu${d.bossS > 1 ? 's' : ''}${d.bossM ? ' · 👑 le boss du mois de janvier est tombé' : ' · le boss du mois de janvier tient encore'}</p>` : '';
+  const h = `<div class="panel mh-bilan-essai" id="ancre-${M.id}"><h3>${M.ic} ${M.titre} <small>${M.sous}</small></h3>
     <p class="mbe-chiffres">Niveau <b>${d.niveau}</b> · <b>+${pts}</b> point${pts > 1 ? 's' : ''} de caractéristique · <b>${d.defis}</b> défi${d.defis > 1 ? 's' : ''} relevé${d.defis > 1 ? 's' : ''}</p>
     ${d.monte.length ? `<ul class="mbe-l">${d.monte.map(x => `<li>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.base} → ${x.score}</b></li>`).join('')}</ul>` : ''}
+    ${boss}
     ${leves.length ? `<p>⛓️‍💥 Défaut${leves.length > 1 ? 's' : ''} levé${leves.length > 1 ? 's' : ''} : ${leves.map(x => esc(TALENTS_APP[x.nom].defaut.nom)).join(' · ')}</p>` : ''}
     ${restent.length ? `<p>⛓️ Encore à lever : ${restent.map(x => `${esc(TALENTS_APP[x.nom].defaut.nom)} (${esc(x.nom)} ${x.score})`).join(' · ')}</p>` : d.defauts.length ? '<p>✨ Tes deux défauts sont déjà tombés !</p>' : ''}
     ${d.proche ? `<p>🎯 Ton défi le plus proche : « ${esc(d.proche.t)} » (${d.proche.f} / ${d.proche.n})</p>` : ''}
-    <p class="mbe-fin">${d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
+    <p class="mbe-fin">${mois ? (d.defis > 1 ? 'Un mois de route : la saison court jusqu\'à fin juin, et tes défis t\'attendent.' : 'Un mois de route : la saison court jusqu\'à fin juin, il reste tout le temps de relever tes défis.') : d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
+  noterJournal(s, M.id, M.ic + ' ' + M.titre, s.today, h); return h;
 }
+const jour7 = moment; // nom gardé (contrat des décisions)
+/* Ce qui s'affiche en tête de Carac. & talents (bilan d'essai, bilan de saison, moment de la saison), chacun aussi gardé dans le journal de bord. */
+function momentsDuJour(s) {
+  const e = bilanEssai(s), b = bilanSaison(s);
+  if (e) noterJournal(s, 'essai', '🧪 Bilan de ton essai', BILAN_ESSAI_JOUR, e);
+  if (b) noterJournal(s, 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || ''), '🏁 Bilan de ta saison', s.today, b);
+  return e + b + moment(s);
+}
+/* 📖 Journal de bord : chaque bilan ou moment montré est gardé sur le téléphone (par héros), pour le relire plus tard, au même endroit.
+ * Une entrée par moment (la dernière version vue), ≈ 1,5 Ko chacune, quelques-unes par an : rien ne déborde jusqu'en 2050. */
+const cleJdb = s => 'journalBord|' + ((s && s.heros) || '');
+function lireJdb(s) { try { return JSON.parse(localStorage.getItem(cleJdb(s)) || '{}') || {}; } catch (e) { return {}; } }
+function noterJournal(s, id, titre, date, html) { if (!s || !s.heros || !html) return; const J = lireJdb(s); if (J[id] && J[id].html === html) return;
+  J[id] = { titre, date: (J[id] && J[id].date) || date, html: String(html).replace(/ id="ancre-[^"]*"/, '') }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {} }
+let journalOuvert = '';
+function journalBord(s) {
+  const J = lireJdb(s), L = Object.keys(J).map(id => Object.assign({ id }, J[id])).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  if (!L.length) return '';
+  return `<div class="section"><h2>📖 Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
+    <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb; render(); });
 const aDefautApp = st => Number(st && st.score) <= 8;
 function progCarac(s, st) {
   if (st && st.cout !== undefined && st.cout !== null) { const max = !!st.max, cout = Number(st.cout) || 0, dans = Number(st.dans) || 0;
@@ -10278,7 +10317,7 @@ function ouvrirFormAnnexe(nom) {
       <button class="cancel" data-pal-close="1">Fermer</button>`;
   else corps = `<h3>${a ? (ICONES[a.carac] || '📜') + ' ' + esc(a.sous || a.nom) : '+ Nouvelle quête annexe'}</h3>
       <p class="mq-aide">Une annexe se fait quand tu veux, en plus de tes quêtes du jour : elle rapporte de l'XP et frappe le boss.${a ? '' : ' Elle est disponible tout de suite.'}</p>
-      <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>
+      <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>${a ? '' : '<small class="mq-sous mq-devine" id="anDevine" hidden>✨ Caractéristiques devinées d\'après le nom : change-les si tu veux.</small>'}
       <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="anCarac">${a ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
         <label class="mq-l">2ᵉ caractéristique (facultatif)<select id="anCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
       <div class="mq-l mq-niv">Niveau
@@ -10296,6 +10335,36 @@ function ouvrirFormAnnexe(nom) {
   el.innerHTML = corps; el.scrollTop = 0; el.classList.add('mq'); el.dataset.q = nom || '';
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
   majFormAnnexe();
+  if (!a) { // nouvelle annexe : les caractéristiques se devinent d'après le nom, tant qu'on n'a pas choisi soi-même (Théo, 16/12)
+    const n = document.getElementById('anNom'), c1 = document.getElementById('anCarac'), c2 = document.getElementById('anCarac2');
+    [c1, c2].forEach(sel => sel && sel.addEventListener('change', () => { sel.dataset.touche = '1'; }));
+    if (n) n.addEventListener('input', () => {
+      const g = caracsDevinees(n.value, s), h = document.getElementById('anDevine'); let mis = false;
+      if (c1 && !c1.dataset.touche) { c1.value = g[0] || ''; mis = mis || !!g[0]; }
+      if (c2 && !c2.dataset.touche) { c2.value = g[1] && g[1] !== c1.value ? g[1] : ''; mis = mis || !!c2.value; }
+      if (h) h.hidden = !mis; majFormAnnexe();
+    });
+  }
+}
+/* Caractéristiques devinées d'après le nom d'une nouvelle annexe (Théo, 16/12 : « bonne idée, mais comment est-elle devinée ? ») :
+ * 1) les mots du nom, avec LA MÊME table que le moteur (CARAC_MOTS_RESERVE_ de Code.js, gardée identique par le test des décisions) ;
+ *    la 1re trouvée devient la principale, une 2e différente devient la 2e ;
+ * 2) si le nom ne donne qu'une caractéristique, la 2e est son complément habituel (le geste qui va souvent avec). Rien trouvé : on ne devine rien. */
+const CARAC_MOTS_APP = [
+  ['Force', /muscu|renfo|pompe|abdo|gainage|squat|halt[eè]re|force|crossfit|boxe/i],
+  ['Agilité', /yoga|[ée]tirement|souplesse|danse|pilates|escalade|jongl|dessin|piano|guitare|instrument|couture|tricot/i],
+  ['Endurance', /course|courir|run|footing|jogging|marche|pas\b|v[ée]lo|natation|nager|piscine|sport|cardio|randonn|corde|boire|l[ée]gume|fruit|manger|repas|cuisine/i],
+  ['Intelligence', /lire|lecture|livre|page|anglais|espagnol|langue|[ée]tud|cours|r[ée]vis|apprend|duolingo|podcast|documentaire|code|math/i],
+  ['Sagesse', /m[ée]dit|respir|journal|gratitude|[ée]crire|[ée]criture|pri[eè]re|coucher|dormir|sommeil|sieste|nature|r[ée]flexion|calme/i],
+  ['Volonté', /[ée]cran|t[ée]l[ée]phone|r[ée]seau|sucre|alcool|tabac|cigarette|r[ée]veil|lever|douche froide|m[ée]nage|ranger|rangement|vaisselle|budget|[ée]conom|je[uû]ne/i],
+  ['Charisme', /appel|appeler|ami|famille|parent|message|sortir|sourire|compliment|b[ée]n[ée]volat|aider|chant|th[ée][aâ]tre/i]];
+const CARAC_COMPLEMENT_ = { Force: 'Endurance', Endurance: 'Volonté', Agilité: 'Intelligence', Intelligence: 'Volonté', Sagesse: 'Endurance', Volonté: 'Sagesse', Charisme: 'Sagesse' };
+function caracsDevinees(nom, s) {
+  const t = String(nom || '').trim(); if (t.length < 3) return [];
+  const ok = c => CARACS_Q.includes(c), m = CARAC_MOTS_APP.filter(([c, re]) => ok(c) && re.test(t)).map(([c]) => c);
+  if (!m.length) return [];
+  const deux = m[1] || (ok(CARAC_COMPLEMENT_[m[0]]) ? CARAC_COMPLEMENT_[m[0]] : '');
+  return deux ? [m[0], deux] : [m[0]];
 }
 function majFormAnnexe() {
   const d = Number((document.getElementById('anDd') || {}).value) || 10, t = document.getElementById('anDdTxt'), x = document.getElementById('anXp');
@@ -11746,7 +11815,7 @@ function render() {
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
-    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s) + bilanSaison(s) + jour7(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
+    ${(b => b || prochaineMarche(s) + ligneCourse(s))(momentsDuJour(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
     ${talentsCompact(s)}
     ${blocApercu2027(s)}`
     : sousMH === 'exploits' ? `
@@ -11754,10 +11823,11 @@ function render() {
     <div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div>
     <div class="mh-series">${series}</div>
     ${calendrierHTML(s)}
-    ${blocLegende(s)}`
+    ${blocLegende(s)}
+    ${journalBord(s)}`
     : `
     <div class="mh-carte">
-      <div class="hero-perso mh-perso" data-vitrine="1" role="button" aria-label="Ouvrir ta garde-robe"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">🧥 Garde-robe</span></div>
+      <div class="hero-perso mh-perso" data-vitrine="1" role="button" aria-label="Voir ton héros en grand"><span class="perso-fond">${repaireSvg(repaireDe(s), 'hf')}</span>${avatar(pal, 'h', s)}<span class="loupe">⤢ En grand</span></div>
       <div class="mh-id">
         <div class="classe">${esc(cl.nom || 'Magicien')}${aTenue.q}</div>
         <div class="classe-sub" style="color:var(--gold)">${CL === CLASSES.Apprentie ? 'Apprentie de l\'Aube' : CL === CLASSES['Rôdeuse'] ? 'Veilleuse de l\'Aube' : 'Veilleur de l\'Aube'}</div>
@@ -12373,7 +12443,7 @@ function bandeauAction(s) {
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
   const bs = bilanSaisonAVoir(s) ? `<button data-action-cible="bilan-saison"><span class="ic">🏁</span><span><i aria-hidden="true">🏁</i>Bilan de ta saison</span><b>›</b></button>` : '';
   const be = bilanEssaiAVoir(s) ? `<button data-action-cible="bilan-essai"><span class="ic">🧪</span><span><i aria-hidden="true">🧪</i>Bilan de ton essai</span><b>›</b></button>` : '';
-  const j7 = jour7AVoir(s) ? `<button data-action-cible="jour7" data-ancre="ancre-jour7"><span class="ic">🌅</span><span><i aria-hidden="true">🌅</i>Ta première semaine</span><b>›</b></button>` : '';
+  const mv = momentAVoir(s), j7 = mv ? `<button data-action-cible="jour7" data-moment="${mv.id}" data-ancre="ancre-${mv.id}"><span class="ic">${mv.ic}</span><span><i aria-hidden="true">${mv.ic}</i>${mv.titre}</span><b>›</b></button>` : '';
   const recap = rp ? `<button data-recap="${rp}"><span class="ic">🎬</span><span><i aria-hidden="true">🎬</i>Récap de la semaine</span><b>›</b></button>` : '';
   return `<div class="bd-action">${recap}${j7}${be}${bs}${L.map(ligne).join('')}</div>`;
 }
@@ -12381,7 +12451,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
   const c = b.dataset.actionCible;
   if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); } catch (err) {} }
-  else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('jour7Vu|' + state.heros, '1'); } catch (err) {} }
+  else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem((b.dataset.moment || 'jour7') + 'Vu|' + state.heros, '1'); } catch (err) {} } // jour7Vu| / jour30Vu|
   else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
   else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
