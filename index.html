@@ -1595,7 +1595,9 @@
   .titre-l:last-child { border-bottom: 0; } .titre-l .ti { font-size: 20px; width: 26px; text-align: center; flex: none; }
   .titre-l div { flex: 1; min-width: 0; } .titre-l b { display: block; font: 700 14px var(--f-recit); }
   .titre-l span { font-size: 12px; color: var(--muted); } .titre-l:not(.ok) b { color: var(--muted); }
-  .titre-l.ok b { color: var(--gold); } .titre-l .btn { padding: 6px 10px; font-size: 12px; flex: none; }
+  .titre-l.ok b { color: var(--gold); }
+  .titre-l .titre-av { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--line); overflow: hidden; } .titre-l .titre-av i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+  .titre-l .titre-n { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; } .titre-l .btn { padding: 6px 10px; font-size: 12px; flex: none; }
   .comp[data-voir] { cursor: pointer; }
   .comp .voir { color: var(--gold); font-weight: 600; font-size: 12.5px; margin-top: 4px; display: block; }
   .comp-detail .retour { margin: 4px 0 10px; font-size: 14px; }
@@ -8308,15 +8310,23 @@ function blocTitres(s) {
   const gagnes = T.liste.filter(t => t.obtenu), autres = T.liste.filter(t => !t.obtenu);
   const ligne = t => `<div class="titre-l ${t.obtenu ? 'ok' : ''} ${t.id === T.choisi ? 'on' : ''}">
       <span class="ti">${t.obtenu ? '🏅' : t.secret ? '❔' : '🔒'}</span>
-      <div><b>${esc(t.nom)}</b><span>${esc(t.desc)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</span></div>
+      <div><b>${esc(t.nom)}</b><span>${esc(t.desc)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</span>${avanceTitre(t)}</div>
       ${t.obtenu ? `<button class="btn ${t.id === T.choisi ? 'or' : ''}" data-titre="${t.id === T.choisi ? '' : esc(t.id)}">${t.id === T.choisi ? 'Affiché' : 'Afficher'}</button>` : ''}</div>`;
-  // deux titres en vue (le tien, puis les plus proches à conquérir), le reste en un toucher
-  const vus = [...gagnes.filter(t => t.id === T.choisi), ...gagnes.filter(t => t.id !== T.choisi), ...autres.filter(t => !t.secret), ...autres].slice(0, 2);
+  // deux titres en vue (le tien, puis les plus proches à conquérir : compteur le plus avancé d'abord, 16/12), le reste en un toucher
+  const ratio = t => t.avance ? t.avance.n / Math.max(1, t.avance.but) : -1;
+  const aConquerir = autres.filter(t => !t.secret).sort((a, b) => ratio(b) - ratio(a));
+  const vus = [...new Set([...gagnes.filter(t => t.id === T.choisi), ...gagnes.filter(t => t.id !== T.choisi), ...aConquerir, ...autres])].slice(0, 2);
   const reste = T.liste.filter(t => !vus.includes(t));
   return `<div class="section"><h2>🏅 Titres</h2><span>${gagnes.length} / ${T.liste.length} gagnés</span></div>
     <div class="panel titres">${vus.map(ligne).join('')}
     <details class="titres" ${titresOuverts ? 'open' : ''}><summary class="voir-tout">${titresOuverts ? 'Réduire ▴' : `Voir les ${reste.length} autres titres ▾`}</summary>
       ${reste.map(ligne).join('')}</details></div>`;
+}
+/** Compteur d'un titre pas encore gagné (moteur : t.avance = { n, but, quand }) : petite barre + « 37 / 40 » (Théo, 16/12). */
+function avanceTitre(t) {
+  const a = !t.obtenu && t.avance; if (!a || !(a.but > 1)) return '';
+  const pc = Math.max(0, Math.min(100, Math.round(100 * a.n / a.but)));
+  return `<span class="titre-av"><i style="width:${pc}%"></i></span><span class="titre-n">${a.n} / ${a.but}${a.quand ? ' ' + esc(a.quand) : ''}</span>`;
 }
 let titresOuverts = false;
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.titres')) { titresOuverts = e.target.open; const sm = e.target.querySelector('summary'); if (sm) sm.textContent = e.target.open ? 'Réduire ▴' : `Voir les ${e.target.querySelectorAll('.titre-l').length} autres titres ▾`; } }, true);
