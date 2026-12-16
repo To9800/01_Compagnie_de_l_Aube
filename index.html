@@ -6561,6 +6561,29 @@ function bilanEssai(s) {
     ${course ? `<p>${course}</p>` : ''}
     <p class="mbe-fin">${apres ? 'Le 1er janvier, tout est reparti du départ : ces points-là, tu sais maintenant comment les regagner.' : 'Demain, 1er janvier, tes caractéristiques reviennent à leur départ : tu sais maintenant ce que tes quêtes te rapportent.'}</p></div>`;
 }
+/** « Jour 7 » (Théo, 16/12 : « oui fais le Jour 7 ») : bilan de ta première semaine de la Saison 1, du 07/01 au 14/01/2027 (Mon héros › Carac. & talents),
+ *  une ligne « 🌅 Ta première semaine » dans Quêtes le 07/01 et jusqu'à ce qu'on la touche (au plus le 10/01). Lu dans la fiche : niveau, départ des caracs (base), hauts faits. */
+const JOUR7_ = { debut: '2027-01-07', voir: '2027-01-10', fin: '2027-01-14' };
+function jour7Donnees(s) {
+  const A = s && s.armurerie; if (!s || !s.today || s.today < JOUR7_.debut || s.today > JOUR7_.fin || !A || !A.hautsFaits || !(A.saison && A.saison.id === 's1')) return null;
+  const st = (s.stats || []).map(x => ({ nom: x.nom, score: Number(x.score), base: Number(x.base) })).filter(x => isFinite(x.score) && isFinite(x.base) && x.base > 0);
+  const HF = A.hautsFaits.objets || {}, H = Object.keys(HF).map(id => Object.assign({ id }, HF[id]));
+  const proche = H.filter(h => !h.ok && !h.s && !h.perdu && !h.mystere && h.t && Number(h.n) > 0 && Number(h.f) > 0).sort((a, b) => b.f / b.n - a.f / a.n)[0] || null;
+  return { niveau: Number(s.niveau) || 1, monte: st.filter(x => x.score > x.base), defauts: st.filter(x => x.base <= 8 && TALENTS_APP[x.nom] && TALENTS_APP[x.nom].defaut),
+    defis: H.filter(h => h.ok).length, proche };
+}
+const jour7AVoir = s => { try { return !!(jour7Donnees(s) && s.today <= JOUR7_.voir && !localStorage.getItem('jour7Vu|' + s.heros)); } catch (err) { return false; } };
+function jour7(s) {
+  const d = jour7Donnees(s); if (!d) return '';
+  const pts = d.monte.reduce((a, x) => a + x.score - x.base, 0), leves = d.defauts.filter(x => x.score > 8), restent = d.defauts.filter(x => x.score <= 8);
+  return `<div class="panel mh-bilan-essai" id="ancre-jour7"><h3>🌅 Ta première semaine <small>Jour 7 de la Saison 1</small></h3>
+    <p class="mbe-chiffres">Niveau <b>${d.niveau}</b> · <b>+${pts}</b> point${pts > 1 ? 's' : ''} de caractéristique · <b>${d.defis}</b> défi${d.defis > 1 ? 's' : ''} relevé${d.defis > 1 ? 's' : ''}</p>
+    ${d.monte.length ? `<ul class="mbe-l">${d.monte.map(x => `<li>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.base} → ${x.score}</b></li>`).join('')}</ul>` : ''}
+    ${leves.length ? `<p>⛓️‍💥 Défaut${leves.length > 1 ? 's' : ''} levé${leves.length > 1 ? 's' : ''} : ${leves.map(x => esc(TALENTS_APP[x.nom].defaut.nom)).join(' · ')}</p>` : ''}
+    ${restent.length ? `<p>⛓️ Encore à lever : ${restent.map(x => `${esc(TALENTS_APP[x.nom].defaut.nom)} (${esc(x.nom)} ${x.score})`).join(' · ')}</p>` : d.defauts.length ? '<p>✨ Tes deux défauts sont déjà tombés !</p>' : ''}
+    ${d.proche ? `<p>🎯 Ton défi le plus proche : « ${esc(d.proche.t)} » (${d.proche.f} / ${d.proche.n})</p>` : ''}
+    <p class="mbe-fin">${d.defis || pts ? 'Une semaine et déjà du chemin : la saison ne fait que commencer.' : 'La saison ne fait que commencer : une quête validée relève ton premier défi.'}</p></div>`;
+}
 const aDefautApp = st => Number(st && st.score) <= 8;
 function progCarac(s, st) {
   if (st && st.cout !== undefined && st.cout !== null) { const max = !!st.max, cout = Number(st.cout) || 0, dans = Number(st.dans) || 0;
@@ -11723,7 +11746,7 @@ function render() {
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
     <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
-    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s) + bilanSaison(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
+    ${(b => b || prochaineMarche(s) + ligneCourse(s))(bilanEssai(s) + bilanSaison(s) + jour7(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
     ${talentsCompact(s)}
     ${blocApercu2027(s)}`
     : sousMH === 'exploits' ? `
@@ -12345,18 +12368,20 @@ function iconesHeros(s) {
   return actionsDuJour(s).filter(x => x.length >= 5).map(([ic, t, c, an, n]) => `<button class="hx-act" data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''} aria-label="${esc(t)}">${ic}${n ? `<b>${n}</b>` : ''}</button>`).join('');
 }
 function bandeauAction(s) {
-  const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp && !bilanEssaiAVoir(s) && !bilanSaisonAVoir(s)) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
+  const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp && !bilanEssaiAVoir(s) && !bilanSaisonAVoir(s) && !jour7AVoir(s)) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
   const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
   const bs = bilanSaisonAVoir(s) ? `<button data-action-cible="bilan-saison"><span class="ic">🏁</span><span><i aria-hidden="true">🏁</i>Bilan de ta saison</span><b>›</b></button>` : '';
   const be = bilanEssaiAVoir(s) ? `<button data-action-cible="bilan-essai"><span class="ic">🧪</span><span><i aria-hidden="true">🧪</i>Bilan de ton essai</span><b>›</b></button>` : '';
+  const j7 = jour7AVoir(s) ? `<button data-action-cible="jour7" data-ancre="ancre-jour7"><span class="ic">🌅</span><span><i aria-hidden="true">🌅</i>Ta première semaine</span><b>›</b></button>` : '';
   const recap = rp ? `<button data-recap="${rp}"><span class="ic">🎬</span><span><i aria-hidden="true">🎬</i>Récap de la semaine</span><b>›</b></button>` : '';
-  return `<div class="bd-action">${recap}${be}${bs}${L.map(ligne).join('')}</div>`;
+  return `<div class="bd-action">${recap}${j7}${be}${bs}${L.map(ligne).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
   const c = b.dataset.actionCible;
   if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); } catch (err) {} }
+  else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('jour7Vu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
   else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
