@@ -4823,7 +4823,6 @@ const EMPLACEMENTS = [
 const ORNEMENTS = [
   { id: 'luciole', slot: 'familier', nom: 'Luciole', cond: 'Atteindre le niveau 3', ok: s => s.niveau >= 3 },
   { id: 'feufollet', slot: 'familier', nom: 'Feu follet', cond: 'Atteindre le niveau 5', ok: s => s.niveau >= 5 },
-  { id: 'corbeau', slot: 'familier', nom: 'Corbeau messager', cond: 'Abattre un premier boss (« Pourfendeur de Golems »)', ok: t_('golem') },
   { id: 'chouette', slot: 'familier', nom: 'Chouette des veilles', cond: 'Une série de 30 jours (« Le Tenace »)', ok: t_('tenace') },
   { id: 'dragonnet', slot: 'familier', nom: 'Dragonnet', cond: 'Abattre 3 boss du mois (« Briseur de Lunes »)', ok: t_('lunes') },
   { id: 'petales', slot: 'sol', nom: 'Pétales de l\'aube', cond: 'Une série de 7 jours sur une quête', ok: s => recordMax(s) >= 7 },
@@ -5624,7 +5623,7 @@ function blocArmurerie() {
   const visible = x => cosmPossede(x.id) || (!A.hautsFaits && !souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible); // plus de compte d'objets cachés (Théo, 15/12 : « + 7 objets sert à rien, l'info est à supprimer »)
   const objets = slot => liste.filter(x => x.slot === slot);
-  const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
+  const petits = slot => ornAnciensCoupes(s) ? [] : slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
   const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
   const neufs = nouveauxVitrine || [];
   const montre = ([id]) => grTout || id === slotGarde || compte(id)[0] > 0 || (id === 'sceau'); // le sceau de base est toujours là
@@ -5664,8 +5663,8 @@ function sacGarde(s) {
   const visible = x => cosmPossede(x.id) || (!vide && !souv.has(x.id) && x.saison !== 'reserve' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible);
   const objets = slot => liste.filter(x => x.slot === slot);
-  const petits = slot => slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
-  const compte = slot => [objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, objets(slot).length + petits(slot).length];
+  const petits = slot => ornAnciensCoupes(s) ? [] : slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
+  const compte = slot => { const b = slot === 'sceau' ? 1 : 0; return [b + objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, b + objets(slot).length + petits(slot).length]; }; // sceau de base compté (« Sceau 0/0 » alors qu'il est là)
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
   const vus = cosmVus() || [], neufs = nouveauxCosm(s).concat(sacNeufsMontres, (A.ramasse || (!distant && !ramasseVuApercu ? (etapesParcours(s) || []).filter(e => e.it).slice(0, 2).map(e => ({ item: e.r.item })) : [])).map(r => r.item).filter(id => vus.indexOf(id) < 0));
   const slots = GARDE_ROBE.filter(([id]) => compte(id)[1] || id === 'sceau');
@@ -7076,7 +7075,10 @@ function ornementsDe(s) { return (s && (s.ornements || (s.reglages && s.reglages
 // ornements + jours actifs et série record (forme du familier qui évolue) : pour soi (state) ou pour une fiche de compagnon
 const ornAvecSerie = s => Object.assign({ _jours: joursDe(s), _serie: serieDe(s) }, ornementsDe(s));
 const ornCompagnon = c => Object.assign({ _jours: joursDe(c), _serie: serieDe(c) }, (c && c.ornements) || {});
-function ornementDebloque(s, o) { try { return !!o.ok(s); } catch (e) { return false; } }
+/* Anciens petits ornements (luciole, feu follet, chouette, pétales, lueurs…) coupés dès le Sac vidé (Théo, 16/12 : « pourquoi il me reste encore des objets ? ») :
+ * plus rien de gratuit, chaque objet se gagne par son défi. Le corbeau reste à la seule Rôdeuse (Théo : « l'animal totem de [la 3e héroïne] »). */
+function ornAnciensCoupes(s) { const A = ((s || (typeof state !== 'undefined' ? state : null)) || {}).armurerie || {}; return !!(A.vide || A.hautsFaits); }
+function ornementDebloque(s, o) { if (ornAnciensCoupes(s)) return false; try { return !!o.ok(s); } catch (e) { return false; } }
 /** Ajoute les ornements équipés au dessin du personnage (cadre 200 × 260, pieds vers y = 242). */
 var PANOPLIE_COMPLETE = null; // rempli par le fichier d'une saison : (ornements, id) → { derriere, devant } quand une panoplie complète est portée
 function orner(svg, orn, id, grand) {
@@ -7084,8 +7086,9 @@ function orner(svg, orn, id, grand) {
   id = String(id || '').replace(/\W/g, '');
   // compagnon de poche : l'ancien petit familier (luciole, corbeau…), posé de l'autre côté du héros
   // la Rôdeuse a déjà son corbeau dès le niveau 10 : pas de 2e corbeau de poche (DA, 13/12)
-  const pocheId = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier), fam = pocheId === 'corbeau' && /aria-label="Rôdeuse, palier [3-8]"/.test(svg) ? null : ORN_SVG[pocheId], sol = ORN_SVG[orn.sol], emb = ORN_SVG[orn.embleme];
-  if (orn.lueur && ORN_LUEURS[orn.lueur]) svg = svg.replace('<svg ', `<svg data-lueur="${orn.lueur}" `);
+  const coupe = ornAnciensCoupes(); // anciens ornements : plus dessinés dès le Sac vidé (Théo, 16/12)
+  const pocheId = coupe ? '' : orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier), fam = pocheId === 'corbeau' ? null : ORN_SVG[pocheId], sol = coupe ? null : ORN_SVG[orn.sol], emb = coupe ? null : ORN_SVG[orn.embleme];
+  if (!coupe && orn.lueur && ORN_LUEURS[orn.lueur]) svg = svg.replace('<svg ', `<svg data-lueur="${orn.lueur}" `);
   // Vitrine : de la place au-dessus de la tête, emblème en grand, familier plus gros
   if (grand) svg = svg.replace('viewBox="0 0 200 260"', orn.monture ? 'viewBox="-28 -16 256 298"' : 'viewBox="-24 -100 248 364"'); // marge pour l'emblème agrandi (flamme, lauriers) et le familier : plus rien de coupé (app 4.1)
   // découpe : en-tête et <defs> du héros | corps du héros | </svg>
