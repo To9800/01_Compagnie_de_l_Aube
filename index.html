@@ -10168,7 +10168,7 @@ function validerFormAnnexe(retirer) {
   const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, a = nom ? (E.annexes || []).find(x => x.nom === nom) : null;
   if (retirer) {
     if (!armerSuppr('[data-an-retirer]', 'Oui, retirer « ' + (a.sous || a.nom) + ' »', 'Retirer cette annexe')) return;
-    regler('modifierAnnexe', { action: 'retirer', quete: nom, champs: {} }).then(ok => { if (ok) { fermerMenu(); toast('Annexe retirée. Ce qu\'elle t\'a rapporté reste acquis.', 'info'); } }); return;
+    fermerMenu(); toast('Annexe retirée. Ce qu\'elle t\'a rapporté reste acquis.', 'info'); regler('modifierAnnexe', { action: 'retirer', quete: nom, champs: {} }); return;
   }
   const v = id => (document.getElementById(id) || {}).value || '';
   const titre = v('anNom').replace(/\s+/g, ' ').trim();
@@ -10180,7 +10180,7 @@ function validerFormAnnexe(retirer) {
   if (a) { if (titre !== (a.sous || a.nom)) champs.sous = titre; } else champs.nom = titre;
   const pris = [...(E.annexes || []), ...((s.mesQuetes || {}).quetes || [])].some(y => y.nom !== nom && String(y.sous || y.nom).toLowerCase() === titre.toLowerCase());
   if (pris) { toast('Une quête porte déjà ce nom', 'info'); return; }
-  regler('modifierAnnexe', { action: a ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => { if (ok) { fermerMenu(); toast(a ? 'C\'est noté ! ✏️' : '📜 Nouvelle annexe : à toi de jouer !'); } });
+  fermerMenu(); toast(a ? 'C\'est noté ! ✏️' : '📜 Nouvelle annexe : elle arrive dans tes quêtes…'); regler('modifierAnnexe', { action: a ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => { if (ok && !a) toast('📜 Nouvelle annexe : à toi de jouer !'); });
 }
 function ouvrirFormEpique(nom, titre) { // titre : grand objectif choisi à la création (14/12), prérempli
   const s = state, E = (s.mesQuetes || {}).edition; if (!E) return;
@@ -10229,7 +10229,7 @@ function validerFormEpique(abandon) {
   const s = state, E = (s.mesQuetes || {}).edition, nom = edForm && edForm.nom, e = nom ? (E.epiques || []).find(x => x.nom === nom) : null;
   if (abandon) {
     if (!armerSuppr('[data-ep-abandon]', 'Oui, abandonner (pas de prime)', 'Abandonner cette quête épique')) return;
-    regler('modifierEpique', { action: 'abandonner', quete: nom, champs: {} }).then(ok => { if (ok) { fermerMenu(); toast('Quête épique abandonnée. Tes séances restent acquises.', 'info'); } }); return;
+    fermerMenu(); toast('Quête épique abandonnée. Tes séances restent acquises.', 'info'); regler('modifierEpique', { action: 'abandonner', quete: nom, champs: {} }).then(ok => { if (ok) {} }); return;
   }
   const v = id => (document.getElementById(id) || {}).value || '', titre = v('epNom').replace(/\s+/g, ' ').trim();
   if (!titre) { toast('Donne un nom à ta quête épique', 'info'); return; }
@@ -10243,7 +10243,7 @@ function validerFormEpique(abandon) {
   if (champs.visees < Math.max(B.seancesMin, e ? (e.faites || 0) + 1 : 0)) { toast(`Vise au moins ${Math.max(B.seancesMin, e ? (e.faites || 0) + 1 : 0)} séances`, 'info'); return; }
   if (champs.visees > jours + 1) { toast(`Une séance par jour au plus : ${jours + 1} séances au plus`, 'info'); return; }
   if (!e && (E.epiques || []).some(y => String(y.sous || y.nom).toLowerCase() === titre.toLowerCase())) { toast('Une quête épique porte déjà ce nom', 'info'); return; }
-  regler('modifierEpique', { action: e ? 'modifier' : 'ajouter', quete: nom || '', champs }).then(ok => { if (ok) { fermerMenu(); toast(e ? 'C\'est noté ! ✏️' : '🏔️ Quête épique lancée : en route !'); } });
+  fermerMenu(); toast(e ? 'C\'est noté ! ✏️' : '🏔️ Quête épique lancée : en route !'); regler('modifierEpique', { action: e ? 'modifier' : 'ajouter', quete: nom || '', champs });
 }
 
 /* ----- Formulaire en feuille du bas ----- */
@@ -10636,19 +10636,37 @@ document.addEventListener('click', e => {
   const ouverte = steleOuverte === undefined ? isoPlusLocal(isoLocal(), -1) : steleOuverte;
   steleOuverte = ouverte === d.dataset.stele ? '' : d.dataset.stele; render();
 });
-async function actionJournal(fn, args, cle, message) {
-  if (journalOccupe) return;
+/** Correction du Journal : la stèle change tout de suite (Théo, 16/12 : « corrige aussi le Journal… pour qu'ils soient instantanés ») ;
+ *  le registre recalcule ensuite XP, PV et séries (en file, dans l'ordre) ; refus = retour à l'état d'avant + message. */
+let fileJournal = Promise.resolve();
+function journalLocal(q, statut, date, retirer) {
+  if (!journalQ) return;
+  const J = JSON.parse(JSON.stringify(journalQ)), j = (J.jours || []).find(x => x.date === date); if (!j) return;
+  const k = j.saisies.findIndex(x => x.quete === q && x.statut !== 'Bonus');
+  if (retirer) { if (k >= 0) j.saisies.splice(k, 1); }
+  else if (k >= 0) Object.assign(j.saisies[k], { statut, auto: false, xp: statut === 'Fait' ? j.saisies[k].xp : 0, note: '' });
+  else j.saisies.push({ quete: q, statut, xp: 0 });
+  journalQ = J;
+}
+function actionJournal(fn, args, cle, message, retirer) {
   if (navigator.onLine === false) { toast('📴 Pas de réseau : la correction du journal demande une connexion'); return; }
-  journalOccupe = cle; render();
-  try {
-    const r = await api(fn, ...args);
+  const avantJ = journalQ, avantS = state;
+  journalLocal(args[0], args[1], args[2], retirer);
+  if (state && args[2] === state.today && typeof predire === 'function') { // aujourd'hui : XP et PV bougent aussi tout de suite (même prédiction qu'une saisie)
+    try { const h = state.habitudes.find(x => x.nom === args[0]) || state.annexes.find(x => x.nom === args[0]); const fait = h && h.jour && h.jour.fait > 0;
+      const pr = retirer || (args[1] === 'Raté' && fait) ? predire(state, args[0], 'undo') : args[1] === 'Fait' && !fait ? predire(state, args[0], 'Fait') : null;
+      if (pr && pr.etat) { if (!confirme) confirme = state; state = pr.etat; } } catch (e) {}
+  }
+  saisieLe = Date.now(); render(); toast(message);
+  envoisEnCours++;
+  fileJournal = fileJournal.then(() => api(fn, ...args)).then(r => {
+    envoisEnCours--;
     if (r && r.journalQuetes) { garderJournal(r.journalQuetes); delete r.journalQuetes; }
-    const avant = state; saisieLe = Date.now();
+    const avant = avantS; saisieLe = Date.now();
     if (envoisEnCours === 0) { state = avecAttente(r); confirme = null; } else confirme = r;
-    journalOccupe = ''; render(); toast(message);
-    celebrer(r.nouveauxBonus);
+    render(); celebrer(r.nouveauxBonus);
     if (typeof celebrerChangements === 'function') celebrerChangements(avant, r);
-  } catch (e) { journalOccupe = ''; render(); toast('Correction impossible : ' + ((e && e.message) || e)); }
+  }).catch(e => { envoisEnCours--; journalQ = avantJ; if (envoisEnCours === 0) { state = confirme || avantS; confirme = null; } render(); toast('Correction impossible : ' + ((e && e.message) || e)); });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-jstat]'), c = e.target.closest('[data-jajout]');
@@ -10657,7 +10675,7 @@ document.addEventListener('click', e => {
   let q = b ? b.dataset.jq : (document.getElementById('jsel-' + date) || {}).value;
   if (!q) { toast('Choisis d\'abord la quête'); return; }
   if (c && estNomExpress(q) && statut !== 'Fait') { toast('⏱️ L\'express se valide seulement comme faite : ignorée, elle ne coûte rien', 'info'); return; }
-  if (b && b.dataset.jretirer) { actionJournal('corrigerJour', [q, 'Raté', date], date + '|' + q, '↩ « ' + nomJournal(q) + ' » retirée du ' + dateCourte(date)); return; }
+  if (b && b.dataset.jretirer) { actionJournal('corrigerJour', [q, 'Raté', date], date + '|' + q, '↩ « ' + nomJournal(q) + ' » retirée du ' + dateCourte(date), true); return; }
   if (statut === 'Fait') journalFrais = { cle: date + '|' + q, t: Date.now() };
   actionJournal('corrigerJour', [q, statut, date], date + '|' + q, (statut === 'Fait' ? '✓ « ' : '✗ « ') + q + ' » ' + (statut === 'Fait' ? 'faite' : 'ratée') + ' le ' + dateCourte(date));
 });
@@ -12590,6 +12608,22 @@ const EFFETS_REGLAGE = {
     P.libere = { du: n.today, par: 'rep', annulable: true, aTerre: terre }; P.pris = null; if (!terre && typeof n.pv === 'number') n.pv = Math.min(n.pvMax || 100, n.pv + (P.soin || 4)); },
   piegeAnnuler: (n, quoi) => { const P = n.pieges; if (!P) return; if (quoi === 'chute' && P.pris) { if (!P.pris.aTerre && typeof n.pv === 'number') n.pv += P.chute || 6; P.pris = null; }
     else if (quoi === 'liberation' && P.libere) P.libere = null; },
+  // Mes quêtes, annexes, épiques, express : tout de suite à l'écran, le registre confirme (et recalcule l'XP) ensuite (Théo, 16/12 : « corrige aussi… Mes quêtes pour qu'ils soient instantanés »)
+  planifierQuete: (n, chg) => { if (!chg || chg.action === 'ajouter') return; const c = chg.champs || {}, imm = modifImm(n) || !chg.effet;
+    const ap = x => { if (!x || x.nom !== chg.quete) return; if ('sous' in c) x.sous = c.sous;
+      if (imm) ['type', 'jours', 'tousLes', 'cible', 'unite', 'carac', 'carac2', 'dd'].forEach(k => { if (k in c) x[k] = c[k]; });
+      if (chg.action === 'reprendre') x.enPause = false; if (chg.action === 'pause' && chg.effet === 'maintenant') x.enPause = true; };
+    (n.habitudes || []).forEach(ap); ((n.mesQuetes || {}).quetes || []).forEach(ap); },
+  modifierAnnexe: (n, o) => { const E = (n.mesQuetes || {}).edition || {}, c = o.champs || {};
+    if (o.action === 'retirer') { n.annexes = (n.annexes || []).filter(x => x.nom !== o.quete); E.annexes = (E.annexes || []).filter(x => x.nom !== o.quete); return; }
+    if (o.action !== 'modifier') return;
+    const ap = x => { if (!x || x.nom !== o.quete) return; Object.keys(c).forEach(k => { if (k !== 'nom') x[k] = c[k]; }); };
+    (n.annexes || []).forEach(ap); (E.annexes || []).forEach(ap); },
+  modifierEpique: (n, o) => { const E = (n.mesQuetes || {}).edition || {}, c = o.champs || {};
+    if (o.action === 'abandonner') { E.epiques = (E.epiques || []).filter(x => x.nom !== o.quete); if (Array.isArray(n.epiques)) n.epiques = n.epiques.filter(x => x.nom !== o.quete); return; }
+    if (o.action !== 'modifier') return;
+    const ap = x => { if (!x || x.nom !== o.quete) return; Object.keys(c).forEach(k => { if (k !== 'nom') x[k] = c[k]; }); };
+    (E.epiques || []).forEach(ap); if (Array.isArray(n.epiques)) n.epiques.forEach(ap); },
   basculerPause: (n, nom) => { const h = n.habitudes.find(x => x.nom === nom); if (h) h.enPause = !h.enPause; },
   reglerConfort: (n, c) => { n.reglages.confort = c; },
   reglerDevise: (n, d) => { n.reglages.devise = d; },
@@ -13118,11 +13152,12 @@ function predire(s, nom, statut) {
   return res;
 }
 
-let niveauCelebre = 0;
+let niveauCelebre = 0, niveauCelebreJour = ''; // plus haut niveau déjà fêté AUJOURD'HUI (jamais deux fois ; remis à zéro chaque jour : passage du 01/01, gardien 16/12)
+const dejaFete = () => niveauCelebreJour === isoLocal() ? niveauCelebre : 0;
 function celebrerChangements(avant, apres) {
   if (!avant || !apres) return;
   feteCarac(avant, apres); // aussi après une montée de niveau déjà fêtée (maître du jeu, 14/12)
-  if (niveauCelebre && apres.niveau <= niveauCelebre) { celebrer(apres.nouveauxBonus); return; } // déjà fêté à la prédiction
+  if (dejaFete() && apres.niveau <= dejaFete()) { celebrer(apres.nouveauxBonus); return; } // déjà fêté à la prédiction
   if (palierDe(apres.niveau, classeDe(apres)) > palierDe(avant.niveau, classeDe(apres))) setTimeout(() => evolution(apres.niveau, apres.titre, apres.titre !== avant.titre, avant), 500);
   else if (apres.niveau > avant.niveau) setTimeout(() => niveauSup(apres.niveau, apres.titre, apres.titre !== avant.titre, avant), 500);
   celebrer(apres.nouveauxBonus);
@@ -13175,8 +13210,8 @@ function agir(nom, statut) {
     if (pred.brise) setTimeout(() => { effetCoup('eclat'); toast('✨ Contré : ' + pred.brise.join(' et ') + ' ! Brèche : ' + txtBreche() + ' de dégâts aujourd\'hui'); }, 900);
     if (pred.sbireAbattu) setTimeout(() => toast('👹 Sbire abattu ! +20 XP chacun'), 1300);
     if (pred.subi) setTimeout(() => { effetCoup('subi'); toast(pred.subi.capacite === 'vol' ? '🃏 Le boss te vole ton joker !' : '📢 Le boss hurle : sa riposte compte double'); }, 900);
-    if (pred.monte && !(niveauCelebre >= pred.monte)) { // montée de niveau fêtée tout de suite ; jamais deux fois le même niveau (Fait, Annuler, Fait : check-up 16/12)
-      niveauCelebre = pred.monte;
+    if (pred.monte && !(dejaFete() >= pred.monte)) { // montée de niveau fêtée tout de suite ; jamais deux fois le même niveau (Fait, Annuler, Fait : check-up 16/12)
+      niveauCelebre = pred.monte; niveauCelebreJour = isoLocal();
       const cl = classeDe(state), nAv = Number((avantSaisie || {}).niveau) || pred.monte - 1;
       if (palierDe(pred.monte, cl) > palierDe(nAv, cl)) setTimeout(() => evolution(pred.monte, state.titre, false, avantSaisie), 350);
       else setTimeout(() => niveauSup(pred.monte, state.titre, false, avantSaisie), 350);
