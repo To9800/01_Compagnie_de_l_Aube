@@ -143,6 +143,10 @@
   .pg-sch-e.rouge small { color: #e8a493; } .pg-sch-e.or small { color: var(--gold); } .pg-sch-e.vert small { color: #8fd19e; } .pg-sch-f { color: var(--muted); font-size: 13px; flex: none; }
   .pg-aide { margin: 4px 0 10px; padding-left: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   .pg-idees { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .pg-idee { min-height: 40px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 12.5px var(--f-texte); cursor: pointer; } .pg-idee:disabled { opacity: .45; cursor: default; } .pg-idee:active { border-color: var(--gold); }
+.pg-c-t { display: flex; align-items: center; gap: 10px; justify-content: space-between; } .pg-carte.pg-off { opacity: .62; border-style: dotted; } .pg-carte { cursor: default; }
+  .pg-sw { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: 600 12px var(--f-texte); cursor: pointer; } .pg-sw i { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; } .pg-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; } .pg-sw.on { color: var(--gold); } .pg-sw.on i { background: #b46a5a; } .pg-sw.on i::after { transform: translateX(14px); }
+  .pg-ia { border-color: var(--gold); color: var(--gold); }
+  .ge-maint { display: block; margin-top: 6px; min-height: 40px; }
   .pg-cartes { display: grid; gap: 8px; margin: 8px 0 10px; } .pg-carte { cursor: pointer; display: grid; gap: 4px; padding: 10px 12px; border: 1px dashed #b46a5a88; border-radius: 14px; background: linear-gradient(#3a223040, transparent), var(--card); } .pg-carte b { font: 600 14.5px/1.3 var(--f-texte); } .pg-carte span { color: var(--muted); font-size: 12px; } .pg-carte small { color: var(--gold); font-size: 13.5px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
   #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
@@ -7724,7 +7728,7 @@ function cartePiege(s) {
       </div></div>`;
   }
   if (P.libere) return `<p class="pg-libre">🔓 Libéré${fem(s)} du piège aujourd'hui${P.libere.par === 'express' ? ' grâce à tes 2 express' : ''}${libTerre ? '' : ` · +${soin} PV`}${P.libere.annulable ? ' <button class="lien" data-piege-annuler="liberation">↩ Annuler</button>' : ''}</p>`;
-  const liste = (P.liste || []).map((p, i) => [p, i]).filter(([p]) => !piegeEnPause(s, p)); // Théo, 16/12 : pas de piège « course » quand la course est en pause
+  const liste = (P.liste || []).map((p, i) => [p, i]).filter(([p]) => !p.off && !piegeEnPause(s, p)); // en pause dans Mes pièges (16/12) : pas proposé // Théo, 16/12 : pas de piège « course » quand la course est en pause
   if (!liste.length) return '';
   const arme = liste.find(([, i]) => i === piegeArme);
   return `<div class="pg-ligne">${arme
@@ -7759,37 +7763,57 @@ function schemaPiege(P) {
   return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${P.chute || 6}\u00a0PV<br>quêtes −10\u00a0%`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2\u00a0express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
     <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
 }
-function blocPieges(s) {
+const PG_MAX = 5, PG_ACTIFS = 2; // = PIEGE_.max / PIEGE_.actifs du moteur
+let pgIA = [], pgIAEnCours = false;
+function blocPieges(s) { // réserve de 5 pièges dont 2 actifs, et idées de l'IA (Théo, 16/12)
   const P = s.pieges; if (!P) return '';
-  const liste = (P.liste || []).filter(p => p && p.nom), pris = !!P.pris, edit = pgEdit || !liste.length;
-  const L = liste.concat([{}, {}]).slice(0, 2);
+  const liste = (P.liste || []).filter(p => p && p.nom), pris = !!P.pris, edit = pgEdit || !liste.length, nAct = liste.filter(p => !p.off).length;
+  const L = liste.length < PG_MAX ? liste.concat([{}]) : liste.slice(0, PG_MAX);
   const champ = (i, k, ph, v) => `<input type="text" class="pg-in" data-pg-champ="${i}|${k}" maxlength="60" placeholder="${ph}" value="${esc(v || '')}" ${pris ? 'disabled' : ''}>`;
   const tete = `<div class="section"><h2>🪤 Mes pièges</h2><button class="pg-q" data-pg-aide="1" aria-expanded="${pgAide}" aria-label="Comment ça marche ?">?</button></div>
-    <p class="ge-chap">Facultatif : le travers où tu tombes trop facilement, et comment t'en sortir.</p>${pgAide ? schemaPiege(P) : ''}`;
-  if (!edit) return tete + `<div class="pg-cartes">${liste.map(p => `<div class="pg-carte"${pris ? '' : ' data-pg-edit="1" role="button" tabindex="0"'}><b>🪤 ${esc(p.nom)}</b><small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
-    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn contour plein" data-pg-edit="1">✎ Modifier mes pièges</button>`}`;
-  return tete + `<div class="pg-idees" role="group" aria-label="Idées de pièges">${PG_IDEES.map((x, i) => `<button class="pg-idee" data-pg-idee="${i}" ${L.some(p => p.nom === x[1]) ? 'disabled' : ''}>${x[0]} ${esc(x[1])}</button>`).join('')}</div>
-    ${L.map((p, i) => `<div class="pg-bloc"><small>${i ? '2e piège (facultatif)' : 'Mon piège'}</small>${champ(i, 'nom', i ? 'ex. Scroller au lit' : 'ex. Commander à manger le soir', p.nom)}
-      <small>🔧 Pour en sortir (ta réparation)</small>${champ(i, 'rep', i ? 'ex. Lire 10 pages au lit à la place' : 'ex. Cuisiner un vrai repas le lendemain', p.rep)}</div>`).join('')}
+    <p class="ge-chap">Facultatif : les travers où tu tombes trop facilement, et comment t'en sortir. Jusqu'à ${PG_MAX} gardés, ${PG_ACTIFS} actifs à la fois${liste.length ? ` (<b>${nAct}/${PG_ACTIFS}</b> actif${nAct > 1 ? 's' : ''})` : ''}.</p>${pgAide ? schemaPiege(P) : ''}`;
+  if (!edit) return tete + `<div class="pg-cartes">${liste.map((p, i) => `<div class="pg-carte${p.off ? ' pg-off' : ''}"><div class="pg-c-t"><b>🪤 ${esc(p.nom)}</b>
+      <button class="pg-sw${p.off ? '' : ' on'}" data-pg-off="${i}" role="switch" aria-checked="${!p.off}" aria-label="${esc(p.nom)} : ${p.off ? 'en pause' : 'actif'}" ${pris ? 'disabled' : ''}><i></i><span>${p.off ? 'En pause' : 'Actif'}</span></button></div>
+      <small>🔧 ${esc(p.rep || 'ou 2 express d\'affilée')}</small></div>`).join('')}</div>
+    ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn contour plein" data-pg-edit="1">✎ Modifier ou ajouter un piège</button>`}`;
+  const idees = pgIA.length ? pgIA : PG_IDEES.map(x => ({ ic: x[0], nom: x[1], rep: x[2] }));
+  return tete + `<div class="pg-idees" role="group" aria-label="Idées de pièges">${idees.map((x, i) => `<button class="pg-idee" data-pg-idee="${i}" ${L.some(p => p.nom === x.nom) ? 'disabled' : ''}>${esc(x.ic || '🪤')} ${esc(x.nom)}</button>`).join('')}
+      <button class="pg-idee pg-ia" data-pg-ia="1" ${pgIAEnCours ? 'disabled' : ''}>${pgIAEnCours ? '💡 L\'IA réfléchit…' : pgIA.length ? '💡 3 autres idées' : '💡 Idées pour moi (IA)'}</button></div>
+    ${L.map((p, i) => `<div class="pg-bloc"><small>${p.nom ? (p.off ? 'Piège ' + (i + 1) + ' · en pause' : 'Piège ' + (i + 1) + ' · actif') : 'Nouveau piège (facultatif)'}</small>${champ(i, 'nom', 'ex. Scroller au lit', p.nom)}
+      <small>🔧 Pour en sortir (ta réparation)</small>${champ(i, 'rep', 'ex. Lire 10 pages au lit à la place', p.rep)}</div>`).join('')}
+    <p class="muted ge-note">Vide les deux cases d'un piège pour le retirer.</p>
     ${pris ? `<p class="muted ge-note">Tu es pris${fem(s)} au piège : libère-toi avant de changer tes pièges.</p>` : `<button class="btn or plein" data-pg-sauver="1">Enregistrer mes pièges</button>${liste.length ? '<button class="btn contour plein" data-pg-edit="0">Annuler</button>' : ''}`}`;
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-pg-aide]')) { pgAide = !pgAide; render(); return; }
   const ed = e.target.closest('[data-pg-edit]'); if (ed) { pgEdit = ed.dataset.pgEdit === '1'; render(); return; }
-  const id = e.target.closest('[data-pg-idee]'); if (id) { const x = PG_IDEES[Number(id.dataset.pgIdee)], v = i => document.querySelector(`[data-pg-champ="${i}|nom"]`);
-    const i = [0, 1].find(k => v(k) && !v(k).value.trim()); if (i === undefined) { toast('Deux pièges au plus : vide une case d\'abord', 'info'); return; }
-    v(i).value = x[1]; const r = document.querySelector(`[data-pg-champ="${i}|rep"]`); if (r && !r.value.trim()) r.value = x[2]; [v(i), r].forEach(c => { if (c) { c.classList.add('rempli'); setTimeout(() => c.classList.remove('rempli'), 1200); } }); id.disabled = true; v(i).scrollIntoView({ block: 'nearest' }); return; }
+  const sw = e.target.closest('[data-pg-off]'); if (sw) { e.preventDefault();
+    const L = ((state.pieges || {}).liste || []).map(p => Object.assign({}, p)), i = Number(sw.dataset.pgOff), p = L[i]; if (!p) return;
+    if (p.off && L.filter(x => !x.off).length >= PG_ACTIFS) { toast(`${PG_ACTIFS} pièges actifs au plus : mets-en un en pause d'abord`, 'info'); return; }
+    if (p.off) delete p.off; else p.off = true;
+    regler('piegesRegler', L).then(ok => { if (ok) toast(p.off ? '⏸ « ' + p.nom + ' » en pause' : '🪤 « ' + p.nom + ' » actif'); }); return; }
+  const ia = e.target.closest('[data-pg-ia]'); if (ia) { if (pgIAEnCours) return; if (!distant) { toast('Les idées de l\'IA arrivent seulement en ligne', 'info'); return; }
+    pgIAEnCours = true; render();
+    api('piegesIdees').then(r => { if (r && r.idees && r.idees.length) pgIA = r.idees; else toast((r && r.raison) || 'Pas d\'idée pour l\'instant', 'info'); })
+      .catch(err => toast('Idées indisponibles : ' + ((err && err.message) || err), 'info')).finally(() => { pgIAEnCours = false; render(); }); return; }
+  const id = e.target.closest('[data-pg-idee]'); if (id) { const idees = pgIA.length ? pgIA : PG_IDEES.map(x => ({ ic: x[0], nom: x[1], rep: x[2] })), x = idees[Number(id.dataset.pgIdee)]; if (!x) return;
+    const v = i => document.querySelector(`[data-pg-champ="${i}|nom"]`), ks = [0, 1, 2, 3, 4].filter(k => v(k));
+    const i = ks.find(k => !v(k).value.trim()); if (i === undefined) { toast(`${PG_MAX} pièges au plus : vide une case d'abord`, 'info'); return; }
+    v(i).value = x.nom; const r = document.querySelector(`[data-pg-champ="${i}|rep"]`); if (r && !r.value.trim()) r.value = x.rep; [v(i), r].forEach(c => { if (c) { c.classList.add('rempli'); setTimeout(() => c.classList.remove('rempli'), 1200); } }); id.disabled = true; v(i).scrollIntoView({ block: 'nearest' }); return; }
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
     piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.'); regler('piegeTomber', i); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
-  if (e.target.closest('[data-piege-liberer]')) { const P0 = state.pieges || {}, aT = P0.pris && 'aTerre' in P0.pris ? P0.pris.aTerre : !!state.arc; toast('🔓 Libéré' + fem() + ' du piège' + (aT ? '' : ' : +' + (P0.soin || 4) + '\u00a0PV')); regler('piegeLiberer'); return; }
+  if (e.target.closest('[data-piege-liberer]')) { const P0 = state.pieges || {}, aT = P0.pris && 'aTerre' in P0.pris ? P0.pris.aTerre : !!state.arc; toast('🔓 Libéré' + fem() + ' du piège' + (aT ? '' : ' : +' + (P0.soin || 4) + ' PV')); regler('piegeLiberer'); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { toast('↩ Annulé'); regler('piegeAnnuler', an.dataset.piegeAnnuler); return; }
   if (e.target.closest('[data-pg-sauver]')) {
-    const L = [0, 1].map(i => ({ nom: (document.querySelector(`[data-pg-champ="${i}|nom"]`) || {}).value || '', rep: (document.querySelector(`[data-pg-champ="${i}|rep"]`) || {}).value || '' })).filter(p => p.nom.trim());
-    regler('piegesRegler', L).then(ok => { if (ok) { pgEdit = false; render(); toast(L.length ? '🪤 Pièges enregistrés' : 'Plus de piège'); } });
+    const avant = ((state.pieges || {}).liste || []), val = (i, k) => ((document.querySelector(`[data-pg-champ="${i}|${k}"]`) || {}).value || '').trim();
+    const L = [0, 1, 2, 3, 4].map(i => ({ nom: val(i, 'nom'), rep: val(i, 'rep'), off: !!(avant[i] && avant[i].off) })).filter(p => p.nom);
+    let act = 0; L.forEach(p => { if (!p.off && ++act > PG_ACTIFS) p.off = true; }); // un nouveau piège au-delà de 2 actifs arrive en pause
+    L.forEach(p => { if (!p.off) delete p.off; });
+    regler('piegesRegler', L).then(ok => { if (ok) { pgEdit = false; render(); toast(L.length ? '🪤 Pièges enregistrés' + (L.some(p => p.off) ? ' (au-delà de ' + PG_ACTIFS + ', en pause)' : '') : 'Plus de piège'); } });
   }
 });
 /** Livret, annonce et Grimoire (compteur en direct, 01/12) : l'express compte dans le compteur (seulement avec un moteur qui connaît l'express) */
@@ -10184,9 +10208,9 @@ function vueGrimoire(s) {
   const M = s.mesQuetes, J = blocJournal(s);
   if (!M) return J || '<div class="empty grim-doux">📒 Mes quêtes s\'ouvre très bientôt.</div>';
   const props = (M.propositions || []).map(p => {
-    const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = lundiTxt((M.prochainsLundis || [])[0] || s.today), g = p.galon;
+    const nom = esc(p.sous || nomQ(s, p.quete)), u = esc(p.unite || ''), l1 = 'aujourd\'hui', g = p.galon; // accepté : tout de suite (Théo, 16/12 ; avant : au lundi)
     // rang en jeu (01/12) : monte d'un rang au-delà du record ; sous le record, l'objectif remonte seulement ; Émérite : plus de rang
-    const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
+    const rang = !g ? '' : g.max ? ' Rang maximal : Émérite.' : g.rang ? ` Si tu dis oui, ta quête monte au rang ${esc(g.rang)} dès ${l1}.` : Number(g.record) > 0 ? ` L'objectif remonte. Le prochain rang se gagne au-delà de ${decFr(g.record)} ${u}.` : '';
     // quête devenue facile (ton compagnon d'armes : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
     const nb = d => esc(ddTxt(Number(d) || 10)).replace(/ · /g, '&nbsp;·&nbsp;'), N = p.niveau, nivTxt = N ? `${nb(N.de)} à ${nb(N.vers)}` : ''; // « Normal · 12/25 à Normal · 10/25 »
     if (p.sens === 'niveau' && N) return `<div class="grim-prop"><p>🪶 « ${nom} » est devenue facile pour toi : on la passe de ${nivTxt} ? Elle pèsera un peu moins dans tes 1&nbsp;500&nbsp;XP de la semaine, tes autres quêtes un peu plus.</p>
@@ -10245,6 +10269,8 @@ function ligneQuete(s, q) {
 function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
   const plein = M.limite && M.limite.utilisees >= M.limite.max;
+  const vusM = new Set(), aMaint = h => { // « Appliquer maintenant » (Théo, 16/12) : un bouton par quête qui attend encore un lundi
+    if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['pause', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ Mes quêtes</button>
@@ -10259,7 +10285,7 @@ function vueEditeurQuetes(s) {
     ${blocAnnexesEpiques(s)}
     ${blocPieges(s)}
     ${blocAnnexesArchivees(s)}
-    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small></li>`).join('')}</ul></details>` : ''}
+    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>` : ''}</li>`).join('')}</ul></details>` : ''}
   </div>`;
 }
 
@@ -10658,7 +10684,7 @@ document.addEventListener('click', e => {
   const an = e.target.closest('[data-grim-annul]'); if (an) { regler('annulerChangement', an.dataset.grimAnnul).then(ok => ok && toast('Changement annulé', 'info')); return; }
   const pr = e.target.closest('[data-grim-prop]');
   if (pr) { const oui = pr.dataset.oui === 'niveau' ? 'niveau' : pr.dataset.oui === '1', l1 = ((state.mesQuetes || {}).prochainsLundis || [])[0];
-    regler('repondreProposition', pr.dataset.grimProp, oui).then(ok => ok && toast(oui ? 'C\'est noté ! Ça commence ' + lundiTxt(l1) + '.' : 'D\'accord, on garde comme ça.', 'info')); return; }
+    regler('repondreProposition', pr.dataset.grimProp, oui).then(ok => ok && toast(oui ? 'C\'est noté ! Ça compte dès aujourd\'hui.' : 'D\'accord, on garde comme ça.', 'info')); return; }
   if (!e.target.closest('#sheetPal.mq')) return;
   const j = e.target.closest('[data-mq-jour]');
   if (j) { j.classList.toggle('on'); j.setAttribute('aria-pressed', j.classList.contains('on')); const r = document.querySelector('#sheetPal input[name="mqType"][value="Routine"]'); if (r) r.checked = true; majCalcQuete(); return; }
@@ -12440,6 +12466,8 @@ function areneEnsemble(s) {
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
   return `${vueRetro(s)}<div class="panel ens">${pacte}${saga}</div>${fil}`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); b.disabled = true;
+  regler('appliquerMaintenant', b.dataset.appliquerMaint).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui', 'ok'); }); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fil-tout]')) return; filTout = !filTout; render(); });
 /** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
@@ -12856,6 +12884,7 @@ async function chargerProfil(force) {
 /** Appel d'un réglage : met à jour l'état et réaffiche. */
 /* Effet attendu de chaque réglage, appliqué tout de suite à l'écran (le Sheet confirme ensuite) */
 const EFFETS_REGLAGE = {
+  piegesRegler: (n, L) => { if (n.pieges && Array.isArray(L)) n.pieges.liste = L.map(p => Object.assign({}, p)); }, // bascule actif / pause tout de suite (16/12)
   toutMarquerTraite: n => { const E = n.suivi && n.suivi.erreurs; if (E) Object.assign(E, { n: 0, liste: [], lentes: 0, lentesRepetees: 0, pastille: 'vert' }); }, // effet immédiat (16/12)
   // pièges : la carte change tout de suite, le registre confirme ensuite (Théo, 16/12 : « c'est pas très rapide quand on clique dessus »)
   piegeTomber: (n, i) => { const P = n.pieges, p = P && (P.liste || [])[i]; if (!p) return; const terre = 'terreAuj' in P ? !!P.terreAuj : !!n.arc;
