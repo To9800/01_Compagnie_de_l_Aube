@@ -1674,7 +1674,7 @@
   .am-scene { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; width: min(88vw, 420px); }
   .am-h svg { max-width: 100%; }
   .am-h { display: grid; justify-items: center; gap: 4px; } .am-h svg { width: 150px; height: auto; filter: drop-shadow(0 0 18px var(--c)); }
-  .am-h b { font: italic 900 20px var(--f-titre); color: var(--c); text-transform: uppercase; }
+  .am-h b { font: italic 900 20px var(--f-titre); color: var(--c); text-transform: uppercase; } .am-duo { display: flex; gap: 2px; align-items: end; } .am-duo > div { display: grid; justify-items: center; gap: 4px; } .am-scene.a3 { width: min(94vw, 440px); } .am-scene.a3 .am-h.g svg { width: 118px; } .am-scene.a3 .am-vs { font-size: 52px; padding-bottom: 64px; } .am-duo svg { width: 104px !important; filter: drop-shadow(0 0 14px var(--c)); } .am-duo b { font-size: 15px; }
   .am-h.g { animation: amG .45s cubic-bezier(.2,1.3,.4,1) both; } .am-h.d { animation: amD .45s cubic-bezier(.2,1.3,.4,1) .05s both; }
   .am-vs { font: italic 900 64px var(--f-titre); color: #fff; text-shadow: 0 0 24px var(--gold), 3px 3px 0 var(--wax2); padding-bottom: 80px; animation: amVs .4s cubic-bezier(.3,1.8,.5,1) .45s both; }
   .am-txt { text-align: center; animation: amFond .3s ease-out .7s both; } .am-txt span { display: block; margin-bottom: 10px; font: 800 13px var(--f-texte); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
@@ -4412,7 +4412,10 @@ function ouvrirBilanRodage(B, revoir) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'bilanOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Bilan du Rodage'); document.body.appendChild(ov); }
   const anim = confort().animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nb = n => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
-  const iMoi = Math.max(0, B.heros.findIndex(h => h.heros === s.heros)), moi = B.heros[iMoi], lui = B.heros.find((h, i) => i !== iMoi) || null;
+  const iMoi = Math.max(0, B.heros.findIndex(h => h.heros === s.heros)), moi = B.heros[iMoi];
+  // à trois (revue du 1er janvier, B2) : le face-à-face reste celui des deux fondateurs ; l'apprentie est saluée à part, et sur son téléphone elle voit la Compagnie
+  const appr = n => n === s.heros ? estApprentie(s) : (s.compagnie || []).some(c => c.nom === n && c.apprenti), moiAppr = appr(moi.heros);
+  const lui = moiAppr ? null : B.heros.find((h, i) => i !== iMoi && !appr(h.heros)) || null, tiers = moiAppr ? null : B.heros.find((h, i) => i !== iMoi && appr(h.heros)) || null;
   const comp = (lui && ((s.compagnons || []).find(c => c.nom === lui.heros) || (s.compagnons || [])[0])) || {};
   // les héros tels qu'ils étaient à la fin du Rodage (leur niveau de 2026), à la lueur du feu de camp
   const dess = (h, id, estMoi) => { const cl = classeDe({ classe: { nom: h.classe } });
@@ -4437,7 +4440,7 @@ function ouvrirBilanRodage(B, revoir) {
     ligne(3, '🔥', 'Meilleure série', +moi.meilleureSerie || 0, +lui.meilleureSerie || 0, ' j'),
     ligne(4, '☀️', 'Jour phare', +jp(moi).xp || 0, +jp(lui).xp || 0, ' XP', jpd(moi), jpd(lui))].join('') : '';
   const [epM, epL] = lui ? bilanHonneurs(moi, lui) : [moi.couronnes ? 'Porte-Couronne' : 'Le Fidèle'];
-  const titre = lui ? 'Ce que vous avez forgé' : 'Ce que tu as forgé';
+  const titre = lui || moiAppr ? 'Ce que vous avez forgé' : 'Ce que tu as forgé';
   const cases = [[C.xp, 'XP gagnée'], [C.quetes, 'quêtes accomplies'], [C.bossVaincus, (+C.bossVaincus || 0) > 1 ? 'boss vaincus' : 'boss vaincu']];
   const ciel = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 60}%;animation-delay:${(i % 9) * .3}s"></i>`).join('');
   const deja = !!bilanGarde();
@@ -4456,10 +4459,11 @@ function ouvrirBilanRodage(B, revoir) {
         <div style="--c:${cM}"><b>Toi</b><small>${esc(moi.heros || s.heros || '')} · niv. ${nb(moi.niveau)}</small><em class="bl-ep bl-in" style="--i:0">« ${epM} »</em></div>
         ${lui ? `<div style="--c:${cL}"><b>${esc(nomCompagnon(lui.heros))}</b><small>niv. ${nb(lui.niveau)}</small><em class="bl-ep bl-in" style="--i:1">« ${epL} »</em></div>` : ''}
       </div>
-      <small class="bl-gl bl-in">${lui ? 'La Compagnie, ensemble' : 'Ton Rodage'}</small>
+      <small class="bl-gl bl-in">${lui || moiAppr ? 'La Compagnie, ensemble' : 'Ton Rodage'}</small>
       <div class="bl-cie">${cases.map((c, i) => `<div class="bl-g bl-in" style="--i:${i}"><b data-compte="${Math.round(Number(c[0]) || 0)}">${anim && !revoir ? '0' : nb(c[0])}</b><small>${c[1]}</small></div>`).join('')}</div>
       ${lui ? `<div class="bl-cmp bl-in">${lignes}</div>` : ''}
-      <p class="bl-txt bl-in">${lui ? 'Deux mois côte à côte. Le premier chapitre est écrit : il est <b>à vous deux, pour&nbsp;toujours</b>.' : 'Le premier chapitre est écrit : il est <b>à toi, pour&nbsp;toujours</b>.'}</p>
+      <p class="bl-txt bl-in">${lui ? 'Deux mois côte à côte. Le premier chapitre est écrit : il est <b>à vous deux, pour&nbsp;toujours</b>.' + (tiers ? ` <b>${esc(nomCompagnon(tiers.heros))}</b> vous a rejoints : la suite s'écrit <b>à trois</b>.` : '')
+        : moiAppr ? 'Tu as rejoint la Compagnie en route. Le prochain chapitre s\'écrit <b>à trois</b>.' : 'Le premier chapitre est écrit : il est <b>à toi, pour&nbsp;toujours</b>.'}</p>
       <div class="bl-act bl-in">${revoir ? '<button class="btn bl-or bl-go" data-bilan-fin="1">Fermer</button>'
         : `<button class="btn bl-garde" data-bilan-garder="1" ${deja ? 'disabled' : ''}>${deja ? '✓ Gardé dans Mon héros' : '📜 Garder ce bilan'}</button><button class="btn bl-or bl-go" data-bilan-fin="1">Continuer</button>`}</div>
     </div>`;
@@ -6774,14 +6778,16 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         .concat(['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) ? ['Ce boss a une <b>Carapace</b> : touche son coup dans Compagnie › Boss pour savoir comment la briser.'] : []); } },
   { get t() { return soloConge(state) ? 'En solo' : (((state || {}).compagnie || []).length > 2) ? 'Ensemble' : 'À deux'; }, get s() { return soloConge(state) || estApprentie(state || {}) || String((state || {}).today || '') > '2026-12-28' ? '' : rgSchema('deux'); }, // schéma de décembre : jusqu'au 28/12 (fin de la carte de l'Avent)
     get v() { const s = (typeof state !== 'undefined' && state) || {}, solo = soloConge(s), j = String(s.today || ''), frise = !solo && !estApprentie(s) && j <= '2026-12-28'; // apprentie : pas de frise de l'Avent (ergonome 16/12) ; DA : ce que la frise montre déjà n'est pas redit
-      return (frise ? [] : solo ? [['🏕️', 'En solo', 'boss calculés pour toi']] : [['🔗', 'Jour à deux', 'chacun 1 quête : coups +5 %']])
+      return (frise ? [] : solo ? [['🏕️', 'En solo', 'boss calculés pour toi']] : [(s.compagnie || []).filter(c => !c.apprenti).length > 2 ? ['🔗', 'Jour ensemble', 'tous 1 quête : coups +5 %'] : ['🔗', 'Jour à deux', 'chacun 1 quête : coups +5 %']])
         .concat([['🤝', '+150 XP', 'un pacte tenu'], ['📖', 'La Saga', solo ? 'tu choisis le chapitre' : 'le chapitre se vote']])
         .concat(frise ? [] : [['🎄', '24 déc. → 1er janv.', 'trêve : les boss attendent']]); },
     get p() { const s = state || {}, j = String(s.today || ''), avent = j <= '2026-12-28';
       const treve = '🎄 <b>Trêve des fêtes</b>, du 24 décembre au 1er janvier : les boss gardent tous leurs PV ; ces jours ne comptent pas dans votre rythme.'; // tous les ans (moteur treveB_)
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul.',
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> ; le <b>chapitre</b> de la Saga, c\'est toi qui le choisis.', treve];
-      return ['🔗 <b>Jour à deux</b> : chacun au moins une quête (en vacances, l\'autre suffit). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.',
+      return [((s.compagnie || []).filter(c => !c.apprenti).length > 2 // à trois dès le 01/01 (MJ, revue du 1er janvier, B1)
+        ? '🔗 <b>Jour ensemble</b> : chacun au moins une quête (qui est en vacances n\'est pas attendu). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.'
+        : '🔗 <b>Jour à deux</b> : chacun au moins une quête (en vacances, l\'autre suffit). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.'),
         ...(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi. Dès le lundi 21 décembre, tu frappes les boss, tu votes le chapitre et le pacte ; le Lien d\'armes passe à trois le 1er janvier.']
           : avent ? ['🎁 <b>Défi de l\'Avent</b> : 18 jours à deux sur 24, du 1er au 24 décembre : <b>150 XP</b> et un objet surprise chacun.'] : []),
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> chacun ; le <b>chapitre</b> de la Saga se vote.', treve]; },
@@ -11046,7 +11052,7 @@ function legendeCoups(coups, B, s) {
   if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''}${R.faible && (!R.faibleMage || R.faibleMage === R.faible) ? ` : dégâts ${pc(R.faible)}` : ' : frappe plus fort'}`);
   if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ${pc(R.resiste || 0.8)}`);
   { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ${pc(a.armure)}`); }
-  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05))}`);
+  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : ${((s && s.compagnie) || []).filter(c => !c.apprenti).length > 2 ? 'vous avez tous agi' : 'vous avez agi tous les deux'} ce jour-là, coup ${pc(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05))}`);
   return L.length ? `<details class="coups-leg-d"><summary>❔ Les signes à côté des coups</summary><p class="coups-leg">${L.join('<br>')}</p></details>` : ''; // replié (ergonome 16/12)
 }
 function vueCombat(s) {
@@ -12254,13 +12260,15 @@ function avantMatchAFaire(s) {
     if (!confort().animations) { avantMatchPrevu = false; return; } // mode calme choisi entre-temps (14/12)
     if (document.body.classList.contains('bloque') || joueurOccupe() || !!document.querySelector('.boss-win') || [...document.querySelectorAll('#d20ov, .boss-win, #bossVue, #coffreOv, .rc-ov')].some(el => el.classList.contains('on'))) { setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
-    const moi = { nom: s.heros, classe: (s.classe || {}).nom, look: s.look, niveau: s.niveau, moi: true };
+    const moi = { nom: s.heros, classe: (s.classe || {}).nom, look: s.look, niveau: s.niveau, moi: true }, eux = (s.compagnons || []).slice(0, 2);
     const dess = (c, id) => { const cl = classeDe({ classe: { nom: c.classe } }); return orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), c.moi ? ornAvecSerie(s) : ornCompagnon(c), id); };
     const B = (s.boss || {}).semaine;
     const ov = document.createElement('div'); ov.className = 'am-ov on'; ov.setAttribute('role', 'dialog');
-    ov.innerHTML = `<div class="am-scene"><div class="am-h g" style="--c:${couleurClasse(moi.classe)}">${dess(moi, 'amg')}<b>Toi</b></div>
-      <div class="am-vs">VS</div><div class="am-h d" style="--c:${couleurClasse(lui.classe)}">${dess(lui, 'amd')}<b>${esc(nomCompagnon(lui))}</b></div></div>
-      <div class="am-txt"><span>Nouvelle semaine</span><b>Que le meilleur gagne !</b>${B ? `<small>Et ensemble, abattez ${esc(B.nomStade || B.nom)}.</small>` : ''}</div>`;
+    ov.innerHTML = `<div class="am-scene${eux.length > 1 ? ' a3' : ''}"><div class="am-h g" style="--c:${couleurClasse(moi.classe)}">${dess(moi, 'amg')}<b>Toi</b></div>
+      <div class="am-vs">VS</div>${eux.length > 1 // à trois (revue du 1er janvier, B1) : tes deux compagnons en face, côte à côte
+        ? `<div class="am-h d am-duo">${eux.map((c, i) => `<div style="--c:${couleurClasse(c.classe)}">${dess(c, 'amd' + i)}<b>${esc(nomCompagnon(c))}</b></div>`).join('')}</div>`
+        : `<div class="am-h d" style="--c:${couleurClasse(lui.classe)}">${dess(lui, 'amd')}<b>${esc(nomCompagnon(lui))}</b></div>`}</div>
+      <div class="am-txt"><span>Nouvelle semaine</span><b>Que le meilleur gagne&nbsp;!</b>${B ? `<small>Et ensemble, abattez ${esc(B.nomStade || B.nom)}.</small>` : ''}</div>`;
     document.body.appendChild(ov); document.body.classList.add('bloque'); vib([30, 60, 30]);
     const fermer = () => { ov.remove(); document.body.classList.remove('bloque'); };
     ov.onclick = fermer; setTimeout(fermer, 3600);
@@ -13349,7 +13357,7 @@ function carteApprentie(s, ou) {
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
   if (ou === 'quetes' && !(s.boss && s.boss.semaine && !horsDuCombat(s, s.boss.semaine))) return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
-    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. L'Avent se joue entre ${esc(eux)}. Les boss, le pacte et le vote du chapitre : avec toute la Compagnie dès le <b>lundi 21 décembre</b>.</p>
+    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde et Sac.${String(s.today) <= '2026-12-24' ? ` L'Avent se joue entre ${esc(prenomsEt(autresAvent(s)) || eux)}.` : ''} Les boss, le pacte et le vote du chapitre : avec toute la Compagnie ${String(s.today) >= '2026-12-21' ? 'depuis le <b>lundi 21 décembre</b>' : 'dès le <b>lundi 21 décembre</b>'}.</p>
     <p>Le <b>1er janvier</b>, tu entres dans la Compagnie pour la Saison 1 : tout le monde repart au niveau 1, toi avec.</p>
     <button class="btn or" data-apprentie-ok="1">Compris</button></div>`;
   const B = s.boss || {}, dansS = B.semaine && !horsDuCombat(s, B.semaine), dansM = B.mois && !horsDuCombat(s, B.mois);
