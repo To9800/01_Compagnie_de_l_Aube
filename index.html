@@ -13421,7 +13421,9 @@ function predire(s, nom, statut) {
   if (statut === 'Fait') {
     const deja = q.jour.fait, Qj = estAnnexe && !estEx && annexeVraie(q) ? quotaAnnexes(n) : null;
     if (!(Qj && Qj.n >= Qj.max)) bougerXp(n, res, gain(deja)); // 4e annexe du jour : PV seulement, ni XP ni coup (comme le moteur ; avocat 10/12)
-    if (!deja && !n.arc) res.dPv = Math.min(n.pvMax - n.pv, soin);
+    // comme le moteur dès le 17/12 (quêtes du jour d'abord, ratés ensuite ; gardien 17/12) : une quête faite après un raté du jour bute sur le plafond d'avant le raté
+    const rAuj = (n.habitudes || []).concat(n.annexes || []).filter(x => x !== q && x.jour && x.jour.rate).length * (Number(R.pen) || 8);
+    if (!deja && !n.arc) res.dPv = Math.max(0, Math.min(n.pvMax, n.pv + rAuj + soin) - rAuj - n.pv);
     q.jour.fait++;
     if (estAnnexe) q.fois = (Number(q.fois) || 0) + 1; else q.semaine = (Number(q.semaine) || 0) + 1;
     if (estAnnexe && q.groupe) n.annexes = n.annexes.filter(a => a === q || a.groupe !== q.groupe || a.jour.fait || a.jour.rate || a.jour.repos);
