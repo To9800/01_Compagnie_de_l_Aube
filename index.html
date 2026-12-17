@@ -9226,7 +9226,7 @@ function vueStatsCompagnie(s, part) {
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
   const PJ = s.pvJours || {}, jours7 = s.hierDate ? Array.from({ length: 7 }, (_, i) => isoPlus(s.hierDate, i - 6)) : [];
-  const pvPts = jours7.map(j => ({ x: j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' ? PJ[j].apres : null }));
+  const pvPts = jours7.map(j => ({ x: j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
   const pvSem = s.hierDate && pvPts.filter(p => p.v != null).length >= 2 ? `<div class="panel st-bloc st-pv-sem"><div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours, le soir</span></div>
     ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}</div>` : '';
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
@@ -11622,14 +11622,14 @@ function quotaHier(s) {
 }
 /** Bilan des PV d'hier (Théo, 17/12 : « un petit bilan d'hier… juste en dessous… une ligne où tu expliques ») : envoyé par le moteur (pvJours). */
 function bilanPvHier(s) {
-  const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number') return null;
+  const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number' || String(s.hierDate) < (s.debutAffichage || '')) return null; // tout à zéro au 01/01 : pas de bilan de PV du 31/12
   const pl = n => n > 1 ? 's' : '', bouts = [];
   const det = L => L.filter(Boolean).length ? ` (${L.filter(Boolean).map(x => String(x).replace(/ (\d|PV)/g, '\u00a0$1')).join(', ')})` : ''; // MJ 17/12 (B2) : chaque morceau nommé, le total reste celui du moteur
   if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b>${det([b.n && `${b.n} quête${pl(b.n)}`, b.souffle && `second souffle +${b.souffle}`, b.complete && 'journée complète +10', b.libere && `libéré du piège +${b.libere}`])}`);
   if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b>${det([b.r && `${b.r} raté${pl(b.r)}`, b.piege && `piège −${b.piege}`])}`);
   if (!bouts.length) bouts.push('rien n\'a bougé');
   // Meilleure journée de la semaine (Théo, 17/12) : du lundi à hier, dès 2 jours connus
-  const J = s.pvJours || {}, lun = lundiDe(s.hierDate), sem = Object.keys(J).filter(d => d >= lun && d <= s.hierDate && typeof J[d].apres === 'number').sort();
+  const J = s.pvJours || {}, lun = lundiDe(s.hierDate), sem = Object.keys(J).filter(d => d >= lun && d >= (s.debutAffichage || '') && d <= s.hierDate && typeof J[d].apres === 'number').sort();
   const best = sem.length >= 2 ? sem.reduce((x, d) => ((J[d].plus || 0) > (J[x].plus || 0) ? d : x), sem[0]) : '', db = best ? J[best].plus || 0 : 0; // gains bruts (avocat, 17/12) : vaut aussi pour qui reste à 100
   const net = b.apres - b.avant;
   const detail = bouts.join(' · ') + (b.perdu ? ` · <span class="muted" style="white-space:nowrap">${b.perdu} sans effet (déjà à ${s.pvMax || 100})</span>` : '')
