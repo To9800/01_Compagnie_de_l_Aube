@@ -3377,7 +3377,8 @@ html.th-olympe .mh-liens button::after { content: ' ›'; }
 html.th-olympe .bf-compteur, html.th-olympe .bf-coup { background: none !important; border: 0 !important; box-shadow: none !important; padding-left: 0; padding-right: 0; }
 html .bk-note b { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; color: #e2715a; }
 .hier-q .name { text-wrap: balance; }
-.hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); } .hier-intro b { color: var(--text); }
+.hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
+.bilan-pv-hier { margin: 2px 0 10px; font-size: 13px; line-height: 1.4; color: var(--text); } .bilan-pv-hier .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m { color: var(--pv); } .hier-intro b { color: var(--text); }
 .hier-q { align-items: center; } .hier-q .hier-ok, .jet-q .hier-ok { min-height: 40px; white-space: nowrap; }
 .jet-q .hier-ok { margin-top: 6px; }
 .bandeau-hier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--text); font: 13.5px var(--f-texte); text-align: left; cursor: pointer; min-height: 44px; }
@@ -9708,6 +9709,28 @@ function vueCote(s) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); window.scrollTo(0, 0); });
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
+.ar-sem { padding: 0; margin-top: 12px; display: grid; gap: 10px; } /* Arène : pacte, chapitre, effets en 3 cartes (Théo, 17/12 : mélange A + B, « plus clair ») */
+.ar-c { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 6%, var(--panel)), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 11px; }
+.ar-c.action { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.ar-h { display: flex; align-items: center; gap: 8px; min-height: 32px; } .ar-ic { font-size: 18px; width: 24px; text-align: center; flex: none; }
+.ar-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ar-t b { font: 700 15px/1.25 var(--f-titre); color: var(--xp2); overflow-wrap: anywhere; }
+.ar-st { font-size: 13px; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
+.ar-pacte { margin: 6px 0 0; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.ar-note { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+.ar-chemin { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; } .ar-chemin b { color: var(--gold); }
+.ar-sceaux { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ar-sceau { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; padding: 2px 10px 2px 3px; border-radius: 99px; border: 1px solid currentColor; }
+.ar-sceau i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--f-texte); color: #081117; }
+.ar-sceau.att { opacity: .6; border-style: dashed; }
+.ar-lire { margin: 4px 0 -4px !important; font-size: 13px; color: var(--muted); } .ar-lire b { font: 600 13px var(--f-texte) !important; color: var(--muted) !important; }
+.ar-lire i { transition: transform .2s; } .ar-lire[aria-expanded="true"] i { transform: rotate(180deg); }
+.ar-ef { margin-top: 8px; } .ar-ef + .ar-ef { border-top: 1px solid var(--line); padding-top: 8px; }
+.ar-ef-h { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); } .ar-ef-h.plus { color: #7fd3a0; } .ar-ef-h.moins { color: #e08a7a; }
+.ar-ef-l { display: flex; gap: 8px; padding: 5px 0; font-size: 13.5px; line-height: 1.35; } .ar-ef-l + .ar-ef-l { border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
+.ar-ef-n { flex: none; width: 84px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; } .ar-ef-n i { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+.ar-ef-q { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ar-ef-q.vide { color: var(--muted); font-style: italic; }
+.ar-ef-txt { margin: 4px 0 0; font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .ar-lire i { transition: none; } }
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
 .ens-ic { font-size: 18px; width: 24px; text-align: center; flex: none; } .ens-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -11567,11 +11590,21 @@ function quotaHier(s) {
   const n = Math.max(Sq, (s.annexes || []).concat(s.annexesHier || []).filter(annexeVraie).reduce((t, a) => t + ((a.hier && a.hier.fait) || 0), 0));
   return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
+/** Bilan des PV d'hier (Théo, 17/12 : « un petit bilan d'hier… juste en dessous… une ligne où tu expliques ») : envoyé par le moteur (pvJours). */
+function bilanPvHier(s) {
+  const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number') return '';
+  const pl = n => n > 1 ? 's' : '', bouts = [];
+  if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b> ${b.n ? `(${b.n} quête${pl(b.n)}${b.complete ? ', journée complète +10' : ''})` : b.complete ? '(journée complète)' : ''}`);
+  if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b> ${b.r ? `(${b.r} raté${pl(b.r)})` : '(piège)'}`);
+  if (!bouts.length) bouts.push('rien n\'a bougé');
+  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} perdus, déjà au max</span>` : ''}</p>`;
+}
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
   return `<p class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b> · Un oubli&nbsp;? Valide-le ici : il compte pour hier (XP, PV, boss).</p>
+    ${bilanPvHier(s)}
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
@@ -12421,24 +12454,41 @@ function etatPacte(s, P) {
   if ((P.id === 'annexes' || P.id === 'boss') && indexJour(s.today) < 6) return { cls: 'encours', txt: 'en cours', c: '…', l: 'pacte en cours' };
   return P.id === 'annexes' || P.id === 'boss' ? { cls: 'ko', txt: 'dernier jour', c: '⏳', l: 'pacte : dernier jour' } : { cls: 'ko', txt: '✗ manqué', c: '✗', l: 'pacte manqué' };
 }
+/** Effet de la semaine en tableau (Théo, 17/12 : mélange des maquettes A et B, « plus clair ») : une ligne par héros, à sa couleur fixe, avec ses quêtes. */
+function effetTableau(s, effet, texte) {
+  const C = ['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'];
+  let c = typeof effet === 'string' ? (/^carac_(.+)$/.exec(effet) || [])[1] : effet && effet.type === 'carac' ? effet.carac : '';
+  if (!c) { const mm = /quêtes d(?:e |')(\S+)/.exec(String(texte || '')); c = mm && C.indexOf(mm[1]) >= 0 ? mm[1] : ''; }
+  const k = /×\s?([\d,]+)/.exec(String(texte || '')), pct = k ? pc(k[1]) : '';
+  if (!c || C.indexOf(c) < 0) return { pct, html: `<p class="ar-ef-txt">${esc(String(texte || '').replace(/ jusqu'à dimanche/, ''))}</p>` };
+  const ins = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1');
+  const ligneH = (nom, moi, Q) => `<div class="ar-ef-l"><span class="ar-ef-n" style="color:${couleurClasseDe(nom, s)}"><i style="background:${couleurClasseDe(nom, s)}"></i>${moi ? 'Toi' : esc(String(nomAmbiance(nom, s) || nom).split(' ')[0])}</span><span class="ar-ef-q${Q.length ? '' : ' vide'}">${Q.length ? Q.map(ins).join(', ') : 'aucune quête'}</span></div>`;
+  const autres = (s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => ligneH(x.nom, false, x.quetes.filter(q => q.carac === c || q.carac2 === c).map(q => q.nom)));
+  return { pct, carac: c, html: ligneH(s.heros, true, quetesDeCarac(s, c)) + autres.join('') };
+}
 function areneEnsemble(s) {
   const C = s.camp; if (!C) return '';
   const P = C.pacte, nV = autresVotants(s).length, hc = horsCamp(s), m = s.mj;
-  const ligne = (ic, corps, droite, aide, cls, id) => `<div class="ens-l ${cls || ''}"${id ? ` id="${id}"` : ''}><span class="ens-ic" aria-hidden="true">${ic}</span><div class="ens-c">${corps}</div>${droite || ''}${aide ? aide.q : ''}</div>${aide ? aide.t : ''}`;
+  // Une carte = un en-tête (icône, titre, statut, « ? ») + son contenu ; tout passe à la ligne, rien n'est coupé (Théo, 17/12)
+  const carte = (ic, titre, droite, aide, corps, cls, id) => `<div class="ar-c ${cls || ''}"${id ? ` id="${id}"` : ''}><div class="ar-h"><span class="ar-ic" aria-hidden="true">${ic}</span><div class="ar-t">${titre}</div>${droite || ''}${aide ? aide.q : ''}</div>${aide ? aide.t : ''}${corps || ''}</div>`;
   // --- Pacte
   const pp = C.pactePrecedent && C.pactePrecedent.statut ? `<br>Semaine dernière : « ${esc(C.pactePrecedent.texte)} » ${C.pactePrecedent.statut === 'Tenu' ? 'tenu ✓' : 'manqué'}.` : '';
   const aP = stAide('pacte', (P ? '<b>« ' + esc(P.texte) + ' »</b>' + (P.accepte && P.detail ? ' · ' + esc(P.detail) : '') + '<br>' : '') + (C.solo ? 'Ton défi de la semaine, scellé dès que tu le choisis.' : 'Un défi commun pour la semaine, scellé quand vous êtes d\'accord.') + ' Tenu dimanche : <b>+150 XP chacun</b>, comptés le lundi, donc aussi en dégâts sur le nouveau boss.' + pp);
+  const votants = [s.heros].concat(autresVotants(s).map(x => x.nom));
+  const sceaux = P && !C.solo && votants.length > 1 ? `<div class="ar-sceaux">${votants.map(n => { const oui = P.accepte || P.par === n || (P.oui || []).indexOf(n) >= 0, col = couleurClasseDe(n, s);
+    return `<span class="ar-sceau ${oui ? 'oui' : 'att'}" style="color:${col}"><i style="background:${col}">${oui ? '✓' : '?'}</i>${n === s.heros ? 'Toi' : esc(String(nomAmbiance(n, s) || n).split(' ')[0])}</span>`; }).join('')}</div>` : '';
+  const texteP = P ? `<p class="ar-pacte">« ${esc(P.texte)} »</p>` : '';
   let pacte;
-  if (hc) pacte = ligne('🤝', P ? `<b>« ${esc(P.texte)} »</b><small>${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</small>` : `<b>Pacte de la semaine</b><small>tu en proposeras dès le lundi 4 janvier</small>`, '', aP);
-  else if (!P) pacte = ligne('🤝', `<b>Pacte de la semaine</b>${C.solo ? '<small>Tu joues seul cette semaine : choisis-en un, il est scellé tout de suite</small>' : ''}`, '<span class="ens-st a-faire">à choisir</span>', aP, 'action', 'ancre-pacte')
-    + `<div class="ens-choix">${(C.modeles || []).map(x => `<button class="pacte-m" data-pacte="${x.id}">${esc(x.texte)}</button>`).join('')}</div>`;
+  if (hc) pacte = carte('🤝', '<b>Pacte de la semaine</b>', '', aP, P ? texteP + `<p class="ar-note">${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</p>` : '<p class="ar-note">Tu en proposeras dès le lundi 4 janvier.</p>', '', 'ancre-pacte');
+  else if (!P) pacte = carte('🤝', '<b>Pacte de la semaine</b>', '<span class="ens-st a-faire">à choisir</span>', aP, (C.solo ? '<p class="ar-note">Tu joues seul cette semaine : choisis-en un, il est scellé tout de suite.</p>' : '')
+    + `<div class="ens-choix">${(C.modeles || []).map(x => `<button class="pacte-m" data-pacte="${x.id}">${esc(x.texte)}</button>`).join('')}</div>`, 'action', 'ancre-pacte');
   else if (!P.accepte) pacte = P.par === s.heros || (P.oui || []).indexOf(s.heros) >= 0 // 2 sur 3 (Théo, 16/12) : qui a déjà dit oui attend aussi
-    ? ligne('🤝', `<b>Pacte proposé : « ${esc(P.texte)} »</b><small>${P.par === s.heros ? 'tu l\'as proposé' : 'tu as dit oui'} · en attente de ${nV > 1 ? (indexJour(s.today) >= 2 ? 'une autre voix' : 'tes compagnons (dès mercredi, 2 voix sur 3 suffisent)') : esc(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</small>`, '<span class="ens-st">proposé</span>', aP, '', 'ancre-pacte')
-    : ligne('🤝', `<b>Pacte proposé : « ${esc(P.texte)} »</b><small>proposé par ${esc(nomCompagnon(P.par))}</small>`, '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, 'action', 'ancre-pacte');
-  else { const E = etatPacte(s, P); pacte = ligne('🤝', `<b>« ${esc(P.texte)} »</b><small>pacte${P.detail ? ' · ' + esc(P.detail) : ''}</small>`, `<span class="ens-st ${E.cls}">${E.txt}</span>`, aP, '', 'ancre-pacte'); }
+    ? carte('🤝', '<b>Pacte proposé</b>', '<span class="ens-st">en attente</span>', aP, texteP + sceaux + `<p class="ar-note">${P.par === s.heros ? 'Tu l\'as proposé' : 'Tu as dit oui'} · en attente ${nV > 1 ? (indexJour(s.today) >= 2 ? 'd\'une autre voix' : 'de tes compagnons (dès mercredi, 2 voix sur 3 suffisent)') : (n => (/^[aeiouyéèêàâîôûh]/i.test(n) ? 'd\'' : 'de ') + esc(n))(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</p>`, '', 'ancre-pacte')
+    : carte('🤝', '<b>Pacte proposé</b>', '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, texteP + sceaux + `<p class="ar-note">Proposé par ${esc(nomCompagnon(P.par))}</p>`, 'action', 'ancre-pacte');
+  else { const E = etatPacte(s, P); pacte = carte('🤝', '<b>Pacte scellé</b>', `<span class="ens-st ${E.cls}">${E.txt}</span>`, aP, texteP + (P.detail ? `<p class="ar-note">${esc(P.detail)}</p>` : ''), '', 'ancre-pacte'); }
   // --- Chapitre de la semaine (Saga)
   let saga = '';
-  if (m && !m.pret) saga = ligne('📜', '<b>Chapitre de la semaine</b><small>le Maître du Jeu l\'écrit…</small>', '', null, 'calme');
+  if (m && !m.pret) saga = carte('📖', '<b>Chapitre de la semaine</b>', '', null, '<p class="ar-note">Le Maître du Jeu l\'écrit…</p>', 'calme');
   else if (m && m.pret) {
     const hs = horsSaga(s), nS = Array.isArray(m.votants) ? m.votants.filter(n => n !== s.heros).length : nV; // votants du chapitre (apprentie dès le 21/12)
     const voter = m.decision == null && m.monVote == null && !hs;
@@ -12447,24 +12497,28 @@ function areneEnsemble(s) {
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && (Array.isArray(m.votants) ? m.votants.indexOf(n) >= 0 : !(s.compagnie || []).some(c => c.nom === n && c.apprenti)));
     const regle = hs ? `Tu voteras dès le lundi ${m.voteDes ? esc(lundiLong(m.voteDes).replace(/^lundi /i, '')) : estApprentie(s) && s.today < '2026-12-21' ? '21 décembre' : '4 janvier'}.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
     const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ([+−][\d,]+\s?%) : /, 'XP $1 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
-    const sous = elu ? `<small class="ens-ben ens-elu">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</small>` : m.monVote != null ? `<small>ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</small>` : '';
-    saga = ligne('📜', `<button class="ens-titre" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Chapitre ${m.numero} · ${esc(titreChapitre(m))}</b><i aria-hidden="true">▾</i></button>${sous}`,
-      voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS, voter ? 'action' : '', 'ancre-saga')
+    const sous = elu ? `<p class="ar-chemin">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : m.monVote != null ? `<p class="ar-note">Ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</p>` : '';
+    saga = carte('📖', `<b>Chapitre ${m.numero}</b><span class="ar-st">${esc(titreChapitre(m))}</span>`, voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS,
+      sous + `<button class="ens-titre ar-lire" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Lire le chapitre</b><i aria-hidden="true">▾</i></button>`
       + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
-      + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b></button>`).join('')}</div>` : '')
-      + (m.rebond ? ligne('⚡', `<b>Rebondissement</b><small>${effetLisible(s, m.rebond.effet && m.rebond.effet.type === 'carac' ? 'carac_' + m.rebond.effet.carac : '', m.rebond.effetTexte)}</small>`, '', null, 'calme') : '');
+      + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b></button>`).join('')}</div>` : ''),
+      voter ? 'action' : '', 'ancre-saga');
   }
-  const Bn = m && m.pret ? beneditionActive(s) : null; // Bénédiction juste sous le chapitre (Théo, 16/12 : elle était tout en bas)
-  if (Bn) saga += ligne('🎁', `<b>Bénédiction de la semaine</b><small class="ens-ben ens-plein">${effetQ(s, m.choix[m.decision].effet, Bn.texte)} · jusqu'à dimanche</small>`, '', null, 'calme');
+  // --- Effets de la semaine : bénédiction (juste sous le chapitre, Théo 16/12) et rebondissement, réunis, une ligne par héros
+  const Bn = m && m.pret ? beneditionActive(s) : null, eff = [];
+  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">🎁 Bénédiction${T.pct ? ` · XP ${T.pct}` : ''}</div>${T.html}</div>`); }
+  if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
+    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` · XP ${T.pct}` : ''}</div>${m.rebond.texte ? `<p class="ar-note">${esc(m.rebond.texte)}</p>` : ''}${T.html}</div>`); }
+  const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '') : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="panel ens">${pacte}${saga}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}</div>${fil}`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); b.disabled = true;
-  regler('appliquerMaintenant', b.dataset.appliquerMaint).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui', 'ok'); }); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours »
+  regler('appliquerMaintenant', b.dataset.appliquerMaint).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui : tes 1 500 XP de la semaine sont repartagés', 'ok'); }); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fil-tout]')) return; filTout = !filTout; render(); });
 /** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
