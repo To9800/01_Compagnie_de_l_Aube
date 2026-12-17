@@ -6737,7 +6737,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ['💔', '−' + pen + ' PV', 'une quête ratée', 1], [RG_JAUGE, 'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV', mal > 0 ? 'Épuisé : −' + mal + ' % d\'XP' : 'Épuisé', 1]]; },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
       return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
-        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain.`,
+        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté du soir compte toujours.`,
         '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau.',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes : 3 jours de quêtes pour te relever.']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {};
@@ -11600,10 +11600,11 @@ function quotaHier(s) {
 function bilanPvHier(s) {
   const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number') return '';
   const pl = n => n > 1 ? 's' : '', bouts = [];
-  if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b> ${b.n ? `(${b.n} quête${pl(b.n)}${b.complete ? ', journée complète +10' : ''})` : b.complete ? '(journée complète)' : ''}`);
-  if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b> ${b.r ? `(${b.r} raté${pl(b.r)})` : '(piège)'}`);
+  const det = L => L.filter(Boolean).length ? ` (${L.filter(Boolean).join(', ')})` : ''; // MJ 17/12 (B2) : chaque morceau nommé, le total reste celui du moteur
+  if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b>${det([b.n && `${b.n} quête${pl(b.n)}`, b.souffle && `second souffle +${b.souffle}`, b.complete && 'journée complète +10', b.libere && `libéré du piège +${b.libere}`])}`);
+  if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b>${det([b.r && `${b.r} raté${pl(b.r)}`, b.piege && `piège −${b.piege}`])}`);
   if (!bouts.length) bouts.push('rien n\'a bougé');
-  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} perdus, déjà au max</span>` : ''}</p>`;
+  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} perdus au-delà de ${s.pvMax || 100}</span>` : ''}</p>`;
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
