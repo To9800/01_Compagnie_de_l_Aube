@@ -9721,10 +9721,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-sceaux { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ar-sceau { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; padding: 2px 10px 2px 3px; border-radius: 99px; border: 1px solid currentColor; }
 .ar-sceau i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--f-texte); color: #081117; }
-.ar-sceau.att { opacity: .6; border-style: dashed; }
+.ar-sceau.att { opacity: 1; border-style: dashed; border-color: color-mix(in srgb, currentColor 55%, transparent); } /* contraste A1 (DA 17/12) : nom en couleur pleine, attente = pointillé + rond vide */
+.ar-sceau.att i { background: transparent !important; color: currentColor; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ar-st.muted { color: var(--muted); }
+.ar-c .ens-texte, .ar-c .st-aide-txt { margin-left: 0; }
+body.calme .ar-lire i { transition: none; }
+.ar-c:has(> .ar-lire:last-child), .ar-c:has(> .ens-texte[hidden]:last-child) { padding-bottom: 4px; }
 .ar-lire { margin: 4px 0 -4px !important; font-size: 13px; color: var(--muted); } .ar-lire b { font: 600 13px var(--f-texte) !important; color: var(--muted) !important; }
 .ar-lire i { transition: transform .2s; } .ar-lire[aria-expanded="true"] i { transform: rotate(180deg); }
-.ar-ef { margin-top: 8px; } .ar-ef + .ar-ef { border-top: 1px solid var(--line); padding-top: 8px; }
+.ar-ef { margin-top: 8px; padding-left: 9px; border-left: 3px solid var(--ef-c, var(--line)); border-radius: 2px; } .ar-ef + .ar-ef { margin-top: 10px; }
+.ar-ef:has(.plus) { --ef-c: #7fd3a0; } .ar-ef:has(.moins) { --ef-c: #e08a7a; }
 .ar-ef-h { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); } .ar-ef-h.plus { color: #7fd3a0; } .ar-ef-h.moins { color: #e08a7a; }
 .ar-ef-l { display: flex; gap: 8px; padding: 5px 0; font-size: 13.5px; line-height: 1.35; } .ar-ef-l + .ar-ef-l { border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
 .ar-ef-n { flex: none; width: 84px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; } .ar-ef-n i { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
@@ -12506,7 +12512,7 @@ function areneEnsemble(s) {
   }
   // --- Effets de la semaine : bénédiction (juste sous le chapitre, Théo 16/12) et rebondissement, réunis, une ligne par héros
   const Bn = m && m.pret ? beneditionActive(s) : null, eff = [];
-  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">🎁 Bénédiction${T.pct ? ` · XP ${T.pct}` : ''}</div>${T.html}</div>`); }
+  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction${T.pct ? ` · XP ${T.pct}` : ''}</div>${T.html}</div>`); }
   if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
     eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` · XP ${T.pct}` : ''}</div>${m.rebond.texte ? `<p class="ar-note">${esc(m.rebond.texte)}</p>` : ''}${T.html}</div>`); }
   const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '') : '';
