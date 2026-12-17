@@ -624,7 +624,7 @@
   html.ygg .st-socle { background: #0e1a22; border-color: #2a4352; border-radius: 0 0 10px 10px; }
   /* thèmes clairs : creux et fissures en encre, pas en noir */
   .horsligne { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--gold) 45%, var(--card)); background: rgba(242,165,65,.07); font-size: 13px; line-height: 1.45; }
-  .horsligne span { color: var(--muted); font-size: 12px; } .horsligne .btn { margin-top: 8px; }
+  .horsligne span { color: var(--muted); font-size: 12px; } .horsligne .btn { margin-top: 8px; } .horsligne.envoi-court { padding: 6px 12px; border-style: solid; border-color: var(--line); background: none; color: var(--muted); font-size: 12.5px; }
   .d20.roule { animation: rouler .35s linear infinite; }
   @keyframes rouler { 0% { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.05); } 100% { transform: rotate(360deg) scale(.92); } }
   .d20.pose { animation: poser .45s cubic-bezier(.2,1.6,.4,1); }
@@ -1794,7 +1794,7 @@
   .bf-details[open] > summary::after { content: '▴'; }
 
 
-  .mh-fixe { position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 8px 16px 6px; background: color-mix(in srgb, var(--bg, #14101c) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .mh-fixe { position: sticky; top: 4px; z-index: 20; margin: 0 -6px 6px; padding: 10px 16px 4px; border: 1px solid color-mix(in srgb, var(--gold) 20%, var(--line)); border-radius: 18px; box-shadow: 0 8px 18px rgba(0,0,0,.25); background: color-mix(in srgb, var(--bg, #14101c) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .mh-fixe .mh-tete { margin: 2px 0 4px; } .mh-fixe .mh-tete > div { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; } .mh-fixe .mh-tete b { font-size: 18px; } .mh-fixe .mh-tete span { font-size: 12.5px; } .mh-fixe .mh-xp { margin-bottom: 8px; } .mh-sous { margin: 0 !important; }
   .mh-sec-carac { align-items: center; } .mh-etoile-mini { margin-left: auto; width: 64px; height: 64px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer; overflow: hidden; display: grid; place-items: center; }
   .mh-etoile-mini .etoile { display: block; margin: 0; padding: 0; } .mh-etoile-mini .etoile > :not(svg) { display: none; } .mh-etoile-mini svg { display: block; width: 60px !important; height: 60px !important; max-width: none; margin: 0; }
@@ -1853,6 +1853,8 @@
   .mh-l .mh-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 0; } /* statut sous le nom, en entier (Théo, 16/12) */
   .mh-l .mh-t b { white-space: normal; overflow: visible; flex: none; }
   .mh-l .mh-t em { white-space: normal; max-width: none; overflow: visible; line-height: 1.3; font-weight: 500; }
+  .mh-l .lv.med { min-width: 30px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 28%, var(--card)), var(--card)); font-size: 12px; margin-right: 4px; }
+  .mh-l .mh-t em { align-self: flex-start; padding: 2px 8px; border-radius: 8px; background: color-mix(in srgb, var(--gold) 11%, transparent); font-size: 12px !important; }
   .mh-l.lock summary { opacity: .8; } /* contraste 4,5:1 (ergonome 16/12) */ .mh-l.lock .lv { color: var(--muted); }
   details.mh-l.dispo { margin: 4px -10px !important; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent) !important; border-radius: 12px !important; background: color-mix(in srgb, var(--gold) 10%, transparent) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 18%, transparent) !important; }
   details.mh-l.dispo > summary b { color: var(--gold) !important; }
@@ -3275,6 +3277,7 @@ html.ygg .jour-seg::after, html.ygg .sous-onglets::after { -webkit-mask-image: l
 html.th-egypte .jour-seg::after, html.th-egypte .sous-onglets::after { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 11px; opacity: .55; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='11' viewBox='0 0 20 11'%3E%3Cpath d='M0 10.5H20' stroke='%23d8a83a' stroke-width='.8'/%3E%3Cg fill='none' stroke='%23d8a83a' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 9.6C8.4 7.4 8.6 4.2 10 1.4C11.4 4.2 11.6 7.4 10 9.6Z' fill='%23d8a83a' fill-opacity='.65'/%3E%3Cpath d='M10 9.6C7.6 8.6 5.6 6.4 5 3.2C7 4.4 8.6 6.4 10 9.6M10 9.6C12.4 8.6 14.4 6.4 15 3.2C13 4.4 11.4 6.4 10 9.6' fill='%23d8a83a' fill-opacity='.25'/%3E%3Cpath d='M0 9.6C-1.3 8.2 -1.3 6.4 0 5C1.3 6.4 1.3 8.2 0 9.6ZM20 9.6C18.7 8.2 18.7 6.4 20 5C21.3 6.4 21.3 8.2 20 9.6Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/20px 11px repeat-x; }
 html.ygg .jour-seg button, html.ygg .sous-onglets button, html.th-egypte .jour-seg button, html.th-egypte .sous-onglets button { position: relative; min-height: 44px; padding: 4px 4px 14px; border-radius: 0; background: none; box-shadow: none; letter-spacing: .04em; }
 html.ygg .jour-seg button, html.ygg .sous-onglets button { font: 400 16px/1.1 var(--f-titre); color: #88a2b0; }
+html.ygg .mh-sous button { font-size: 14px; letter-spacing: 0; padding-left: 2px; padding-right: 2px; } @media (max-width: 400px) { html.ygg .mh-sous button { font-size: 13px; } } /* DA 17/12 (A1) : « TALENTSPARCOURS » collés */
 html.th-egypte .jour-seg button, html.th-egypte .sous-onglets button { font: 400 16px/1.1 'Egypte chiffres', 'Marcellus SC', Georgia, serif; color: #c4a68a; }
 html.ygg .jour-seg button.on, html.ygg .sous-onglets button.on { color: #f3f8fa; background: none; box-shadow: none; text-shadow: 0 0 12px rgba(99,230,173,.45); }
 html.th-egypte .jour-seg button.on, html.th-egypte .sous-onglets button.on { color: #fff0da; background: none; box-shadow: none; text-shadow: 0 0 12px rgba(245,207,134,.5); }
@@ -3378,7 +3381,7 @@ html.th-olympe .bf-compteur, html.th-olympe .bf-coup { background: none !importa
 html .bk-note b { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; color: #e2715a; }
 .hier-q .name { text-wrap: balance; }
 .hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
-.bilan-pv-hier { margin: 2px 0 10px; font-size: 13px; line-height: 1.4; color: var(--text); } .bilan-pv-hier .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m { color: var(--pv); } .hier-intro b { color: var(--text); }
+.hier-intro { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); } .bilan-pv-hier { white-space: nowrap; color: var(--text); } .hier-intro + .st-aide-txt { margin: -6px 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 7%, var(--card)); font-size: 13px; line-height: 1.45; } .bilan-pv-hier .bph-p, .st-aide-txt .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m, .st-aide-txt .bph-m { color: var(--pv); } .bilan-pv-hier .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m { color: var(--pv); } .hier-intro b { color: var(--text); }
 .hier-q { align-items: center; } .hier-q .hier-ok, .jet-q .hier-ok { min-height: 40px; white-space: nowrap; }
 .jet-q .hier-ok { margin-top: 6px; }
 .bandeau-hier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--text); font: 13.5px var(--f-texte); text-align: left; cursor: pointer; min-height: 44px; }
@@ -4558,8 +4561,8 @@ function carteDefi(s) {
       <span class="dp-cal">${cal.join('')}</span>
       <span class="dp-l3"><span class="dp-et3">${etoiles}</span> ${ok ? `🎁 <b>${defiGain(D, 1)}</b>`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(D.montreA || isoPlus(D.fin, 4))}</b>`
-        : estApprentie(s) ? `🏮 Le défi de ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')} : tu le regardes cette année`
-        : `<i style="background:${cM}"></i>Toi ${pa} j${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${pb} j` : ''} · 🎁 +${defiXp(D)} XP`}</span>
+        : estApprentie(s) ? `🏮 Le défi de ${esc(prenomsEt(autresAvent(s)) || 'la Compagnie')} : tu le regardes cette année`
+        : `<i style="background:${cM}"></i>Toi ${pa} j${lui ? ` · <i style="background:${cL}"></i>${autresAvent(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${pb} j` : ''} · 🎁 +${defiXp(D)} XP`}</span>
     </span></button>`;
   }
   return `<button class="defi ${ok ? 'reussi' : ''} ${dernier ? 'dernier' : ''}" data-defi="1" aria-label="${esc(D.nom || 'Les Premiers Pas')} : ${fait} sur ${obj} ${unite}${ok ? ', réussi' : ''}">
@@ -4570,7 +4573,7 @@ function carteDefi(s) {
       <span class="dp-bar"><i style="width:${wa}%;background:${cM}"></i>${lui ? `<i style="width:${wb}%;background:${cL}"></i>` : ''}</span>
       <span class="dp-l3">${ok ? `🎁 <b>${defiGain(D, 1)}</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
         : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(isoPlus(D.fin, 6))}</b>`
-        : `<i style="background:${cM}"></i>Toi ${a}${lui ? ` · <i style="background:${cL}"></i>${autresVotants(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${b}` : ''} · 🎁 +${defiXp(D)} XP`}</span>
+        : `<i style="background:${cM}"></i>Toi ${a}${lui ? ` · <i style="background:${cL}"></i>${autresAvent(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${b}` : ''} · 🎁 +${defiXp(D)} XP`}</span>
     </span></button>`;
 }
 document.addEventListener('click', e => {
@@ -6779,7 +6782,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       if (soloConge(s)) return ['🏕️ <b>Tu joues seul</b> (' + ((s.conges || []).length > 1 ? 'tes compagnons sont en congé' : 'ton compagnon d\'armes est en congé') + ') : pas de Lien d\'armes, ton pacte est scellé dès que tu le choisis, ton vote décide, les boss sont calculés pour toi seul.',
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> ; le <b>chapitre</b> de la Saga, c\'est toi qui le choisis.', treve];
       return ['🔗 <b>Jour à deux</b> : chacun au moins une quête (en vacances, l\'autre suffit). Il allume le <b>Lien d\'armes</b> : vos coups font <b>+5 %</b>.',
-        ...(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi. Dès le lundi 21 décembre, tu frappes les boss et tu votes le chapitre ; le Lien d\'armes passe à trois le 1er janvier ; le pacte commence la semaine du lundi 4 janvier.']
+        ...(estApprentie(s) ? ['🏮 <b>Apprentie</b> jusqu\'au 31 décembre : tes quêtes comptent pour toi. Dès le lundi 21 décembre, tu frappes les boss, tu votes le chapitre et le pacte ; le Lien d\'armes passe à trois le 1er janvier.']
           : avent ? ['🎁 <b>Défi de l\'Avent</b> : 18 jours à deux sur 24, du 1er au 24 décembre : <b>150 XP</b> et un objet surprise chacun.'] : []),
         '<b>Dans l\'Arène</b>, chaque semaine : un <b>pacte</b> tenu rapporte <b>+150 XP</b> chacun ; le <b>chapitre</b> de la Saga se vote.', treve]; },
     get d() { const s = state || {}, n = (s.compagnie || []).filter(c => !c.apprenti).length, solo = soloConge(s);
@@ -7415,9 +7418,15 @@ function passerAuJour(s) {
 }
 function lundiDe(iso) { return isoPlusLocal(iso, -indexJour(iso)); }
 function isoPlusLocal(iso, k) { const d = versDate(iso); d.setDate(d.getDate() + k); return isoLocal(d); }
+let attenteRelance = false; // depuis quand la plus vieille saisie attend : l'heure est dans son identifiant (nouvelId), donc gardée sur le téléphone (avocat, 17/12)
+const attenteDepuis = n => { if (!n) { attenteRelance = false; return Date.now(); }
+  const t = Math.min(...lireAttente().map(x => parseInt(String(x.id || '').slice(0, 8), 36)).filter(v => v > 1.6e12 && v <= Date.now() + 6e4), Date.now());
+  if (!attenteRelance) { attenteRelance = true; setTimeout(() => { envoyerAttente(true); }, 3000); setTimeout(() => state && render(), Math.max(1000, 91000 - (Date.now() - t))); }
+  return t; };
 function bandeauHorsLigne(s) {
-  const n = lireAttente().length, off = navigator.onLine === false;
+  const n = lireAttente().length, off = navigator.onLine === false, depuis = attenteDepuis(n);
   if (!n && !off && !registrePanne && !s.estime) return '';
+  if (n && !off && !registrePanne && Date.now() - depuis < 90000) return `<div class="horsligne envoi-court">⏳ ${n > 1 ? n + ' saisies partent' : 'Une saisie part'} au registre…</div>`;
   if (!n && !off && !registrePanne && s.estime) return `<div class="horsligne nouveau-jour">☀ <b>Nouveau jour</b> · tu peux déjà valider tes quêtes, les chiffres exacts arrivent dans quelques secondes.</div>`;
   return `<div class="horsligne">${off ? '📴 <b>Hors connexion</b>' : registrePanne ? '⚠️ <b>Le registre de la Compagnie est en panne</b> (ce n\'est pas ton réseau)' : '📶 <b>En ligne</b>'}${n ? ` · ⏳ ${n} saisie${n > 1 ? 's' : ''} en attente d'envoi` : ' · tes saisies seront gardées sur le téléphone'}${s.estime ? `<br><span>Fiche estimée depuis ta dernière connexion : les chiffres exacts arrivent ${registrePanne ? 'dès que le registre sera réparé' : 'avec le réseau'}.</span>` : ''}
     ${n && !off && !registrePanne ? '<button class="btn mini or" data-envoyer="1">Envoyer maintenant</button>' : ''}</div>`;
@@ -9022,7 +9031,7 @@ function nouvellesDe(s, dimanche) {
   const P = s.camp && s.camp.pacte;
   if (P && !P.accepte && P.par !== s.heros && (P.oui || []).indexOf(s.heros) < 0) L.push({ id: 'pacte|' + (P.id || '') + '|' + (m ? m.lundi : ''), g: 'action', ic: '🤝', t: 'Un pacte t\'attend', d: `« ${esc(P.texte)} » · proposé par ${esc(nomCompagnon(P.par))}`, act: 'data-tab="compagnie"', btn: 'Sceller' });
   const B = beneditionActive(s);
-  if (B) L.push({ id: 'bene|' + m.lundi + '|' + m.decision, g: 'effet', ic: '🎁', t: 'Bénédiction de la semaine', d: effetQ(s, m.choix[m.decision].effet, B.texte), fin: resteNouv(s, dim) });
+  if (B) L.push({ id: 'bene|' + m.lundi + '|' + m.decision, g: 'effet', ic: '☀️', t: m.numero ? 'Bénédiction du chapitre ' + m.numero : 'Bénédiction de la semaine', d: effetQ(s, m.choix[m.decision].effet, B.texte), fin: resteNouv(s, dim) });
   if (m && m.rebond) L.push({ id: 'rebond|' + m.lundi, g: 'effet', ic: '⚡', t: 'Rebondissement', d: effetQ(s, m.rebond.effet, m.rebond.effetTexte), fin: resteNouv(s, dim), x: m.rebond.texte });
   const E = s.evenement, e = E && (E.actuel || E.prochain);
   if (e) {
@@ -9717,7 +9726,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-st { font-size: 13px; color: var(--text); line-height: 1.3; overflow-wrap: anywhere; }
 .ar-pacte { margin: 6px 0 0; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .ar-note { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
-.ar-chemin { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; } .ar-chemin b { color: var(--gold); }
+.ar-chemin { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; } .ar-chemin b { color: var(--gold); } .ar-mon { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); } .ar-chemin .ar-lab { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); } .ar-chemin > b { display: block; font-size: 15px; line-height: 1.35; }
+.ar-sem .ar-c > .st-aide-txt, .ar-c > .st-aide-txt { margin: 10px 0 6px !important; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--line)); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .ar-sceaux { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ar-sceau { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; padding: 2px 10px 2px 3px; border-radius: 99px; border: 1px solid currentColor; }
 .ar-sceau i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--f-texte); color: #081117; }
@@ -9736,6 +9746,8 @@ body.calme .ar-lire i { transition: none; }
 .ar-ef-n { flex: none; width: 84px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; } .ar-ef-n i { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
 .ar-ef-q { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ar-ef-q.vide { color: var(--muted); font-style: italic; }
 .ar-ef-txt { margin: 4px 0 0; font-size: 13.5px; }
+.ar-recit { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; cursor: pointer; } .ar-recit.ouvert { display: block; -webkit-line-clamp: unset; } .ar-pct { white-space: nowrap; display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; font-size: 11px; line-height: 18px; } .ar-suite { display: inline-block; font-size: 12px; color: var(--gold); cursor: pointer; padding: 2px 0 4px; } .ar-recit.ouvert + .ar-suite { display: none; } .ar-ef-vides + .ar-note { margin-top: 6px; }
+.ar-ef-pts { flex: none; display: flex; gap: 3px; align-items: center; } .ar-ef-pts i { width: 8px; height: 8px; border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .ar-lire i { transition: none; } }
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
@@ -11599,20 +11611,26 @@ function quotaHier(s) {
 }
 /** Bilan des PV d'hier (Théo, 17/12 : « un petit bilan d'hier… juste en dessous… une ligne où tu expliques ») : envoyé par le moteur (pvJours). */
 function bilanPvHier(s) {
-  const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number') return '';
+  const b = (s.pvJours || {})[s.hierDate]; if (!b || typeof b.apres !== 'number') return null;
   const pl = n => n > 1 ? 's' : '', bouts = [];
-  const det = L => L.filter(Boolean).length ? ` (${L.filter(Boolean).join(', ')})` : ''; // MJ 17/12 (B2) : chaque morceau nommé, le total reste celui du moteur
+  const det = L => L.filter(Boolean).length ? ` (${L.filter(Boolean).map(x => String(x).replace(/ (\d|PV)/g, '\u00a0$1')).join(', ')})` : ''; // MJ 17/12 (B2) : chaque morceau nommé, le total reste celui du moteur
   if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b>${det([b.n && `${b.n} quête${pl(b.n)}`, b.souffle && `second souffle +${b.souffle}`, b.complete && 'journée complète +10', b.libere && `libéré du piège +${b.libere}`])}`);
   if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b>${det([b.r && `${b.r} raté${pl(b.r)}`, b.piege && `piège −${b.piege}`])}`);
   if (!bouts.length) bouts.push('rien n\'a bougé');
-  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} sans effet (déjà à ${s.pvMax || 100})</span>` : ''}</p>`;
+  // Meilleure journée de la semaine (Théo, 17/12) : du lundi à hier, dès 2 jours connus
+  const J = s.pvJours || {}, lun = lundiDe(s.hierDate), sem = Object.keys(J).filter(d => d >= lun && d <= s.hierDate && typeof J[d].apres === 'number').sort();
+  const best = sem.length >= 2 ? sem.reduce((x, d) => ((J[d].plus || 0) > (J[x].plus || 0) ? d : x), sem[0]) : '', db = best ? J[best].plus || 0 : 0; // gains bruts (avocat, 17/12) : vaut aussi pour qui reste à 100
+  const net = b.apres - b.avant, A = stAide('bilanPvHier', bouts.join(' · ') + (b.perdu ? ` · <span class="muted" style="white-space:nowrap">${b.perdu} sans effet (déjà à ${s.pvMax || 100})</span>` : '')
+    + (best && db > 0 ? `<br>💪 Ta meilleure journée de la semaine : <b>${best === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(best)]}</b> (+${db}\u00a0PV gagnés)` : ''));
+  // compact, le détail au « ? » (Théo, 17/12 : « un point d'interrogation au lieu de le mettre en dur »)
+  return { ligne: `<span class="bilan-pv-hier">❤️ <b>${b.avant}&nbsp;→&nbsp;${b.apres}&nbsp;PV</b>${net ? ` <b class="${net > 0 ? 'bph-p' : 'bph-m'}">(${net > 0 ? '+' : '−'}${Math.abs(net)})</b>` : ''}${A.q}</span>`, aide: A.t };
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
-  return `<p class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b> · Un oubli&nbsp;? Valide-le ici : il compte pour hier (XP, PV, boss).</p>
-    ${bilanPvHier(s)}
+  const bp = bilanPvHier(s); // une seule ligne : la date et le bilan des PV, le détail au « ? » (Théo, 17/12 : « un oubli, valide-le ici… ça sert à rien »)
+  return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b>${bp ? ' · ' + bp.ligne : ''}</div>${bp ? bp.aide : ''}
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
@@ -11865,6 +11883,8 @@ function render() {
   const cl = s.classe || { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
   const pctBonus = Math.round((cl.bonus - 1) * 100);
   const CAP = s.capacites || { liste: [], restaurables: [], sortPrepare: '' };
+  // statut en une pastille courte (Théo, 17/12 : « un retravail visuel… reste compact »)
+  const statutCourt = t => String(t).replace(/^Lancé sur « (.+?) » : (.+?) à chaque réussite jusqu'à dimanche\.?$/, '✨ $1 · $2').replace(/^Utilisée ce mois-ci \(« (.+?) »\)\.?$/, '✓ Ce mois-ci · $1').replace(/(\d) h\b/g, '$1\u00a0h');
   const capasL = CL.capacites.map(c => {
     const st = CAP.liste.find(x => x.n === c.n);
     const ok = st ? st.debloquee : s.niveau >= c.n;
@@ -11878,7 +11898,7 @@ function render() {
       actions = `<div class="cact">${CAP.restaurables.map(r => `<button class="btn mini or" data-pr="restaurer" data-q="${esc(r.quete)}">✨ ${esc(r.quete)} · ${dateCourte(r.date)}</button>`).join('')}</div>`;
     }
     const dispo = ok && st && ((st.action === 'preparer' && !CAP.sortPrepare) || (st.action === 'restaurer' && (CAP.restaurables || []).length)); // à utiliser aujourd'hui : ligne dorée (Théo, 13/12)
-    return { ok, n: c.n, html: `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${actions ? 'open' : ''}><summary><span class="lv">${ok ? '✦' : '🔒'} ${c.n}</span><span class="mh-t"><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(st.statut)}</em>` : ''}</span></summary>
+    return { ok, n: c.n, html: `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${dispo ? 'open' : ''}><summary><span class="lv${ok ? ' med' : ''}">${ok ? c.n : '🔒 ' + c.n}</span><span class="mh-t"><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(statutCourt(st.statut))}</em>` : ''}</span></summary>
     <div class="mh-d">${c.d}${actions}</div></details>` };
   });
   // Verrouillées regroupées et repliées en une ligne (Théo, feuille de route §3.10 : « des petites listes au lieu de tout d'un coup »)
@@ -12471,13 +12491,22 @@ function effetTableau(s, effet, texte) {
   if (!c || C.indexOf(c) < 0) return { pct, html: `<p class="ar-ef-txt">${esc(String(texte || '').replace(/ jusqu'à dimanche/, ''))}</p>` };
   const ins = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1');
   const ligneH = (nom, moi, Q) => `<div class="ar-ef-l"><span class="ar-ef-n" style="color:${couleurClasseDe(nom, s)}"><i style="background:${couleurClasseDe(nom, s)}"></i>${moi ? 'Toi' : esc(String(nomAmbiance(nom, s) || nom).split(' ')[0])}</span><span class="ar-ef-q${Q.length ? '' : ' vide'}">${Q.length ? Q.map(ins).join(', ') : 'aucune quête'}</span></div>`;
-  const autres = (s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => ligneH(x.nom, false, x.quetes.filter(q => q.carac === c || q.carac2 === c).map(q => q.nom)));
   const moi = (s.habitudes || []).filter(q => !q.enPause && (q.carac === c || q.carac2 === c)).map(q => nomVu(q)); // avocat 17/12 (A3) : quêtes du jour pour tous (le moteur n'envoie que celles des compagnons)
-  return { pct, carac: c, html: ligneH(s.heros, true, moi) + autres.join('') + `<p class="ar-note">Vaut aussi pour les annexes ${/^[AEIOUÉ]/.test(c) ? 'd\'' : 'de '}${esc(c)}.</p>` };
+  const L = [{ nom: s.heros, moi: true, Q: moi }].concat((s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => ({ nom: x.nom, moi: false, Q: x.quetes.filter(q => q.carac === c || q.carac2 === c).map(q => q.nom) })));
+  // Héros sans quête touchée regroupés sur une ligne (Théo, 17/12), dès qu'ils sont deux ou plus
+  const vides = L.filter(h => !h.Q.length), nomV = h => h.moi ? 'Toi' : esc(String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]);
+  const lignes = L.filter(h => h.Q.length || vides.length < 2).map(h => ligneH(h.nom, h.moi, h.Q)).join('')
+    + (vides.length >= 2 ? `<div class="ar-ef-l ar-ef-vides"><span class="ar-ef-pts">${vides.map(h => `<i style="background:${couleurClasseDe(h.nom, s)}"></i>`).join('')}</span><span class="ar-ef-q vide">${(n => n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : n[0])(vides.map(nomV))} : aucune quête</span></div>` : '');
+  return { pct, carac: c, html: lignes + `<p class="ar-note">Vaut aussi pour les annexes ${/^[AEIOUÉ]/.test(c) ? 'd\'' : 'de '}${esc(c)}.</p>` };
 }
+/** Récit du rebondissement sans la phrase qui redit l'effet (déjà dans le tableau) ; 3 lignes au plus, toucher = tout (Théo, 17/12) */
+const recitCourt = (t, eff) => { let r = String(t || '').replace(eff || '\u0000', '').replace(/\s*[:·—–-]\s*$/, '').trim();
+  const P = r.match(/[^.!?…]+[.!?…]+(\s|$)|[^.!?…]+$/g) || [r], g = P.filter(x => !/jusqu'à dimanche|\d\s?%|×\s?\d/i.test(x));
+  return (g.length ? g : P).join('').trim(); };
+document.addEventListener('click', e => { const q = e.target.closest('[data-recit-suite]'), p = q ? q.previousElementSibling : e.target.closest('[data-recit]'); if (p && p.dataset.recit) p.classList.toggle('ouvert'); });
 function areneEnsemble(s) {
   const C = s.camp; if (!C) return '';
-  const P = C.pacte, nV = autresVotants(s).length, hc = horsCamp(s), m = s.mj;
+  const P = C.pacte, nV = autresVotants(s).length, hc = horsPacte(s), m = s.mj;
   // Une carte = un en-tête (icône, titre, statut, « ? ») + son contenu ; tout passe à la ligne, rien n'est coupé (Théo, 17/12)
   const carte = (ic, titre, droite, aide, corps, cls, id) => `<div class="ar-c ${cls || ''}"${id ? ` id="${id}"` : ''}><div class="ar-h"><span class="ar-ic" aria-hidden="true">${ic}</span><div class="ar-t">${titre}</div>${droite || ''}${aide ? aide.q : ''}</div>${aide ? aide.t : ''}${corps || ''}</div>`;
   // --- Pacte
@@ -12488,7 +12517,7 @@ function areneEnsemble(s) {
     return `<span class="ar-sceau ${oui ? 'oui' : 'att'}" style="color:${col}"><i style="background:${col}">${oui ? '✓' : '?'}</i>${n === s.heros ? 'Toi' : esc(String(nomAmbiance(n, s) || n).split(' ')[0])}</span>`; }).join('')}</div>` : '';
   const texteP = P ? `<p class="ar-pacte">« ${esc(P.texte)} »</p>` : '';
   let pacte;
-  if (hc) pacte = carte('🤝', '<b>Pacte de la semaine</b>', '', aP, P ? texteP + `<p class="ar-note">${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</p>` : '<p class="ar-note">Tu en proposeras dès le lundi 4 janvier.</p>', '', 'ancre-pacte');
+  if (hc) pacte = carte('🤝', '<b>Pacte de la semaine</b>', '', aP, P ? texteP + `<p class="ar-note">${P.accepte ? 'scellé' : 'proposé'} par ${esc(prenomsEt(autresVotants(s)) || 'la Compagnie')}</p>` : '<p class="ar-note">Tu en proposeras dès le lundi 21 décembre.</p>', '', 'ancre-pacte');
   else if (!P) pacte = carte('🤝', '<b>Pacte de la semaine</b>', '<span class="ens-st a-faire">à choisir</span>', aP, (C.solo ? '<p class="ar-note">Tu joues seul cette semaine : choisis-en un, il est scellé tout de suite.</p>' : '')
     + `<div class="ens-choix">${(C.modeles || []).map(x => `<button class="pacte-m" data-pacte="${x.id}">${esc(x.texte)}</button>`).join('')}</div>`, 'action', 'ancre-pacte');
   else if (!P.accepte) pacte = P.par === s.heros || (P.oui || []).indexOf(s.heros) >= 0 // 2 sur 3 (Théo, 16/12) : qui a déjà dit oui attend aussi
@@ -12505,8 +12534,8 @@ function areneEnsemble(s) {
     const elu = m.decision != null ? m.choix[m.decision] : null;
     const autres = Object.keys(m.votes || {}).filter(n => n !== s.heros && (Array.isArray(m.votants) ? m.votants.indexOf(n) >= 0 : !(s.compagnie || []).some(c => c.nom === n && c.apprenti)));
     const regle = hs ? `Tu voteras dès le lundi ${m.voteDes ? esc(lundiLong(m.voteDes).replace(/^lundi /i, '')) : estApprentie(s) && s.today < '2026-12-21' ? '21 décembre' : '4 janvier'}.` : nS > 1 ? 'Deux voix sur trois décident tout de suite ; sinon, le Maître du Jeu tranche mercredi.' : !nS ? 'Ton vote décide tout de suite.' : 'Votez le même choix, sinon le Maître du Jeu tranche mercredi.';
-    const aS = stAide('saga', (m.decision != null ? '<b>Bénédiction</b> jusqu\'à dimanche : ' + effetLisible(s, m.choix[m.decision].effet, m.choix[m.decision].effetTexte).replace(/^XP ([+−][\d,]+\s?%) : /, 'XP $1 sur ') + '.<br>' : '') + 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
-    const sous = elu ? `<p class="ar-chemin">Chemin choisi : <b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? ` <span class="muted">(ton vote : ${esc(m.choix[m.monVote].texte)})</span>` : m.monVote === m.decision ? ' <span class="muted">(ton choix ✓)</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : m.monVote != null ? `<p class="ar-note">Ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</p>` : '';
+    const aS = stAide('saga', 'Chaque lundi, le Maître du Jeu écrit un chapitre de votre histoire ; votre choix donne une <b>bénédiction</b> jusqu\'à dimanche. ' + regle);
+    const sous = elu ? `<p class="ar-chemin"><span class="ar-lab">Chemin choisi</span><b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? `<span class="ar-mon">ton vote : ${esc(m.choix[m.monVote].texte)}</span>` : m.monVote === m.decision ? '<span class="ar-mon">✓ ton choix</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : m.monVote != null ? `<p class="ar-note">Ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</p>` : '';
     saga = carte('📖', `<b>Chapitre ${m.numero}</b><span class="ar-st">${esc(titreChapitre(m))}</span>`, voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS,
       sous + `<button class="ens-titre ar-lire" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Lire le chapitre</b><i aria-hidden="true">▾</i></button>`
       + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
@@ -12515,9 +12544,9 @@ function areneEnsemble(s) {
   }
   // --- Effets de la semaine : bénédiction (juste sous le chapitre, Théo 16/12) et rebondissement, réunis, une ligne par héros
   const Bn = m && m.pret ? beneditionActive(s) : null, eff = [];
-  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction${T.pct ? ` · XP ${T.pct}` : ''}</div>${T.html}</div>`); }
+  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction du chapitre ${m.numero}${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${T.html}</div>`); }
   if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
-    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` · XP ${T.pct}` : ''}</div>${m.rebond.texte ? `<p class="ar-note">${esc(String(m.rebond.texte).replace(m.rebond.effetTexte || '\u0000', '').replace(/\s*[:·—–-]\s*$/, '').trim())}</p>` : ''}${T.html}</div>`); }
+    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${m.rebond.texte ? `<p class="ar-note ar-recit" data-recit="1">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p><span class="ar-suite" data-recit-suite="1">Lire la suite ▾</span>` : ''}${T.html}</div>`); }
   const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '') : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
@@ -12573,11 +12602,11 @@ document.addEventListener('click', e => {
 /** Ce qui attend une action dans l'Arène : pacte à accepter, vote du chapitre ouvert (pas « vu » : FAIT). */
 function actionsEnsemble(s) {
   const L = [], C = s.camp, P = C && C.pacte, m = s.mj;
-  if ((!(s.compagnons || []).length && !soloConge(s)) || horsSaga(s)) return L; // apprentie : ni pacte ni vote (08/12) ; vote du chapitre dès le 21/12 (14/12)
-  if (horsCamp(s)) {} // apprentie : pas encore de pacte
+  if (!(s.compagnons || []).length && !soloConge(s)) return L;
+  if (horsPacte(s)) { /* apprentie avant le 21/12 : pas de pacte (Théo, 17/12) */ }
   else if (C && !P && (C.modeles || []).length) L.push(soloConge(s) ? 'choisir' : 'proposer');
   else if (P && !P.accepte && P.par !== s.heros && (P.oui || []).indexOf(s.heros) < 0) L.push('pacte');
-  if (m && m.pret && m.monVote == null && m.decision == null) L.push('vote');
+  if (m && m.pret && m.monVote == null && m.decision == null && !horsSaga(s)) L.push('vote'); // vote du chapitre dès le 21/12 (14/12)
   return L;
 }
 document.addEventListener('click', e => {
@@ -13203,14 +13232,19 @@ let toastT = null;
 /* ---------- Apprentie (Théo, 08/12) : héroïne arrivée en cours de route ; jusqu'au 31/12 elle joue pour elle (XP, PV, dés, coffres)
  * mais n'entre ni dans les boss, ni dans le pacte, ni dans les votes, ni dans l'Avent (moteur : etat.apprenti, compagnie[].apprenti). ---------- */
 const estApprentie = s => !!(s && s.apprenti);
-/** Les autres membres qui décident (votes, pacte) : la Compagnie sans soi ni les apprentis. */
-const autresVotants = s => (s.compagnie || []).filter(c => !c.apprenti && !c.moi && c.nom !== s.heros);
+/** Les autres membres qui décident (votes, pacte) : la Compagnie sans soi ; l'apprentie y entre dès le 21/12 si le moteur la compte (`camp.votantsPacte`, Théo 17/12). */
+const autresVotants = s => { const V = s.camp && Array.isArray(s.camp.votantsPacte) ? s.camp.votantsPacte : null;
+  return (s.compagnie || []).filter(c => !c.moi && c.nom !== s.heros && (V ? V.indexOf(c.nom) >= 0 : !c.apprenti)); };
+/** Le Défi de l'Avent reste à deux : la Compagnie sans soi ni les apprentis (avocat, 17/12, A3) */
+const autresAvent = s => (s.compagnie || []).filter(c => !c.apprenti && !c.moi && c.nom !== s.heros);
 const prenomsEt = l => { const p = l.map(c => nomCompagnon(c)); return p.length > 1 ? p.slice(0, -1).join(', ') + ' et ' + p[p.length - 1] : p.join(''); };
 /** Hors de CE combat ? Le moteur (6.56) envoie `combattants` ; sans lui, l'apprentie est hors de tout combat (maître du jeu, 08/12). */
 const horsDuCombat = (s, b) => !!b && (Array.isArray(b.combattants) ? b.combattants.indexOf(s.heros) < 0 : estApprentie(s));
 /** Hors du pacte et des votes : l'apprentie, et du 01 au 03/01 qui n'est pas dans le boss de la semaine commencé en décembre (avocat, 08/12). */
 /** Hors du vote du chapitre : comme horsCamp, sauf si le moteur la compte parmi les votants (apprentie dès le 21/12, Théo 14/12). */
 const horsSaga = s => horsCamp(s) && !(s && s.mj && Array.isArray(s.mj.votants) && s.mj.votants.indexOf(s.heros) >= 0);
+/** Hors du pacte : comme horsCamp, sauf si le moteur la compte parmi les votants du pacte (apprentie dès le 21/12, Théo 17/12). */
+const horsPacte = s => horsCamp(s) && !(s && s.camp && Array.isArray(s.camp.votantsPacte) && s.camp.votantsPacte.indexOf(s.heros) >= 0);
 const horsCamp = s => estApprentie(s) || !!(s && s.boss && s.boss.semaine && s.boss.semaine.statut === 'En cours' && horsDuCombat(s, s.boss.semaine));
 const finPhrase = d => /\.$/.test(d) ? d : d + '.';
 /* ---------- Congé d'un héros (Théo, 08/12 et 09/12 : « désactiver un ou 2 de mes compagnons, si jamais ils abandonnent et je joue seul ») ----------
@@ -13303,19 +13337,19 @@ function carteApprentie(s, ou) {
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
   if (ou === 'quetes' && !(s.boss && s.boss.semaine && !horsDuCombat(s, s.boss.semaine))) return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
-    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. Le pacte, les votes et l'Avent se jouent entre ${esc(eux)}. Les boss : tu entres dans les combats le <b>lundi 21 décembre</b>.</p>
+    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde, coffres et garde-robe. L'Avent se joue entre ${esc(eux)}. Les boss, le pacte et le vote du chapitre : avec toute la Compagnie dès le <b>lundi 21 décembre</b>.</p>
     <p>Le <b>1er janvier</b>, tu entres dans la Compagnie pour la Saison 1 : tout le monde repart au niveau 1, toi avec.</p>
     <button class="btn or" data-apprentie-ok="1">Compris</button></div>`;
   const B = s.boss || {}, dansS = B.semaine && !horsDuCombat(s, B.semaine), dansM = B.mois && !horsDuCombat(s, B.mois);
   if (ou === 'quetes' && dansS) return apprentieCombatVue() ? '' : `<div class="apprentie-c" id="carteApprentieCombat"><b>⚔ Tu entres dans les combats !</b>
     <p>Dès cette semaine, tes quêtes frappent le boss avec ${esc(eux)} : il est calculé pour vous trois.${dansM ? '' : ' Le boss du mois de décembre finit sans toi ; tu frappes celui de janvier.'}</p>
-    <p>Le pacte et les votes : avec toute la Compagnie, le lundi 4 janvier.</p>
+    <p>Le pacte et le chapitre aussi : tu votes avec la Compagnie dès cette semaine.</p>
     <button class="btn or" data-apprentie-combat-ok="1">En avant !</button></div>`;
   if (ou === 'quetes') return '';
   return `<div class="apprentie-c petit"><b>🏮 Apprentie jusqu'au ${fin}</b> ${ou === 'combat'
     ? (dansS ? (dansM ? 'Tu frappes les boss avec toute la Compagnie.' : 'Tu frappes le boss de la semaine avec la Compagnie ; celui du mois de décembre finit sans toi, tu frappes celui de janvier.')
       : 'Tu t\'entraînes pendant ce combat : tes quêtes ne touchent pas encore ce boss. Tu entres dans les combats le lundi 21 décembre.')
-    : `Le pacte et les votes se décident entre ${esc(eux)}. Les tiens commencent le lundi 4 janvier, avec la Saison 1.`}</div>`;
+    : horsPacte(s) ? `Le pacte et les votes se décident entre ${esc(eux)}. Les tiens commencent le lundi 21 décembre.` : 'Tu votes le pacte et le chapitre avec toute la Compagnie.'}</div>`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-apprentie-ok]')) return; apprentieCompris = true;
   try { localStorage.setItem('apprentieCompris|' + herosActif, '1'); } catch (x) {} const c = document.getElementById('carteApprentie'); if (c) c.remove(); });
@@ -14029,7 +14063,7 @@ function apercuEntree(a) {
   const q = a.quetes.map(x => `<li><b>${esc(x.nom)}</b> · ${ICONES[x.carac] || ''} ${esc(x.carac)}${x.devinee ? ' <small class="muted">(devinée)</small>' : ''} · ${jour(x.jours)} · niveau ${x.dd}</li>`).join('');
   const an = a.annexes.map(x => `<li>${esc(x.nom)} · ${ICONES[x.carac] || ''} ${esc(x.carac)}</li>`).join('');
   return `<div class="panel entree-p"><p><b>${esc(a.nomHeros)}</b> · ${esc(a.classe)} · ⭐ ${a.favs.map(esc).join(' · ')}</p>
-    <p class="muted">Apprentie jusqu'au 31/12 (elle joue pour de vrai ; dans les combats dès le lundi 21/12, hors pacte et votes), puis la Saison 1 avec vous deux.</p>
+    <p class="muted">Apprentie jusqu'au 31/12 (elle joue pour de vrai ; dans les combats, le pacte et les votes dès le lundi 21/12), puis la Saison 1 avec vous deux.</p>
     <p><b>Scores de départ</b> <small class="muted">(base de sa classe ; dans la saison : 11 sur ses 2 points forts, 8 sur les 2 plus faibles, 10 ailleurs)</small><br>${a.scores.map(([k, v]) => `${ICONES[k] || ''} ${esc(k.slice(0, 3))} ${v}`).join(' · ')}</p>
     <p><b>Quêtes du jour</b></p><ul>${q}</ul>${an ? `<p><b>Annexes</b></p><ul>${an}</ul>` : ''}
     ${a.epiques.length ? `<p class="muted">Grands objectifs (${a.epiques.map(esc).join(' · ')}) : elle les crée elle-même dans l'app, en quêtes épiques.</p>` : ''}
