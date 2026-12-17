@@ -146,7 +146,7 @@
 .pg-c-t { display: flex; align-items: center; gap: 10px; justify-content: space-between; } .pg-carte.pg-off { opacity: .62; border-style: dotted; } .pg-carte { cursor: default; }
   .pg-sw { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: 600 12px var(--f-texte); cursor: pointer; } .pg-sw i { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; } .pg-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; } .pg-sw.on { color: var(--gold); } .pg-sw.on i { background: #b46a5a; } .pg-sw.on i::after { transform: translateX(14px); }
   .pg-ia { border-color: var(--gold); color: var(--gold); }
-  .ge-maint { display: block; margin-top: 6px; min-height: 40px; }
+  .ge-maint { display: block; margin-top: 6px; min-height: 40px; } .ge-maint:disabled, .ge-maint.en-cours { opacity: 1; background: var(--card); color: var(--muted); border-color: var(--line); } /* lisible (avocat 17/12, A1) */
   .pg-cartes { display: grid; gap: 8px; margin: 8px 0 10px; } .pg-carte { cursor: pointer; display: grid; gap: 4px; padding: 10px 12px; border: 1px dashed #b46a5a88; border-radius: 14px; background: linear-gradient(#3a223040, transparent), var(--card); } .pg-carte b { font: 600 14.5px/1.3 var(--f-texte); } .pg-carte span { color: var(--muted); font-size: 12px; } .pg-carte small { color: var(--gold); font-size: 13.5px; }
   .mq-case { display: flex; gap: 10px; align-items: flex-start; min-height: 40px; margin: 10px 0 4px; font-size: 14px; } .mq-case input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--gold); } .mq-case small { display: block; }
   #sheetPal.mq .mq-case .mq-sous { margin: 3px 0 0; line-height: 1.35; }
@@ -6737,7 +6737,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ['💔', '−' + pen + ' PV', 'une quête ratée', 1], [RG_JAUGE, 'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV', mal > 0 ? 'Épuisé : −' + mal + ' % d\'XP' : 'Épuisé', 1]]; },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
       return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
-        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté du soir compte toujours.`,
+        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté compte toujours (les quêtes du jour passent d'abord, les ratés ensuite ; le soin double vient le lendemain).`,
         '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau.',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes : 3 jours de quêtes pour te relever.']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {};
@@ -9724,14 +9724,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-sceau.att { opacity: 1; border-style: dashed; border-color: color-mix(in srgb, currentColor 55%, transparent); } /* contraste A1 (DA 17/12) : nom en couleur pleine, attente = pointillé + rond vide */
 .ar-sceau.att i { background: transparent !important; color: currentColor; box-shadow: inset 0 0 0 1.5px currentColor; }
 .ar-st.muted { color: var(--muted); }
-.ar-c .ens-texte, .ar-c .st-aide-txt { margin-left: 0; }
+.ar-sem .ar-c .ens-texte, .ar-sem .ar-c .st-aide-txt { margin-left: 0; }
 body.calme .ar-lire i { transition: none; }
 .ar-c:has(> .ar-lire:last-child), .ar-c:has(> .ens-texte[hidden]:last-child) { padding-bottom: 4px; }
 .ar-lire { margin: 4px 0 -4px !important; font-size: 13px; color: var(--muted); } .ar-lire b { font: 600 13px var(--f-texte) !important; color: var(--muted) !important; }
 .ar-lire i { transition: transform .2s; } .ar-lire[aria-expanded="true"] i { transform: rotate(180deg); }
 .ar-ef { margin-top: 8px; padding-left: 9px; border-left: 3px solid var(--ef-c, var(--line)); border-radius: 2px; } .ar-ef + .ar-ef { margin-top: 10px; }
-.ar-ef:has(.plus) { --ef-c: #7fd3a0; } .ar-ef:has(.moins) { --ef-c: #e08a7a; }
-.ar-ef-h { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); } .ar-ef-h.plus { color: #7fd3a0; } .ar-ef-h.moins { color: #e08a7a; }
+.ar-ef:has(.plus) { --ef-c: var(--ok); } .ar-ef:has(.moins) { --ef-c: #e08a7a; }
+.ar-ef-h { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); } .ar-ef-h.plus { color: var(--ok); } .ar-ef-h.moins { color: #e08a7a; }
 .ar-ef-l { display: flex; gap: 8px; padding: 5px 0; font-size: 13.5px; line-height: 1.35; } .ar-ef-l + .ar-ef-l { border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent); }
 .ar-ef-n { flex: none; width: 84px; font-weight: 700; display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; } .ar-ef-n i { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
 .ar-ef-q { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ar-ef-q.vide { color: var(--muted); font-style: italic; }
@@ -10290,7 +10290,8 @@ function ligneQuete(s, q) {
   return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><div class="ge-l"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
     <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-commune' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${bP}</div>${prev}</div>`;
 }
-let sousMq = 'jour'; // Mes quêtes en 4 sous-onglets (Théo, 16/12 : « ça fait trop one page »)
+let sousMq = 'jour';
+const maintEnCours = new Set(); // « Appliquer maintenant » en cours (avocat 17/12) // Mes quêtes en 4 sous-onglets (Théo, 16/12 : « ça fait trop one page »)
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mq]'); if (!b) return; sousMq = b.dataset.sousMq; render(); window.scrollTo(0, 0); });
 function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
@@ -10308,7 +10309,7 @@ function vueEditeurQuetes(s) {
     ${pause.length ? `<div class="section"><h2>En pause</h2><span>pas de raté, série gelée</span></div><div class="ge-liste">${pause.map(q => ligneQuete(s, q)).join('')}</div>` : ''}
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
-    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>` : ''}</li>`).join('')}</ul></details>` : ''}`
+    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? (maintEnCours.has(h.quete) ? `<button class="btn mini ge-maint en-cours" disabled>⏳ En cours… (le registre recalcule ta semaine)</button>` : `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>`) : ''}</li>`).join('')}</ul></details>` : ''}`
     : sousMq === 'annexes' ? blocAnnexesEpiques(s, 'an') + blocAnnexesArchivees(s) : sousMq === 'epiques' ? blocAnnexesEpiques(s, 'ep') : (blocPieges(s) || '<div class="empty">Les pièges arrivent bientôt.</div>')}
   </div>`;
 }
@@ -11604,7 +11605,7 @@ function bilanPvHier(s) {
   if (b.plus) bouts.push(`<b class="bph-p">+${b.plus}</b>${det([b.n && `${b.n} quête${pl(b.n)}`, b.souffle && `second souffle +${b.souffle}`, b.complete && 'journée complète +10', b.libere && `libéré du piège +${b.libere}`])}`);
   if (b.moins) bouts.push(`<b class="bph-m">−${b.moins}</b>${det([b.r && `${b.r} raté${pl(b.r)}`, b.piege && `piège −${b.piege}`])}`);
   if (!bouts.length) bouts.push('rien n\'a bougé');
-  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} perdus au-delà de ${s.pvMax || 100}</span>` : ''}</p>`;
+  return `<p class="bilan-pv-hier">❤️ <b>${b.avant} → ${b.apres} PV</b> · ${bouts.join(' · ')}${b.perdu ? ` · <span class="muted">${b.perdu} sans effet (déjà à ${s.pvMax || 100})</span>` : ''}</p>`;
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
@@ -12471,7 +12472,8 @@ function effetTableau(s, effet, texte) {
   const ins = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1');
   const ligneH = (nom, moi, Q) => `<div class="ar-ef-l"><span class="ar-ef-n" style="color:${couleurClasseDe(nom, s)}"><i style="background:${couleurClasseDe(nom, s)}"></i>${moi ? 'Toi' : esc(String(nomAmbiance(nom, s) || nom).split(' ')[0])}</span><span class="ar-ef-q${Q.length ? '' : ' vide'}">${Q.length ? Q.map(ins).join(', ') : 'aucune quête'}</span></div>`;
   const autres = (s.compagnons || []).filter(x => Array.isArray(x.quetes)).map(x => ligneH(x.nom, false, x.quetes.filter(q => q.carac === c || q.carac2 === c).map(q => q.nom)));
-  return { pct, carac: c, html: ligneH(s.heros, true, quetesDeCarac(s, c)) + autres.join('') };
+  const moi = (s.habitudes || []).filter(q => !q.enPause && (q.carac === c || q.carac2 === c)).map(q => nomVu(q)); // avocat 17/12 (A3) : quêtes du jour pour tous (le moteur n'envoie que celles des compagnons)
+  return { pct, carac: c, html: ligneH(s.heros, true, moi) + autres.join('') + `<p class="ar-note">Vaut aussi pour les annexes ${/^[AEIOUÉ]/.test(c) ? 'd\'' : 'de '}${esc(c)}.</p>` };
 }
 function areneEnsemble(s) {
   const C = s.camp; if (!C) return '';
@@ -12515,7 +12517,7 @@ function areneEnsemble(s) {
   const Bn = m && m.pret ? beneditionActive(s) : null, eff = [];
   if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction${T.pct ? ` · XP ${T.pct}` : ''}</div>${T.html}</div>`); }
   if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
-    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` · XP ${T.pct}` : ''}</div>${m.rebond.texte ? `<p class="ar-note">${esc(m.rebond.texte)}</p>` : ''}${T.html}</div>`); }
+    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` · XP ${T.pct}` : ''}</div>${m.rebond.texte ? `<p class="ar-note">${esc(String(m.rebond.texte).replace(m.rebond.effetTexte || '\u0000', '').replace(/\s*[:·—–-]\s*$/, '').trim())}</p>` : ''}${T.html}</div>`); }
   const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '') : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
@@ -12524,8 +12526,8 @@ function areneEnsemble(s) {
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
   return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}</div>${fil}`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours »
-  regler('appliquerMaintenant', b.dataset.appliquerMaint).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui : tes 1 500 XP de la semaine sont repartagés', 'ok'); }); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); const qm = b.dataset.appliquerMaint; if (maintEnCours.has(qm)) return; maintEnCours.add(qm); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours » ; gardé à travers un render (avocat 17/12)
+  regler('appliquerMaintenant', qm).finally(() => maintEnCours.delete(qm)).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui : tes 1 500 XP de la semaine sont repartagés', 'ok'); }); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fil-tout]')) return; filTout = !filTout; render(); });
 /** Bandeau d'action d'Aujourd'hui (refonte 13/12, feuille de route 3.2) : seulement quand une action attend ;
  * toucher = le bon écran ; il disparaît quand l'action est FAITE (pas « vue »). */
