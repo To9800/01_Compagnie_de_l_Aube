@@ -3381,7 +3381,7 @@ html.th-olympe .bf-compteur, html.th-olympe .bf-coup { background: none !importa
 html .bk-note b { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; color: #e2715a; }
 .hier-q .name { text-wrap: balance; }
 .hier-intro { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
-.hier-intro { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); } .bilan-pv-hier { white-space: nowrap; color: var(--text); } .hier-intro + .st-aide-txt { margin: -6px 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 7%, var(--card)); font-size: 13px; line-height: 1.45; } .bilan-pv-hier .bph-p, .st-aide-txt .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m, .st-aide-txt .bph-m { color: var(--pv); } .bilan-pv-hier .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m { color: var(--pv); } .hier-intro b { color: var(--text); }
+.hier-intro { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); } .bilan-pv-hier { white-space: nowrap; color: var(--text); } .hier-intro + .st-aide-txt { margin: -6px 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 7%, var(--card)); font-size: 13px; line-height: 1.45; } .bilan-pv-hier .bph-p, .st-aide-txt .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m, .st-aide-txt .bph-m { color: var(--pv); } .bilan-pv-hier .bph-p { color: var(--ok); } .bilan-pv-hier .bph-m { color: var(--pv); } .hier-intro b { color: var(--text); } .bph-jauge { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; } .bph-bar { position: relative; flex: 1; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 22%, transparent); overflow: hidden; } .bph-bar i { position: absolute; top: 0; bottom: 0; left: 0; } .bph-base { background: var(--pv); } .bph-gain { background: var(--ok); } .bph-perte { background: repeating-linear-gradient(45deg, var(--pv) 0 3px, transparent 3px 6px); } .bph-v { white-space: nowrap; color: var(--text); } .bph-jauge .bph-p { color: var(--ok); } .bph-jauge .bph-m { color: var(--pv); } .st-pv-sem .st-svg { margin-top: 4px; }
 .hier-q { align-items: center; } .hier-q .hier-ok, .jet-q .hier-ok { min-height: 40px; white-space: nowrap; }
 .jet-q .hier-ok { margin-top: 6px; }
 .bandeau-hier { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); color: var(--text); font: 13.5px var(--f-texte); text-align: left; cursor: pointer; min-height: 44px; }
@@ -9218,12 +9218,17 @@ function vueStatsCompagnie(s, part) {
     <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
+  // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
+  const PJ = s.pvJours || {}, jours7 = s.hierDate ? Array.from({ length: 7 }, (_, i) => isoPlus(s.hierDate, i - 6)) : [];
+  const pvPts = jours7.map(j => ({ x: j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' ? PJ[j].apres : null }));
+  const pvSem = s.hierDate && pvPts.filter(p => p.v != null).length >= 2 ? `<div class="panel st-bloc st-pv-sem"><div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours, le soir</span></div>
+    ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}</div>` : '';
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
     if (!vueCoteDispo(s)) return sem + stCompagnie(s, d) + stDuel(s) + copie;
     const pe = `<div class="st-puces st-ens">${[['tableau', 'Le tableau'], ['compagnie', 'Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
     return pe + (sousEns === 'compagnie' ? sem + stCompagnie(s, d) + stDuel(s) + copie : vueCote(s));
   } // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
-  const pages = { resume: marche + tuiles + xp, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
+  const pages = { resume: marche + tuiles + pvSem + xp, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
   if (!(sousMoi in pages)) sousMoi = 'resume';
   const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
   if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + puces + pages[sousMoi] + copie;
@@ -11623,14 +11628,18 @@ function bilanPvHier(s) {
   const net = b.apres - b.avant, A = stAide('bilanPvHier', bouts.join(' · ') + (b.perdu ? ` · <span class="muted" style="white-space:nowrap">${b.perdu} sans effet (déjà à ${s.pvMax || 100})</span>` : '')
     + (best && db > 0 ? `<br>💪 Ta meilleure journée de la semaine : <b>${best === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(best)]}</b> (+${db}\u00a0PV gagnés)` : ''));
   // compact, le détail au « ? » (Théo, 17/12 : « un point d'interrogation au lieu de le mettre en dur »)
-  return { ligne: `<span class="bilan-pv-hier">❤️ <b>${b.avant}&nbsp;→&nbsp;${b.apres}&nbsp;PV</b>${net ? ` <b class="${net > 0 ? 'bph-p' : 'bph-m'}">(${net > 0 ? '+' : '−'}${Math.abs(net)})</b>` : ''}${A.q}</span>`, aide: A.t };
+  // Mini-jauge (Théo, 17/12 : « mettre la barre A dans Hier ») : la barre sur 100, en vert ce qui est regagné hier, hachuré ce qui est perdu
+  const M = s.pvMax || 100, pc = v => Math.max(0, Math.min(100, v / M * 100)).toFixed(1), bas = Math.min(b.avant, b.apres);
+  const barre = `<div class="bph-jauge" role="img" aria-label="Points de vie : ${b.avant} hier matin, ${b.apres} hier soir sur ${M}">❤️<div class="bph-bar"><i class="bph-base" style="width:${pc(bas)}%"></i>${net ? `<i class="${net > 0 ? 'bph-gain' : 'bph-perte'}" style="left:${pc(bas)}%;width:${pc(Math.abs(net))}%"></i>` : ''}</div>`
+    + `<span class="bph-v"><b>${b.apres}</b>${net ? ` <b class="${net > 0 ? 'bph-p' : 'bph-m'}">(${net > 0 ? '+' : '−'}${Math.abs(net)})</b>` : ''}</span>${A.q}</div>`;
+  return { ligne: barre, aide: A.t };
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
   const bp = bilanPvHier(s); // une seule ligne : la date et le bilan des PV, le détail au « ? » (Théo, 17/12 : « un oubli, valide-le ici… ça sert à rien »)
-  return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b>${bp ? ' · ' + bp.ligne : ''}</div>${bp ? bp.aide : ''}
+  return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b>${bp ? bp.ligne : ''}</div>${bp ? bp.aide : ''}
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
