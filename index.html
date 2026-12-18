@@ -976,8 +976,6 @@
     border: 1px solid #4a4258; cursor: pointer; font: inherit; color: var(--text); min-width: 0; }
   .tr-niche.vide { cursor: default; } .tr-niche.vide .tr-plaque small { color: #8a9aa6; } /* DA 15/12 : plus d'opacité .55 (2,98:1) ni de « ? » */
   .tr-niche.attend { border-color: #6a5a2e; background: radial-gradient(60% 42% at 50% 0, rgba(255,224,138,.20), transparent 72%), radial-gradient(ellipse at 50% 30%, #3a3448, #130e0a 75%); }
-  .tr-niche.attend .tr-boss svg { filter: brightness(.16) saturate(.4) drop-shadow(0 -1px 0 rgba(242,201,76,.85)) drop-shadow(0 0 5px rgba(255,224,138,.25)); }
-  .tr-niche.attend .tr-plaque b { color: #f2c94c; } .tr-niche.attend .tr-plaque small { color: #c9b9a0; }
   .tr-boss { width: 72px; height: 76px; } .tr-boss svg { width: 100%; height: 100%; filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(.95) drop-shadow(0 0 6px rgba(255,190,90,.35)); }
   .tr-niche.mois .tr-boss svg { filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.7)); }
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
@@ -6270,8 +6268,8 @@ const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></sp
 /** Les mêmes mots partout (avocat 13/12) : « 4 victoires · 3 boss » (un boss vaincu deux fois = 2 victoires, 1 boss) */
 const motsVictoires = s => { const V = (s.trophees || []).length, n = tropheesGroupes(s.trophees).length; return `${V} victoire${V > 1 ? 's' : ''} · ${n} boss`; };
 /** Salle des trophées, UN SEUL bloc (Théo, 17/12 : « la B, en plus compact… les derniers boss vaincus en premier… et mettre en voir plus ») :
- *  le dernier trophée en vitrine, puis une étagère de niches compactes (une rangée, « Voir plus » pour le reste). Les boss enfuis récents (moteur statsHeros.boss)
- *  ferment l'étagère en niches grisées. Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
+ *  le dernier trophée en vitrine, puis une étagère de niches compactes (une rangée, « Voir plus » pour le reste). Les boss enfuis se lisent dans le Journal des boss
+ *  (journalBoss, en bas de la salle dépliée). Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
 let sallePlus = false;
 const nichesParRangee = 4;
 function salleTrophees(s) {
@@ -11812,11 +11810,12 @@ let pileNav = [], etatNav = null, enRetourNav = false, yNav = 0;
 window.addEventListener('scroll', () => { yNav = window.scrollY; }, { passive: true });
 const photoNav = () => ({ onglet, sousOnglet, sousHeros, sousComp, sousStats, sousMH, y: yNav });
 function render() {
+  const avant = onglet; let pousse = false;
   if (etatNav && etatNav.onglet !== onglet && !enRetourNav && state && !state.enReserve && !state.enConge) {
     const h = pileNav[pileNav.length - 1];
-    if (h && h.onglet === onglet) pileNav.pop(); else { pileNav.push(Object.assign(etatNav, { y: yNav })); if (pileNav.length > 12) pileNav.shift(); }
+    if (h && h.onglet === onglet) pileNav.pop(); else { pileNav.push(Object.assign(etatNav, { y: yNav })); pousse = true; if (pileNav.length > 12) pileNav.shift(); }
   }
-  try { return renderBrut(); } finally { etatNav = photoNav(); }
+  try { return renderBrut(); } finally { if (pousse && onglet !== avant) pileNav.pop(); etatNav = photoNav(); } // redirigé vers Quêtes : pas d'entrée fantôme
 }
 function renderBrut() {
   if (onglet !== 'combat') revHaut.onglet = null; // place de la carte de revanche : redécidée à chaque retour dans Combat
@@ -13837,7 +13836,7 @@ window.addEventListener('popstate', () => {
   if (grimEdit && sousMq !== 'jour') { sousMq = 'jour'; render(); window.scrollTo(0, 0); return ok(); } // un cran à la fois (ergonome 16/12) : sous-onglet → Du jour
   if (grimEdit) { fermerEditeur(); render(); window.scrollTo(0, 0); return ok(); } // éditeur → d'où l'on vient
   if (onglet === 'quetes' && sousOnglet === 'grimoire') { onglet = 'heros'; sousOnglet = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } // Journal de l'XP → Mon héros
-  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; if (pileNav.length && pileNav[pileNav.length - 1].onglet === r.onglet) pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; render(); enRetourNav = false; window.scrollTo(0, r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
+  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; if (pileNav.length && pileNav[pileNav.length - 1].onglet === r.onglet) pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; try { render(); } finally { enRetourNav = false; } window.scrollTo(0, r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
   if (onglet === 'compagnie' && !compVue && sousComp !== 'arene' && state && ((state.compagnons || []).length > 0 || soloConge(state))) { sousComp = 'arene'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'stats' && sousStats !== 'moi') { sousStats = 'moi'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
@@ -13845,7 +13844,7 @@ window.addEventListener('popstate', () => {
   }
   if (onglet === 'heros' && sousHeros !== 'perso' && sousHeros !== 'aventure') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'heros' && sousHeros !== 'aventure' && sousMH !== 'heros') { sousMH = 'heros'; render(); window.scrollTo(0, 0); return ok(); } // Carac. / Exploits → Héros, puis Quêtes
-  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; salleDe = null; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} render(); enRetourNav = false; window.scrollTo(0, r.y || 0); return ok(); } // l'écran juste d'avant
+  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; salleDe = null; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} try { render(); } finally { enRetourNav = false; } window.scrollTo(0, r.y || 0); return ok(); } // l'écran juste d'avant
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
     onglet = 'quetes'; sousOnglet = 'quetes';
     try { localStorage.setItem('onglet', onglet); } catch (e) {}
@@ -14090,7 +14089,7 @@ document.addEventListener('click', e => {
   if (!c) return;
   herosActif = c.dataset.choix;
   try { localStorage.setItem('heros', herosActif); } catch (err) {}
-  onglet = 'quetes'; state = null; profil = null; profilCharge = false; d20Vu = false;
+  pileNav = []; etatNav = null; onglet = 'quetes'; state = null; profil = null; profilCharge = false; d20Vu = false;
   lancer();
 });
 /** App installable : saisie de la clé secrète du héros (une seule fois par téléphone). */
