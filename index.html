@@ -982,7 +982,7 @@
   .tr-niche.mois .tr-boss svg { filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.7)); }
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
   .tr-plaque { text-align: center; margin-top: 5px; min-width: 0; } .tr-plaque b { display: block; font-size: 10.5px; color: var(--gold); line-height: 1.2; } .tr-plaque small { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.2; }
-  .tr-niche.mois { border-color: #8a6a22; }
+  .tr-niche.mois { border-color: #8a6a22; } .tr-niche.mois .tr-plaque b { hyphens: none; letter-spacing: -.02em; } .tr-niche.mois .tr-plaque small { white-space: nowrap; color: #f2c94c; }
   /* Salle des trophées en un seul bloc (17/12) : vitrine du dernier trophée + étagère compacte */
   .tr-niche.enfui { cursor: default; border-style: dashed; background: radial-gradient(ellipse at 50% 30%, #2a2632, #100c0a 75%); }
   .tr-niche.enfui .tr-socle { background: linear-gradient(#5a5660, #2e2a34); }
@@ -1489,7 +1489,7 @@
   .bw-coup.c3 { font-size: 22px; color: #ffe08a; z-index: 4; -webkit-text-stroke: .8px #4a1e06; paint-order: stroke fill; text-shadow: 0 0 3px #2a1004, 0 0 6px #2a1004, 0 2px 0 #7a2a10, 0 0 16px #ff7a3c; animation: bwCoup 1.1s calc(var(--t3) + .22s) ease-out; } /* lisible au pic du flash blanc (24/11) */
   .bw-coup.c4 { font-size: 20px; color: #fff; text-shadow: 0 0 12px #ff2a1a, 0 0 4px #8a0a0a, 0 2px 0 #4a0808; animation: bwCoup .85s var(--tr) ease-out; }
   /* Victoire (critique) : les coups s'affichent sous le boss, le coup final au-dessus ; pas de cadre vide pendant l'animation */
-  .bw-coup.c5 { top: 160px; animation: bwCoup 1s calc(var(--t2) + .5s) ease-out; } .mois .bw-coup.c5 { animation: bwCoup .9s calc(var(--t2) + .5s) ease-out, bwCoup .9s calc(var(--t2b) + .5s) ease-out; }
+  .bw-coup.c5 { top: 130px; animation: bwCoup 1s calc(var(--t2) + .5s) ease-out; } .mois .bw-coup.c5 { animation: bwCoup .9s calc(var(--t2) + .5s) ease-out, bwCoup .9s calc(var(--t2b) + .5s) ease-out; }
   .bw-coup.c1, .bw-coup.c2 { top: 198px; } .bw-coup.c3 { top: 0; } .bw-coup.c4 { top: 173px; }
   .boss-win.anim:not(.fin) .bw-txt { visibility: hidden; }
   .boss-win.anim:not(.fin) .bw-box { background: none !important; border-color: transparent !important; box-shadow: none !important; }
@@ -1516,7 +1516,7 @@
   .bw-h small { display: block; font: 700 12px var(--f-titre); color: var(--gold); letter-spacing: .05em; margin-top: 2px; }
   .bw-h.g { left: 0; } .bw-h.d { right: 0; }
   /* À trois (Théo, 18/12 : la 3e héroïne dans toutes les animations) : héros un peu plus petits, le 3e au centre, devant, il frappe entre les deux autres */
-  .bw-scene.x3 .bw-h { width: 116px; } .bw-scene.x3 .bw-h small { font-size: 11px; } .bw-h.m { left: calc(50% - 58px); z-index: 3; }
+  .bw-scene.x3 .bw-h { width: 116px; } .bw-scene.x3 .bw-h small { font-size: 12px; } .bw-scene.x3 .bw-relique { top: 44px; width: 78px; margin-left: -39px; } .bw-coup.c1, .bw-coup.c2, .bw-coup.c5 { z-index: 4; } .bw-scene.x3 .bw-h.m .orn-corvol { filter: drop-shadow(0 0 1.5px #cdd6f0) drop-shadow(0 0 1px #cdd6f0); } .bw-h.m { left: calc(50% - 58px); z-index: 3; }
   .boss-win.anim .bw-h.m .bw-hi { animation: bwEntreeM .6s .8s ease-out both, bwFrappeM .55s calc(var(--t2) + .25s) ease-in-out, bwAssautM .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .4s) ease-in-out 2; }
   .boss-win.anim.mois .bw-h.m .bw-hi { animation: bwEntreeM .6s 2.2s ease-out both, bwFrappeM .55s calc(var(--t2) + .25s) ease-in-out, bwFrappeM .5s calc(var(--t2b) + .25s) ease-in-out, bwAssautM .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .4s) ease-in-out 2; }
   @keyframes bwEntreeM { from { opacity: 0; transform: translateY(80px); } } @keyframes bwFrappeM { 50% { transform: translateY(-100px) scale(1.06); } } @keyframes bwAssautM { 45% { transform: translateY(-120px) scale(1.12); } }
@@ -2022,7 +2022,7 @@
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; max-width: min(92vw, 440px); width: max-content;
     background: #3a1f1f; color: #ffc2c2; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; display: none; text-align: center;
     border: 1px solid rgba(255,255,255,.08); box-shadow: 0 8px 26px rgba(0,0,0,.5); animation: toastIn .25s ease-out; }
-  body:has(.lvl-ov) .toast:not(.erreur), body:has(.cine) .toast:not(.erreur) { visibility: hidden; } /* le toast « Annuler » ne passe plus par-dessus l'écran de montée de niveau */
+  body:has(.lvl-ov) .toast:not(.erreur), body:has(.cine) .toast:not(.erreur), body:has(.boss-win.on) .toast:not(.erreur) { visibility: hidden; } /* le toast « Annuler » ne passe plus par-dessus l'écran de montée de niveau */
   .toast-annuler { margin-left: 10px; min-height: 36px; padding: 4px 12px; border-radius: 9px; border: 1px solid currentColor; background: transparent; color: inherit; font: 700 13px var(--f-texte); cursor: pointer; pointer-events: auto; }
   .toast-x { margin-left: 8px; min-width: 36px; min-height: 36px; border: 0; border-radius: 9px; background: transparent; color: inherit; font: 700 17px var(--f-texte); cursor: pointer; pointer-events: auto; } /* message qu'on ferme soi-même (corbeau, 14/12) */
   /* Pluie de flèches (Rôdeuse, 14/12) : flèches dorées qui tombent sur le boss ce jour-là ; immobiles en mode calme */
@@ -6286,7 +6286,7 @@ function salleTrophees(s) {
   const court = n => esc(String(n).replace(/^(Les?|La)\s+|^L['’]/, '').replace(/«\s/g, '«\u00a0').replace(/\s»/g, '\u00a0»'));
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (x, j) => x.t
-    ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${x.t.type === 'mois' ? '🌑 mois · ' : ''}${dt(x.t.date)}</small></div></button>`
+    ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${x.t.type === 'mois' ? 'mois · ' : ''}${dt(x.t.date)}</small></div></button>`
     : `<div class="tr-niche enfui" role="img" aria-label="${esc(x.b.nom)} : enfui, revanche possible"><div class="tr-boss">${bossSvg(x.b.visuel, 'te' + j)}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${court(x.b.nom)}</b><small>💨 enfui</small></div></div>`;
   const etagere = reste.map(x => ({ t: x.t, i: x.i })).concat(enfuis.map(b => ({ b })));
   const vues = sallePlus ? etagere : etagere.slice(0, nichesParRangee);
