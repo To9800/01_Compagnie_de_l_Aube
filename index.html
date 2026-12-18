@@ -11650,7 +11650,7 @@ function bilanPvJour(s, d, enCours) {
   const L = (cl, ic, tit, expl, v) => `<li class="${cl}"><span class="bph-ic" aria-hidden="true">${ic}</span><span class="bph-tx"><b>${tit}</b><small>${expl}</small></span><b class="bph-val">${v}</b></li>`;
   const lignes = [
     gQ && L('p', '✅', `${b.n || 0} quête${pl(b.n)} faite${pl(b.n)}`, 'Chaque quête faite te rend des PV.', `+${gQ}`),
-    b.souffle && L('p', '💚', 'Second souffle', 'Ta première quête faite après un raté soigne deux fois plus.', `+${b.souffle}`),
+    b.souffle && L('p', '💚', 'Second souffle', (d >= '2026-12-19' ? 'Ta première quête faite après un raté soigne 1 PV de plus.' : 'Ta première quête faite après un raté soigne deux fois plus.'), `+${b.souffle}`),
     Cc && L('p', '🎯', 'Journée complète', 'Au moins 2 quêtes faites, sans raté ni repos : un bonus de PV.', `+${Cc}`),
     b.libere && L('p', '🔓', 'Libéré du piège', 'Tu t\'en es sorti : tu récupères des PV.', `+${b.libere}`),
     pR && L('m', '❌', `${b.r || 0} raté${pl(b.r)}`, 'Chaque quête ratée t\'enlève des PV.', `−${pR}`),
