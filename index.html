@@ -6743,7 +6743,7 @@ function effetTalent(s, t) {
     Force: `les jours de coup spécial, ta 1re quête frappe le boss +${pctT(v)} ${coupPuissant13(s) ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)'}`,
     Endurance: v >= 1 ? `Épuisé, ton XP n'est plus freinée` : `Épuisé, ton XP perd ${pc(v).replace('−', '')} au lieu de ${pc((s && s.malusSansTalent) || 0.85).replace('−', '')}`,
     'Agilité': `tes ratés soignent le boss ${pctT(v)} de moins`,
-    Intelligence: `+${v} à ton d20 du jour (bonus total plafonné à +5 ; pas le jet de sauvegarde)`,
+    Intelligence: `+${v} à ton d20 du jour (bonus total plafonné à +5)`,
     Sagesse: `+${pctT(v)} d'XP sur les annexes, entraînement compris`,
     'Volonté': pen0 ? `un raté te coûte ${pen} PV au lieu de ${pen0}` : `un raté te coûte ${n * 10} % de PV en moins`,
     Charisme: `les jours de Lien d'armes, tes coups sur le boss font ${pc(Math.round((1 + ((T.lien || [])[n - 1] || 0.05)) * 1000) / 1000)} au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)`
@@ -6801,7 +6801,6 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
         '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
-        '🎲 Un raté : ton <b>jet de sauvegarde</b> se lance tout seul (page « Les talents »).',
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
         '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.']; } },
@@ -6864,11 +6863,10 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
       'Un talent compte à partir du jour où il s\'éveille. Le 1er janvier, tout le monde repart sans talent : tes 2 points forts à 11, tes 2 points faibles à 8 (2 défauts à lever), le reste à 10.']; },
     get d() { const T = TALENTS_APP, l = (c, x) => `<b>${c} · ${T[c].nom}</b> : ${x}.`, penL = () => Number((((typeof state !== 'undefined' && state) || {}).regles || {}).pen) || 8;
       return [l('Force', 'ta 1re quête d\'un jour de coup spécial frappe le boss +10 / 20 / 30 % ' + (coupPuissant13() ? '(hors plafond : jusqu\'à +30 % avec tes autres bonus)' : '(dans la limite de +20 % pour tous tes bonus du jour ensemble)')), l('Endurance', 'Épuisé, ton XP perd 10 / 5 / 0 % (au lieu de 15 %)'),
-        l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5 ; ne compte pas pour le jet de sauvegarde)'),
+        l('Agilité', 'tes ratés soignent le boss 5 / 10 / 15 % de moins'), l('Intelligence', '+1 / 2 / 3 à ton d20 du jour (bonus total plafonné à +5)'),
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
         l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font +6 / 6,5 / 7 % au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)'),
-        // Jet de sauvegarde (25/11 ; lancé automatiquement, révélé au toucher, depuis le 04/12)
-        '🎲 <b>Jet de sauvegarde</b> : à chaque raté, ton dé de sauvegarde se lance tout seul : rien à faire, les PV sont comptés aussitôt.',
+        // Plus de jet de sauvegarde (Théo, 18/12 : supprimé) : un raté coûte ses PV.
         `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get v() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; if (sa !== 'pre') return null;
@@ -9247,7 +9245,6 @@ function vueStatsCompagnie(s, part) {
   const tuiles = `<div class="st-tuiles">
     ${stTuile('🎯', t4 == null ? '—' : t4 + '&nbsp;%' + stFleche(t4, t4p), 'quêtes du jour réussies', t4p == null ? '4 dernières semaines' : 'avant : ' + t4p + ' %')}
     ${stTuile('🛡️', R.solides || 0, (R.solides || 0) > 1 ? 'semaines solides d\'affilée' : 'semaine solide d\'affilée', 'record : ' + (R.solidesRecord || 0) + ' · 90 % ou plus')}
-    ${stTuile('🎲', '+' + nbF(sv.pvSauves || 0) + '&nbsp;PV', 'sauvés par tes dés', sv.lances ? sv.lances + ' dés lancés' : 'aucun dé lancé')}
     ${stTuile('⭐', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
   </div>`;
   const axp = stAide('xp', 'Ligne en tirets : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP) ; au-dessus, ce sont tes annexes, boss et bonus. Le gros point : ta semaine en cours, avec l\'XP déjà gagné ; il avance avec les jours et monte avec ce que tu fais.');
@@ -9267,10 +9264,7 @@ function vueStatsCompagnie(s, part) {
     ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}${stConseilAnnexes(s, nA4)}</div>` : `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>aucune pour l'instant</span></div>${stConseilAnnexes(s, 0)}</div>`;
   const epiques = stEpiques(s);
   const tot = (sv.critiques || 0) + (sv.reussies || 0) + (sv.ratees || 0);
-  const des = tot ? `<div class="panel st-bloc"><div class="st-t"><b>Dés de sauvegarde</b><span>depuis le ${jmCourt(sv.depuis)}</span></div>
-    <div class="st-des">${stAnneau([[sv.critiques, '#f0c75e'], [sv.reussies, '#7fd3a0'], [sv.ratees, '#c96a6a']], tot)}
-    <div class="st-dl"><span><i style="background:#f0c75e"></i>20 naturel : <b>${sv.critiques || 0}</b></span><span><i style="background:#7fd3a0"></i>réussis : <b>${sv.reussies || 0}</b></span><span><i style="background:#c96a6a"></i>ratés : <b>${sv.ratees || 0}</b></span>
-    <span class="st-gain">+${nbF(sv.pvSauves || 0)} PV gardés grâce à eux</span></div></div></div>` : '';
+  const des = ''; // plus de dés de sauvegarde (Théo, 18/12)
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
@@ -9285,9 +9279,9 @@ function vueStatsCompagnie(s, part) {
     const pe = `<div class="st-puces st-ens">${[['tableau', 'Le tableau'], ['compagnie', 'Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
     return pe + (sousEns === 'compagnie' ? sem + stCompagnie(s, d) + stDuel(s) + copie : vueCote(s));
   } // Côte à côte en premier (Théo, 14/12) ; ④ duel amical sous le bilan et la Compagnie (maquette, 15/12)
-  const pages = { resume: marche + tuiles + xp + pvSem, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️ 🎲</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes. Tes dés de sauvegarde s\'afficheront ici dès le premier lancer.</div>' };
+  const pages = { resume: marche + tuiles + xp + pvSem, quetes: quetes + parQuete + annee, annexes: annexes + stVoyages(d), epiques: (epiques + (des && !epiques ? '<p class="st-note">🏔️ Pas encore de quête épique : lance-en une dans ✎ Mes quêtes.</p>' : '') + des) || '<div class="panel st-vide"><div style="font-size:34px;line-height:1.2;margin-bottom:6px">🏔️</div><b style="color:var(--text)">Pas encore de quête épique</b><br>Lance un grand objectif dans ✎ Mes quêtes.</div>' };
   if (!(sousMoi in pages)) sousMoi = 'resume';
-  const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques & dés']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
+  const puces = `<div class="st-puces st-moi">${[['resume', 'Résumé'], ['quetes', 'Quêtes'], ['annexes', 'Annexes'], ['epiques', 'Épiques']].map(([k, t]) => `<button class="${sousMoi === k ? 'on' : ''}" data-st-moi="${k}">${t}</button>`).join('')}</div>`;
   if (seul) return sem + stCompagnie(s, d) + `<h3 class="st-bt">Toi</h3>` + puces + pages[sousMoi] + copie;
   return puces + pages[sousMoi] + copie;
 }
@@ -9762,7 +9756,7 @@ function vueCote(s) {
     ['epiques', '🗺️', 'Quête épique', 'avancement', ep, ''],
     ['solides', '🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`, ''],
     ['meilleure', '🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—', ''],
-    ['des', '🎲', 'PV sauvés', 'par les dés de sauvegarde', h => h.pvSauves ? '+' + h.pvSauves : '0', '']].filter(Boolean);
+  ].filter(Boolean);
   const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble : pas de classement. Touche une ligne marquée 📈 pour voir ses 8 dernières semaines, puis glisse le doigt sur la courbe. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
   const courbeDe = (cle, champ) => { const ref = (jeu.find(h => (h.courbe || []).length) || {}).courbe || []; const et = ref.map(w => jmCourt(w.lundi)).reverse();
     return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
@@ -13422,7 +13416,7 @@ function carteApprentie(s, ou) {
   if (!estApprentie(s)) return '';
   const eux = prenomsEt(autresVotants(s)) || 'la Compagnie', fin = s.apprenti.jusqua ? dateCourte(s.apprenti.jusqua) : '31 déc.';
   if (ou === 'quetes' && !(s.boss && s.boss.semaine && !horsDuCombat(s, s.boss.semaine))) return apprentieVue() ? '' : `<div class="apprentie-c" id="carteApprentie"><b>🏮 Apprentie de la Compagnie · jusqu'au ${fin}</b>
-    <p>Tes quêtes comptent pour toi : XP, PV, dé de sauvegarde et Sac.${String(s.today) <= '2026-12-24' ? ` L'Avent se joue entre ${esc(prenomsEt(autresAvent(s)) || eux)}.` : ''} Les boss, le pacte et le vote du chapitre : avec toute la Compagnie ${String(s.today) >= '2026-12-21' ? 'depuis le <b>lundi 21 décembre</b>' : 'dès le <b>lundi 21 décembre</b>'}.</p>
+    <p>Tes quêtes comptent pour toi : XP, PV et Sac.${String(s.today) <= '2026-12-24' ? ` L'Avent se joue entre ${esc(prenomsEt(autresAvent(s)) || eux)}.` : ''} Les boss, le pacte et le vote du chapitre : avec toute la Compagnie ${String(s.today) >= '2026-12-21' ? 'depuis le <b>lundi 21 décembre</b>' : 'dès le <b>lundi 21 décembre</b>'}.</p>
     <p>Le <b>1er janvier</b>, tu entres dans la Compagnie pour la Saison 1 : tout le monde repart au niveau 1, toi avec.</p>
     <button class="btn or" data-apprentie-ok="1">Compris</button></div>`;
   const B = s.boss || {}, dansS = B.semaine && !horsDuCombat(s, B.semaine), dansM = B.mois && !horsDuCombat(s, B.mois);
