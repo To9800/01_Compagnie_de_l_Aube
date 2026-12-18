@@ -976,22 +976,19 @@
     border: 1px solid #4a4258; cursor: pointer; font: inherit; color: var(--text); min-width: 0; }
   .tr-niche.vide { cursor: default; } .tr-niche.vide .tr-plaque small { color: #8a9aa6; } /* DA 15/12 : plus d'opacité .55 (2,98:1) ni de « ? » */
   .tr-niche.attend { border-color: #6a5a2e; background: radial-gradient(60% 42% at 50% 0, rgba(255,224,138,.20), transparent 72%), radial-gradient(ellipse at 50% 30%, #3a3448, #130e0a 75%); }
+  .tr-niche.attend .tr-boss svg { filter: brightness(.16) saturate(.4) drop-shadow(0 -1px 0 rgba(242,201,76,.85)) drop-shadow(0 0 5px rgba(255,224,138,.25)); }
+  .tr-niche.attend .tr-plaque b { color: #f2c94c; } .tr-niche.attend .tr-plaque small { color: #c9b9a0; }
   .tr-boss { width: 72px; height: 76px; } .tr-boss svg { width: 100%; height: 100%; filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(.95) drop-shadow(0 0 6px rgba(255,190,90,.35)); }
   .tr-niche.mois .tr-boss svg { filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.7)); }
   .tr-socle { width: 70%; height: 10px; border-radius: 3px; background: linear-gradient(#7a5a32, #4a3418); margin-top: -4px; }
   .tr-plaque { text-align: center; margin-top: 5px; min-width: 0; } .tr-plaque b { display: block; font-size: 10.5px; color: var(--gold); line-height: 1.2; } .tr-plaque small { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.2; }
   .tr-niche.mois { border-color: #8a6a22; }
   /* Salle des trophées en un seul bloc (17/12) : vitrine du dernier trophée + étagère compacte */
+  .tr-niche.enfui { cursor: default; border-style: dashed; background: radial-gradient(ellipse at 50% 30%, #2a2632, #100c0a 75%); }
+  .tr-niche.enfui .tr-socle { background: linear-gradient(#5a5660, #2e2a34); }
+  .tr-niche.enfui .tr-boss svg { filter: grayscale(1) brightness(.55); opacity: .75; } .tr-niche.enfui .tr-plaque b { color: #b8b0a6; } .tr-niche.enfui .tr-plaque small { color: #c9b9a0; }
   .trv { display: flex; gap: 12px; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #6a5a2e; background: radial-gradient(45% 90% at 12% 45%, rgba(255,224,138,.17), transparent 70%), repeating-linear-gradient(0deg, #2a2632 0 26px, #24202c 26px 28px), #2a2632; box-shadow: inset 0 0 26px rgba(0,0,0,.5); }
   .trv.mois { border-color: #8a6a22; }
-  .trv.attend { border-color: #6a5a2e; } .trv-st.ombre svg { filter: brightness(.16) saturate(.4) drop-shadow(0 -1px 0 rgba(242,201,76,.85)) drop-shadow(0 0 5px rgba(255,224,138,.25)); } .trv-st.ombre { font-size: 44px; display: grid; place-items: center; opacity: .8; }
-  .trv.attend .trv-t b { color: #f2c94c; } .trv-t .tr-niche.attend { display: inline-block; margin-top: 4px; padding: 0 12px; min-height: 40px; border-radius: 10px; font-size: 13px; color: var(--gold); border-color: #8a6a22; }
-  .jb { padding: 2px 12px 0; } .jb-l { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-  .jb-v { width: 34px; height: 34px; flex: none; display: grid; place-items: center; font-size: 18px; } .jb-v svg { width: 34px; height: 34px; }
-  .jb-l.enfui .jb-v { opacity: .6; filter: grayscale(.6); }
-  .jb-n { flex: 1; min-width: 0; display: flex; flex-direction: column; } .jb-n b { font-size: 13px; line-height: 1.25; } .jb-n small { font-size: 11.5px; color: var(--muted); }
-  .jb-i { flex: none; text-align: right; font-size: 12.5px; font-weight: 700; color: #7fd3a0; display: flex; flex-direction: column; } .jb-i small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
-  .jb-l.enfui .jb-i { color: var(--muted); font-weight: 600; } .jb .st-aide-txt { margin: 0 0 10px; }
   .trv.semaine .trv-st svg { filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 10px rgba(255,190,90,.55)); } /* bronze = semaine, or = mois (DA 18/12) */
   .trv-st { flex: none; width: 76px; height: 80px; } .trv-st svg { width: 100%; height: 100%; filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.65)); }
   .trv-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; } .trv-t small { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
@@ -6268,8 +6265,8 @@ const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></sp
 /** Les mêmes mots partout (avocat 13/12) : « 4 victoires · 3 boss » (un boss vaincu deux fois = 2 victoires, 1 boss) */
 const motsVictoires = s => { const V = (s.trophees || []).length, n = tropheesGroupes(s.trophees).length; return `${V} victoire${V > 1 ? 's' : ''} · ${n} boss`; };
 /** Salle des trophées, UN SEUL bloc (Théo, 17/12 : « la B, en plus compact… les derniers boss vaincus en premier… et mettre en voir plus ») :
- *  le dernier trophée en vitrine, puis une étagère de niches compactes (une rangée, « Voir plus » pour le reste). Les boss enfuis se lisent dans le Journal des boss
- *  (journalBoss, en bas de la salle dépliée). Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
+ *  le dernier trophée en vitrine, puis une étagère de niches compactes (une rangée, « Voir plus » pour le reste). Les boss enfuis récents (moteur statsHeros.boss)
+ *  ferment l'étagère en niches grisées. Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
 let sallePlus = false;
 const nichesParRangee = 4;
 function salleTrophees(s) {
@@ -6278,45 +6275,28 @@ function salleTrophees(s) {
   chargerStats();
   const vaincus = T.map((t, i) => ({ t, i })).sort((a, b) => String(b.t.date).localeCompare(String(a.t.date)));
   const dernier = vaincus[0], reste = vaincus.slice(1);
+  const enfuis = (((stx.data || {}).boss) || []).filter(b => b.issue === 'enfui' && b.visuel && !T.some(t => t.nom === b.nom));
   const an = String(s.today || '').slice(0, 4), dt = iso => dateCourte(iso).replace(' ', '\u00a0') + (an && String(iso).slice(0, 4) !== an ? '\u00a0' + String(iso).slice(0, 4) : '');
   const court = n => esc(String(n).replace(/^(Les?|La)\s+|^L['’]/, '').replace(/«\s/g, '«\u00a0').replace(/\s»/g, '\u00a0»'));
   const mois = T.filter(t => t.type === 'mois').length;
-  const niche = (x, j) => `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${dt(x.t.date)}</small></div></button>`;
-  const etagere = reste;
+  const niche = (x, j) => x.t
+    ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${dt(x.t.date)}</small></div></button>`
+    : `<div class="tr-niche enfui" role="img" aria-label="${esc(x.b.nom)} : enfui, revanche possible"><div class="tr-boss">${bossSvg(x.b.visuel, 'te' + j)}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${court(x.b.nom)}</b><small>💨 enfui</small></div></div>`;
+  const etagere = reste.map(x => ({ t: x.t, i: x.i })).concat(enfuis.map(b => ({ b })));
   const vues = sallePlus ? etagere : etagere.slice(0, nichesParRangee);
   const vides = (nichesParRangee - vues.length % nichesParRangee) % nichesParRangee;
-  const a = stAide('salle', 'Le dernier boss vaincu est en vitrine, les autres au-dessous, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Les boss enfuis se lisent dans le journal, en bas.');
+  const a = stAide('salle', 'Le dernier boss vaincu est en vitrine, les autres au-dessous, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}${mois ? ` · dont ${mois} du mois` : ''}</span></div>
     <div class="trv ${dernier.t.type}"><div class="trv-st">${dernier.t.visuel ? bossSvg(dernier.t.visuel, 'trh') : '🏆'}</div><div class="trv-t"><small>Dernier trophée${dernier.t.victoires > 1 ? ' · ' + '★'.repeat(Math.min(5, dernier.t.victoires - 1)) : ''}</small><b>${esc(dernier.t.trophee || dernier.t.nom)}</b><span>${esc(dernier.t.nom)} · ${dt(dernier.t.date)}</span><button data-trophee="${dernier.i}">▶ Revoir la victoire</button></div></div>
-    ${etagere.length ? `<div class="trophees t4">${vues.map(niche).join('')}${Array.from({ length: vides }, () => '<div class="tr-niche vide"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>').join('')}</div>` : ''}
-    <div class="da-pied"><button class="ens-tout" data-salle-plus="1">${sallePlus ? 'Moins' : etagere.length > nichesParRangee ? `Voir plus (${etagere.length - nichesParRangee})` : 'Journal des boss'}</button>${a.q}</div>${a.t}
-    ${sallePlus ? journalBoss(s) : ''}`;
+    ${etagere.length ? `<div class="trophees t4">${vues.map(niche).join('')}${Array.from({ length: vides }, () => '<div class="tr-niche vide"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>').join('')}</div>
+    <div class="da-pied">${etagere.length > nichesParRangee ? `<button class="ens-tout" data-salle-plus="1">${sallePlus ? 'Moins' : `Voir plus (${etagere.length - nichesParRangee})`}</button>` : '<span style="flex:1"></span>'}${a.q}</div>${a.t}` : `<div class="da-pied"><span style="flex:1"></span>${a.q}</div>${a.t}`}`;
 }
-/** Journal des boss (Théo, 18/12 : « le mettre tout en bas de la salle, en plus compact, avec un voir plus ») : les boss terminés (vaincus ET enfuis ; le moteur envoie les 8 derniers),
- *  une ligne chacun, les 3 derniers puis « Voir plus » ; c'est là qu'on lit « revanche possible ». Montré salle dépliée. */
-let journalPlus = false;
-function journalBoss(s) {
-  chargerStats();
-  const L = (((stx.data || {}).boss) || []).filter(b => b.issue === 'vaincu' || b.issue === 'enfui');
-  if (!L.length) return '';
-  const JS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-  const quand = b => b.victoire ? JS[indexJour(b.victoire)] : /^jour/.test(b.jour || '') ? '' : b.jour || '';
-  const nomB = n => esc(n).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»');
-  const ligne = (b, i) => `<div class="jb-l ${b.issue}"><span class="jb-v">${b.visuel ? bossSvg(b.visuel, 'jb' + i) : b.issue === 'vaincu' ? '🏆' : '💨'}</span><span class="jb-n"><b>${nomB(b.nom)}</b><small>${b.type === 'mois' ? 'boss du mois' : 'boss de la semaine'}</small></span>
-    <span class="jb-i">${b.issue === 'vaincu' ? '✓ vaincu' + (quand(b) ? `<small>${quand(b)}</small>` : '') : '💨 enfui<small>revanche possible</small>'}</span></div>`;
-  const a = stAide('journalBoss', 'Les boss terminés, du plus récent au plus ancien. Un boss <b>enfui</b> peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée.');
-  return `<div class="section jb-sec"><h2>Journal des boss</h2><span>${L.length} dernier${L.length > 1 ? 's' : ''}</span></div>
-    <div class="panel jb">${(journalPlus ? L : L.slice(0, 3)).map(ligne).join('')}
-    <div class="da-pied">${L.length > 3 ? `<button class="ens-tout" data-journal-plus="1">${journalPlus ? 'Moins' : `Voir plus (${L.length - 3})`}</button>` : '<span style="flex:1"></span>'}${a.q}</div>${a.t}</div>`;
-}
-document.addEventListener('click', e => { if (!e.target.closest('[data-journal-plus]')) return; journalPlus = !journalPlus; render(); });
-/** Sans aucun trophée (1er janvier) : même cadre que la vitrine, la statue sombre du boss en cours, « sa place t'attend » ; le bouton mène au combat. */
+/** Sans aucun trophée (1er janvier) : la statue sombre du boss en cours, « sa place t'attend » ; toucher = le combat. */
 function salleVide(s) {
-  const B = s.boss && s.boss.semaine, premierBoss = !s.debutAffichage || (B && B.debut >= '2027-01-04'), avec = premierBoss && B && B.visuel && B.statut === 'En cours';
+  const B = s.boss && s.boss.semaine, premierBoss = !s.debutAffichage || (B && B.debut >= '2027-01-04'), attend = premierBoss && B && B.visuel && B.statut === 'En cours' ? `<button class="tr-niche attend" data-tab="combat" aria-label="${esc(B.nomStade || B.nom)} : sa place t'attend, ouvrir le combat"><div class="tr-boss">${bossSvg(B.visuel, 'trx')}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${esc(B.nomStade || B.nom)}</b><small>sa place t'attend</small></div></button>` : '';
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}</span></div>
-    <div class="trv attend"><div class="trv-st ombre">${avec ? bossSvg(B.visuel, 'trx') : '🏆'}</div><div class="trv-t"><small>Ta première victoire</small><b>sa place t'attend</b>
-      <span>${premierBoss ? `Abats ton premier boss : sa statue d'or prendra cette place.` : `Le premier boss de la Saison 1 arrive le lundi 4 janvier : sa statue d'or prendra cette place.`}</span>${avec ? `<button class="tr-niche attend" data-tab="combat" aria-label="${esc(B.nomStade || B.nom)} : sa place t'attend, ouvrir le combat">⚔ Aller au combat</button>` : ''}</div></div>
-    ${journalBoss(s)}`;
+    <div class="trophees">${attend}${Array.from({ length: 3 - (attend ? 1 : 0) }, () => '<div class="tr-niche vide"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>').join('')}</div>
+    <p class="muted" style="font-size:12px;margin:4px 2px">${premierBoss ? `Abats ton premier boss : sa statue d'or prendra cette place.` : `Le premier boss de la Saison 1 arrive le lundi 4 janvier : sa statue d'or prendra cette place.`}</p>`;
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-salle-plus]')) return; sallePlus = !sallePlus; render(); });
 document.addEventListener('click', e => {
@@ -6829,8 +6809,8 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         '📈 Sa force suit aussi vos quêtes du jour <b>vraiment faites</b> sur 4 semaines' + (j < '2027-01-01' ? ' (boss du mois : dès janvier 2027)' : '') + '.',
         '<b>Bonus plafonnés</b> : ensemble, les bonus du jour ne dépassent jamais <b>+20 %</b>, en XP comme en coups ; ' + (coupPuissant13() ? 'seuls s\'y ajoutent la Brèche (+25 %) et ton talent Coup puissant (jusqu\'à +30 %).' : 'seule la Brèche (+25 %) s\'y ajoute.'),
         'Sous 30 % de sa vie, il est <b>Enragé</b> ; sous 20 %, il tente un <b>dernier recours</b>.',
-        '🏆 <b>Salle des trophées</b> : en bas de <b>Compagnie › Boss</b>, ou par le raccourci au bas du 🎒 <b>Sac</b> ; les boss enfuis se lisent dans son <b>Journal des boss</b>.',
         '<b style="color:var(--gold)">★</b> Ses étoiles montrent son <b>rang</b> : chaque retour lui en ajoute une, sans le rendre plus fort.',
+        '🏆 <b>Salle des trophées</b> : en bas de <b>Compagnie › Boss</b>, ou par le raccourci au bas du 🎒 <b>Sac</b>.',
         '⏪ Un oubli ? Onglet « Hier », ou une saisie dans les 7 jours : ça compte encore, même contre un boss qui vient de s\'enfuir.',
         'Annexes à prévoir : <small>En général, 6 chacun par semaine (5 avec l\'express).</small>']
         .concat(['semaine', 'mois'].some(k => B[k] && B[k].statut === 'En cours' && (B[k].capacites || []).some(c => c.id === 'carapace')) ? ['Ce boss a une <b>Carapace</b> : touche son coup dans Compagnie › Boss pour savoir comment la briser.'] : []); } },
