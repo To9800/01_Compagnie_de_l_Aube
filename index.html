@@ -987,7 +987,7 @@
   .tr-niche.enfui { cursor: default; border-style: dashed; background: radial-gradient(ellipse at 50% 30%, #2a2632, #100c0a 75%); }
   .tr-niche.enfui .tr-socle { background: linear-gradient(#5a5660, #2e2a34); }
   .tr-niche.enfui .tr-boss svg { filter: grayscale(1) brightness(.55); opacity: .75; } .tr-niche.enfui .tr-plaque b { color: #b8b0a6; } .tr-niche.enfui .tr-plaque small { color: #c9b9a0; }
-  .trv { display: flex; gap: 12px; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #6a5a2e; background: radial-gradient(60% 90% at 20% 45%, rgba(255,224,138,.20), transparent 70%), repeating-linear-gradient(0deg, #2a2632 0 26px, #24202c 26px 28px), #2a2632; box-shadow: inset 0 0 26px rgba(0,0,0,.5); }
+  .trv { display: flex; gap: 12px; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #6a5a2e; background: radial-gradient(45% 90% at 12% 45%, rgba(255,224,138,.17), transparent 70%), repeating-linear-gradient(0deg, #2a2632 0 26px, #24202c 26px 28px), #2a2632; box-shadow: inset 0 0 26px rgba(0,0,0,.5); }
   .trv.mois { border-color: #8a6a22; }
   .trv.semaine .trv-st svg { filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 10px rgba(255,190,90,.55)); } /* bronze = semaine, or = mois (DA 18/12) */
   .trv-st { flex: none; width: 76px; height: 80px; } .trv-st svg { width: 100%; height: 100%; filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.65)); }
@@ -11114,7 +11114,9 @@ function vueCombat(s) {
     <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
 }
-document.addEventListener('click', e => { if (!e.target.closest('[data-salle]')) return; onglet = 'compagnie'; sousComp = 'boss'; sallePlus = true; render();
+let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
+document.addEventListener('click', e => { if (e.target.closest('nav.tabs button')) salleDe = null; });
+document.addEventListener('click', e => { if (!e.target.closest('[data-salle]')) return; if (onglet !== 'compagnie') salleDe = { onglet, sousHeros, sousStats, y: window.scrollY }; onglet = 'compagnie'; sousComp = 'boss'; sallePlus = true; render();
   const a = document.getElementById('ancre-salle'); if (a) a.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); });
 /* ===== Échos du Rodage (Théo, 24/11 ; branchés le 25/11, premier Écho en février 2027) =====
  * La semaine de l'Écho : vote entre 3 anciens boss (du lundi au jeudi) ; le week-end : petit combat de 48 h en plus du boss de la semaine ;
@@ -13807,6 +13809,7 @@ window.addEventListener('popstate', () => {
   if (grimEdit && sousMq !== 'jour') { sousMq = 'jour'; render(); window.scrollTo(0, 0); return ok(); } // un cran à la fois (ergonome 16/12) : sous-onglet → Du jour
   if (grimEdit) { fermerEditeur(); render(); window.scrollTo(0, 0); return ok(); } // éditeur → d'où l'on vient
   if (onglet === 'quetes' && sousOnglet === 'grimoire') { onglet = 'heros'; sousOnglet = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } // Journal de l'XP → Mon héros
+  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; render(); window.scrollTo(0, r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
   if (onglet === 'compagnie' && !compVue && sousComp !== 'arene') { sousComp = 'arene'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'stats' && sousStats !== 'moi') { sousStats = 'moi'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
