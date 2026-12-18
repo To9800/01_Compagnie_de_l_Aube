@@ -88,7 +88,7 @@ window.demo = (() => {
     return Object.keys(stats).map(n => ({ nom: n, xp: stats[n], score: Math.min(20, base[ordre.indexOf(n)] + Math.floor(stats[n] / seuil)) })); };
   const talentsDemo = st => ({ liste: st.map(x => { const n = x.score >= 18 ? 3 : x.score >= 15 ? 2 : x.score >= 12 ? 1 : 0;
     return n ? { carac: x.nom, nom: TALENTS_APP[x.nom].nom, niveau: n, depuis: ilYa(30) } : x.score <= 8 ? { carac: x.nom, nom: TALENTS_APP[x.nom].defaut.nom, niveau: 0, defaut: true, depuis: ilYa(30) } : null; }).filter(Boolean), surmontes: [] });
-  let pvReglesDemo = { rate: 8, souffle: 1, piege: 6 }, difDemo = 0, difDemoLe = '', mailModeDemo = 'tout', tableauRange = 0, bugsTraites = false;
+  let pvReglesDemo = { rate: 8, souffle: 1, piege: 6, libere: 4, ref: 0 }, difDemo = 0, difDemoLe = '', mailModeDemo = 'tout', tableauRange = 0, bugsTraites = false;
   const CRANS_D = [{ cran: -2, nom: 'Plus facile', pct: 8 }, { cran: -1, nom: 'Un peu plus facile', pct: 4 }, { cran: 0, nom: 'Normal', pct: 0 }, { cran: 1, nom: 'Un peu plus dur', pct: 4 }, { cran: 2, nom: 'Plus dur', pct: 8 }];
   function suiviDemo() {
     const d = CRANS_D.find(x => x.cran === difDemo);
@@ -99,7 +99,7 @@ window.demo = (() => {
         { nom: 'Saison 3', debut: '2028-01-31', fin: '', prete: true, enCours: false, pastille: 'vert', texte: 'prête' }], // aperçu public : les dates du vrai calendrier, aucun nom de saison à venir (10/12)
       saisonsPastille: 'vert', erreurs: bugsTraites ? { pastille: 'vert', n: 0, lentes: 1, liste: [] } : { pastille: 'orange', n: 2, lentes: 1, derniere: { quand: today + ' 09:12', action: '' }, liste: [{ quand: today + ' 08:40', source: 'app', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }, { quand: today + ' 09:12', source: 'serveur', action: 'exemple', message: 'Erreur fictive de l\'aperçu', version: '' }] },
       nuit: { pastille: 'vert', le: today + ' 00:31' }, ia: { pastille: 'vert', cle: true, n: 0, ok: today, le: '', motif: '', usd: 0.04, appels: 37 }, mail: { pastille: mailModeDemo === 'aucun' ? 'gris' : 'vert', actif: mailModeDemo !== 'aucun', coupe: mailModeDemo === 'aucun', mode: mailModeDemo, dernier: '', adresse: 'ton adresse (aperçu)' }, // adresse fictive (la vraie vient du moteur)
-      pvRegles: { rate: { nom: 'PV perdus par raté', min: 2, max: 15, aujourdhui: 8, demain: pvReglesDemo.rate, origine: 8 }, souffle: { nom: 'bonus du second souffle', min: 0, max: 8, aujourdhui: 1, demain: pvReglesDemo.souffle, origine: 1 }, piege: { nom: 'PV perdus par piège', min: 0, max: 12, aujourdhui: 6, demain: pvReglesDemo.piege, origine: 6 } },
+      pvRegles: { rate: { nom: 'PV perdus par raté', min: 2, max: 15, aujourdhui: 8, demain: pvReglesDemo.rate, origine: 8 }, souffle: { nom: 'bonus du second souffle', min: 0, max: 8, aujourdhui: 1, demain: pvReglesDemo.souffle, origine: 1 }, piege: { nom: 'PV perdus par piège', min: 0, max: 12, aujourdhui: 6, demain: pvReglesDemo.piege, origine: 6 } , libere: { nom: 'PV rendus à la libération', min: 0, max: 6, aujourdhui: 4, demain: pvReglesDemo.libere, origine: 4 }, ref: { nom: 'quêtes de référence du raté', min: 0, max: 12, aujourdhui: 0, demain: pvReglesDemo.ref, origine: 0 } },
       difficulte: { cran: d.cran, nom: d.nom, mult: 1, le: difDemoLe }, crans: CRANS_D, notes: [],
       // Derniers boss terminés (boss du Rodage déjà affrontés, aucun boss à venir) : vaincu ou enfui, jour de chute, cran
       bossRecents: [['semaine', 'La Harpie du Bruit', -9, 'vaincu', 'samedi', 0, 'harpie', 0.96], ['mois', 'La Procrastination', -39, 'vaincu', 'jour 24/30', 0, 'procrastination', null],
@@ -212,7 +212,7 @@ window.demo = (() => {
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
     voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
-    reglerPV(c, v) { const b = { rate: [2, 15], souffle: [0, 8], piege: [0, 12] }[c]; v = Number(v); if (!b || !(v >= b[0] && v <= b[1])) throw new Error('Choisis une valeur entière entre ' + (b ? b[0] + ' et ' + b[1] : '0 et 0') + '.'); pvReglesDemo[c] = v; return etat(); },
+    reglerPV(c, v) { const b = { rate: [2, 12], souffle: [0, 6], piege: [0, 12], libere: [0, 6], ref: [0, 12] }[c]; v = Number(v); if (!b || !(v >= b[0] && v <= b[1])) throw new Error('Choisis une valeur entière entre ' + (b ? b[0] + ' et ' + b[1] : '0 et 0') + '.'); pvReglesDemo[c] = v; return etat(); },
     reglerDifficulteBoss(c) { if (![-2, -1, 0, 1, 2].includes(Number(c))) throw new Error('Choisis un cran entre Plus facile et Plus dur.'); difDemo = Number(c); difDemoLe = today; return etat(); },
     mailTestSuivi() { return Object.assign(etat(), { mailTest: { envoye: true, a: 't…@exemple.fr' } }); },
     toutMarquerTraite() { const n = bugsTraites ? 0 : 2; bugsTraites = true; return Object.assign(etat(), { traitees: { n } }); },
