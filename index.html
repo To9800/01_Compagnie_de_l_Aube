@@ -7538,7 +7538,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -8847,7 +8847,7 @@ function ouvrirEncouragement() {
   const s = state, C = state.camp; if (!C) return;
   const el = document.getElementById('sheetPal');
   el.innerHTML = `<h3>Encourager la Compagnie</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour. Ton compagnon le verra à sa prochaine ouverture (+${encouragementApp(s).autre} XP de moral${encouragementApp(s).soi ? `, et +${encouragementApp(s).soi} XP pour toi : Meneur` : ''}).</p>
+    <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour. Ton compagnon le verra à sa prochaine ouverture (+${encouragementApp(s).autre} XP de moral${`, et +${encouragementApp(s).soi || C.encouragementSoi || 5} XP pour toi${encouragementApp(s).soi ? ' : Meneur' : ''}`}).</p>
     ${C.messages.map(m => `<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}
     <input id="encLibre" maxlength="120" placeholder="Ou ton propre mot…" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit">
     <button data-msg="_">Envoyer mon mot</button>
@@ -9785,6 +9785,13 @@ function vueCote(s) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); window.scrollTo(0, 0); });
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
+.ch-fil { display: grid; gap: 6px; margin: 4px 0 8px; }
+.ch-l { padding: 8px 10px; border-radius: 12px; background: var(--card-2, rgba(255,255,255,.05)); line-height: 1.3; font-size: 14px; overflow-wrap: anywhere; }
+.ch-l.moi { margin-left: 18px; background: rgba(212,175,55,.12); }
+.ch-l.enc { border: 1px solid rgba(212,175,55,.35); }
+.ch-l small { display: block; opacity: .55; font-size: 11px; margin-top: 2px; }
+.ch-saisie { display: flex; gap: 8px; }
+.ch-saisie input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
 .ar-sem { padding: 0; margin-top: 12px; display: grid; gap: 10px; } /* Arène : pacte, chapitre, effets en 3 cartes (Théo, 17/12 : mélange A + B, « plus clair ») */
 .ar-c { background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 6%, var(--panel)), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 11px; }
 .ar-c.action { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
@@ -12642,8 +12649,33 @@ function areneEnsemble(s) {
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}${carteChat(s, carte)}</div>${fil}`;
 }
+/** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
+let chatBrouillon = '', chatLuJusqua = 0;
+function carteChat(s, carte) {
+  const C = s.camp; if (!C || !C.chat) return '';
+  const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
+  const ch = C.chat, M = (ch.messages || []).slice(-8), prenom = n => String(nomAmbiance(n, s) || n).split(' ')[0];
+  const jour = d => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
+  const lignes = M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(prenom(m.de))}</b> ${esc(m.texte)}<small>${jour(m.date)}${esc(m.h || '')}</small></div>`).join('')
+    : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
+  const dernier = M.length ? M[M.length - 1].id : 0;
+  if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 1500); } // marque comme lu
+  const dejaEnc = C.encourage, xp = encouragementApp(s);
+  const btnEnc = dejaEnc ? '<span class="ens-st">✓ encouragé aujourd\'hui</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager +${xp.soi || C.encouragementSoi || 5} XP</button>`;
+  return carte('💬', '<b>Le chat de la Compagnie</b>' + (ch.nonLus ? `<span class="ar-st"><span class="ens-st a-faire">${ch.nonLus} nouveau${ch.nonLus > 1 ? 'x' : ''}</span></span>` : ''), btnEnc, null,
+    `<div class="ch-fil">${lignes}</div><div class="ch-saisie"><input id="chatTxt" maxlength="${ch.max || 120}" placeholder="Écris un mot à ta Compagnie…" value="${esc(chatBrouillon)}" autocomplete="off"><button class="btn mini" data-chat-envoi="1" aria-label="Envoyer">Envoyer</button></div>`
+    + `<p class="ar-note">Encourager un compagnon lui donne +${xp.autre || 10} XP de moral, à toi aussi (1 fois par jour). Les simples messages ne rapportent pas d'XP.</p>`, '', 'ancre-chat');
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); });
+function envoyerChat() {
+  const t = (document.getElementById('chatTxt') || {}).value || chatBrouillon; const txt = String(t).trim(); if (!txt) return;
+  chatBrouillon = ''; regler('ecrireChat', txt).then(ok => { if (!ok) chatBrouillon = txt; });
+}
+
 document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); const qm = b.dataset.appliquerMaint; if (maintEnCours.has(qm)) return; maintEnCours.add(qm); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours » ; gardé à travers un render (avocat 17/12)
   regler('appliquerMaintenant', qm).finally(() => maintEnCours.delete(qm)).then(ok => { if (ok) toast('⚡ Appliqué dès aujourd\'hui : tes 1 500 XP de la semaine sont repartagés', 'ok'); }); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-fil-tout]')) return; filTout = !filTout; render(); });
