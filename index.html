@@ -985,16 +985,18 @@
   .tr-niche.mois { border-color: #8a6a22; }
   /* Salle des trophées en un seul bloc (17/12) : vitrine du dernier trophée + étagère compacte */
   .tr-niche.enfui { cursor: default; border-style: dashed; background: radial-gradient(ellipse at 50% 30%, #2a2632, #100c0a 75%); }
+  .tr-niche.enfui .tr-socle { background: linear-gradient(#5a5660, #2e2a34); }
   .tr-niche.enfui .tr-boss svg { filter: grayscale(1) brightness(.55); opacity: .75; } .tr-niche.enfui .tr-plaque b { color: #b8b0a6; } .tr-niche.enfui .tr-plaque small { color: #c9b9a0; }
   .trv { display: flex; gap: 12px; align-items: center; padding: 10px 12px; margin-bottom: 8px; border-radius: 16px; border: 1px solid #6a5a2e; background: radial-gradient(60% 90% at 20% 45%, rgba(255,224,138,.20), transparent 70%), repeating-linear-gradient(0deg, #2a2632 0 26px, #24202c 26px 28px), #2a2632; box-shadow: inset 0 0 26px rgba(0,0,0,.5); }
   .trv.mois { border-color: #8a6a22; }
+  .trv.semaine .trv-st svg { filter: sepia(.9) saturate(1.6) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 0 10px rgba(255,190,90,.55)); } /* bronze = semaine, or = mois (DA 18/12) */
   .trv-st { flex: none; width: 76px; height: 80px; } .trv-st svg { width: 100%; height: 100%; filter: sepia(1) saturate(2.6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 10px rgba(255,215,110,.65)); }
   .trv-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; } .trv-t small { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
   .trv-t b { color: var(--gold); font-size: 16px; line-height: 1.2; } .trv-t span { color: var(--text); font-size: 12.5px; line-height: 1.25; }
   .trv-t button { margin-top: 4px; background: transparent; border: 1px solid #8a6a22; color: var(--gold); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13px; min-height: 40px; }
   .trophees.t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 6px; }
-  .t4 .tr-niche { padding: 5px 2px 4px; border-radius: 28px 28px 8px 8px; } .t4 .tr-boss { width: 46px; height: 48px; } .t4 .tr-plaque { margin-top: 3px; }
-  .t4 .tr-plaque b { font-size: 10px; } .t4 .tr-plaque small { font-size: 9.5px; } .t4 .tr-etoiles { min-height: 0; font-size: 12px; margin-top: 1px; }
+  .t4 .tr-niche { padding: 5px 3px 4px; align-content: start; border-radius: 28px 28px 8px 8px; } .t4 .tr-boss { width: 46px; height: 48px; } .t4 .tr-plaque { margin-top: 3px; }
+  .t4 .tr-plaque b { font-size: 10px; overflow-wrap: anywhere; hyphens: auto; min-height: 2.4em; } .t4 .tr-plaque small { font-size: 9.5px; } .t4 .tr-etoiles { min-height: 0; font-size: 12px; margin-top: 1px; }
   html.th-egypte .trv { border-color: #5e3a22; background: radial-gradient(60% 90% at 20% 45%, rgba(255,200,120,.16), transparent 70%), repeating-linear-gradient(0deg, #2a1a10 0 26px, #21140c 26px 28px), #2a1a10; }
   .ec-p.rv-ombre { opacity: .7; }
   .camp-ete { display: block; width: calc(100% + 28px); height: auto; margin: -14px -14px 10px; border-radius: 14px 14px 0 0; }
@@ -6274,14 +6276,14 @@ function salleTrophees(s) {
   const vaincus = T.map((t, i) => ({ t, i })).sort((a, b) => String(b.t.date).localeCompare(String(a.t.date)));
   const dernier = vaincus[0], reste = vaincus.slice(1);
   const enfuis = (((stx.data || {}).boss) || []).filter(b => b.issue === 'enfui' && b.visuel && !T.some(t => t.nom === b.nom));
-  const court = n => esc(String(n).replace(/^(Le|La|L')\s?/, ''));
+  const court = n => esc(String(n).replace(/^(Le|La|L')\s?/, '').replace(/«\s/g, '«\u00a0').replace(/\s»/g, '\u00a0»'));
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (x, j) => x.t
     ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${dateCourte(x.t.date).replace(' ', '\u00a0')}</small></div></button>`
     : `<div class="tr-niche enfui" role="img" aria-label="${esc(x.b.nom)} : enfui, revanche possible"><div class="tr-boss">${bossSvg(x.b.visuel, 'te' + j)}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${court(x.b.nom)}</b><small>💨 enfui</small></div></div>`;
   const etagere = reste.map(x => ({ t: x.t, i: x.i })).concat(enfuis.map(b => ({ b })));
   const vues = sallePlus ? etagere : etagere.slice(0, nichesParRangee);
-  const vides = sallePlus ? (nichesParRangee - etagere.length % nichesParRangee) % nichesParRangee : 0;
+  const vides = (nichesParRangee - vues.length % nichesParRangee) % nichesParRangee;
   const a = stAide('salle', 'Le dernier boss vaincu est en vitrine, les autres au-dessous, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}${mois ? ` · dont ${mois} du mois` : ''}</span></div>
     <div class="trv ${dernier.t.type}"><div class="trv-st">${dernier.t.visuel ? bossSvg(dernier.t.visuel, 'trh') : '🏆'}</div><div class="trv-t"><small>Dernier trophée${dernier.t.victoires > 1 ? ' · ' + '★'.repeat(Math.min(5, dernier.t.victoires - 1)) : ''}</small><b>${esc(dernier.t.trophee || dernier.t.nom)}</b><span>${esc(dernier.t.nom)} · ${dateCourte(dernier.t.date).replace(' ', '\u00a0')}</span><button data-trophee="${dernier.i}">▶ Revoir la victoire</button></div></div>
