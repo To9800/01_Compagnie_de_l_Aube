@@ -5719,7 +5719,7 @@ function sacGarde(s) {
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + motsVictoires(s) : ''} ›</button>` : ''}
+    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + ' victoire' + ((s.trophees || []).length > 1 ? 's' : '') : ''} ›</button>` : ''}
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
