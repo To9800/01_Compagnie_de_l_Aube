@@ -9964,7 +9964,7 @@ body.calme .ar-lire i { transition: none; }
 .st-moi button { flex: 1 1 auto; padding: 0 8px; }
 .st-puces button.on { color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
 body.sans-aide .st-qm, body.sans-aide .sac-q { display: none; }
-.hxc-j[data-vers-stats] { cursor: pointer; position: relative; z-index: 2; padding: 12px 0; margin-top: -8px; margin-bottom: -12px; } /* zone tactile agrandie sans bouger l'affichage (ergonome 18/12 : 16 px de haut = trop petit ; le titre la recouvrait à 360 px) */
+.hxc-vs { cursor: pointer; position: relative; z-index: 2; padding: 6px 0; margin: -6px 0; } /* zone tactile agrandie sans bouger l'affichage (ergonome 18/12 : 16 px de haut = trop petit ; le titre la recouvrait à 360 px) */
 .st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
 .st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
 .st-qm[aria-expanded="true"]::before { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
@@ -11874,7 +11874,7 @@ function renderBrut() {
           : '<span class="hxt-d vide" data-ttr="1"><span>✎ ta devise</span></span>';
         const l1 = `<div class="hxc-l1 ${String(s.heros).length > 18 ? 'long' : ''}" data-ttr="1"><span class="hero-name" style="--nl:${String(s.heros).length}">${esc(s.heros)}</span></div>
           <div class="hxt"><span class="hxt-t ${choisi ? 'gagne' : ''}" data-ttr="1" role="button" aria-label="Choisir ton titre et écrire ta devise">${choisi ? esc(choisi) : esc(s.titre)}</span>JOKER_L1</div>`;
-        const jxp = `<div class="hxc-j" data-vers-stats="1" role="button" aria-label="Voir mes stats (XP)"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
+        const jxp = `<div class="hxc-j"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
         const reglages = `<button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button>`, joker = `<span class="joker" title="Jokers de la semaine">🃏 ${s.jokersRestants}/${s.jokersParSemaine}</span>`;
         const flamme = serie ? `<span class="hxs" title="Meilleure série en cours : ${serie} validations d'affilée"><i>🔥</i><b>${serie}</b></span>` : '';
         const l1A = l1.replace('JOKER_L1', iconesHeros(s)) /* ergonome 16/12 : 🃏 retiré de la carte (le titre du Magicien était coupé à 360 px) ; les jokers restent dans « 💤 Repos » */, l1B = l1.replace('JOKER_L1', '');
@@ -11882,8 +11882,8 @@ function renderBrut() {
         ${medaille}
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
           ${l1A}
-          ${jxp}
-          <div class="hxc-j pv ${bas ? 'bas' : ''}" data-vers-stats="1" role="button" aria-label="Voir mes stats (points de vie)"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé${Number(String(malus).replace(',', '.')) < 1 ? ' ' + pc(malus) : ''}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div>
+          <div class="hxc-vs" data-vers-stats="1" role="button" aria-label="Voir mes stats (XP et points de vie)">${jxp}
+          <div class="hxc-j pv ${bas ? 'bas' : ''}"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé${Number(String(malus).replace(',', '.')) < 1 ? ' ' + pc(malus) : ''}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div></div>
           <div class="hxc-j q ${plein ? 'plein' : ''} ${fj ? 'frappe' : ''}"${fj ? ` style="--dj:${-Math.min(1600, Date.now() - fj.t0)}ms"` : ''}${plein ? ' title="Journée accomplie"' : ''} aria-label="${plein ? 'Journée accomplie : ' : ''}${faits} quête${faits > 1 ? 's' : ''} faite${faits > 1 ? 's' : ''} sur ${n} aujourd'hui"><span>${icoQ}</span><span class="hxq">${segs}</span><em><b>${faits}</b>/${n}${flamme}${L}</em></div>
         </div>
         <div class="hxc-d">${reglages}${de}</div>
