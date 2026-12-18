@@ -1160,7 +1160,7 @@
   #ouvertureOv.ouv-annonce { place-items: start center; align-content: start; background: radial-gradient(circle at 79% 6%, #fff3d6 0 14px, rgba(242,201,76,.35) 15px, rgba(242,201,76,0) 70px), radial-gradient(130% 34% at 50% 104%, #241c3a 0 60%, transparent 61%), radial-gradient(90% 26% at 18% 96%, #342a52 0 60%, transparent 61%), radial-gradient(circle at 50% 30%, #2a2140, #0c0a14 75%); overflow-y: auto; }
   #ouvertureOv.ouv-annonce .ouv-box { margin-top: 11vh; } #ouvertureOv.ouv-annonce .ouv-sous { color: #f2c94c; } #ouvertureOv.ouv-annonce h1 { color: #fff3d6; text-shadow: 0 0 24px rgba(242,201,76,.55); }
   #ouvertureOv.ouv-annonce .ouv-sous, #ouvertureOv.ouv-annonce .ouv-box p { text-shadow: 0 0 6px #0c0a14, 0 1px 2px #0c0a14; }
-  #ouvertureOv.ouv-annonce .ouv-heros.duo { width: 230px; display: flex; align-items: flex-end; gap: 8px; } #ouvertureOv.ouv-annonce .ouv-heros.duo > * { flex: 1; }
+  #ouvertureOv.ouv-annonce .ouv-heros.duo.trio { width: min(330px, 92vw); } #ouvertureOv.ouv-annonce .ouv-heros.duo { width: 230px; display: flex; align-items: flex-end; gap: 8px; } #ouvertureOv.ouv-annonce .ouv-heros.duo > * { flex: 1; }
   #ouvertureOv.ouv-annonce .ouv-boss svg { filter: drop-shadow(5px -5px 10px rgba(255,224,138,.55)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
   #ouvertureOv.ouv-annonce .ouv-box h1 span, #ouvertureOv.ouv-annonce .ouv-boss, #ouvertureOv.ouv-annonce .ouv-heros, #ouvertureOv.ouv-annonce p, #ouvertureOv.ouv-annonce .btn { animation-delay: 0s !important; }
   body.calme #ouvertureOv, body.calme #ouvertureOv * { animation: none !important; } body.calme .ouv-box h1 span { opacity: 1; } /* DA (10/12) : mode calme = ouverture immobile, tout visible, bouton tout de suite */
@@ -1489,6 +1489,7 @@
   .bw-coup.c3 { font-size: 22px; color: #ffe08a; z-index: 4; -webkit-text-stroke: .8px #4a1e06; paint-order: stroke fill; text-shadow: 0 0 3px #2a1004, 0 0 6px #2a1004, 0 2px 0 #7a2a10, 0 0 16px #ff7a3c; animation: bwCoup 1.1s calc(var(--t3) + .22s) ease-out; } /* lisible au pic du flash blanc (24/11) */
   .bw-coup.c4 { font-size: 20px; color: #fff; text-shadow: 0 0 12px #ff2a1a, 0 0 4px #8a0a0a, 0 2px 0 #4a0808; animation: bwCoup .85s var(--tr) ease-out; }
   /* Victoire (critique) : les coups s'affichent sous le boss, le coup final au-dessus ; pas de cadre vide pendant l'animation */
+  .bw-coup.c5 { top: 160px; animation: bwCoup 1s calc(var(--t2) + .5s) ease-out; } .mois .bw-coup.c5 { animation: bwCoup .9s calc(var(--t2) + .5s) ease-out, bwCoup .9s calc(var(--t2b) + .5s) ease-out; }
   .bw-coup.c1, .bw-coup.c2 { top: 198px; } .bw-coup.c3 { top: 0; } .bw-coup.c4 { top: 173px; }
   .boss-win.anim:not(.fin) .bw-txt { visibility: hidden; }
   .boss-win.anim:not(.fin) .bw-box { background: none !important; border-color: transparent !important; box-shadow: none !important; }
@@ -1514,6 +1515,11 @@
   .bw-h svg { width: 100%; height: auto; display: block; }
   .bw-h small { display: block; font: 700 12px var(--f-titre); color: var(--gold); letter-spacing: .05em; margin-top: 2px; }
   .bw-h.g { left: 0; } .bw-h.d { right: 0; }
+  /* À trois (Théo, 18/12 : la 3e héroïne dans toutes les animations) : héros un peu plus petits, le 3e au centre, devant, il frappe entre les deux autres */
+  .bw-scene.x3 .bw-h { width: 116px; } .bw-scene.x3 .bw-h small { font-size: 11px; } .bw-h.m { left: calc(50% - 58px); z-index: 3; }
+  .boss-win.anim .bw-h.m .bw-hi { animation: bwEntreeM .6s .8s ease-out both, bwFrappeM .55s calc(var(--t2) + .25s) ease-in-out, bwAssautM .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .4s) ease-in-out 2; }
+  .boss-win.anim.mois .bw-h.m .bw-hi { animation: bwEntreeM .6s 2.2s ease-out both, bwFrappeM .55s calc(var(--t2) + .25s) ease-in-out, bwFrappeM .5s calc(var(--t2b) + .25s) ease-in-out, bwAssautM .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .4s) ease-in-out 2; }
+  @keyframes bwEntreeM { from { opacity: 0; transform: translateY(80px); } } @keyframes bwFrappeM { 50% { transform: translateY(-100px) scale(1.06); } } @keyframes bwAssautM { 45% { transform: translateY(-120px) scale(1.12); } }
   .boss-win.anim .bw-h small { animation: fadeIn .4s .5s both; } .boss-win.anim.mois .bw-h small { animation-delay: 2s; } .boss-win.anim.saute .bw-h small { animation: none; }
   .bw-h.g .bw-hi { animation: bwEntreeG .6s .4s ease-out both, bwFrappeG .55s calc(var(--t1) - .25s) ease-in-out, bwAssautG .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .6s) ease-in-out 2; }
   .bw-h.d .bw-hi { animation: bwEntreeD .6s .6s ease-out both, bwFrappeD .55s calc(var(--t2) - .25s) ease-in-out, bwAssautD .6s calc(var(--t3) - .3s) ease-in-out, bwJoie .8s calc(var(--tv) - .5s) ease-in-out 2; }
@@ -6280,7 +6286,7 @@ function salleTrophees(s) {
   const court = n => esc(String(n).replace(/^(Les?|La)\s+|^L['’]/, '').replace(/«\s/g, '«\u00a0').replace(/\s»/g, '\u00a0»'));
   const mois = T.filter(t => t.type === 'mois').length;
   const niche = (x, j) => x.t
-    ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${dt(x.t.date)}</small></div></button>`
+    ? `<button class="tr-niche ${x.t.type}" data-trophee="${x.i}" aria-label="Revoir la victoire contre ${esc(x.t.nom)}${x.t.victoires > 1 ? ` (vaincu ${x.t.victoires} fois)` : ''}"><div class="tr-boss">${x.t.visuel ? bossSvg(x.t.visuel, 'tr' + j) : '🏆'}</div><div class="tr-socle"></div>${etoilesTr(x.t.victoires - 1)}<div class="tr-plaque"><b>${court(x.t.nom)}</b><small>${x.t.type === 'mois' ? '🌑 mois · ' : ''}${dt(x.t.date)}</small></div></button>`
     : `<div class="tr-niche enfui" role="img" aria-label="${esc(x.b.nom)} : enfui, revanche possible"><div class="tr-boss">${bossSvg(x.b.visuel, 'te' + j)}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${court(x.b.nom)}</b><small>💨 enfui</small></div></div>`;
   const etagere = reste.map(x => ({ t: x.t, i: x.i })).concat(enfuis.map(b => ({ b })));
   const vues = sallePlus ? etagere : etagere.slice(0, nichesParRangee);
@@ -8679,9 +8685,9 @@ const texteOuv = s => esc(s).replace(/(\d+(?:er)?) (\S+) (\d{4})/g, '$1\u00a0$2\
 /** Héros de l'ouverture ; pour une annonce (intermède…), le compagnon d'armes à sa droite, même traitement (comme l'ouverture de la Saison 3). */
 function herosOuverture(O) {
   const moi = avatar(palierDe(Number(state.niveau) || 1, classeDe(state)), 'ouvh', state); let lui = '';
-  if (O.annonce) try { const c = (state.compagnons || [])[0]; if (c) { const cl = classeDe({ classe: { nom: c.classe && c.classe.nom ? c.classe.nom : c.classe } });
-    lui = `<div>${orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), 'ouvc', lookDe(c.look)), ornCompagnon(c), 'ouvc')}</div>`; } } catch (e) { lui = ''; }
-  return lui ? `<div class="ouv-heros duo"><div>${moi}</div>${lui}</div>` : `<div class="ouv-heros">${moi}</div>`;
+  if (O.annonce) try { lui = (state.compagnons || []).slice(0, 2).map((c, i) => { const cl = classeDe({ classe: { nom: c.classe && c.classe.nom ? c.classe.nom : c.classe } }); // jusqu'à trois héros (Théo, 18/12)
+    return `<div>${orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), 'ouvc' + i, lookDe(c.look)), ornCompagnon(c), 'ouvc' + i)}</div>`; }).join(''); } catch (e) { lui = ''; }
+  return lui ? `<div class="ouv-heros duo${(state.compagnons || []).length > 1 ? ' trio' : ''}"><div>${moi}</div>${lui}</div>` : `<div class="ouv-heros">${moi}</div>`;
 }
 let ouverturePrevue = false;
 function ouvrirOuverture(id) {
@@ -9963,7 +9969,7 @@ body.calme .ar-lire i { transition: none; }
 .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; text-transform: none; letter-spacing: 0; }
 .st-moi button { flex: 1 1 auto; padding: 0 8px; }
 .st-puces button.on { color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
-body.sans-aide .st-qm, body.sans-aide .sac-q { display: none; }
+body.sans-aide .st-qm { display: none; } /* les « ? » des objets du Sac (.sac-q) restent toujours (Théo, 18/12) */
 .hxc-vs { cursor: pointer; position: relative; z-index: 2; padding: 6px 0; margin: -6px 0; } /* zone tactile agrandie sans bouger l'affichage (ergonome 18/12 : 16 px de haut = trop petit ; le titre la recouvrait à 360 px) */
 .st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
 .st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
@@ -11262,9 +11268,9 @@ function bossVaincu(b, revoir) {
   try {
     const CL = classeDe(state);
     heros.push({ nom: String(state.heros || '').split(' ')[0], svg: avatar(palierDe(Number(state.niveau) || 1, CL), 'bwm', state) });
-    (state.compagnons || []).slice(0, 1).forEach(c => {
-      const cl = classeDe({ classe: { nom: c.classe } });
-      heros.push({ nom: String(c.nom || '').split(' ')[0], svg: cl.dessin(palierDe(Number(c.niveau) || 1, cl), 'bwc', lookDe(c.look)) });
+    (state.compagnons || []).slice(0, 2).forEach((c, i) => { // tous les compagnons en jeu (un héros en congé n'est plus dans `compagnons`) : jusqu'à 3 héros en scène (Théo, 18/12)
+      const cl = classeDe({ classe: { nom: c.classe && c.classe.nom ? c.classe.nom : c.classe } });
+      heros.push({ nom: String(c.nom || '').split(' ')[0], svg: orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), 'bwc' + i, lookDe(c.look)), ornCompagnon(c), 'bwc' + i) }); // son vrai skin : niveau, look et objets portés (Théo, 18/12)
     });
   } catch (e) { heros = []; }
   // Chaque boss tombe à sa façon : il coule (eau), part en fumée (ombre), s'effondre (pierre), explose (feu) ou s'envole en feuilles (nature)
@@ -11279,7 +11285,7 @@ function bossVaincu(b, revoir) {
      Boss du MOIS (~11 s) : carton, rugissement, deux assauts, riposte (griffures), à genoux, coup de grâce, relique qui s'élève.
      « Passer » saute à la fin ; « Revoir » rejoue (aussi depuis la fiche du boss et la salle des trophées). */
   const mois = b.type === 'mois';
-  const nomG = heros[0] ? heros[0].nom : 'Toi', nomD = heros[1] ? heros[1].nom : nomG;
+  const nomG = heros[0] ? heros[0].nom : 'Toi', nomD = heros[1] ? heros[1].nom : nomG, nomM = heros[2] ? heros[2].nom : '';
   const rayons = Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('');
   // Gerbe d'éclats (braises, fumée, écume, feuilles selon la famille) : n éclats projetés loin du héros qui frappe (sens 1 = vers la droite, -1 = vers la gauche, 0 = tout autour)
   const gerbe = (t, sens, n, loin) => `<div class="bw-gerbe" style="--t:${t}">${Array.from({ length: n }, (_, i) => {
@@ -11288,8 +11294,8 @@ function bossVaincu(b, revoir) {
     return `<i style="--dx:${Math.round(dx)}px;--dy:${Math.round(dy)}px;--r:${Math.round(Math.atan2(dy, dx) * 57.3 + 90)}deg;--w:${9 + (i * 7) % 4}px"></i>`; }).join('')}</div>`;
   const taches = (t, n) => Array.from({ length: n }, (_, i) => `<i class="bw-tache" style="--t:calc(${t} + ${(.15 + i * .06).toFixed(2)}s);--x:${[-96, 92, -54, 58, -128, 124, 10][i % 7]}px;--y:${[-4, 2, -12, -9, 6, 8, -16][i % 7]}px;--w:${[24, 20, 15, 17, 12, 14, 11][i % 7]}px"></i>`).join('');
   const effets = mois
-    ? { gerbes: gerbe('var(--t1)', 1, 10) + gerbe('var(--t2)', -1, 10) + gerbe('var(--t1b)', 1, 11, true) + gerbe('var(--t2b)', -1, 11, true) + gerbe('calc(var(--t3) + .35s)', 0, 24, true), sol: taches('var(--t3)', 7) }
-    : { gerbes: gerbe('var(--t1)', 1, 10) + gerbe('var(--t2)', -1, 11) + gerbe('calc(var(--t3) + .35s)', 0, 20, true), sol: taches('var(--t3)', 5) };
+    ? { gerbes: gerbe('var(--t1)', 1, 10) + gerbe('var(--t2)', -1, 10) + (heros.length > 2 ? gerbe('calc(var(--t2) + .5s)', 0, 9) + gerbe('calc(var(--t2b) + .5s)', 0, 9) : '') + gerbe('var(--t1b)', 1, 11, true) + gerbe('var(--t2b)', -1, 11, true) + gerbe('calc(var(--t3) + .35s)', 0, 24, true), sol: taches('var(--t3)', 7) }
+    : { gerbes: gerbe('var(--t1)', 1, 10) + gerbe('var(--t2)', -1, 11) + (heros.length > 2 ? gerbe('calc(var(--t2) + .5s)', 0, 9) : '') + gerbe('calc(var(--t3) + .35s)', 0, 20, true), sol: taches('var(--t3)', 5) };
   const relique = `<div class="bw-relique"><svg viewBox="0 0 100 112" aria-hidden="true"><defs><radialGradient id="bwRelOr" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#9a6a12"/></radialGradient>
     <radialGradient id="bwRelGemme" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb3a8"/><stop offset=".5" stop-color="#d0283a"/><stop offset="1" stop-color="#5a0816"/></radialGradient></defs>
     <path d="M30 18 Q50 -2 70 18" fill="none" stroke="#c99a3a" stroke-width="3" stroke-dasharray="4 3"/>
@@ -11300,7 +11306,7 @@ function bossVaincu(b, revoir) {
   const el = document.createElement('div');
   el.className = 'boss-win mort-' + mort + (mois ? ' mois' : ' semaine') + (anim ? ' anim' : ' fin');
   el.innerHTML = `${anim ? '<button class="bw-passer" data-bw-passer="1">Passer ›</button>' : ''}<div class="bw-box">
-    ${anim ? `<div class="bw-scene"><div class="bw-cam">
+    ${anim ? `<div class="bw-scene${heros.length > 2 ? ' x3' : ''}"><div class="bw-cam">
       <div class="bw-rayons">${rayons}</div>
       ${mois ? '<div class="bw-carton"><b>BOSS DU MOIS</b><span>Le combat final</span></div>' : ''}
       <div class="bw-nom">${esc(b.nom)}</div>
@@ -11308,10 +11314,10 @@ function bossVaincu(b, revoir) {
       <div class="bw-boss"><div class="bw-bi">${bossSvg(b.visuel, 'win', b)}</div>
         <span class="bw-slash s1"></span><span class="bw-slash s2"></span><span class="bw-slash s3"></span><span class="bw-slash s4"></span>
         <i class="bw-onde ${mois ? 'o0' : 'o1'}"></i><i class="bw-onde o1"></i><i class="bw-onde o2"></i>${eclats}${effets.gerbes}
-        <b class="bw-coup c1">⚔ ${esc(nomG)}</b><b class="bw-coup c2">⚔ ${esc(nomD)}</b><b class="bw-coup c3">${mois ? 'COUP DE GRÂCE !' : 'COUP FINAL !'}</b>${mois ? '<b class="bw-coup c4">IL RIPOSTE !</b>' : ''}</div>
+        <b class="bw-coup c1">⚔ ${esc(nomG)}</b><b class="bw-coup c2">⚔ ${esc(nomD)}</b>${nomM ? `<b class="bw-coup c5">⚔ ${esc(nomM)}</b>` : ''}<b class="bw-coup c3">${mois ? 'COUP DE GRÂCE !' : 'COUP FINAL !'}</b>${mois ? '<b class="bw-coup c4">IL RIPOSTE !</b>' : ''}</div>
       ${mois ? `<div class="bw-griffes">${[1, 2, 3].map(k => `<i style="--k:${k}"></i>`).join('')}</div>${relique}` : ''}
       <i class="bw-flaque"></i>${effets.sol}
-      ${heros.map((h, i) => `<div class="bw-h ${i ? 'd' : 'g'}"><div class="bw-hi">${h.svg}</div><small>${esc(h.nom)}</small></div>`).join('')}
+      ${heros.map((h, i) => `<div class="bw-h ${i === 0 ? 'g' : i === 1 ? 'd' : 'm'}"><div class="bw-hi">${h.svg}</div><small>${esc(h.nom)}</small></div>`).join('')}
       <div class="bw-noir"></div>
       <div class="bw-flash"></div>
       <div class="bw-tampon">VICTOIRE</div>
@@ -12778,7 +12784,7 @@ function vueProfil(s) {
     </div><div class="reg"><h3>⏪ Onglet « Hier »</h3>
       ${swLigne('cfHier', hierVisible(), 'Afficher l\'onglet « Hier »', 'À côté d\'« Aujourd\'hui » : valider après coup une quête oubliée la veille. Sur ce téléphone.')}
     </div><div class="reg"><h3>❔ Aides</h3>
-      ${swLigne('cfAide', aideVisible(), 'Afficher les « ? » d\'aide', 'Les petits « ? » qui expliquent un écran ou un objet. Tu connais l\'appli : décoche pour les masquer. Sur ce téléphone.')}
+      ${swLigne('cfAide', aideVisible(), 'Afficher les « ? » d\'aide', 'Les petits « ? » qui expliquent un écran des Stats. Tu connais l\'appli : décoche pour les masquer (ceux des objets du Sac restent). Sur ce téléphone.')}
     </div><div class="reg"><h3>🗓 Life grid</h3>
       ${swLigne('cfLifeGrid', lifeGridVisible(), 'Afficher ma life grid', 'Ta vie en semaines, en bas de Mon héros. Sur ce téléphone.')}
     </div>`;
