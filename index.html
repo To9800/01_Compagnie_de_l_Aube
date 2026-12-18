@@ -2140,6 +2140,10 @@
   .mt-jauge button:has(.mt-cran-j) { grid-template-rows: auto 1fr auto; } .mt-jauge .mt-cran-j { align-self: end; }
   .mt-jauge .mt-cran-j { font-size: 11px; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; } .mt-jauge .mt-cran-j.enfui { color: var(--pv, #e86f4e); } .mt-jauge button.on .mt-cran-j { color: var(--gold); }
   .mt-jauge span { font-size: 11px; line-height: 1.2; color: var(--muted); text-align: center; } .mt-jauge button.on span { color: var(--text); -webkit-text-stroke: .35px currentColor; } /* faux gras : même largeur, la rangée ne saute plus (DA, 10/12) */
+  .mt-pvl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+  .mt-pvn { font-size: 14px; min-width: 0; } .mt-pvn small { color: var(--muted); font-size: 11px; }
+  .mt-pvb { display: flex; align-items: center; gap: 6px; flex: none; } .mt-pvb b { min-width: 38px; text-align: center; font-size: 16px; }
+  .mt-pvb button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line, #5a5f7a); background: transparent; color: inherit; font-size: 20px; } .mt-pvb button:disabled { opacity: .35; }
   .mt-choix { margin: 10px 0 4px; font-size: 14px; } .mt-aide { margin: 0; font-size: 12px; color: var(--muted); }
   .mt-pied { margin: 0 0 20px; text-align: center; font-size: 12px; color: var(--muted); }
   .reg input[type=date], .reg select, .reg input[type=text] { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
@@ -6792,15 +6796,15 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ['💔', '−' + pen + ' PV', 'une quête ratée', 1], [RG_JAUGE, 'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV', mal > 0 ? 'Épuisé : −' + mal + ' % d\'XP' : 'Épuisé', 1]]; },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
       return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
-        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté compte toujours (les quêtes du jour passent d'abord, les ratés ensuite ; le soin double vient le lendemain).`,
+        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté compte toujours (les quêtes du jour passent d'abord, les ratés ensuite ; le second souffle vient le lendemain).`,
         '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau.',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes : 3 jours de quêtes pour te relever.']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {};
       return ['📜 <b>3 annexes par jour</b> au plus donnent XP et coups ; les suivantes, seulement les PV.' + txtAnnexes30(s),
-        'La première quête faite après un raté soigne <b>double</b>. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
+        'La première quête faite après un raté ' + (R.souffle === 0 ? 'ne soigne pas plus' : 'soigne <b>' + (R.souffle > 0 ? '+' + R.souffle + ' PV' : 'un peu') + ' de plus</b>') + '. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
         ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
         '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
-        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + (s.pieges.chute || 6) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
+        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
         '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.']; } },
@@ -7283,6 +7287,12 @@ document.addEventListener('click', e => { // Suivi de la Compagnie : difficulté
   const b = e.target.closest('[data-dif]'); if (!b || b.classList.contains('on')) return; e.preventDefault();
   regler('reglerDifficulteBoss', Number(b.dataset.dif)); // la ligne « Choisi : … » sous les boutons confirme (ergonome : un toast cachait les crans)
 });
+document.addEventListener('click', e => { // Salle du maître : règles des PV (raté, second souffle, piège), dès demain (1er héros seulement)
+  const b = e.target.closest('[data-pvr]'); if (!b || b.disabled) return; e.preventDefault();
+  const r = state && state.suivi && state.suivi.pvRegles && state.suivi.pvRegles[b.dataset.pvr]; if (!r) return;
+  const cur = r.demain === null ? 0 : Number(r.demain), v = Math.max(r.min, Math.min(r.max, cur + Number(b.dataset.pvd)));
+  if (v !== cur || r.demain === null) regler('reglerPV', b.dataset.pvr, v);
+});
 document.addEventListener('click', async e => { // Salle du maître : le détail des bugs, prêt à coller dans une conversation Claude
   if (!e.target.closest('[data-copier-bugs]')) return; e.preventDefault();
   const S = (state && state.suivi) || {}, E = S.erreurs || {}, L = E.liste || [];
@@ -7526,7 +7536,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
-  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
+  decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
@@ -7789,7 +7799,7 @@ function cartePiege(s) {
   if (!liste.length) return '';
   const arme = liste.find(([, i]) => i === piegeArme);
   return `<div class="pg-ligne">${arme
-    ? `<span>🪤 ${esc(arme[0].nom)} ?</span><button class="btn rouge" data-piege-tomber="${arme[1]}">Oui${aTerre ? ' · déjà à terre, pas de PV en moins' : ` · −${P.chute || 6} PV`}</button><button class="lien" data-piege-non="1">Non</button>`
+    ? `<span>🪤 ${esc(arme[0].nom)} ?</span><button class="btn rouge" data-piege-tomber="${arme[1]}">Oui${aTerre ? ' · déjà à terre, pas de PV en moins' : ` · −${(P.chute ?? 6)} PV`}</button><button class="lien" data-piege-non="1">Non</button>`
     : `<span>🪤 Tombé${fem(s)} dans un piège ?</span>${liste.map(([p, i]) => `<button class="pg-puce" data-piege-tomber="${i}">${esc(p.nom)}</button>`).join('')}`}</div>`;
 }
 /** Un piège lié à une quête en pause (ou pas encore commencée) n'est pas proposé : un mot de son nom (5 lettres ou plus, hors mots vides)
@@ -7817,8 +7827,8 @@ const PG_IDEES = [['📱', 'Scroller au lit', 'Lire 10 pages au lit à la place'
   ['⏰', 'Repousser le réveil', 'Me lever au 1er réveil demain'], ['🍫', 'Grignoter devant un écran', 'Une journée sans grignotage'], ['🛋️', 'Zapper ma séance de sport', 'La rattraper le lendemain']];
 function schemaPiege(P) {
   const e = (i, t, c) => `<div class="pg-sch-e${c ? ' ' + c : ''}"><span>${i}</span><small>${t}</small></div>`, f = '<b class="pg-sch-f" aria-hidden="true">→</b>';
-  return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${P.chute || 6}\u00a0PV<br>quêtes −10\u00a0%`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2\u00a0express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
-    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${P.chute || 6} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
+  return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${(P.chute ?? 6)}\u00a0PV<br>quêtes −10\u00a0%`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2\u00a0express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
+    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${(P.chute ?? 6)} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
 }
 const PG_MAX = 5, PG_ACTIFS = 2; // = PIEGE_.max / PIEGE_.actifs du moteur
 let pgIA = [], pgIAEnCours = false;
@@ -7860,7 +7870,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-piege-tomber]');
   if (t) { const i = Number(t.dataset.piegeTomber); if (piegeArme !== i || Date.now() - piegeArmeT > 8000) { piegeArme = i; piegeArmeT = Date.now(); render(); setTimeout(() => { if (piegeArme === i && Date.now() - piegeArmeT >= 8000) { piegeArme = -1; render(); } }, 8100); return; }
-    piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute || 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.'); regler('piegeTomber', i); return; }
+    piegeArme = -1; const P0 = state.pieges || {}, aT = 'terreAuj' in P0 ? !!P0.terreAuj : !!state.arc; toast('🪤 Pris' + fem() + ' au piège' + (aT ? ' (déjà à terre : pas de PV en moins)' : ' : −' + ((state.pieges || {}).chute ?? 6) + ' PV, et pas de journée complète aujourd\'hui') + '. Pour t\'en sortir : ta réparation, ou 2 express d\'affilée dès demain.'); regler('piegeTomber', i); return; }
   if (e.target.closest('[data-piege-non]')) { piegeArme = -1; render(); return; }
   if (e.target.closest('[data-piege-liberer]')) { const P0 = state.pieges || {}, aT = P0.pris && 'aTerre' in P0.pris ? P0.pris.aTerre : !!state.arc; toast('🔓 Libéré' + fem() + ' du piège' + (aT ? '' : ' : +' + (P0.soin || 4) + ' PV')); regler('piegeLiberer'); return; }
   const an = e.target.closest('[data-piege-annuler]'); if (an) { toast('↩ Annulé'); regler('piegeAnnuler', an.dataset.piegeAnnuler); return; }
@@ -11650,7 +11660,7 @@ function bilanPvJour(s, d, enCours) {
   const L = (cl, ic, tit, expl, v) => `<li class="${cl}"><span class="bph-ic" aria-hidden="true">${ic}</span><span class="bph-tx"><b>${tit}</b><small>${expl}</small></span><b class="bph-val">${v}</b></li>`;
   const lignes = [
     gQ && L('p', '✅', `${b.n || 0} quête${pl(b.n)} faite${pl(b.n)}`, 'Chaque quête faite te rend des PV.', `+${gQ}`),
-    b.souffle && L('p', '💚', 'Second souffle', (d >= '2026-12-19' ? 'Ta première quête faite après un raté soigne 1 PV de plus.' : 'Ta première quête faite après un raté soigne deux fois plus.'), `+${b.souffle}`),
+    b.souffle && L('p', '💚', 'Second souffle', (d >= '2026-12-19' ? `Ta première quête faite après un raté soigne ${b.souffle} PV de plus.` : 'Ta première quête faite après un raté soigne deux fois plus.'), `+${b.souffle}`),
     Cc && L('p', '🎯', 'Journée complète', 'Au moins 2 quêtes faites, sans raté ni repos : un bonus de PV.', `+${Cc}`),
     b.libere && L('p', '🔓', 'Libéré du piège', 'Tu t\'en es sorti : tu récupères des PV.', `+${b.libere}`),
     pR && L('m', '❌', `${b.r || 0} raté${pl(b.r)}`, 'Chaque quête ratée t\'enlève des PV.', `−${pR}`),
@@ -12915,6 +12925,14 @@ function vueProfil(s) {
       <i class="mt-barre" style="--p:${pctT10}%"><i></i></i>
       <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans «&nbsp;Erreurs de l'app&nbsp;»${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans «&nbsp;Archives des erreurs&nbsp;»` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet «&nbsp;Archives des erreurs&nbsp;» : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
       <button class="btn plein" data-pr="ranger">🗄️ Ranger les erreurs traitées</button></div>`;
+    const PVR = SV.pvRegles, pvLignes = [['rate', '💔', 'PV perdus par raté'], ['souffle', '🌬️', 'Bonus du second souffle'], ['piege', '🪤', 'PV perdus par piège']];
+    const pvReglesHTML = !PVR ? '' : `<div class="mt-carte">
+        <h3>❤️ Règles des PV</h3>
+        ${pvLignes.map(([c, ic, nom]) => { const r = PVR[c]; if (!r) return ''; const v = r.demain === null ? null : Number(r.demain), prog = r.demain !== r.aujourdhui;
+          return `<div class="mt-pvl"><span class="mt-pvn">${ic} ${nom}${prog ? ` <small>(dès demain ; aujourd'hui ${r.aujourdhui === null ? 'le double' : r.aujourdhui})</small>` : ''}</span>
+            <span class="mt-pvb" role="group" aria-label="${nom}"><button data-pvr="${c}" data-pvd="-1" aria-label="Moins : ${nom}"${v !== null && v <= r.min ? ' disabled' : ''}>−</button><b>${v === null ? '×2' : (c === 'souffle' ? '+' : '−') + v}</b><button data-pvr="${c}" data-pvd="1" aria-label="Plus : ${nom}"${v !== null && v >= r.max ? ' disabled' : ''}>+</button></span></div>`; }).join('')}
+        <p class="mt-aide">Un réglage compte <b>dès demain</b> pour les trois héros : le passé et aujourd'hui ne bougent jamais. Les boss se calent sur ton rythme et compensent déjà les ratés.</p>
+      </div>`;
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
         <p class="eq-verdict">${verdict}</p>
@@ -12943,6 +12961,7 @@ function vueProfil(s) {
         <p class="mt-aide">${depuis}Jamais le combat en cours. Ensuite, le boss continue de s'adapter à vos victoires.</p>
         ${formeHTML}
       </div>
+      ${pvReglesHTML}
       ${derniers}
       ${regCongeHTML(s)}
       <div class="mt-carte">
@@ -13057,10 +13076,10 @@ const EFFETS_REGLAGE = {
   toutMarquerTraite: n => { const E = n.suivi && n.suivi.erreurs; if (E) Object.assign(E, { n: 0, liste: [], lentes: 0, lentesRepetees: 0, pastille: 'vert' }); }, // effet immédiat (16/12)
   // pièges : la carte change tout de suite, le registre confirme ensuite (Théo, 16/12 : « c'est pas très rapide quand on clique dessus »)
   piegeTomber: (n, i) => { const P = n.pieges, p = P && (P.liste || [])[i]; if (!p) return; const terre = 'terreAuj' in P ? !!P.terreAuj : !!n.arc;
-    P.pris = { nom: p.nom, rep: p.rep, du: n.today, express: 0, annulable: true, aTerre: terre }; P.libere = null; if (!terre && typeof n.pv === 'number') n.pv = Math.max(0, n.pv - (P.chute || 6)); },
+    P.pris = { nom: p.nom, rep: p.rep, du: n.today, express: 0, annulable: true, aTerre: terre }; P.libere = null; if (!terre && typeof n.pv === 'number') n.pv = Math.max(0, n.pv - ((P.chute ?? 6))); },
   piegeLiberer: (n) => { const P = n.pieges; if (!P || !P.pris) return; const terre = 'aTerre' in P.pris ? P.pris.aTerre : !!n.arc;
     P.libere = { du: n.today, par: 'rep', annulable: true, aTerre: terre }; P.pris = null; if (!terre && typeof n.pv === 'number') n.pv = Math.min(n.pvMax || 100, n.pv + (P.soin || 4)); },
-  piegeAnnuler: (n, quoi) => { const P = n.pieges; if (!P) return; if (quoi === 'chute' && P.pris) { if (!P.pris.aTerre && typeof n.pv === 'number') n.pv += P.chute || 6; P.pris = null; }
+  piegeAnnuler: (n, quoi) => { const P = n.pieges; if (!P) return; if (quoi === 'chute' && P.pris) { if (!P.pris.aTerre && typeof n.pv === 'number') n.pv += (P.chute ?? 6); P.pris = null; }
     else if (quoi === 'liberation' && P.libere) P.libere = null; },
   // Mes quêtes, annexes, épiques, express : tout de suite à l'écran, le registre confirme (et recalcule l'XP) ensuite (Théo, 16/12 : « corrige aussi… Mes quêtes pour qu'ils soient instantanés »)
   planifierQuete: (n, chg) => { if (!chg || chg.action === 'ajouter') return; const c = chg.champs || {}, imm = modifImm(n) || !chg.effet;
@@ -13089,6 +13108,7 @@ const EFFETS_REGLAGE = {
   reglerDevise: (n, d) => { n.reglages.devise = d; },
   reglerMailSuivi: (n, a) => { const m = n.suivi && n.suivi.mail; if (m) Object.assign(m, { mode: a, coupe: a === 'aucun', actif: a !== 'aucun' && !!m.adresse, pastille: a === 'aucun' ? 'gris' : m.adresse ? 'vert' : 'orange' }); },
   reglerDifficulteBoss: (n, c) => { if (n.suivi) { const x = (n.suivi.crans || []).find(y => y.cran === c); if (x) n.suivi.difficulte = Object.assign({}, n.suivi.difficulte, { cran: x.cran, nom: x.nom }); } },
+  reglerPV: (n, c, v) => { const r = n.suivi && n.suivi.pvRegles && n.suivi.pvRegles[c]; if (r) r.demain = v; },
   preparerSort: (n, q) => { n.capacites = Object.assign({}, n.capacites, { sortPrepare: q }); },
   utiliserRestauration: (n, q) => {
     const h = n.habitudes.find(x => x.nom === q) || n.annexes.find(x => x.nom === q);
