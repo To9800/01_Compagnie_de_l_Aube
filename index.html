@@ -11806,14 +11806,16 @@ function glisserXp() {
 }
 /** Retour du téléphone = l'écran juste d'avant (Théo, 18/12 : « souvent ça quitte l'appli… revenir à l'écran juste d'avant, puis à Quêtes ») :
  *  à chaque changement d'onglet, l'écran quitté (onglet, sous-onglets, position) est empilé ; le retour le dépile. Taper l'onglet d'avant dépile aussi (pas de pile qui grossit). */
+const retourY = y => { window.scrollTo(0, y); setTimeout(() => window.scrollTo(0, y), 60); }; // le vrai retour du téléphone remet un « scroll » à 0 juste après
 let pileNav = [], etatNav = null, enRetourNav = false, yNav = 0;
 window.addEventListener('scroll', () => { yNav = window.scrollY; }, { passive: true });
 const photoNav = () => ({ onglet, sousOnglet, sousHeros, sousComp, sousStats, sousMH, y: yNav });
 function render() {
   const avant = onglet; let pousse = false;
   if (etatNav && etatNav.onglet !== onglet && !enRetourNav && state && !state.enReserve && !state.enConge) {
-    const h = pileNav[pileNav.length - 1];
-    if (h && h.onglet === onglet) pileNav.pop(); else { pileNav.push(Object.assign(etatNav, { y: yNav })); pousse = true; if (pileNav.length > 12) pileNav.shift(); }
+    const h = pileNav[pileNav.length - 1], k = pileNav.map(e => e.onglet).lastIndexOf(onglet);
+    if (k >= 0) pileNav.length = k; // écran déjà vu : on coupe la pile à cet endroit (pas de cycle qui grossit)
+    else { pileNav.push(Object.assign(etatNav, { y: yNav })); pousse = true; if (pileNav.length > 12) pileNav.shift(); }
   }
   try { return renderBrut(); } finally { if (pousse && onglet !== avant) pileNav.pop(); etatNav = photoNav(); } // redirigé vers Quêtes : pas d'entrée fantôme
 }
@@ -13836,7 +13838,7 @@ window.addEventListener('popstate', () => {
   if (grimEdit && sousMq !== 'jour') { sousMq = 'jour'; render(); window.scrollTo(0, 0); return ok(); } // un cran à la fois (ergonome 16/12) : sous-onglet → Du jour
   if (grimEdit) { fermerEditeur(); render(); window.scrollTo(0, 0); return ok(); } // éditeur → d'où l'on vient
   if (onglet === 'quetes' && sousOnglet === 'grimoire') { onglet = 'heros'; sousOnglet = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } // Journal de l'XP → Mon héros
-  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; if (pileNav.length && pileNav[pileNav.length - 1].onglet === r.onglet) pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; try { render(); } finally { enRetourNav = false; } window.scrollTo(0, r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
+  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; if (pileNav.length && pileNav[pileNav.length - 1].onglet === r.onglet) pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; try { render(); } finally { enRetourNav = false; } retourY(r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
   if (onglet === 'compagnie' && !compVue && sousComp !== 'arene' && state && ((state.compagnons || []).length > 0 || soloConge(state))) { sousComp = 'arene'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'stats' && sousStats !== 'moi') { sousStats = 'moi'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
@@ -13844,7 +13846,7 @@ window.addEventListener('popstate', () => {
   }
   if (onglet === 'heros' && sousHeros !== 'perso' && sousHeros !== 'aventure') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'heros' && sousHeros !== 'aventure' && sousMH !== 'heros') { sousMH = 'heros'; render(); window.scrollTo(0, 0); return ok(); } // Carac. / Exploits → Héros, puis Quêtes
-  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; salleDe = null; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} try { render(); } finally { enRetourNav = false; } window.scrollTo(0, r.y || 0); return ok(); } // l'écran juste d'avant
+  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; salleDe = null; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} try { render(); } finally { enRetourNav = false; } retourY(r.y || 0); return ok(); } // l'écran juste d'avant
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
     onglet = 'quetes'; sousOnglet = 'quetes';
     try { localStorage.setItem('onglet', onglet); } catch (e) {}
