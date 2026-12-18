@@ -6269,7 +6269,7 @@ function tropheesGroupes(T) { // T : plus récent d'abord (moteur) → un troph�
 }
 const etoilesTr = n => n < 1 ? '<span class="tr-etoiles" aria-hidden="true"></span>' : `<span class="tr-etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} : vaincu ${n + 1} fois">${n <= 5 ? Array.from({ length: n }, (_, i) => `<i${i === n - 1 ? ' class="neuve"' : ''}>★</i>`).join('') : `<i class="neuve">★</i>×${n}`}</span>`;
 /** Les mêmes mots partout (avocat 13/12) : « 4 victoires · 3 boss » (un boss vaincu deux fois = 2 victoires, 1 boss) */
-const motsVictoires = s => { const V = (s.trophees || []).length, n = tropheesGroupes(s.trophees).length; return `${V} victoire${V > 1 ? 's' : ''} · ${n} boss`; };
+const motsVictoires = s => { const T = s.trophees || [], V = T.length, M = T.filter(t => t.type === 'mois').length, parts = [V - M && `${V - M} de la semaine`, M && `${M} du mois`].filter(Boolean); return `${V} victoire${V > 1 ? 's' : ''}${parts.length ? ' : ' + parts.join(', ') : ''}`; } // Théo, 18/12 : « 6 victoires, 6 boss… c'est pas vrai » : le détail dit semaine / mois, un boss enfui n'est jamais compté
 /** Salle des trophées, UN SEUL bloc (Théo, 17/12 : « la B, en plus compact… les derniers boss vaincus en premier… et mettre en voir plus ») :
  *  le dernier trophée en vitrine, puis une étagère de niches compactes (une rangée, « Voir plus » pour le reste). Les boss enfuis récents (moteur statsHeros.boss)
  *  ferment l'étagère en niches grisées. Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
@@ -6297,7 +6297,7 @@ function salleTrophees(s) {
   for (let k = 0; k < rangs; k++) cases += k < nMois ? niche(moisL[k], 'm' + k, placer(4, k + 2)) : vide(placer(4, k + 2));
   const plusN = (semL.length - nSem) + (moisL.length - nMois);
   const a = stAide('salle', 'Le dernier boss vaincu est en vitrine, et garde un halo doré à son rang. Les boss de la semaine sont à gauche, ceux du mois dans la colonne de droite, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
-  return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}${mois ? ` · dont ${mois} du mois` : ''}</span></div>
+  return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}</span></div>
     <div class="trv ${dernier.t.type}"><div class="trv-st">${dernier.t.visuel ? bossSvg(dernier.t.visuel, 'trh') : '🏆'}</div><div class="trv-t"><small>Dernier trophée${dernier.t.victoires > 1 ? ' · ' + '★'.repeat(Math.min(5, dernier.t.victoires - 1)) : ''}</small><b>${esc(dernier.t.trophee || dernier.t.nom)}</b><span>${esc(dernier.t.nom)} · ${dt(dernier.t.date)}</span><button data-trophee="${dernier.i}">▶ Revoir la victoire</button></div></div>
     <div class="trophees t4 t4s" style="grid-template-rows:auto repeat(${rangs}, auto)">${cases}</div>
     <div class="da-pied">${plusN > 0 || sallePlus ? `<button class="ens-tout" data-salle-plus="1">${sallePlus ? 'Moins' : `Voir plus (${plusN})`}</button>` : '<span style="flex:1"></span>'}${a.q}</div>${a.t}`;
@@ -9268,10 +9268,10 @@ function vueStatsCompagnie(s, part) {
   const copie = stx.etat === 'copie' && stx.le ? `<p class="st-note">Copie du ${jmCourt(stx.le)} (hors connexion).</p>` : '';
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
-  const PJ = s.pvJours || {}, jours7 = s.hierDate ? Array.from({ length: 7 }, (_, i) => isoPlus(s.hierDate, i - 6)) : [];
-  const pvPts = jours7.map(j => ({ x: j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
+  const PJ = s.pvJours || {}, jours7 = s.hierDate && s.today ? Array.from({ length: 7 }, (_, i) => isoPlus(s.today, i - 6)) : []; // finit AUJOURD'HUI (Théo, 18/12 : « simulation de la barre de vie d'aujourd'hui »)
+  const pvPts = jours7.map(j => ({ x: j === s.today ? 'auj.' : j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
   const courbePv = s.hierDate && pvPts.filter(p => p.v != null).length >= 2, journalPv = bilanPvHistorique(s); // le journal s'affiche dès qu'il a un jour (relecture 18/12 : pas caché les 2 premiers jours de 2027)
-  const pvSem = courbePv || journalPv ? `<div class="panel st-bloc st-pv-sem">${courbePv ? `<div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours, le soir</span></div>
+  const pvSem = courbePv || journalPv ? `<div class="panel st-bloc st-pv-sem">${courbePv ? `<div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours · aujourd'hui = pour l'instant</span></div>
     ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}` : ''}
     ${journalPv}</div>` : '';
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
@@ -9306,7 +9306,7 @@ function stCompagnie(s, d) {
   const V = (s.trophees || []).length, Vm = (s.trophees || []).filter(x => x.type === 'mois').length, K = d.compagnie || {};
   const a = stAide('compagnie', 'Ce que la Compagnie a accompli (pactes : les 6 dernières semaines). Le détail des boss est dans <b>Compagnie › Boss</b>.');
   return `<h3 class="st-bt">La Compagnie${a.q}</h3>${a.t}<div class="st-tuiles">
-    <button class="st-tuile st-lien" data-salle="1"><b>${V}</b><span class="st-lab"><span class="st-ic">🏆</span> ${motsVictoires(s).replace(/^\d+ /, '')}</span><small>${Vm ? `dont ${Vm} du mois · ` : ''}Salle des trophées ›</small></button>
+    <button class="st-tuile st-lien" data-salle="1"><b>${V}</b><span class="st-lab"><span class="st-ic">🏆</span> victoire${V > 1 ? 's' : ''}</span><small>${V - Vm} semaine${Vm ? ` · ${Vm} mois` : ''} · Salle ›</small></button>
     ${K.pactes && K.pactes.sur ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'ces 6 dernières semaines') : ''}
     ${K.ensembleRecord ? stTuile('🔥', K.ensembleRecord, soloConge(s) ? 'jours d\'affilée' : 'jours ensemble', 'votre record d\'affilée') : ''}
   </div>`;
@@ -11640,10 +11640,11 @@ function quotaHier(s) {
   return { n: Math.min(n, J.max), brut: n, max: J.max };
 }
 /** Historique des bilans de PV (Théo, 18/12 : « plus un historique… avec un voir plus » ; « pourquoi il n'y a pas le aujourd'hui ? ») : aujourd'hui (provisoire), hier, puis les jours d'avant repliés. Données du moteur (pvJours, 8 jours). */
+const PV_REGLE_DEPUIS = '2026-12-17'; // PV plafonnés à chaque saisie dès le 17/12 : avant, les chiffres ne s'additionnent pas (Théo, 18/12 : « afficher l'historique à partir du changement de règle »)
 const bphOuv = new Set();
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.bph) { if (d.open) bphOuv.add(d.dataset.bph); else bphOuv.delete(d.dataset.bph); } }, true);
 function bilanPvJour(s, d, enCours) {
-  const b = (s.pvJours || {})[d]; if (!b || typeof b.apres !== 'number' || String(d) < (s.debutAffichage || '')) return null; // tout à zéro au 01/01 : rien d'avant
+  const b = (s.pvJours || {})[d]; if (!b || typeof b.apres !== 'number' || String(d) < (s.debutAffichage || '') || String(d) < PV_REGLE_DEPUIS) return null; // tout à zéro au 01/01 : rien d'avant ; ni d'avant la règle du 17/12
   const pl = n => n > 1 ? 's' : '', M0 = s.pvMax || 100, net = b.apres - b.avant;
   const Cc = b.complete ? (typeof b.complete === 'number' ? b.complete : 10) : 0, gQ = Math.max(0, (b.plus || 0) - (b.souffle || 0) - Cc - (b.libere || 0)), pR = Math.max(0, (b.moins || 0) - (b.piege || 0));
   const L = (cl, ic, tit, expl, v) => `<li class="${cl}"><span class="bph-ic" aria-hidden="true">${ic}</span><span class="bph-tx"><b>${tit}</b><small>${expl}</small></span><b class="bph-val">${v}</b></li>`;
@@ -11683,7 +11684,7 @@ function bilanPvHistorique(s) {
   const gr = d => Math.max(0, (J[d].plus || 0) - (J[d].perdu || 0)), best = nf >= 2 ? finis.reduce((x, d) => (gr(d) > gr(x) ? d : x), finis[0]) : '', db = best ? gr(best) : 0; // gains réels (avant le plafond : « sans effet » exclu), comme les lignes
   const total = nf >= 2 ? `<div class="bph-tot"><b>Sur les ${nf} derniers jours finis</b><div class="bph-tot-l"><span class="bph-p">+${g}<small> gagnés</small></span><span class="bph-m">−${p}<small> perdus</small></span><span>${r}<small> raté${r > 1 ? 's' : ''}</small></span><span>${pg}<small> piège${pg > 1 ? 's' : ''}</small></span></div>${best && db > 0 ? `<p class="bph-meil">💪 Ta meilleure journée : <b>${best === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(best)]}</b> (+${db}\u00a0PV réellement gagnés)</p>` : ''}</div>` : '';
   const regle = `<p class="bph-regle">Bon à savoir : tes PV ne dépassent jamais ${s.pvMax || 100}, et ils ne descendent pas sous 0. Les bonus (second souffle, journée complète) s'ajoutent aux quêtes. Touche une ligne pour le détail.</p>`;
-  return `<div class="st-note bph-stats"><b class="bph-h">Journal des PV</b><span class="bph-sub">${jours.length} jour${jours.length > 1 ? 's' : ''} · pourquoi tes PV ont bougé</span><div class="bph-carte bph-journal">${vus.map(carte).join('')}${reste.length ? `<details class="bph-plus" data-bph="plus"${bphOuv.has('plus') ? ' open' : ''}><summary><span class="bph-vp">Voir plus (${reste.length} jour${reste.length > 1 ? 's' : ''})</span><span class="bph-vm">Voir moins</span></summary>${reste.map(carte).join('')}</details>` : ''}${total}${regle}</div></div>`;
+  return `<div class="st-note bph-stats"><b class="bph-h">Journal des PV</b><span class="bph-sub">${jours.length} jour${jours.length > 1 ? 's' : ''} · depuis la règle du 17/12 · pourquoi tes PV ont bougé</span><div class="bph-carte bph-journal">${vus.map(carte).join('')}${reste.length ? `<details class="bph-plus" data-bph="plus"${bphOuv.has('plus') ? ' open' : ''}><summary><span class="bph-vp">Voir plus (${reste.length} jour${reste.length > 1 ? 's' : ''})</span><span class="bph-vm">Voir moins</span></summary>${reste.map(carte).join('')}</details>` : ''}${total}${regle}</div></div>`;
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
@@ -13886,7 +13887,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-vers-stats]')) { // barre d'XP ou de PV du haut = raccourci vers Stats › Résumé (Théo, 18/12 : « une zone d'appui au pouce »)
-    const bs = document.querySelector('nav.tabs button[data-tab="stats"]'); if (bs) { sousStats = 'moi'; sousMoi = 'resume'; bs.click(); window.scrollTo(0, 0); } return;
+    const bs = document.querySelector('nav.tabs button[data-tab="stats"]'), versPv = !!e.target.closest('.hxc-j.pv'); // la barre de PV ouvre directement le bloc « Tes PV » (Théo, 18/12)
+    if (bs) { sousStats = 'moi'; sousMoi = 'resume'; bs.click(); window.scrollTo(0, 0); if (versPv) { let essais = 0; const va = () => { const el = document.querySelector('.st-pv-sem'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8)); else if (++essais < 12) setTimeout(va, 100); }; setTimeout(va, 60); } } return;
   }
   const t = !e.target.closest('[data-action-cible]') && e.target.closest('[data-tab]'); // une icône de la ligne du héros n'ouvre pas le profil
   if (t) {
