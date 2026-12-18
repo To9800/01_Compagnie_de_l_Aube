@@ -9266,7 +9266,8 @@ function vueStatsCompagnie(s, part) {
   const PJ = s.pvJours || {}, jours7 = s.hierDate ? Array.from({ length: 7 }, (_, i) => isoPlus(s.hierDate, i - 6)) : [];
   const pvPts = jours7.map(j => ({ x: j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
   const pvSem = s.hierDate && pvPts.filter(p => p.v != null).length >= 2 ? `<div class="panel st-bloc st-pv-sem"><div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours, le soir</span></div>
-    ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}</div>` : '';
+    ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}
+    ${(() => { const bp = bilanPvHier(s); return bp ? `<p class="st-note bph-stats"><b>Pourquoi tes PV ont bougé hier</b><br><span class="bph-det">${bp.detail}</span></p>` : ''; })()}</div>` : '';
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
     if (!vueCoteDispo(s)) return sem + stCompagnie(s, d) + stDuel(s) + copie;
     const pe = `<div class="st-puces st-ens">${[['tableau', 'Le tableau'], ['compagnie', 'Compagnie & duel']].map(([k, t]) => `<button class="${sousEns === k ? 'on' : ''}" data-st-ens="${k}">${t}</button>`).join('')}</div>`;
@@ -9962,6 +9963,8 @@ body.calme .ar-lire i { transition: none; }
 .st-puces button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 4px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; text-transform: none; letter-spacing: 0; }
 .st-moi button { flex: 1 1 auto; padding: 0 8px; }
 .st-puces button.on { color: var(--text); background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+body.sans-aide .st-qm, body.sans-aide .sac-q { display: none; }
+.hxc-j[data-vers-stats] { cursor: pointer; }
 .st-qm { position: relative; width: 40px; height: 40px; margin: -11px -10px -11px -6px; padding: 0; border: 0; background: none; cursor: pointer; vertical-align: middle; }
 .st-qm::before { content: '?'; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--muted); font: 700 11px/16px var(--f-texte); text-align: center; }
 .st-qm[aria-expanded="true"]::before { color: var(--text); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
@@ -11591,6 +11594,7 @@ const moisNom = ym => { const m = Number(String(ym).slice(5, 7)); return ['', 'j
  * Masquable par chacun (Réglages, en bas), sur ce téléphone. Moteur ≥ 6.71 : h.hier / a.hier = { prevue, fait, rate, repos, auto }, s.hierDate, s.annexesHier. */
 let vueJour = 'auj';
 const cleHier = () => 'ongletHier|' + (herosActif || '');
+const aideVisible = () => { try { return localStorage.getItem('aideQ') !== '0'; } catch (e) { return true; } }; // « ? » d'aide : tous masquables (Théo, 18/12 : « si ça ne nous intéresse plus puisqu'on connaît l'application »)
 const hierVisible = () => { try { return localStorage.getItem(cleHier()) !== '0'; } catch (e) { return true; } };
 /** Life grid (Théo, 14/12 : « désactiver par défaut… la laisser uniquement pour [mon compagnon d'armes] » ; « uniquement dans Mon héros ») :
  * cachée par défaut, sauf pour la classe Voleur assassin ; réglable par chacun (Réglages, sur ce téléphone) ; jamais dans le profil. */
@@ -11650,14 +11654,13 @@ function bilanPvHier(s) {
     + `<span class="bph-v"><b>${b.apres}</b>${net ? ` <b class="${net > 0 ? 'bph-p' : 'bph-m'}">(${net > 0 ? '+' : '−'}${Math.abs(net)})</b>` : ''}</span></span>`;
   // Tout derrière le « ? » (Théo, 17/12 : « cache la barre derrière un ? … le moins de pollution visuelle »)
   const A = stAide('bilanPvHier', barre + '<span class="bph-det">' + detail + '</span>');
-  return { ligne: `<span class="bilan-pv-hier">${A.q}</span>`, aide: A.t };
+  return { ligne: `<span class="bilan-pv-hier">${A.q}</span>`, aide: A.t, barre, detail };
 }
 function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
-  const bp = bilanPvHier(s); // une seule ligne : la date et le bilan des PV, le détail au « ? » (Théo, 17/12 : « un oubli, valide-le ici… ça sert à rien »)
-  return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b>${bp ? ' ' + bp.ligne : ''}</div>${bp ? bp.aide : ''}
+  return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b></div>
     <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
@@ -11820,6 +11823,7 @@ function renderBrut() {
   if (champActif()) { renduEnAttente = true; return; } // tu es en train d'écrire : on attend que tu aies fini
   const s = state;
   document.body.classList.toggle('calme', !confort().animations);
+  document.body.classList.toggle('sans-aide', !aideVisible());
   try { localStorage.setItem('calme', !confort().animations ? '1' : '0'); } catch (e) {}
   const p = Math.round((s.progression || 0) * 100);
   const pvPct = Math.max(0, Math.min(100, s.pv / s.pvMax * 100));
@@ -11870,7 +11874,7 @@ function renderBrut() {
           : '<span class="hxt-d vide" data-ttr="1"><span>✎ ta devise</span></span>';
         const l1 = `<div class="hxc-l1 ${String(s.heros).length > 18 ? 'long' : ''}" data-ttr="1"><span class="hero-name" style="--nl:${String(s.heros).length}">${esc(s.heros)}</span></div>
           <div class="hxt"><span class="hxt-t ${choisi ? 'gagne' : ''}" data-ttr="1" role="button" aria-label="Choisir ton titre et écrire ta devise">${choisi ? esc(choisi) : esc(s.titre)}</span>JOKER_L1</div>`;
-        const jxp = `<div class="hxc-j"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
+        const jxp = `<div class="hxc-j" data-vers-stats="1" role="button" aria-label="Voir mes stats (XP)"><span>XP</span><i class="t"><i style="width:${p}%"></i></i><em><b>${s.xpSuivant}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>`;
         const reglages = `<button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button>`, joker = `<span class="joker" title="Jokers de la semaine">🃏 ${s.jokersRestants}/${s.jokersParSemaine}</span>`;
         const flamme = serie ? `<span class="hxs" title="Meilleure série en cours : ${serie} validations d'affilée"><i>🔥</i><b>${serie}</b></span>` : '';
         const l1A = l1.replace('JOKER_L1', iconesHeros(s)) /* ergonome 16/12 : 🃏 retiré de la carte (le titre du Magicien était coupé à 360 px) ; les jokers restent dans « 💤 Repos » */, l1B = l1.replace('JOKER_L1', '');
@@ -11879,7 +11883,7 @@ function renderBrut() {
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
           ${l1A}
           ${jxp}
-          <div class="hxc-j pv ${bas ? 'bas' : ''}"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé${Number(String(malus).replace(',', '.')) < 1 ? ' ' + pc(malus) : ''}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div>
+          <div class="hxc-j pv ${bas ? 'bas' : ''}" data-vers-stats="1" role="button" aria-label="Voir mes stats (points de vie)"><span>PV</span><i class="t pv"><i style="width:${pvPct}%"></i></i><em>${bas ? `<small class="epu-p">Épuisé${Number(String(malus).replace(',', '.')) < 1 ? ' ' + pc(malus) : ''}</small>` : ''}<b>${s.pv}</b>/${s.pvMax}</em></div>
           <div class="hxc-j q ${plein ? 'plein' : ''} ${fj ? 'frappe' : ''}"${fj ? ` style="--dj:${-Math.min(1600, Date.now() - fj.t0)}ms"` : ''}${plein ? ' title="Journée accomplie"' : ''} aria-label="${plein ? 'Journée accomplie : ' : ''}${faits} quête${faits > 1 ? 's' : ''} faite${faits > 1 ? 's' : ''} sur ${n} aujourd'hui"><span>${icoQ}</span><span class="hxq">${segs}</span><em><b>${faits}</b>/${n}${flamme}${L}</em></div>
         </div>
         <div class="hxc-d">${reglages}${de}</div>
@@ -12773,6 +12777,8 @@ function vueProfil(s) {
       ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
     </div><div class="reg"><h3>⏪ Onglet « Hier »</h3>
       ${swLigne('cfHier', hierVisible(), 'Afficher l\'onglet « Hier »', 'À côté d\'« Aujourd\'hui » : valider après coup une quête oubliée la veille. Sur ce téléphone.')}
+    </div><div class="reg"><h3>❔ Aides</h3>
+      ${swLigne('cfAide', aideVisible(), 'Afficher les « ? » d\'aide', 'Les petits « ? » qui expliquent un écran ou un objet. Tu connais l\'appli : décoche pour les masquer. Sur ce téléphone.')}
     </div><div class="reg"><h3>🗓 Life grid</h3>
       ${swLigne('cfLifeGrid', lifeGridVisible(), 'Afficher ma life grid', 'Ta vie en semaines, en bas de Mon héros. Sur ce téléphone.')}
     </div>`;
@@ -13850,6 +13856,9 @@ document.addEventListener('click', e => {
     if (confirm(msg)) regler('toggleVacances');
     return;
   }
+  if (e.target.closest('[data-vers-stats]')) { // barre d'XP ou de PV du haut = raccourci vers Stats › Résumé (Théo, 18/12 : « une zone d'appui au pouce »)
+    const bs = document.querySelector('nav.tabs button[data-tab="stats"]'); if (bs) { sousStats = 'moi'; sousMoi = 'resume'; bs.click(); window.scrollTo(0, 0); } return;
+  }
   const t = !e.target.closest('[data-action-cible]') && e.target.closest('[data-tab]'); // une icône de la ligne du héros n'ouvre pas le profil
   if (t) {
     let cible = t.dataset.tab;
@@ -13972,6 +13981,7 @@ document.addEventListener('change', e => {
       quotidien: document.getElementById('rapQuot').checked });
     return;
   }
+  if (id === 'cfAide') { try { localStorage.setItem('aideQ', e.target.checked ? '1' : '0'); } catch (x) {} document.body.classList.toggle('sans-aide', !e.target.checked); toast(e.target.checked ? 'Les « ? » d\'aide sont affichés' : 'Les « ? » d\'aide sont masqués (réaffichables ici)', 'info'); return; }
   if (id === 'cfLifeGrid') { try { localStorage.setItem(cleLifeGrid(), e.target.checked ? '1' : '0'); } catch (x) {} toast(e.target.checked ? 'Life grid affichée dans Mon héros' : 'Life grid cachée (réaffichable ici)', 'info'); return; }
   if (id === 'cfHier') { try { localStorage.setItem(cleHier(), e.target.checked ? '1' : '0'); } catch (x) {} vueJour = 'auj'; toast(e.target.checked ? 'Onglet « Hier » affiché' : 'Onglet « Hier » masqué (réaffichable ici)', 'info'); return; }
   if (id === 'cfCalme') { // mode calme allumé = aucune animation
