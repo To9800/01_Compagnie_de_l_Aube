@@ -8849,7 +8849,7 @@ function ouvrirEncouragement() {
   const s = state, C = state.camp; if (!C) return;
   const comp = (C.aujourdhui || []).filter(x => !x.moi).map(x => x.nom); if (comp.indexOf(encCible) < 0) encCible = 'tous';
   const el = document.getElementById('sheetPal');
-  el.innerHTML = `<h3>Encourager la Compagnie</h3>
+  el.innerHTML = `<h3>📣 Encourager l'équipe</h3>
     <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour, à tous ou à un seul compagnon. Il le verra à sa prochaine ouverture (+${encouragementApp(s).autre} XP de moral${`, et +${encouragementApp(s).soi || C.encouragementSoi || 5} XP pour toi${encouragementApp(s).soi ? ' : Meneur' : ''}`}).</p>
     ${comp.length > 1 ? `<div class="enc-cibles"><button class="${encCible === 'tous' ? 'on' : ''}" data-enccible="tous">À tous</button>${comp.map(n => `<button class="${encCible === n ? 'on' : ''}" data-enccible="${esc(n)}">${esc(String(nomAmbiance(n, s) || n).split(' ')[0])}</button>`).join('')}</div>` : ''}
     ${C.messages.map(m => `<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}
@@ -9858,7 +9858,7 @@ body.calme .ar-lire i { transition: none; }
 .ens-st { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .ens-st.ok { color: #7fd3a0; border-color: color-mix(in srgb, #7fd3a0 45%, transparent); } .ens-st.encours { color: var(--muted); } .ens-st.ko { color: #e08a7a; border-color: color-mix(in srgb, #e08a7a 45%, transparent); }
 .ens-st.a-faire { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
-.ens-btn { flex: none; min-height: 40px; }
+.ens-btn { flex: none; min-height: 40px; } .ens-btn small { font-size: 11px; font-weight: 700; opacity: .8; margin-left: 2px; }
 .ens-l.calme .ens-c b { font-weight: 600; color: var(--muted); }
 .ens-choix { display: grid; gap: 6px; padding: 0 0 10px 0; } .ens-choix .pacte-m { margin: 0; min-height: 40px; padding: 7px 12px; font-size: 13px; text-align: left; }
 .ens-choix .ens-vote { margin: 0; min-height: 44px; padding: 7px 12px; } .ens-choix .ens-vote span { font-size: 12px; }
@@ -12693,7 +12693,7 @@ function carteChat(s, carte) {
   const ch = C.chat, M = (ch.messages || []).slice(-2);
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
   if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
-  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager</button>`;
+  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
   const mini = M.map(m => `<div class="ch-mini"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> ${esc(m.texte)}</div>`).join('');
   const tete = `<button class="ch-tog" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</button>`;
   const corps = `<button class="ch-tuile" data-chat-toggle="1" aria-label="Écrire dans le chat">${mini}<span class="ch-faux">Écrire un mot…</span></button>`;
