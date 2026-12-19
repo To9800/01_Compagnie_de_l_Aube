@@ -6502,7 +6502,7 @@ const TALENTS_APP = {
   Intelligence: { nom: 'Esprit vif', valeurs: [1, 2, 3], defaut: { nom: 'Distrait', valeur: -1 }, plafond: 5 },
   Sagesse:      { nom: 'Clairvoyance', valeurs: [0.05, 0.10, 0.15], defaut: { nom: 'Impatient', valeur: -0.05 } },
   'Volonté':    { nom: 'Tête dure', valeurs: [1, 2, 3], defaut: { nom: 'Fragile', valeur: 1 } },
-  Charisme:     { nom: 'Meneur', valeurs: [15, 20, 25], soi: [5, 10, 15], base: 10, lien: [0.06, 0.065, 0.07], lienDepuis: '2026-12-14', defaut: { nom: 'Solitaire', valeur: 0.03 } }
+  Charisme:     { nom: 'Meneur', valeurs: [15, 20, 25], soi: [10, 15, 20], base: 10, lien: [0.06, 0.065, 0.07], lienDepuis: '2026-12-14', defaut: { nom: 'Solitaire', valeur: 0.03 } }
 };
 const pctT = x => Math.round(Math.abs(x) * 100) + ' %', virT = x => String(x).replace('.', ',');
 /** Un multiplicateur en pourcentage (Théo, 13/12 : « plutôt +20 % que +20 %, c'est plus parlant ») : 1,2 → « +20 % », 0,85 → « −15 % », 2 → « +100 % ». */
@@ -7538,7 +7538,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 1, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -8533,7 +8533,8 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-msg]');
   if (m) { fermerMenu(); const txt = m.dataset.msg === '_' ? (document.getElementById('encLibre').value || '').trim() : m.dataset.msg;
     if (!txt) { toast('Écris un mot, ou choisis un des messages proposés'); return; }
-    regler('encourager', txt).then(ok => ok && toast('Encouragement envoyé ⚔️')); return; }
+    regler('encourager', txt, encCible); toast('Encouragement envoyé ⚔️'); return; }
+  const ec = e.target.closest('[data-enccible]'); if (ec) { encCible = ec.dataset.enccible; ouvrirEncouragement(); return; }
   const pa = e.target.closest('[data-pacte]');
   if (pa) { const v = autresVotants(state), seul = !!(state.camp && state.camp.solo); regler('proposerPacte', pa.dataset.pacte).then(ok => ok && toast(seul ? '🤝 Pacte scellé : à toi de le tenir !' : 'Pacte proposé : ' + (v.length > 1 ? 'l\'un de tes compagnons' : nomCompagnon(v[0] || (state.compagnons || [])[0], true)) + ' doit le sceller')); return; }
   if (e.target.closest('[data-accepter]')) { regler('accepterPacte').then(ok => ok && toast('🤝 Pacte scellé !')); return; }
@@ -8843,11 +8844,14 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-rattrape-
   rattrapePrevu = false; rattrapeAFaire(state); });
 
 document.addEventListener('click', e => { if (e.target.closest('[data-annonce-boss]')) ouvrirAnnonceBoss(); });
+let encCible = 'tous';
 function ouvrirEncouragement() {
   const s = state, C = state.camp; if (!C) return;
+  const comp = (C.aujourdhui || []).filter(x => !x.moi).map(x => x.nom); if (comp.indexOf(encCible) < 0) encCible = 'tous';
   const el = document.getElementById('sheetPal');
   el.innerHTML = `<h3>Encourager la Compagnie</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour. ${(C.aujourdhui || []).filter(x => !x.moi).length > 1 ? 'Tes compagnons le verront' : 'Ton compagnon le verra'} à la prochaine ouverture (+${encouragementApp(s).autre} XP de moral${`, et +${encouragementApp(s).soi || C.encouragementSoi || 5} XP pour toi${encouragementApp(s).soi ? ' : Meneur' : ''}`}).</p>
+    <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour, à tous ou à un seul compagnon. Il le verra à sa prochaine ouverture (+${encouragementApp(s).autre} XP de moral${`, et +${encouragementApp(s).soi || C.encouragementSoi || 5} XP pour toi${encouragementApp(s).soi ? ' : Meneur' : ''}`}).</p>
+    ${comp.length > 1 ? `<div class="enc-cibles"><button class="${encCible === 'tous' ? 'on' : ''}" data-enccible="tous">À tous</button>${comp.map(n => `<button class="${encCible === n ? 'on' : ''}" data-enccible="${esc(n)}">${esc(String(nomAmbiance(n, s) || n).split(' ')[0])}</button>`).join('')}</div>` : ''}
     ${C.messages.map(m => `<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}
     <input id="encLibre" maxlength="120" placeholder="Ou ton propre mot…" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit">
     <button data-msg="_">Envoyer mon mot</button>
@@ -9786,6 +9790,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
+.ch-tog { all: unset; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; cursor: pointer; min-height: 36px; }
+.ch-tog b { font-weight: 700; }
+.ch-tog .ch-ap { flex-basis: 100%; opacity: .6; font-size: 12px; font-weight: 400; }
+.ch-tog i { margin-left: auto; opacity: .6; font-style: normal; }
+.ch-a { opacity: .7; font-size: 12px; }
+.enc-cibles { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.enc-cibles button { flex: 0 1 auto; }
+.enc-cibles button.on { outline: 2px solid var(--or, #d4af37); }
 .ch-fil { display: grid; gap: 6px; margin: 4px 0 8px; }
 .ch-l { padding: 8px 10px; border-radius: 12px; background: var(--card-2, rgba(255,255,255,.05)); line-height: 1.3; font-size: 14px; overflow-wrap: anywhere; }
 .ch-l.moi { margin-left: 18px; background: rgba(212,175,55,.12); }
@@ -12650,32 +12662,40 @@ function areneEnsemble(s) {
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}${carteChat(s, carte)}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${carteChat(s, carte)}${pacte}${saga}${effets}</div>${fil}`;
 }
 /** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
-let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '';
+let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatOuvert = false, dernierChat = { t: '', le: 0 };
 function carteChat(s, carte) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
   const ch = C.chat, M = (ch.messages || []).slice(-8), prenom = n => String(nomAmbiance(n, s) || n).split(' ')[0];
   const jour = d => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
-  const lignes = M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(prenom(m.de))}</b> ${esc(m.texte)}<small>${jour(m.date)}${esc(m.h || '')}</small></div>`).join('')
-    : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
   const dernier = M.length ? M[M.length - 1].id : 0;
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
-  if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 1500); } // marque comme lu
   const dejaEnc = C.encourage, xp = encouragementApp(s);
-  const btnEnc = dejaEnc ? '<span class="ens-st">✓ encouragé aujourd\'hui</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager +${xp.soi || C.encouragementSoi || 5} XP</button>`;
-  return carte('💬', '<b>Le chat de la Compagnie</b>' + (ch.nonLus ? `<span class="ar-st"><span class="ens-st a-faire">${ch.nonLus} nouveau${ch.nonLus > 1 ? 'x' : ''}</span></span>` : ''), btnEnc, null,
-    `<div class="ch-fil">${lignes}</div><div class="ch-saisie"><input id="chatTxt" maxlength="${ch.max || 120}" placeholder="Écris un mot à ta Compagnie…" value="${esc(chatBrouillon)}" autocomplete="off"><button class="btn mini" data-chat-envoi="1" aria-label="Envoyer">Envoyer</button></div>`
-    + `<p class="ar-note">Encourager un compagnon lui donne +${xp.autre || 10} XP de moral, à toi aussi (1 fois par jour). Les simples messages ne rapportent pas d'XP.</p>`, '', 'ancre-chat');
+  const btnEnc = dejaEnc ? '<span class="ens-st">✓ encouragé aujourd\'hui</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager</button>`;
+  const L = M.length ? M[M.length - 1] : null;
+  const apercu = L ? `<small class="ch-ap">${L.de === s.heros ? 'Toi' : esc(prenom(L.de))} : ${esc(String(L.texte).slice(0, 38))}${String(L.texte).length > 38 ? '…' : ''}</small>` : '<small class="ch-ap">Dis un mot à ta Compagnie</small>';
+  const tete = `<button class="ch-tog" data-chat-toggle="1" aria-expanded="${chatOuvert}"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}${apercu}<i aria-hidden="true">${chatOuvert ? '▴' : '▾'}</i></button>`;
+  let corps = '';
+  if (chatOuvert) {
+    if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 600); } // marque comme lu à l'ouverture
+    const lignes = M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(prenom(m.de))}</b>${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(prenom(m.a))}</span>` : ''} ${esc(m.texte)}<small>${jour(m.date)}${esc(m.h || '')}</small></div>`).join('')
+      : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
+    corps = `<div class="ch-fil">${lignes}</div><div class="ch-saisie"><input id="chatTxt" maxlength="${ch.max || 120}" placeholder="Écris un mot à ta Compagnie…" value="${esc(chatBrouillon)}" autocomplete="off"><button class="btn mini" data-chat-envoi="1" aria-label="Envoyer">Envoyer</button></div>`
+      + `<p class="ar-note">Encourager = +${xp.autre || 10} XP de moral pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi (1 fois par jour). Les simples messages ne rapportent pas d'XP ; ils s'effacent après 7 jours.</p>`;
+  }
+  return carte('💬', tete, btnEnc, null, corps, 'ch-carte' + (chatOuvert ? ' ouvert' : ''), 'ancre-chat');
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
-document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { chatOuvert = !chatOuvert; render(); if (chatOuvert) setTimeout(() => { const i = document.getElementById('chatTxt'); if (i && !chatBrouillon) i.focus({ preventScroll: true }); }, 60); } });
 function envoyerChat() {
   const t = (document.getElementById('chatTxt') || {}).value || chatBrouillon; const txt = String(t).trim(); if (!txt) return;
-  chatBrouillon = ''; regler('ecrireChat', txt).then(ok => { if (!ok) chatBrouillon = txt; });
+  if (txt === dernierChat.t && Date.now() - dernierChat.le < 20000) { chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = ''; return; } // même mot touché deux fois : une seule fois (Théo, 19/12)
+  dernierChat = { t: txt, le: Date.now() }; chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = '';
+  regler('ecrireChat', txt); // le message s'affiche tout de suite (EFFETS_REGLAGE), le serveur confirme ensuite
 }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); const qm = b.dataset.appliquerMaint; if (maintEnCours.has(qm)) return; maintEnCours.add(qm); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours » ; gardé à travers un render (avocat 17/12)
@@ -13106,6 +13126,11 @@ async function chargerProfil(force) {
 
 /** Appel d'un réglage : met à jour l'état et réaffiche. */
 /* Effet attendu de chaque réglage, appliqué tout de suite à l'écran (le Sheet confirme ensuite) */
+/** Ajoute un message au chat de l'état copié (affichage immédiat ; le serveur renvoie ensuite la vraie liste). */
+function chatLocal(n, texte, enc, a) {
+  const ch = (n.camp.chat = n.camp.chat || { messages: [], nonLus: 0, max: 120 }), id = (ch.messages.reduce((m, x) => Math.max(m, x.id || 0), 0)) + 1, d = new Date();
+  ch.messages.push({ id, date: n.today, h: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), de: n.heros, texte, enc: !!enc, a: a || '' }); ch.nonLus = 0;
+}
 const EFFETS_REGLAGE = {
   piegesRegler: (n, L) => { if (n.pieges && Array.isArray(L)) n.pieges.liste = L.map(p => Object.assign({}, p)); }, // bascule actif / pause tout de suite (16/12)
   toutMarquerTraite: n => { const E = n.suivi && n.suivi.erreurs; if (E) Object.assign(E, { n: 0, liste: [], lentes: 0, lentesRepetees: 0, pastille: 'vert' }); }, // effet immédiat (16/12)
@@ -13152,7 +13177,8 @@ const EFFETS_REGLAGE = {
   },
   renommerQuete: (n, ancien, nouveau) => { [...n.habitudes, ...n.annexes].forEach(x => { if (x.nom === ancien) x.nom = nouveau; }); },
   choisirTitre: (n, id) => { if (n.titres) n.titres.choisi = id || ''; },
-  encourager: n => { if (n.camp) n.camp.encourage = true; },
+  encourager: (n, msg, cible) => { if (!n.camp) return; n.camp.encourage = true; chatLocal(n, '📣 ' + String(msg || '').slice(0, 120), true, cible && cible !== 'tous' ? cible : ''); }, // le mot apparaît tout de suite (19/12 : « il faut attendre 10 secondes »)
+  ecrireChat: (n, t) => { if (!n.camp || !n.camp.chat) return; if (!String(t || '').trim()) { n.camp.chat.nonLus = 0; return; } chatLocal(n, String(t).trim().slice(0, 120), false, ''); },
   voterRevanche: (n, k) => { const V = n.boss && n.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [n.heros]: k }); V.monVote = k; } },
   voterEcho: (n, k) => { const E = n.echo; if (!E) return; E.monVote = k; E.votes = Object.assign({}, E.votes, { [n.heros]: k }); },
   voterMJ: (n, i) => { const m = n.mj; if (!m) return; m.monVote = i; m.votes = Object.assign({}, m.votes, { [n.heros]: i });

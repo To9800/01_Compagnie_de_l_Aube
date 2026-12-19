@@ -175,7 +175,7 @@ window.demo = (() => {
     proposerPacte(id) { const m = MODELES_PACTE.find(x => x.id === id); if (m) pacteDemo = { id: m.id, texte: m.texte, par: moiDemo(), accepte: false }; return etat(); },
     accepterPacte() { if (pacteDemo) Object.assign(pacteDemo, { accepte: true, scelleLe: today, ok: true, detail: 'en bonne voie' }); return etat(); }, // comme evaluerPacte_ du moteur
     voterMJ(i) { voteDemo = Number(i); return etat(); },
-    encourager(msg) { encDemo = true; chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:15', de: moiDemo(), texte: '📣 ' + String(msg || 'Courage !'), enc: true }); return etat(); },
+    encourager(msg, cible) { encDemo = true; chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:15', de: moiDemo(), texte: '📣 ' + String(msg || 'Courage !'), enc: true, a: cible && cible !== 'tous' ? cible : '' }); return etat(); },
     ecrireChat(t) { t = String(t || '').trim().slice(0, 120); if (t) chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:16', de: moiDemo(), texte: t, enc: false }); return etat(); },
     voirCompagnon(nom) { return Object.assign(etat(), { heros: nom, moi: false }); }, // fiche du compagnon (contrôle d'écran, 25/11)
     maitreDuJeu() { return mjDemo(); },
