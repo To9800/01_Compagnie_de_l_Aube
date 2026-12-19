@@ -8530,6 +8530,7 @@ function demandesClaude(s) {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-enc]')) { ouvrirEncouragement(); return; }
+  const ecb = e.target.closest('[data-enc-cible]'); if (ecb) { chatFeuille = false; encCible = ecb.dataset.encCible; ouvrirEncouragement(); return; } // « un petit mot » à celui qui est tombé dans son piège
   const m = e.target.closest('[data-msg]');
   if (m) { fermerMenu(); const txt = m.dataset.msg === '_' ? (document.getElementById('encLibre').value || '').trim() : m.dataset.msg;
     if (!txt) { toast('Écris un mot, ou choisis un des messages proposés'); return; }
@@ -9816,6 +9817,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ch-l.moi { margin-left: 18px; background: rgba(212,175,55,.12); }
 .ch-l.enc { border: 1px solid rgba(212,175,55,.35); }
 .ch-l small { display: block; opacity: .55; font-size: 11px; margin-top: 2px; }
+#sheetPal .ch-l .ch-mot { display: inline-flex; width: auto; min-height: 40px; margin: 6px 0 0; padding: 0 12px; }
 .ch-saisie { display: flex; gap: 8px; }
 .ch-saisie input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
 .ar-sem { padding: 0; margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } /* Arène : pacte, chapitre, effets en 3 cartes (Théo, 17/12 : mélange A + B, « plus clair ») */
@@ -12682,9 +12684,13 @@ function areneEnsemble(s) {
 let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false, dernierChat = { t: '', le: 0 };
 const chatPrenom = (n, s) => String(nomAmbiance(n, s) || n).split(' ')[0];
 const chatJour = (d, s) => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
+/** Message automatique « tombé dans le piège » (Théo, 19/12) : texte du message tel qu'on le lit, avec le bon prénom. */
+const chatTexte = (m, s) => m.sys === 'piege' ? (m.de === s.heros ? '🪤 Tu as fait une chute dans ton piège.' : `🪤 ${chatPrenom(m.de, s)} a fait une chute dans son piège. Un petit mot ?`) : m.texte;
+/** Le dernier piège d'un compagnon, d'aujourd'hui, tant que tu ne l'as pas encore encouragé (sert au bouton « petit mot »). */
+const piegeCompagnon = s => { const C = s.camp; if (!C || !C.chat || C.encourage) return null; return (C.chat.messages || []).filter(m => m.sys === 'piege' && m.date === s.today && m.de !== s.heros).slice(-1)[0] || null; };
 /** Lignes du chat (feuille) : tous les compagnons, soi compris, chacun à la couleur de sa classe. */
 function chatLignes(s, M) {
-  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(m.texte)}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
+  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini or ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
 /** Tuile compacte sous le duel (Théo, 19/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
@@ -12694,8 +12700,9 @@ function carteChat(s, carte) {
   const ch = C.chat, M = (ch.messages || []).slice(-2);
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
   if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
-  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
-  const mini = M.map(m => `<div class="ch-mini"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> ${esc(m.texte)}</div>`).join('');
+  const pgC = piegeCompagnon(s);
+  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : pgC ? `<button class="btn mini or ens-btn" data-enc-cible="${esc(pgC.de)}">📣 Un petit mot</button>` : `<button class="btn mini or ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
+  const mini = M.map(m => `<div class="ch-mini">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}</div>`).join('');
   const tete = `<button class="ch-tog" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</button>`;
   const corps = `<button class="ch-tuile" data-chat-toggle="1" aria-label="Écrire dans le chat">${mini}<span class="ch-faux">Écrire un mot…</span></button>`;
   return carte('💬', tete, btnEnc, null, corps, 'ch-carte', 'ancre-chat');
