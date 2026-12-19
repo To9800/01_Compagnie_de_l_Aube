@@ -7791,7 +7791,7 @@ function cartePiege(s) {
     const x = P.pris, k = Math.min(2, Number(x.express) || 0);
     return `<div class="list liste-piege"><div class="card piege pris pg-pris">
       <div class="body"><div class="name">🗝️ ${esc(x.nom || 'Ton piège')}</div>
-        <div class="pg-t">🔧 ${esc(x.rep || '—')} · ou ⏱️ ${k}/2 express${x.du === s.today ? ' dès demain' : ''}</div>${(() => { const j = x.du ? ecartJours(x.du, s.today) : 0; return j >= 3 ? `<div class="pg-rap">⏳ Pris${fem(s)} depuis ${j} jours : ta réparation te libère tout de suite (+${soin} PV)</div>` : ''; })()}</div>
+        <div class="pg-t">🔧 ${esc(x.rep || '—')} · ou ⏱️ ${k}/2 express${x.du === s.today ? ' dès demain' : ''}</div>${(P.jour || 0) > 0 ? `<div class="pg-t">⏳ −${P.jour} PV chaque jour passé dedans${x.du === s.today ? ', dès demain' : ''}</div>` : ''}${(() => { const j = x.du ? ecartJours(x.du, s.today) : 0; return j >= 3 ? `<div class="pg-rap">⏳ Pris${fem(s)} depuis ${j} jours : ta réparation te libère tout de suite (+${soin} PV)</div>` : ''; })()}</div>
       <div class="pg-act"><button class="btn vert" data-piege-liberer="1">🔓 Libéré${fem(s)}${prisTerre || aTerre ? '' : ` · +${soin} PV`}</button>${x.annulable ? '<button class="lien pg-ann" data-piege-annuler="chute" aria-label="Annuler la chute">↩ Annuler</button>' : ''}</div>
       </div></div>`;
   }
@@ -7829,7 +7829,7 @@ const PG_IDEES = [['📱', 'Scroller au lit', 'Lire 10 pages au lit à la place'
 function schemaPiege(P) {
   const e = (i, t, c) => `<div class="pg-sch-e${c ? ' ' + c : ''}"><span>${i}</span><small>${t}</small></div>`, f = '<b class="pg-sch-f" aria-hidden="true">→</b>';
   return `<div class="pg-sch">${e('🪤', 'Tu tombes<br>dans ton piège', 'rouge')}${f}${e('💔', `−${(P.chute ?? 6)}\u00a0PV<br>quêtes −10\u00a0%`, 'rouge')}${f}${e('🔧', 'Ta réparation<br>ou 2\u00a0express', 'or')}${f}${e('💚', `Libéré :<br>+${P.soin || 4} PV`, 'vert')}</div>
-    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${(P.chute ?? 6)} ni +${P.soin || 4}.</li><li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
+    <ul class="pg-aide"><li>Tu le choisis toi-même : le travers où tu tombes trop facilement.</li><li>Tu tombes ? Touche « J'y suis tombé » sur sa carte, dans tes quêtes du jour.</li><li>Pris au piège : pas de bonus de journée complète ce jour-là ; le piège ne te fait jamais descendre sous 80\u00a0%. Déjà à terre : ni −${(P.chute ?? 6)} ni +${P.soin || 4}.</li>${(P.jour || 0) > 0 ? `<li>Tant que tu es pris${fem(s)}, chaque jour te coûte ${P.jour}\u00a0PV (dès le lendemain de la chute, jusqu'à ta libération).</li>` : ''}<li>Ne pas tomber ne rapporte rien : c'est juste pour toi. Il ne se lève jamais tout seul.</li></ul>`;
 }
 const PG_MAX = 5, PG_ACTIFS = 2; // = PIEGE_.max / PIEGE_.actifs du moteur
 let pgIA = [], pgIAEnCours = false;
@@ -11690,7 +11690,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (d && d.datase
 function bilanPvJour(s, d, enCours) {
   const b = (s.pvJours || {})[d]; if (!b || typeof b.apres !== 'number' || String(d) < (s.debutAffichage || '') || String(d) < PV_REGLE_DEPUIS) return null; // tout à zéro au 01/01 : rien d'avant ; ni d'avant la règle du 17/12
   const pl = n => n > 1 ? 's' : '', M0 = s.pvMax || 100, net = b.apres - b.avant;
-  const Cc = b.complete ? (typeof b.complete === 'number' ? b.complete : 10) : 0, gQ = Math.max(0, (b.plus || 0) - (b.souffle || 0) - Cc - (b.libere || 0)), pR = Math.max(0, (b.moins || 0) - (b.piege || 0));
+  const Cc = b.complete ? (typeof b.complete === 'number' ? b.complete : 10) : 0, gQ = Math.max(0, (b.plus || 0) - (b.souffle || 0) - Cc - (b.libere || 0)), pR = Math.max(0, (b.moins || 0) - (b.piege || 0) - (b.piegeJour || 0));
   const L = (cl, ic, tit, expl, v) => `<li class="${cl}"><span class="bph-ic" aria-hidden="true">${ic}</span><span class="bph-tx"><b>${tit}</b><small>${expl}</small></span><b class="bph-val">${v}</b></li>`;
   const lignes = [
     gQ && L('p', '✅', `${b.n || 0} quête${pl(b.n)} faite${pl(b.n)}`, 'Chaque quête faite te rend des PV.', `+${gQ}`),
@@ -11698,10 +11698,11 @@ function bilanPvJour(s, d, enCours) {
     Cc && L('p', '🎯', 'Journée complète', 'Au moins 2 quêtes faites, sans raté ni repos : un bonus de PV.', `+${Cc}`),
     b.libere && L('p', '🔓', 'Libéré du piège', 'Tu t\'en es sorti : tu récupères des PV.', `+${b.libere}`),
     pR && L('m', '❌', `${b.r || 0} raté${pl(b.r)}`, 'Chaque quête ratée t\'enlève des PV.', `−${pR}`),
+    b.piegeJour && L('m', '⏳', 'Toujours dans le piège', 'Chaque jour passé dans un piège coûte des PV : libère-toi vite.', `−${b.piegeJour}`),
     b.piege && L('m', '🪤', 'Piège', 'Un piège déclenché coûte des PV en plus.', `−${b.piege}`),
     b.perdu && L('z', '🛡️', 'Sans effet', `Tes PV ne dépassent jamais ${M0} : ${b.perdu} PV de gain n\'ont servi à rien (déjà au maximum).`, `(${b.perdu})`)
   ].filter(Boolean).join('') || `<li class="z"><span class="bph-ic" aria-hidden="true">😌</span><span class="bph-tx"><b>Rien n'a bougé</b><small>${enCours ? 'Aucun gain, aucune perte pour l\'instant.' : 'Aucun gain, aucune perte ce jour-là.'}</small></span></li>`;
-  const puces = [gQ && `<span class="p">✅\u00a0+${gQ}</span>`, b.souffle && `<span class="p">💚\u00a0+${b.souffle}</span>`, Cc && `<span class="p">🎯\u00a0+${Cc}</span>`, b.libere && `<span class="p">🔓\u00a0+${b.libere}</span>`, pR && `<span class="m">❌\u00a0−${pR}</span>`, b.piege && `<span class="m">🪤\u00a0−${b.piege}</span>`, b.perdu && `<span class="z">🛡️\u00a0${b.perdu}\u00a0perdus</span>`].filter(Boolean).join('') || '<span class="z">😌\u00a0rien</span>';
+  const puces = [gQ && `<span class="p">✅\u00a0+${gQ}</span>`, b.souffle && `<span class="p">💚\u00a0+${b.souffle}</span>`, Cc && `<span class="p">🎯\u00a0+${Cc}</span>`, b.libere && `<span class="p">🔓\u00a0+${b.libere}</span>`, pR && `<span class="m">❌\u00a0−${pR}</span>`, b.piege && `<span class="m">🪤\u00a0−${b.piege}</span>`, b.piegeJour && `<span class="m">⏳\u00a0−${b.piegeJour}</span>`, b.perdu && `<span class="z">🛡️\u00a0${b.perdu}\u00a0perdus</span>`].filter(Boolean).join('') || '<span class="z">😌\u00a0rien</span>';
   const sg = net > 0 ? '+' : '−', cn = net > 0 ? 'bph-p' : 'bph-m';
   const titre = enCours ? (net ? `Pour l'instant : <b>${b.apres}</b> PV, soit <b class="${cn}">${sg}${Math.abs(net)}</b> depuis ce matin (${b.avant}).` : `Pour l'instant : <b>${b.apres}</b> PV, comme ce matin.`)
     : (net ? `Ce soir-là : <b>${b.apres}</b> PV, soit <b class="${cn}">${sg}${Math.abs(net)}</b> par rapport au matin (${b.avant}).` : `Ce soir-là : <b>${b.apres}</b> PV, comme le matin.`);
@@ -13026,7 +13027,7 @@ function vueProfil(s) {
       <i class="mt-barre" style="--p:${pctT10}%"><i></i></i>
       <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans «&nbsp;Erreurs de l'app&nbsp;»${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans «&nbsp;Archives des erreurs&nbsp;»` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet «&nbsp;Archives des erreurs&nbsp;» : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
       <button class="btn plein" data-pr="ranger">🗄️ Ranger les erreurs traitées</button></div>`;
-    const PVR = SV.pvRegles, pvLignes = [['rate', '💔', 'PV perdus par raté'], ['ref', '📚', 'Raté plus doux au-delà de… quêtes par jour'], ['souffle', '🌬️', 'Bonus du second souffle'], ['piege', '🪤', 'PV perdus par piège'], ['libere', '🔓', 'PV rendus en sortant du piège']];
+    const PVR = SV.pvRegles, pvLignes = [['rate', '💔', 'PV perdus par raté'], ['ref', '📚', 'Raté plus doux au-delà de… quêtes par jour'], ['souffle', '🌬️', 'Bonus du second souffle'], ['piege', '🪤', 'PV perdus par piège'], ['jour', '⏳', 'PV perdus par jour passé dans le piège'], ['libere', '🔓', 'PV rendus en sortant du piège']];
     const pvReglesHTML = !PVR ? '' : `<div class="mt-carte">
         <h3>❤️ Règles des PV</h3>
         ${pvLignes.map(([c, ic, nom]) => { const r = PVR[c]; if (!r) return ''; const v = r.demain === null ? null : Number(r.demain), prog = r.demain !== r.aujourdhui;
