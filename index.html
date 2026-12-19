@@ -1749,43 +1749,53 @@
   .cine { position: fixed; inset: 0; z-index: 150; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1a1230 0%, #050308 75%); animation: cineIn .6s ease-out; display: grid; place-items: center; }
   .cine.sortie { animation: cineOut .45s ease-in forwards; }
   @keyframes cineIn { from { opacity: 0; } } @keyframes cineOut { to { opacity: 0; } }
-  .cine-cercle { position: absolute; width: min(92vw, 420px); top: 50%; left: 50%; transform: translate(-50%,-56%); opacity: 0; animation: cercleIn 1.8s .4s ease-out forwards, tourne360 22s 2.2s linear infinite; }
-  .cine-cercle circle { fill: none; stroke: #f2a541; stroke-width: 1.2; stroke-dasharray: 560; stroke-dashoffset: 560; animation: trace 1.6s .5s ease-out forwards; }
+  .cine-cercle { position: absolute; width: min(92vw, 420px); top: 50%; left: 50%; transform: translate(-50%,-56%); opacity: 0; animation: cercleIn 2.4s .4s ease-out forwards, tourne360 22s 2.8s linear infinite, cercleCharge 4s 3.2s ease-in-out forwards; }
+  .cine-cercle circle { fill: none; stroke: #f2a541; stroke-width: 1.2; stroke-dasharray: 560; stroke-dashoffset: 560; animation: trace 2.2s .5s ease-out forwards; }
   .cine-cercle .c2 { stroke: var(--xp2); stroke-width: .6; animation-delay: .8s; }
-  .cine-cercle .c3 { fill: none; stroke: #f2a54188; stroke-width: .8; stroke-dasharray: 700; stroke-dashoffset: 700; animation: trace 1.8s 1s ease-out forwards; }
-  .cine-cercle text { fill: var(--xp2); font-size: 9px; opacity: 0; animation: apparait .6s 1.4s forwards; }
-  @keyframes cercleIn { to { opacity: 1; } } @keyframes trace { to { stroke-dashoffset: 0; } } @keyframes apparait { to { opacity: .9; } }
+  .cine-cercle .c3 { fill: none; stroke: #f2a54188; stroke-width: .8; stroke-dasharray: 700; stroke-dashoffset: 700; animation: trace 2.6s 1.2s ease-out forwards; }
+  .cine-cercle text { fill: var(--xp2); font-size: 9px; opacity: 0; animation: apparait .8s 2s forwards; }
+  @keyframes cercleCharge { 0% { filter: drop-shadow(0 0 0 #ffd34d); } 100% { filter: drop-shadow(0 0 14px #ffd34d) brightness(1.6); } } @keyframes cercleIn { to { opacity: 1; } } @keyframes trace { to { stroke-dashoffset: 0; } } @keyframes apparait { to { opacity: .9; } }
   @keyframes tourne360 { to { transform: translate(-50%,-56%) rotate(360deg); } }
   .cine-perso { position: absolute; left: 50%; top: 50%; width: min(56vw, 240px); transform: translate(-50%,-58%); }
   .cine-perso svg { width: 100%; height: auto; display: block; }
-  .cine-perso.vieux { opacity: 0; animation: vieuxIn .8s .3s forwards, embrase 1.1s 1.9s ease-in forwards; }
+  .cine-perso.vieux { opacity: 0; animation: vieuxIn .8s .3s forwards, embrase 4.9s 2s ease-in forwards; }
   @keyframes vieuxIn { to { opacity: 1; } }
-  @keyframes embrase { 0% { filter: brightness(1); } 60% { filter: brightness(2.6) saturate(.4); transform: translate(-50%,-58%) scale(1.03); } 85% { transform: translate(calc(-50% - 3px),-58%) scale(1.05); filter: brightness(5) saturate(0); } 100% { opacity: 0; filter: brightness(8); transform: translate(-50%,-58%) scale(1.1); } }
-  .cine-perso.neuf { opacity: 0; animation: neufIn 1.2s 3s cubic-bezier(.2,1.5,.4,1) forwards, flotteN 4s 4.2s ease-in-out infinite; }
+  @keyframes embrase { 0% { filter: brightness(1); transform: translate(-50%,-58%); } 16% { filter: brightness(1.5); transform: translate(-50%,-58%) scale(1.02); } 24% { filter: brightness(1.1); transform: translate(-50%,-58%) scale(1); } 38% { filter: brightness(2.2) saturate(.6); transform: translate(-50%,-58%) scale(1.04); } 46% { filter: brightness(1.3); transform: translate(-50%,-58%) scale(1); } 66% { filter: brightness(3.2) saturate(.3); transform: translate(calc(-50% + 2px),-58%) scale(1.06); } 78% { transform: translate(calc(-50% - 3px),-58%) scale(1.06); filter: brightness(5) saturate(0); } 90% { transform: translate(calc(-50% + 3px),-58%) scale(1.08); filter: brightness(7) saturate(0); } 100% { opacity: 0; filter: brightness(10); transform: translate(-50%,-58%) scale(1.14); } }
+  .cine-perso.neuf { opacity: 0; animation: neufIn 1.4s 7s cubic-bezier(.2,1.5,.4,1) forwards, flotteN 4s 8.4s ease-in-out infinite; }
   @keyframes neufIn { 0% { opacity: 0; transform: translate(-50%,-58%) scale(.6); filter: brightness(4); } 60% { opacity: 1; filter: brightness(1.4); } 100% { opacity: 1; transform: translate(-50%,-58%) scale(1); filter: brightness(1) drop-shadow(0 0 18px rgba(255,215,120,.55)); } }
   @keyframes flotteN { 0%,100% { transform: translate(-50%,-58%); } 50% { transform: translate(-50%,-60%); } }
-  .cine-pilier { position: absolute; left: 50%; top: 0; bottom: 0; width: 120px; transform: translateX(-50%) scaleX(0); background: linear-gradient(90deg, transparent, rgba(255,230,160,.55), #fffbe8, rgba(255,230,160,.55), transparent); filter: blur(4px); animation: pilier 1.4s 2.1s ease-in-out forwards; }
+  .cine-pilier { position: absolute; left: 50%; top: 0; bottom: 0; width: 120px; transform: translateX(-50%) scaleX(0); background: linear-gradient(90deg, transparent, rgba(255,230,160,.55), #fffbe8, rgba(255,230,160,.55), transparent); filter: blur(4px); animation: pilier 2.4s 4.8s ease-in-out forwards; }
   @keyframes pilier { 0% { transform: translateX(-50%) scaleX(0); opacity: 0; } 60% { transform: translateX(-50%) scaleX(1); opacity: 1; } 100% { transform: translateX(-50%) scaleX(2.5); opacity: 0; } }
   .cine-conv i, .cine-eclats i { position: absolute; left: 50%; top: 45%; width: 5px; height: 5px; border-radius: 50%; background: var(--xp2); box-shadow: 0 0 10px 2px #ffd34d; opacity: 0; }
-  .cine-conv i { animation: converge 1.4s calc(.7s + var(--d)) ease-in forwards; }
+  .cine-conv i { animation: converge 1.6s calc(.9s + var(--d)) ease-in forwards; }
+  .cine-conv i:nth-child(even) { animation-name: converge2; animation-delay: calc(3.4s + var(--d)); }
+  .cine-conv i:nth-child(3n) { animation-name: converge3; animation-delay: calc(5.2s + var(--d)); }
+  @keyframes converge2 { 0% { transform: rotate(var(--a)) translateY(-40vh); opacity: 0; } 20% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(0); opacity: .9; } }
+  @keyframes converge3 { 0% { transform: rotate(var(--a)) translateY(-34vh); opacity: 0; } 20% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(0); opacity: 1; } }
   @keyframes converge { 0% { transform: rotate(var(--a)) translateY(-46vh); opacity: 0; } 20% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(0); opacity: .9; } }
-  .cine-eclats i { animation: eclate 1.3s calc(3s + var(--d)) ease-out forwards; }
+  .cine-eclats i { animation: eclate 1.5s calc(7s + var(--d)) ease-out forwards; }
   @keyframes eclate { 0% { transform: rotate(var(--a)) translateY(0) scale(1.4); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-48vh) scale(.3); opacity: 0; } }
-  .cine-flash { position: absolute; inset: 0; background: #fffdf2; opacity: 0; animation: flash .9s 2.95s ease-out forwards; pointer-events: none; }
+  .cine-flash { position: absolute; inset: 0; background: #fffdf2; opacity: 0; animation: flash 1.1s 6.95s ease-out forwards; pointer-events: none; }
   @keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
-  .cine-onde { position: absolute; left: 50%; top: 45%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--xp2); opacity: 0; animation: onde 1.1s 3s ease-out forwards; }
+  .cine-onde { position: absolute; left: 50%; top: 45%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--xp2); opacity: 0; animation: onde 1.3s 7s ease-out forwards; }
   @keyframes onde { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(18); opacity: 0; border-width: .5px; } }
   .cine-rayons { position: absolute; left: 50%; top: 45%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; opacity: 0;
     background: repeating-conic-gradient(from 0deg, rgba(255,215,120,.16) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, transparent 60%); mask: radial-gradient(circle, #000 0, transparent 60%);
-    animation: rayonsIn 1s 3s forwards, tourne360b 40s 3s linear infinite; }
+    animation: rayonsIn 1.2s 7s forwards, tourne360b 40s 7s linear infinite; }
   @keyframes rayonsIn { to { opacity: 1; } } @keyframes tourne360b { to { transform: rotate(360deg); } }
+  .cine-halo { position: absolute; left: 50%; top: 45%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%; background: radial-gradient(circle, rgba(255,226,150,.55), rgba(242,165,65,.18) 45%, transparent 70%); opacity: 0; transform: scale(.3); animation: haloMonte 4.4s 2.6s ease-in forwards; pointer-events: none; }
+  @keyframes haloMonte { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: .35; transform: scale(.5); } 55% { opacity: .5; transform: scale(.65); } 100% { opacity: 1; transform: scale(1.15); } }
+  .cine-charge { position: absolute; left: 50%; top: 45%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; border: 2px solid var(--xp2); box-shadow: 0 0 16px #ffd34d, inset 0 0 16px #ffd34d; opacity: 0; animation: chargeIn 1.1s var(--c) ease-in forwards; pointer-events: none; }
+  @keyframes chargeIn { 0% { transform: scale(2.2); opacity: 0; } 25% { opacity: .9; } 100% { transform: scale(.15); opacity: 0; } }
+  .cine-passer { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 3; background: rgba(0,0,0,.35); color: var(--muted); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px 14px; font-size: 12px; opacity: 0; animation: txtIn .5s 1.5s forwards; }
+  .cine.fini .cine-passer { display: none; }
   .cine-txt { position: absolute; left: 0; right: 0; bottom: max(7vh, 36px); text-align: center; padding: 0 20px; }
-  .cine-txt small { display: block; color: var(--muted); letter-spacing: .25em; text-transform: uppercase; font-size: 11px; opacity: 0; animation: txtIn .6s 3.5s forwards; }
+  .cine-txt small { display: block; color: var(--muted); letter-spacing: .25em; text-transform: uppercase; font-size: 11px; opacity: 0; animation: txtIn .6s 7.7s forwards; }
   .cine-txt b { display: block; font: 800 clamp(30px, 10vw, 46px) var(--f-titre); letter-spacing: .14em; color: transparent; background: linear-gradient(90deg, #a97b16, var(--xp2), #f2a541, #fff6d0, #a97b16); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text;
-    opacity: 0; animation: txtIn .7s 3.3s forwards, brille 3s 4s linear infinite; text-shadow: 0 0 24px rgba(255,215,120,.25); }
-  .cine-txt span { display: block; font: 700 20px var(--f-recit); color: var(--text); margin-top: 4px; opacity: 0; animation: txtIn .6s 3.7s forwards; }
-  .cine-txt em { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; opacity: 0; animation: txtIn .6s 3.9s forwards; }
-  .cine-txt .btn { margin-top: 14px; opacity: 0; animation: txtIn .5s 4.4s forwards; }
+    opacity: 0; animation: txtIn .8s 7.4s forwards, brille 3s 8.4s linear infinite; text-shadow: 0 0 24px rgba(255,215,120,.25); }
+  .cine-txt span { display: block; font: 700 20px var(--f-recit); color: var(--text); margin-top: 4px; opacity: 0; animation: txtIn .6s 8.1s forwards; }
+  .cine-txt em { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; opacity: 0; animation: txtIn .6s 8.5s forwards; }
+  .cine-txt .btn { margin-top: 14px; opacity: 0; animation: txtIn .5s 9.3s forwards; }
   @keyframes txtIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes brille { to { background-position: -200% 0; } }
   .comp-av { position: relative; cursor: pointer; } .comp-av .loupe { position: absolute; right: 0; bottom: 2px; font-size: 10px; padding: 1px 5px; border-radius: 99px; background: rgba(0,0,0,.5); color: var(--gold); }
@@ -13415,11 +13425,13 @@ function cinematiqueEvolution(pal, revoir, apres) {
   const el = document.createElement('div');
   el.className = 'cine';
   el.innerHTML = `
+    <button class="cine-passer" data-cine-fin="1" aria-label="Passer la cinématique">Passer ›</button>
     <div class="cine-rayons"></div>
     <svg class="cine-cercle" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" /><circle cx="100" cy="100" r="74" class="c2"/>
       ${[...runes].map((r, i) => { const a = i / runes.length * Math.PI * 2; return `<text x="${(100 + 81 * Math.cos(a)).toFixed(1)}" y="${(103 + 81 * Math.sin(a)).toFixed(1)}" text-anchor="middle">${r}</text>`; }).join('')}
       <path d="M100 30 L161 135 L39 135 Z M100 170 L39 65 L161 65 Z" class="c3"/></svg>
     <div class="cine-conv">${parts}</div>
+    <div class="cine-halo"></div><div class="cine-charge" style="--c:3.6s"></div><div class="cine-charge" style="--c:4.8s"></div><div class="cine-charge" style="--c:6s"></div>
     <div class="cine-pilier"></div>
     <div class="cine-perso vieux">${vieux}</div>
     <div class="cine-perso neuf">${neuf}</div>
@@ -13430,10 +13442,10 @@ function cinematiqueEvolution(pal, revoir, apres) {
   document.body.appendChild(el);
   const fin = () => { if (!el.isConnected) return; el.classList.add('sortie'); setTimeout(() => el.remove(), 450); if (apres) apres(); };
   el.addEventListener('click', e => { if (e.target.closest('[data-cine-fin]') || el.classList.contains('fini')) fin(); });
-  setTimeout(() => vib([30, 60, 30, 60, 30]), 900);
-  setTimeout(() => vib([60, 40, 60, 40, 220]), 2900);
-  setTimeout(() => el.classList.add('fini'), 4600);
-  setTimeout(fin, 12000);
+  [3700, 4900, 6100].forEach((t, i) => setTimeout(() => vib([30 + i * 20, 60, 30 + i * 20]), t)); // battements qui s'accélèrent pendant la montée
+  setTimeout(() => vib([60, 40, 60, 40, 260]), 6950);
+  setTimeout(() => el.classList.add('fini'), 9800);
+  setTimeout(fin, 22000);
 }
 /* Messages du bas de l'écran, en 3 couleurs :
  *  - rouge   (erreur) : quelque chose n'a pas marché ;
