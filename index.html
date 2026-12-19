@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>La Compagnie de l'Aube</title>
 <meta name="theme-color" content="#110e15">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12669,7 +12669,7 @@ function areneEnsemble(s) {
   if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction du chapitre ${m.numero}${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${T.html}</div>`); }
   if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
     eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${m.rebond.texte ? `<p class="ar-note ar-recit" data-recit="1">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p><span class="ar-suite" data-recit-suite="1">Lire la suite ▾</span>` : ''}${T.html}</div>`); }
-  const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '') : '';
+  const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '', 'ancre-effets') : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
@@ -12712,6 +12712,15 @@ function ouvrirChat() {
   const dernier = M.length ? M[M.length - 1].id : 0;
   if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 400); } // marque comme lu à l'ouverture
 }
+/** Clavier ouvert : la fenêtre du chat remonte au-dessus du clavier (Théo, 19/12 : on doit voir la liste ET la zone de texte). */
+function ajusterChatClavier() {
+  const el = document.getElementById('sheetPal'), vv = window.visualViewport; if (!el) return;
+  if (!chatFeuille || !vv) { el.style.bottom = ''; el.style.maxHeight = ''; return; }
+  const bas = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  el.style.bottom = bas ? bas + 'px' : ''; el.style.maxHeight = bas ? Math.round(vv.height * .94) + 'px' : '';
+  const fil = document.getElementById('chatFil'); if (fil && bas) fil.scrollTop = fil.scrollHeight;
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', ajusterChatClavier); visualViewport.addEventListener('scroll', ajusterChatClavier); }
 /** Rafraîchit la liste de la feuille sans toucher à la saisie (le clavier reste ouvert). */
 function majFeuilleChat() {
   const el = document.getElementById('sheetPal'), fil = document.getElementById('chatFil');
@@ -12721,7 +12730,7 @@ function majFeuilleChat() {
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
-document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { ouvrirChat(); setTimeout(() => { const i = document.getElementById('chatTxt'); if (i) i.focus({ preventScroll: true }); }, 80); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { ouvrirChat(); setTimeout(() => { const i = document.getElementById('chatTxt'); if (i) i.focus({ preventScroll: true }); ajusterChatClavier(); }, 80); setTimeout(ajusterChatClavier, 400); } });
 function envoyerChat() {
   const t = (document.getElementById('chatTxt') || {}).value || chatBrouillon; const txt = String(t).trim(); if (!txt) return;
   if (txt === dernierChat.t && Date.now() - dernierChat.le < 20000) { chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = ''; return; } // même mot touché deux fois : une seule fois (Théo, 19/12)
@@ -12740,6 +12749,12 @@ function actionsDuJour(s) {
   if (A.includes('choisir')) L.push(['🤝', 'Pacte à choisir', 'ensemble', 'ancre-pacte']);
   if (A.includes('pacte')) L.push(['🤝', 'Pacte à sceller', 'ensemble', 'ancre-pacte']);
   if (A.includes('vote')) L.push(['📜', `Chapitre ${m.numero || ''} à voter`, 'ensemble', 'ancre-saga']);
+  { // bénédiction et rebondissement : une ligne en haut tant qu'on ne l'a pas touchée, puis ils restent dans la carte « Effets de la semaine » (Théo, 19/12)
+    const vu = k => { try { return !!localStorage.getItem('effetVu|' + k + '|' + s.heros); } catch (e) { return false; } };
+    const Bn = m.pret ? beneditionActive(s) : null;
+    if (Bn) { const k = 'bene|' + m.lundi + '|' + m.decision; if (!vu(k)) { const x = ['☀️', m.numero ? 'Bénédiction du chapitre ' + m.numero : 'Bénédiction de la semaine', 'ensemble', 'ancre-effets']; x.vu = k; L.push(x); } }
+    if (m.pret && m.rebond) { const k = 'rebond|' + m.lundi; if (!vu(k)) { const x = ['⚡', 'Rebondissement', 'ensemble', 'ancre-effets']; x.vu = k; L.push(x); } }
+  }
   if (nb) L.push(['🎁', nb > 1 ? `${nb} coffres` : '1 coffre', 'tresor', 'ancre-coffre', String(nb)]); // 5e champ : icône seule sur la ligne du héros (Théo, 13/12)
   const CAP = s.capacites || {}, st = (CAP.liste || []).find(x => x.debloquee && x.action === 'preparer');
   if (st && !CAP.sortPrepare) L.push(['✨', 'Sort à préparer', 'sort', '', '']);
@@ -12751,7 +12766,7 @@ function iconesHeros(s) {
 }
 function bandeauAction(s) {
   const L = actionsDuJour(s).filter(x => x.length < 5), rp = recapPret(s); if (!L.length && !rp && !bilanEssaiAVoir(s) && !bilanSaisonAVoir(s) && !jour7AVoir(s)) return ''; // coffres et sort : icônes sur la ligne du héros (iconesHeros)
-  const ligne = ([ic, t, c, an]) => `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`;
+  const ligne = (x) => { const [ic, t, c, an] = x; return `<button data-action-cible="${c}"${an ? ` data-ancre="${an}"` : ''}${x.vu ? ` data-vu="${esc(x.vu)}"` : ''}><span class="ic">${ic}</span><span><i aria-hidden="true">${ic}</i>${esc(t)}</span><b>›</b></button>`; };
   // Théo (13/12) : les lignes tout de suite, en compact (plus de compteur à déplier) ; chacune disparaît une fois réglée
   const bs = bilanSaisonAVoir(s) ? `<button data-action-cible="bilan-saison"><span class="ic">🏁</span><span><i aria-hidden="true">🏁</i>Bilan de ta saison</span><b>›</b></button>` : '';
   const be = bilanEssaiAVoir(s) ? `<button data-action-cible="bilan-essai"><span class="ic">🧪</span><span><i aria-hidden="true">🧪</i>Bilan de ton essai</span><b>›</b></button>` : '';
@@ -12765,7 +12780,7 @@ document.addEventListener('click', e => {
   if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem((b.dataset.moment || 'jour7') + 'Vu|' + state.heros, '1'); } catch (err) {} } // jour7Vu| / jour30Vu|
   else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
-  else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
+  else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.vu) try { localStorage.setItem('effetVu|' + b.dataset.vu + '|' + state.heros, '1'); } catch (err) {} if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
   else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
   else if (c === 'sort') { onglet = 'heros'; sousHeros = 'perso'; }
   render(); window.scrollTo(0, 0);
@@ -13989,7 +14004,7 @@ window.addEventListener('popstate', () => {
 });
 gardeRetour();
 function fermerMenu() {
-  chatFeuille = false;
+  chatFeuille = false; ajusterChatClavier();
   { const sp = document.getElementById('sheetPal'); if (sp) sp.classList.remove('ttr', 'mq'); } // gardien : la feuille « Ton titre » ne garde pas sa classe
   document.getElementById('sheet').classList.remove('on');
   document.getElementById('sheetPal').classList.remove('on');
