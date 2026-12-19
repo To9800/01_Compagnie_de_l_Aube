@@ -8956,7 +8956,7 @@ document.addEventListener('click', e => {
   if (ev) {
     const sv = vitrineCible || state, c = classeDe(sv), i = Number(ev.dataset.evo), P = c.paliers[i];
     if (!P) return;
-    if (i > 0) { fermerVitrine(); cinematiqueEvolution(i, true, null, vitrineCible ? sv : null); return; } // revoir la cinématique : n'importe quel palier, aussi celui d'un compagnon ou pas encore atteint (Théo, 19/12)
+    if (i > 0) { const autre = vitrineCible ? sv : null; fermerVitrine(); cinematiqueEvolution(i, true, null, autre); return; } // revoir la cinématique : n'importe quel palier, aussi celui d'un compagnon ou pas encore atteint (Théo, 19/12)
     toast(`Niv ${P.n} · ${P.titre} : ${P.desc}${(Number(sv.niveau) || 1) >= P.n ? '' : ' (pas encore atteint)'}`); return;
   }
   const b = e.target.closest('[data-orn]');
