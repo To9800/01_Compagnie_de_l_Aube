@@ -9790,13 +9790,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
-#sheetPal .ch-saisie { display: grid; gap: 8px; }
-#sheetPal .ch-saisie textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: none; margin: 0; padding: 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
-#sheetPal .ch-saisie button { width: 100%; margin: 0; min-height: 44px; }
+#sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
+#sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 64px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
+#sheetPal .ch-saisie button { flex: 0 0 auto; width: auto; min-width: 92px; margin: 0; }
 .ch-tuile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
 .ch-mini { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.5; opacity: .9; }
 .ch-faux { display: block; margin-top: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted, #8a8f98); font-size: 13px; }
-.ch-feuille { align-content: start; min-height: 28vh; max-height: 46vh; overflow-y: auto; }
+.ch-feuille { align-content: start; min-height: 36vh; max-height: 52vh; overflow-y: auto; }
 .ch-carte .ar-h { margin-bottom: 4px; }
 .ch-tog { all: unset; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; cursor: pointer; min-height: 36px; }
 .ch-tog b { font-weight: 700; }
@@ -12700,7 +12700,7 @@ function ouvrirChat() {
   const el = document.getElementById('sheetPal'); chatFeuille = true;
   const ch = C.chat, M = (ch.messages || []).slice(-12), xp = encouragementApp(s);
   el.innerHTML = `<h3>💬 Chat de la Compagnie</h3><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
-    <div class="ch-saisie"><textarea id="chatTxt" rows="3" maxlength="${ch.max || 120}" placeholder="Écris ton message ici…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1">Envoyer ➤</button></div>
+    <div class="ch-saisie"><textarea id="chatTxt" rows="2" maxlength="${ch.max || 120}" placeholder="Écris à ta Compagnie…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1" aria-label="Envoyer">Envoyer ➤</button></div>
     <p class="ar-note">Les simples mots ne rapportent pas d'XP et s'effacent après 7 jours. Encourager (+${xp.autre || 10} XP pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi, 1 fois par jour) se fait avec le bouton 📣.</p>
     <button class="cancel" data-pal-close="1">Fermer</button>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
