@@ -7327,7 +7327,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
+const LECTURES = new Set(['lireChatApp', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -7337,7 +7337,8 @@ const delaiAppel = fn => LENTS.has(fn) ? 90000 : 45000;
    Ce n'est pas le réseau du héros : on le dit, et les saisies restent gardées sur le téléphone comme hors connexion. */
 let registrePanne = false, derniereReponse = 0; // dernière réponse valide du moteur (pastille « Registre » de la Salle du maître)
 const RE_PLANTAGE = /(?:\w+Error|Exception)\b[\s\S]{0,300}?\(line \d+, file[^)]{0,60}\)?/;
-const libHL = () => registrePanne ? '⚠️ Registre en panne' : '📴 Hors connexion'; // version courte : le bandeau dit le reste
+let causeHL = ''; // 'lent' = Google n'a pas répondu à temps ; 'reseau' = la requête n'est pas partie (Théo, 19/12 : « hors connexion, mais rien ne me dit pourquoi »)
+const libHL = () => registrePanne ? '⚠️ Registre en panne' : (typeof navigator !== 'undefined' && navigator.onLine === false) ? '📴 Hors connexion (le téléphone n\'a plus de réseau)' : causeHL === 'lent' ? '🐢 Le registre répond trop lentement (réseau faible ou Google lent)' : '📴 Réseau instable : le registre est injoignable'; // version courte : le bandeau dit le reste
 const suiteHL = () => registrePanne ? 'dès qu\'il sera réparé' : 'au retour du réseau';
 async function appelDistant(fn, args) {
   if (!cleHeros && fn !== 'verifierCle') { if (!cleRefusee) { cleRefusee = true; setTimeout(() => ecranCle(), 0); } throw new Error('Clé de héros manquante'); }
@@ -7352,10 +7353,11 @@ async function appelDistant(fn, args) {
         brut = await r.text();
       } catch (e) {
         registrePanne = false; // aucune réponse du tout : là, c'est bien le réseau (avocat 10/12)
+        causeHL = e && e.name === 'AbortError' ? 'lent' : 'reseau';
         if (e && e.name === 'AbortError') { const x = new Error('Pas de connexion au registre de la Compagnie (aucune réponse après ' + Math.round(delaiAppel(fn) / 1000) + ' s)'); x.delai = true; throw x; }
         throw e;
       } finally { if (minuteur) clearTimeout(minuteur); }
-      try { j = JSON.parse(brut); registrePanne = false; derniereReponse = Date.now(); }
+      try { j = JSON.parse(brut); registrePanne = false; causeHL = ''; derniereReponse = Date.now(); }
       catch (e) { // Google a renvoyé une page (connexion, quota, déploiement) au lieu de la réponse
         const titre = (brut.match(/<title>([^<]*)/i) || [])[1] || brut.replace(/<[^>]+>/g, ' ').trim().slice(0, 80);
         const texte = brut.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
@@ -7492,7 +7494,7 @@ function bandeauHorsLigne(s) {
   if (!n && !off && !registrePanne && !s.estime) return '';
   if (n && !off && !registrePanne && Date.now() - depuis < 90000) return `<div class="horsligne envoi-court">⏳ ${n > 1 ? n + ' saisies partent' : 'Une saisie part'} au registre…</div>`;
   if (!n && !off && !registrePanne && s.estime) return `<div class="horsligne nouveau-jour">☀ <b>Nouveau jour</b> · tu peux déjà valider tes quêtes, les chiffres exacts arrivent dans quelques secondes.</div>`;
-  return `<div class="horsligne">${off ? '📴 <b>Hors connexion</b>' : registrePanne ? '⚠️ <b>Le registre de la Compagnie est en panne</b> (ce n\'est pas ton réseau)' : '📶 <b>En ligne</b>'}${n ? ` · ⏳ ${n} saisie${n > 1 ? 's' : ''} en attente d'envoi` : ' · tes saisies seront gardées sur le téléphone'}${s.estime ? `<br><span>Fiche estimée depuis ta dernière connexion : les chiffres exacts arrivent ${registrePanne ? 'dès que le registre sera réparé' : 'avec le réseau'}.</span>` : ''}
+  return `<div class="horsligne">${off ? '📴 <b>Hors connexion</b> (le téléphone n\'a plus de réseau)' : registrePanne ? '⚠️ <b>Le registre de la Compagnie est en panne</b> (ce n\'est pas ton réseau)' : '📶 <b>En ligne</b>'}${n ? ` · ⏳ ${n} saisie${n > 1 ? 's' : ''} en attente d'envoi` : ' · tes saisies seront gardées sur le téléphone'}${s.estime ? `<br><span>Fiche estimée depuis ta dernière connexion : les chiffres exacts arrivent ${registrePanne ? 'dès que le registre sera réparé' : 'avec le réseau'}.</span>` : ''}
     ${n && !off && !registrePanne ? '<button class="btn mini or" data-envoyer="1">Envoyer maintenant</button>' : ''}</div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-envoyer]')) envoyerAttente(); });
@@ -7538,7 +7540,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -14232,6 +14234,29 @@ document.addEventListener('visibilitychange', () => {
     if (onglet === 'profil' && modeProfil === 'journal') chargerJournal(true);
   }
 });
+
+/** Chat en direct (Théo, 19/12 : « mon compagnon m'a écrit, je ne reçois rien ») : tant que l'app est à l'écran, elle redemande toute seule les mots du chat
+ *  (30 s ; 10 s quand la feuille du chat est ouverte), sans recharger toute la fiche. Rien n'est lu à ta place : la pastille reste jusqu'à l'ouverture. */
+let chatPollEn = false, chatPollVu = 0;
+async function rafraichirChat() {
+  const s = state; if (chatPollEn || !s || !s.camp || !s.camp.chat || !(enLigne || distant) || document.hidden || navigator.onLine === false) return;
+  if (envoisEnCours > 0 || lireAttente().length) return; // une saisie part : on ne mélange pas
+  chatPollEn = true;
+  try {
+    const t0 = envoisEnCours, r = await api('lireChatApp');
+    if (envoisEnCours !== t0 || state !== s || !r || !Array.isArray(r.messages)) return;
+    const ch = s.camp.chat, avant = JSON.stringify(ch.messages) + '|' + ch.nonLus, ids = new Set((ch.messages || []).map(m => m.id));
+    const neufs = r.messages.filter(m => !ids.has(m.id) && m.de !== s.heros && !m.sys);
+    state.camp.chat = Object.assign({}, ch, { messages: r.messages, nonLus: chatFeuille ? 0 : r.nonLus, max: r.max || ch.max });
+    if (chatFeuille) { majFeuilleChat(); const d = r.messages.length ? r.messages[r.messages.length - 1].id : 0; if (r.nonLus > 0 && d > chatLuJusqua) { chatLuJusqua = d; regler('ecrireChat', '').catch(() => {}); } }
+    if (avant !== JSON.stringify(state.camp.chat.messages) + '|' + state.camp.chat.nonLus) {
+      if (!chatFeuille) { render(); if (neufs.length) toast('💬 ' + chatPrenom(neufs[neufs.length - 1].de, s) + ' t\'a écrit', 'info'); }
+    }
+  } catch (e) { /* silencieux : le prochain tour réessaiera */ }
+  finally { chatPollEn = false; }
+}
+setInterval(() => { const t = Date.now(); if (document.hidden || t - chatPollVu < (chatFeuille ? 9000 : 29000)) return; chatPollVu = t; rafraichirChat(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { chatPollVu = Date.now(); setTimeout(rafraichirChat, 800); } });
 /** Écran « Qui rejoint la Compagnie ? » (seulement s'il y a plusieurs héros). */
 function choisirHerosEcran() {
   dernierHtml = '';
