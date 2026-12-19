@@ -9793,6 +9793,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 #sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
 #sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 64px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
 #sheetPal .ch-saisie button { flex: 0 0 auto; width: auto; min-width: 92px; margin: 0; }
+.ch-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ch-haut h3 { margin: 0; flex: 1 1 auto; text-align: left; }
+.ch-x { all: unset; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted, #9aa3ad); background: rgba(255,255,255,.06); }
+#sheetPal .ch-x { flex: 0 0 40px; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); }
+.ch-x:active { background: rgba(255,255,255,.14); }
 .ch-tuile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
 .ch-mini { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.5; opacity: .9; }
 .ch-faux { display: block; margin-top: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted, #8a8f98); font-size: 13px; }
@@ -12699,10 +12704,9 @@ function ouvrirChat() {
   const s = state, C = s && s.camp; if (!C || !C.chat) return;
   const el = document.getElementById('sheetPal'); chatFeuille = true;
   const ch = C.chat, M = (ch.messages || []).slice(-12), xp = encouragementApp(s);
-  el.innerHTML = `<h3>💬 Chat de la Compagnie</h3><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
+  el.innerHTML = `<div class="ch-haut"><h3>💬 Chat de la Compagnie</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
     <div class="ch-saisie"><textarea id="chatTxt" rows="2" maxlength="${ch.max || 120}" placeholder="Écris à ta Compagnie…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1" aria-label="Envoyer">Envoyer ➤</button></div>
-    <p class="ar-note">Les simples mots ne rapportent pas d'XP et s'effacent après 7 jours. Encourager (+${xp.autre || 10} XP pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi, 1 fois par jour) se fait avec le bouton 📣.</p>
-    <button class="cancel" data-pal-close="1">Fermer</button>`;
+    <p class="ar-note">Les simples mots ne rapportent pas d'XP et s'effacent après 7 jours. Encourager (+${xp.autre || 10} XP pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi, 1 fois par jour) se fait avec le bouton 📣.</p>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
   const fil = document.getElementById('chatFil'); if (fil) fil.scrollTop = fil.scrollHeight;
   const dernier = M.length ? M[M.length - 1].id : 0;
