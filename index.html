@@ -9790,6 +9790,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 (function () { const css = `
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
+#sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
+#sheetPal .ch-saisie input { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+#sheetPal .ch-saisie button { flex: 0 0 auto; width: auto; min-width: 88px; margin: 0; }
+.ch-tuile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
+.ch-mini { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.5; opacity: .9; }
+.ch-faux { display: block; margin-top: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted, #8a8f98); font-size: 13px; }
+.ch-feuille { max-height: 38vh; overflow-y: auto; }
+.ch-carte .ar-h { margin-bottom: 4px; }
 .ch-tog { all: unset; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; cursor: pointer; min-height: 36px; }
 .ch-tog b { font-weight: 700; }
 .ch-tog .ch-ap { flex-basis: 100%; opacity: .6; font-size: 12px; font-weight: 400; }
@@ -12067,7 +12075,7 @@ function renderBrut() {
     <nav class="tabs">
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${nJour - faits > 0 && !s.vacances ? `<i>${nJour - faits}</i>` : ''}</button>
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
-      ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && actionsEnsemble(s).length ? '<i class="pastille" aria-label="Une action attend"></i>' : ''}</button>` : ''}
+      ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && (actionsEnsemble(s).length || (s.camp && s.camp.chat && s.camp.chat.nonLus > 0)) ? '<i class="pastille" aria-label="Une action ou un mot de ta Compagnie attend"></i>' : ''}</button>` : ''}
       <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎒</span>Sac${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
       <button data-tab="stats" class="${onglet === 'stats' ? 'on' : ''}"><span>📊</span>Stats${onglet !== 'stats' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>
     </nav>`;
@@ -12665,37 +12673,56 @@ function areneEnsemble(s) {
   return `${vueRetro(s)}<div class="ens ar-sem">${carteChat(s, carte)}${pacte}${saga}${effets}</div>${fil}`;
 }
 /** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
-let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatOuvert = false, dernierChat = { t: '', le: 0 };
+let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false, dernierChat = { t: '', le: 0 };
+const chatPrenom = (n, s) => String(nomAmbiance(n, s) || n).split(' ')[0];
+const chatJour = (d, s) => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
+/** Lignes du chat (feuille) : tous les compagnons, soi compris, chacun à la couleur de sa classe. */
+function chatLignes(s, M) {
+  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(m.texte)}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
+    : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
+}
+/** Tuile compacte sous le duel (Théo, 19/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
 function carteChat(s, carte) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
-  const ch = C.chat, M = (ch.messages || []).slice(-8), prenom = n => String(nomAmbiance(n, s) || n).split(' ')[0];
-  const jour = d => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
-  const dernier = M.length ? M[M.length - 1].id : 0;
+  const ch = C.chat, M = (ch.messages || []).slice(-2);
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
-  const dejaEnc = C.encourage, xp = encouragementApp(s);
-  const btnEnc = dejaEnc ? '<span class="ens-st">✓ encouragé aujourd\'hui</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager</button>`;
-  const L = M.length ? M[M.length - 1] : null;
-  const apercu = L ? `<small class="ch-ap">${L.de === s.heros ? 'Toi' : esc(prenom(L.de))} : ${esc(String(L.texte).slice(0, 38))}${String(L.texte).length > 38 ? '…' : ''}</small>` : '<small class="ch-ap">Dis un mot à ta Compagnie</small>';
-  const tete = `<button class="ch-tog" data-chat-toggle="1" aria-expanded="${chatOuvert}"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}${apercu}<i aria-hidden="true">${chatOuvert ? '▴' : '▾'}</i></button>`;
-  let corps = '';
-  if (chatOuvert) {
-    if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 600); } // marque comme lu à l'ouverture
-    const lignes = M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(prenom(m.de))}</b>${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(prenom(m.a))}</span>` : ''} ${esc(m.texte)}<small>${jour(m.date)}${esc(m.h || '')}</small></div>`).join('')
-      : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
-    corps = `<div class="ch-fil">${lignes}</div><div class="ch-saisie"><input id="chatTxt" maxlength="${ch.max || 120}" placeholder="Écris un mot à ta Compagnie…" value="${esc(chatBrouillon)}" autocomplete="off"><button class="btn mini" data-chat-envoi="1" aria-label="Envoyer">Envoyer</button></div>`
-      + `<p class="ar-note">Encourager = +${xp.autre || 10} XP de moral pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi (1 fois par jour). Les simples messages ne rapportent pas d'XP ; ils s'effacent après 7 jours.</p>`;
-  }
-  return carte('💬', tete, btnEnc, null, corps, 'ch-carte' + (chatOuvert ? ' ouvert' : ''), 'ancre-chat');
+  if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
+  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : `<button class="btn mini or ens-btn" data-enc="1">📣 Encourager</button>`;
+  const mini = M.map(m => `<div class="ch-mini"><b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> ${esc(m.texte)}</div>`).join('');
+  const tete = `<button class="ch-tog" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</button>`;
+  const corps = `<button class="ch-tuile" data-chat-toggle="1" aria-label="Écrire dans le chat">${mini}<span class="ch-faux">Écrire un mot…</span></button>`;
+  return carte('💬', tete, btnEnc, null, corps, 'ch-carte', 'ancre-chat');
+}
+/** Demi-feuille du chat : messages + saisie. */
+function ouvrirChat() {
+  const s = state, C = s && s.camp; if (!C || !C.chat) return;
+  const el = document.getElementById('sheetPal'); chatFeuille = true;
+  const ch = C.chat, M = (ch.messages || []).slice(-12), xp = encouragementApp(s);
+  el.innerHTML = `<h3>💬 Chat de la Compagnie</h3><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
+    <div class="ch-saisie"><input id="chatTxt" maxlength="${ch.max || 120}" placeholder="Écris un mot à ta Compagnie…" value="${esc(chatBrouillon)}" autocomplete="off"><button class="btn mini" data-chat-envoi="1" aria-label="Envoyer">Envoyer</button></div>
+    <p class="ar-note">Les simples mots ne rapportent pas d'XP et s'effacent après 7 jours. Encourager (+${xp.autre || 10} XP pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi, 1 fois par jour) se fait avec le bouton 📣.</p>
+    <button class="cancel" data-pal-close="1">Fermer</button>`;
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+  const fil = document.getElementById('chatFil'); if (fil) fil.scrollTop = fil.scrollHeight;
+  const dernier = M.length ? M[M.length - 1].id : 0;
+  if (ch.nonLus > 0 && dernier > chatLuJusqua) { chatLuJusqua = dernier; setTimeout(() => regler('ecrireChat', '').catch(() => {}), 400); } // marque comme lu à l'ouverture
+}
+/** Rafraîchit la liste de la feuille sans toucher à la saisie (le clavier reste ouvert). */
+function majFeuilleChat() {
+  const el = document.getElementById('sheetPal'), fil = document.getElementById('chatFil');
+  if (!chatFeuille || !fil || !state || !state.camp || !state.camp.chat) return;
+  const M = (state.camp.chat.messages || []).slice(-12), h = chatLignes(state, M);
+  if (fil.innerHTML !== h) { fil.innerHTML = h; fil.scrollTop = fil.scrollHeight; }
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
-document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { chatOuvert = !chatOuvert; render(); if (chatOuvert) setTimeout(() => { const i = document.getElementById('chatTxt'); if (i && !chatBrouillon) i.focus({ preventScroll: true }); }, 60); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { ouvrirChat(); setTimeout(() => { const i = document.getElementById('chatTxt'); if (i) i.focus({ preventScroll: true }); }, 80); } });
 function envoyerChat() {
   const t = (document.getElementById('chatTxt') || {}).value || chatBrouillon; const txt = String(t).trim(); if (!txt) return;
   if (txt === dernierChat.t && Date.now() - dernierChat.le < 20000) { chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = ''; return; } // même mot touché deux fois : une seule fois (Théo, 19/12)
   dernierChat = { t: txt, le: Date.now() }; chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = '';
-  regler('ecrireChat', txt); // le message s'affiche tout de suite (EFFETS_REGLAGE), le serveur confirme ensuite
+  regler('ecrireChat', txt); majFeuilleChat(); // le message s'affiche tout de suite (EFFETS_REGLAGE), le serveur confirme ensuite
 }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-appliquer-maint]'); if (!b) return; e.preventDefault(); const qm = b.dataset.appliquerMaint; if (maintEnCours.has(qm)) return; maintEnCours.add(qm); b.disabled = true; b.textContent = '⏳ En cours… (le registre recalcule ta semaine)'; // Théo, 17/12 : « tu peux mettre en cours » ; gardé à travers un render (avocat 17/12)
@@ -13958,6 +13985,7 @@ window.addEventListener('popstate', () => {
 });
 gardeRetour();
 function fermerMenu() {
+  chatFeuille = false;
   { const sp = document.getElementById('sheetPal'); if (sp) sp.classList.remove('ttr', 'mq'); } // gardien : la feuille « Ton titre » ne garde pas sa classe
   document.getElementById('sheet').classList.remove('on');
   document.getElementById('sheetPal').classList.remove('on');
