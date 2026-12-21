@@ -8977,16 +8977,18 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- Légende personnelle : un chapitre écrit par Claude à chaque évolution ---------- */
-const legendesDemandees = {};
+const legendesDemandees = {}, legendesAffichageVoulu = {}; // chapitre demandé dès le début de l'animation d'évolution (21/12, « le chapitre est très long ») : prêt à la fin ou affiché dès qu'il arrive
 function demanderLegende(p, afficher) {
-  if (!(enLigne || distant) || !p || p.n <= 1 || legendesDemandees[p.n]) return;
+  if (!(enLigne || distant) || !p || p.n <= 1) return;
   if (state && state.legende && state.legende[p.n]) { if (afficher) montrerLegende(state.legende[p.n]); return; }
+  if (afficher) legendesAffichageVoulu[p.n] = true;
+  if (legendesDemandees[p.n]) return;
   legendesDemandees[p.n] = true;
   apiFond('chapitreEvolution', { n: p.n, titre: p.titre, desc: p.desc }).then(c => {
     if (!c || !state) return;
     state.legende = Object.assign({}, state.legende, { [p.n]: c });
     // la fenêtre ne s'ouvre d'elle-même qu'au moment de l'évolution ; sinon, un simple signal
-    if (afficher && !document.querySelector('.sheet.on')) montrerLegende(c); else toast('📖 Ta légende a un nouveau chapitre (onglet Mon héros)');
+    if (legendesAffichageVoulu[p.n] && !document.querySelector('.sheet.on')) montrerLegende(c); else toast('📖 Ta légende a un nouveau chapitre (onglet Mon héros)');
     if (onglet === 'heros') render();
   }).catch(() => {});
 }
@@ -13399,6 +13401,7 @@ function celebrer(liste) {
 function evolution(niveau, titre, nouveauTitre, avant) {
   const CL = classeDe(), pal = palierDe(niveau, CL), p = CL.paliers[pal];
   if (distant || enLigne) api('annoncerEvolution', 'Niv ' + p.n + ' · ' + p.titre, pal).catch(() => {}); // message dans le chat de la Compagnie, une seule fois par palier (moteur 7.19)
+  demanderLegende(p, false); // le chapitre s'écrit PENDANT l'animation
   if (!confort().animations) { toast(`Évolution : ${p.titre}`); setTimeout(() => demanderLegende(p, true), 1500); return; }
   cinematiqueEvolution(pal, false, () => niveauSup(niveau, titre || state.titre, !!nouveauTitre, avant, () => demanderLegende(p, true), true));
 }
