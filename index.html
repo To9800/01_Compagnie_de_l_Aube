@@ -9840,6 +9840,17 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-sceau.att { opacity: 1; border-style: dashed; border-color: color-mix(in srgb, currentColor 55%, transparent); } /* contraste A1 (DA 17/12) : nom en couleur pleine, attente = pointillé + rond vide */
 .ar-sceau.att i { background: transparent !important; color: currentColor; box-shadow: inset 0 0 0 1.5px currentColor; }
 .ar-st.muted { color: var(--muted); }
+.ar-groupe { padding: 2px 12px; } .ar-l + .ar-l { border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
+.ar-lb { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; width: 100%; min-height: 54px; padding: 8px 0; cursor: pointer; }
+.ar-lb:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+.ar-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .ar-lt b { font: 700 14.5px/1.25 var(--f-titre); color: var(--xp2); }
+.ar-lt small { font-size: 13px; line-height: 1.3; color: var(--text); opacity: .85; text-wrap: balance; overflow-wrap: anywhere; }
+.ar-lb > i { flex: none; font-style: normal; font-size: 11px; color: var(--muted); transition: transform .2s; } .ar-lb[aria-expanded="true"] > i { transform: rotate(180deg); }
+.ar-lc { padding: 0 0 12px; text-align: center; text-wrap: balance; } .ar-lc[hidden] { display: none; } .ar-lc .ar-sceaux { justify-content: center; } .ar-lc .ar-ef-l { text-align: left; } .ar-lc .ens-titre { margin-left: auto !important; margin-right: auto !important; width: max-content; } .ar-lc .ens-texte { text-align: left; text-wrap: pretty; }
+.ar-sem .ar-c > .ar-sceaux { justify-content: center; } .ar-sem .ar-c > .ar-lire { margin-left: auto !important; margin-right: auto !important; width: max-content; }
+.ar-sem .ar-c > .ar-note, .ar-sem .ar-pacte, .ar-sem .ar-chemin { text-align: center; text-wrap: balance; } .ar-sem .ens-choix button { text-align: center; text-wrap: balance; }
+.ar-sem .saga-c.vote:disabled { opacity: 1; } .ar-sem .saga-c.vote b::before { content: '✓ '; color: var(--gold); }
+body.calme .ar-lb > i { transition: none; }
 .ar-sem .ar-c .ens-texte, .ar-sem .ar-c .st-aide-txt { margin-left: 0; }
 body.calme .ar-lire i { transition: none; }
 .ar-c:has(> .ar-lire:last-child), .ar-c:has(> .ens-texte[hidden]:last-child) { padding-bottom: 4px; }
@@ -9854,7 +9865,7 @@ body.calme .ar-lire i { transition: none; }
 .ar-ef-txt { margin: 4px 0 0; font-size: 13.5px; }
 .ar-recit { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; cursor: pointer; } .ar-recit.ouvert { display: block; -webkit-line-clamp: unset; } .ar-pct { white-space: nowrap; display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; font-size: 11px; line-height: 18px; } .ar-suite { display: inline-block; font-size: 12px; color: var(--gold); cursor: pointer; padding: 2px 0 4px; } .ar-recit.ouvert + .ar-suite { display: none; } .ar-ef-vides + .ar-note { margin-top: 6px; }
 .ar-ef-pts { flex: none; display: flex; gap: 3px; align-items: center; } .ar-ef-pts i { width: 8px; height: 8px; border-radius: 50%; }
-@media (prefers-reduced-motion: reduce) { .ar-lire i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ar-lire i, .ar-lb > i { transition: none; } }
 .ens { padding: 4px 12px; margin-top: 12px; }
 .ens-l { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; } .ens > .ens-l ~ .ens-l { border-top: 1px solid var(--line); }
 .ens-ic { font-size: 18px; width: 24px; text-align: center; flex: none; } .ens-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -12638,6 +12649,9 @@ function areneEnsemble(s) {
   const P = C.pacte, nV = autresVotants(s).length, hc = horsPacte(s), m = s.mj;
   // Une carte = un en-tête (icône, titre, statut, « ? ») + son contenu ; tout passe à la ligne, rien n'est coupé (Théo, 17/12)
   const carte = (ic, titre, droite, aide, corps, cls, id) => `<div class="ar-c ${cls || ''}"${id ? ` id="${id}"` : ''}><div class="ar-h"><span class="ar-ic" aria-hidden="true">${ic}</span><div class="ar-t">${titre}</div>${droite || ''}${aide ? aide.q : ''}</div>${aide ? aide.t : ''}${corps || ''}</div>`;
+  // Une ligne du panneau « Cette semaine » (Théo, 29/12 : « le moins d'informations possible, avec des trucs regroupés ») : toucher = déplier
+  const ligne = (ic, titre, sous, droite, cle, corps, id) => `<div class="ar-l"${id ? ` id="${id}"` : ''}><button class="ar-lb" data-st-aide="${cle}" aria-expanded="${stAideOuv.has(cle)}"><span class="ar-ic" aria-hidden="true">${ic}</span><span class="ar-lt"><b>${titre}</b><small>${sous}</small></span>${droite || ''}<i aria-hidden="true">▾</i></button><div class="ar-lc" data-aide-txt="${cle}"${stAideOuv.has(cle) ? '' : ' hidden'}>${corps}</div></div>`;
+  const semaine = [];
   // --- Pacte
   const pp = C.pactePrecedent && C.pactePrecedent.statut ? `<br>Semaine dernière : « ${esc(C.pactePrecedent.texte)} » ${C.pactePrecedent.statut === 'Tenu' ? 'tenu ✓' : 'manqué'}.` : '';
   const aP = stAide('pacte', (P ? '<b>« ' + esc(P.texte) + ' »</b>' + (P.accepte && P.detail ? ' · ' + esc(P.detail) : '') + '<br>' : '') + (C.solo ? 'Ton défi de la semaine, scellé dès que tu le choisis.' : 'Un défi commun pour la semaine, scellé quand vous êtes d\'accord.') + ' Tenu dimanche : <b>+150 XP chacun</b>, comptés le lundi, donc aussi en dégâts sur le nouveau boss.' + pp);
@@ -12652,9 +12666,11 @@ function areneEnsemble(s) {
   else if (!P.accepte) pacte = P.par === s.heros || (P.oui || []).indexOf(s.heros) >= 0 // 2 sur 3 (Théo, 16/12) : qui a déjà dit oui attend aussi
     ? carte('🤝', '<b>Pacte proposé</b>', '<span class="ens-st">en attente</span>', aP, texteP + sceaux + `<p class="ar-note">${P.par === s.heros ? 'Tu l\'as proposé' : 'Tu as dit oui'} · en attente ${nV > 1 ? (indexJour(s.today) >= 2 ? 'd\'une autre voix' : 'de tes compagnons (dès mercredi, 2 voix sur 3 suffisent)') : (n => (/^[aeiouyéèêàâîôûh]/i.test(n) ? 'd\'' : 'de ') + esc(n))(nomCompagnon(autresVotants(s)[0] || (s.compagnons || [])[0], true))}</p>`, '', 'ancre-pacte')
     : carte('🤝', '<b>Pacte proposé</b>', '<button class="btn mini or ens-btn" data-accepter="1">Sceller</button>', aP, texteP + sceaux + `<p class="ar-note">Proposé par ${esc(nomCompagnon(P.par))}</p>`, 'action', 'ancre-pacte');
-  else { const E = etatPacte(s, P); pacte = carte('🤝', '<b>Pacte scellé</b>', `<span class="ens-st ${E.cls}">${E.txt}</span>`, aP, texteP + (P.detail ? `<p class="ar-note">${esc(P.detail)}</p>` : ''), '', 'ancre-pacte'); }
+  else { const E = etatPacte(s, P), court = { boss: 'Abattre le boss avant dimanche soir', zero_rate: 'Zéro raté cette semaine', chaque_jour: C.solo ? 'Une quête chaque jour' : 'Une quête chaque jour, chacun' }[P.id] || P.texte; pacte = '';
+    semaine.push(ligne('🤝', 'Pacte scellé', esc(court), `<span class="ens-st ${E.cls}">${E.txt}</span>`, 'pacteL', texteP + (P.detail ? `<p class="ar-note">${esc(P.detail)}</p>` : '') + `<p class="ar-note">Tenu dimanche : <b>+150 XP chacun</b>, comptés le lundi, donc aussi en dégâts sur le nouveau boss.${pp}</p>`, 'ancre-pacte')); }
+  const pacteAct = !hc && (!P || (!P.accepte && P.par !== s.heros && (P.oui || []).indexOf(s.heros) < 0));
   // --- Chapitre de la semaine (Saga)
-  let saga = '';
+  let saga = '', sagaAct = false;
   if (m && !m.pret) saga = carte('📖', '<b>Chapitre de la semaine</b>', '', null, '<p class="ar-note">Le Maître du Jeu l\'écrit…</p>', 'calme');
   else if (m && m.pret) {
     const hs = horsSaga(s), nS = Array.isArray(m.votants) ? m.votants.filter(n => n !== s.heros).length : nV; // votants du chapitre (apprentie dès le 21/12)
@@ -12668,25 +12684,30 @@ function areneEnsemble(s) {
     const votV = Array.isArray(m.votants) ? m.votants.slice().sort((a, b) => (b === s.heros) - (a === s.heros)) : (hs ? [] : [s.heros]).concat(autresVotants(s).map(x => x.nom)), vote = n => (n === s.heros ? m.monVote : (m.votes || {})[n]);
     const sceauxV = !C.solo && votV.length > 1 ? `<p class="ar-note">${elu ? 'Les votes' : 'Qui a déjà voté'}</p><div class="ar-sceaux ar-votes">${votV.map(n => { const v = vote(n), a = v != null, autre = a && elu && v !== m.decision, col = couleurClasseDe(n, s);
       return `<span class="ar-sceau ${a ? 'oui' : 'att'}" style="color:${col}"><i style="background:${col}" aria-hidden="true">${autre ? '≠' : a ? '✓' : '?'}</i>${n === s.heros ? 'Toi' : esc(String(nomAmbiance(n, s) || n).split(' ')[0])}${autre ? ' · autre chemin' : !a && elu ? ' · pas voté' : ''}</span>`; }).join('')}</div>` : '';
-    const sous = elu ? `<p class="ar-chemin"><span class="ar-lab">Chemin choisi</span><b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? `<span class="ar-mon">ton vote : ${esc(m.choix[m.monVote].texte)}</span>` : m.monVote === m.decision && !sceauxV ? '<span class="ar-mon">✓ ton choix</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : m.monVote != null ? `<p class="ar-note">Ton vote : ${esc(m.choix[m.monVote].texte)}${autres.length ? '' : ' · en attente'}</p>` : '';
-    saga = carte('📖', `<b>Chapitre ${m.numero}</b><span class="ar-st">${esc(titreChapitre(m))}</span>`, voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS,
-      sous + sceauxV + `<button class="ens-titre ar-lire" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Lire le chapitre</b><i aria-hidden="true">▾</i></button>`
-      + `<p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`
+    const sous = elu ? `<p class="ar-chemin"><span class="ar-lab">Chemin choisi</span><b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? `<span class="ar-mon">ton vote : ${esc(m.choix[m.monVote].texte)}</span>` : m.monVote === m.decision && !sceauxV ? '<span class="ar-mon">✓ ton choix</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : '';
+    const lire = `<button class="ens-titre ar-lire" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Lire le chapitre</b><i aria-hidden="true">▾</i></button><p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`;
+    sagaAct = voter;
+    if (elu) semaine.push(ligne('📖', `Chapitre ${m.numero}`, esc(titreChapitre(m)), '', 'sagaL', sous + sceauxV + lire, 'ancre-saga'));
+    else saga = carte('📖', `<b>Chapitre ${m.numero}</b><span class="ar-st">${esc(titreChapitre(m))}</span>`, voter ? '<span class="ens-st a-faire">à voter</span>' : '', aS,
+      sous + sceauxV + lire
       + (voter || (m.decision == null && m.monVote != null) ? `<div class="ens-choix">${m.choix.map((c, i) => `<button class="saga-c ens-vote ${m.monVote === i ? 'vote' : ''}" ${m.monVote != null ? 'disabled' : ''} data-vote="${i}"><b>${esc(c.texte)}</b></button>`).join('')}</div>` : ''),
       voter ? 'action' : '', 'ancre-saga');
   }
-  // --- Effets de la semaine : bénédiction (juste sous le chapitre, Théo 16/12) et rebondissement, réunis, une ligne par héros
-  const Bn = m && m.pret ? beneditionActive(s) : null, eff = [];
-  if (Bn) { const T = effetTableau(s, m.choix[m.decision].effet, Bn.texte); eff.push(`<div class="ar-ef"><div class="ar-ef-h plus">☀️ Bénédiction du chapitre ${m.numero}${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${T.html}</div>`); }
-  if (m && m.pret && m.rebond) { const T = effetTableau(s, m.rebond.effet, m.rebond.effetTexte), moins = /^−|^-/.test(T.pct || '');
-    eff.push(`<div class="ar-ef"><div class="ar-ef-h ${moins ? 'moins' : 'plus'}">⚡ Rebondissement${T.pct ? ` <span class="ar-pct">XP ${T.pct}</span>` : ''}</div>${m.rebond.texte ? `<p class="ar-note ar-recit" data-recit="1">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p><span class="ar-suite" data-recit-suite="1">Lire la suite ▾</span>` : ''}${T.html}</div>`); }
-  const effets = eff.length ? carte('✨', '<b>Effets de la semaine</b><span class="ar-st muted">jusqu\'à dimanche</span>', '', null, eff.join(''), '', 'ancre-effets') : '';
+  // --- Effets de la semaine : bénédiction et rebondissement, une ligne chacun ; déplié = une ligne par héros avec ses quêtes touchées
+  const Bn = m && m.pret ? beneditionActive(s) : null;
+  const effet = (ic, titre, ef, texte, cle, avant, note, id) => { const T = effetTableau(s, ef, texte), moins = /^−|^-/.test(T.pct || '');
+    const miennes = T.carac ? (s.habitudes || []).filter(q => !q.enPause && (q.carac === T.carac || q.carac2 === T.carac)).map(q => nomVu(q)) : [];
+    const tout = /toutes les quêtes/.test(String(texte || '')), sousT = T.carac ? (miennes.length ? 'Toi : ' + esc(miennes.join(', ')) : 'Aucune de tes quêtes') : tout ? 'Sur toutes les quêtes' : esc(String(texte || '').replace(/ jusqu'à dimanche/, ''));
+    semaine.push(ligne(ic, titre, sousT, T.pct ? `<span class="ens-st ${moins ? 'ko' : 'ok'}">XP ${T.pct}</span>` : '', cle, avant + (T.carac ? T.html : '') + `<p class="ar-note">${note}</p>`, id)); };
+  if (Bn) effet('☀️', 'Bénédiction', m.choix[m.decision].effet, Bn.texte, 'bene', '', (m.numero ? `Bénédiction du chapitre ${m.numero}` : 'Bénédiction de la semaine') + ', jusqu\'à dimanche.' + (/^(tout|carac_)/.test(m.choix[m.decision].effet) ? ' Elle compte sur les quêtes validées <b>après le vote</b>, déjà dans l\'XP affichée.' : ''), 'ancre-effets');
+  if (m && m.pret && m.rebond) effet('⚡', 'Rebondissement', m.rebond.effet, m.rebond.effetTexte, 'rebond', m.rebond.texte ? `<p class="ar-note">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p>` : '', 'Jusqu\'à dimanche.', Bn ? '' : 'ancre-effets');
+  const panneau = semaine.length ? `<div class="ar-c ar-groupe">${semaine.join('')}</div>` : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}${carteChat(s, carte)}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${pacteAct ? pacte : ''}${sagaAct ? saga : ''}${carteChat(s, carte)}${pacteAct ? '' : pacte}${sagaAct ? '' : saga}${panneau}</div>${fil}`;
 }
 /** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
 let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false, dernierChat = { t: '', le: 0 };
@@ -12701,7 +12722,7 @@ function chatLignes(s, M) {
   return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini or ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
-/** Tuile compacte juste au-dessus du fil (Théo, 29/12 ; avant : sous le duel, 19/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
+/** Tuile compacte sous le duel, après ce qui reste à choisir ou à voter (Théo, 29/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
 function carteChat(s, carte) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
