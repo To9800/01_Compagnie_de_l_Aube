@@ -12686,7 +12686,7 @@ function areneEnsemble(s) {
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="ens ar-sem">${carteChat(s, carte)}${pacte}${saga}${effets}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${pacte}${saga}${effets}${carteChat(s, carte)}</div>${fil}`;
 }
 /** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
 let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false, dernierChat = { t: '', le: 0 };
@@ -12701,7 +12701,7 @@ function chatLignes(s, M) {
   return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini or ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
-/** Tuile compacte sous le duel (Théo, 19/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
+/** Tuile compacte juste au-dessus du fil (Théo, 29/12 ; avant : sous le duel, 19/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
 function carteChat(s, carte) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
