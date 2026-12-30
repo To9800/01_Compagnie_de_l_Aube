@@ -353,7 +353,7 @@ window.demo = (() => {
   const MQ = { pauses: { 'Forger l\'armure': { debut: plus(-3), fin: '', reprise: '' } }, prevus: [{ id: id(), quete: 'La Course des Éclaireurs', champ: 'jours', avant: 'Lun, Mer, Sam', apres: 'Lun, Mer, Ven', effet: l1 }],
     ajouts: [], cibles: { 'La Course des Éclaireurs': [35, 'min'], 'Forger l\'armure': [20, 'min'], 'Maîtrise de la Langue Ancienne': [20, 'min'], 'Le Couvre-feu du Mage': [] },
     props: [{ quete: 'Maîtrise de la Langue Ancienne', sous: 'Anglais 20 min', sens: 'monter', de: 20, vers: 25, unite: 'min', galon: { niveau: 2, record: 20, rang: 'Émérite', max: false }, niveau: { de: 12, deNom: 'Normal', vers: 10, versNom: 'Normal' } },
-      { quete: 'La Course des Éclaireurs', sous: '', sens: 'niveau', niveau: { de: 18, deNom: 'Dur', vers: 14, versNom: 'Exigeant' } }], vu: null, noms: {},
+      { quete: 'La Course des Éclaireurs', sous: '', sens: 'niveau', niveau: { de: 18, deNom: 'Dur', vers: 14, versNom: 'Exigeant' } }], vu: null, noms: {}, suppr: [],
     // niveau de chaque quête (Théo, 01/12, 23 h : barème sur 25) ; la Langue Ancienne a un DD non standard (« Normal · 12/25 »)
     ddA: { 'Taverne de la Compagnie': 6, 'Déchiffrer un grimoire': 8, 'L\'Alchimie des fourneaux': 5, 'Pèlerinage aux Anciens': 15 },
     dd: { 'La Course des Éclaireurs': 18, 'Maîtrise de la Langue Ancienne': 12, 'Le Couvre-feu du Mage': 6, 'Forger l\'armure': 14 },
@@ -374,7 +374,7 @@ window.demo = (() => {
         enPause: !!P && P.debut <= auj, pause: P ? { debut: P.debut, fin: P.fin, reprise: P.reprise } : null, partagee: h.nom === 'Le Couvre-feu du Mage', carnet: /course/i.test(h.nom) ? 'run' : null,
         dd: ddDe(h.nom), fois: Math.round(fois(h) * 1000) / 1000, xpParReussite: Math.round(part(ddDe(h.nom)) * (fav(h.carac) ? 1.1 : 1)), horsEnveloppe: !!P, galon: galon(h.nom), prevus: MQ.prevus.filter(p => p.quete === h.nom).map(p => ({ id: p.id, champ: p.champ, avant: p.avant, apres: p.apres, effet: p.effet })) }; });
     MQ.ajouts.forEach(a => quetes.push(Object.assign({ enPause: false, pause: null, partagee: false, carnet: null, xpParReussite: null, aVenir: a.effet, prevus: [{ id: a.id, champ: 'ajout', avant: '', apres: {}, effet: a.effet }] }, a.q)));
-    return { quetes, prochainsLundis: [l1, l2], historique: MQ.histo.slice(-8).reverse(), limite: { max: 40, utilisees: 9 + MQ.ajouts.length },
+    return { quetes, supprimees: MQ.suppr.slice().reverse(), prochainsLundis: [l1, l2], historique: MQ.histo.slice(-8).reverse(), limite: { max: 40, utilisees: 9 + MQ.ajouts.length },
       enveloppe: { lundi: lun, n: Math.round(n * 1000) / 1000, poids: Math.round(poids * 1000) / 1000, plancher: 70, xp: Math.round(base), total: poids > 0 ? Math.round(1500 * poids / D) : 0 }, // l'aperçu montre la règle du 14/12 (le moteur envoie null avant)
       enveloppeProchaine: { lundi: l1, n: Math.round(n * 1000) / 1000, poids: Math.round(poids * 1000) / 1000, plancher: 70, q: {} },
       niveaux: [{ nom: 'Facile', dd: 6 }, { nom: 'Normal', dd: 10 }, { nom: 'Exigeant', dd: 14 }, { nom: 'Dur', dd: 18 }, { nom: 'Épique', dd: 22 }], ddMin: 5, ddMax: 25,
@@ -384,6 +384,7 @@ window.demo = (() => {
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () { const r = f.apply(this, arguments);
       if (r && r.habitudes && r.heros && r.classe && !r.mesQuetes) {
+        r.habitudes = r.habitudes.filter(h => !MQ.suppr.some(x => x.nom === h.nom));
         r.habitudes.forEach(h => { const P = MQ.pauses[h.nom]; if (P && P.debut <= auj) { h.enPause = true; h.aFaire = false; } if (MQ.noms[h.nom]) h.sous = MQ.noms[h.nom]; h.galon = galon(h.nom);
           const c = MQ.cibles[h.nom]; if (c && c[0]) { h.cible = c[0]; h.unite = c[1]; } });
         r.mesQuetes = mesQuetes(r);
@@ -408,6 +409,9 @@ window.demo = (() => {
     } else if (chg.action === 'pause') {
       const d = chg.effet === 'maintenant' ? auj : e; MQ.pauses[chg.quete] = { debut: d, fin: '', reprise: c.reprise || '' }; ligne(chg.quete, 'pause', '', c.reprise || '', d, d <= auj ? 'appliqué' : 'prévu');
     } else if (chg.action === 'reprendre') { delete MQ.pauses[chg.quete]; ligne(chg.quete, 'reprise', '', auj, auj, 'appliqué'); }
+    else if (chg.action === 'supprimer') { const a = MQ.ajouts.find(x => x.q.nom === chg.quete), h = demo.getState().habitudes.find(x => x.nom === chg.quete);
+      if (a) MQ.ajouts = MQ.ajouts.filter(x => x !== a); else { if (MQ.ed.epiques.some(x => x.habitude === chg.quete)) throw new Error('Elle compte pour une quête épique : change ou abandonne d\'abord l\'épique'); MQ.suppr.push({ nom: chg.quete, sous: (h && h.sous) || '', le: auj }); ligne(chg.quete, 'suppression', '', '', auj, 'appliqué'); } }
+    else if (chg.action === 'restaurer') { MQ.suppr = MQ.suppr.filter(x => x.nom !== chg.quete); ligne(chg.quete, 'restauration', '', '', auj, 'appliqué'); }
     else throw new Error('Choisis ajouter, modifier, pause ou reprendre.');
     return demo.getState();
   };

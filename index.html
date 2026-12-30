@@ -3414,7 +3414,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .gains .g.pv-seul { white-space: normal; max-width: 100%; }
 .ge-jauge { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; } .ge-jauge i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
 .ge-q.epic { padding: 0; } .ge-q.epic .ge-ic { font-size: 26px; } .ge-q.epic .ge-t b { font-size: 15.5px; } .ge-ic { width: 28px; text-align: center; }
-#sheetPal.mq input:disabled, #sheetPal.mq select:disabled { opacity: .5; } #sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: var(--pv); color: var(--pv); background: color-mix(in srgb, var(--pv) 10%, transparent); font-weight: 700; }
+#sheetPal.mq input:disabled, #sheetPal.mq select:disabled { opacity: .5; } #sheetPal.mq .mq-suppr-aide { text-align: center; margin: 6px 0 0; text-wrap: balance; } .ge-suppr li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; } .ge-suppr li b { flex: 1 1 60%; min-width: 0; } .ge-suppr li small { order: 3; flex-basis: 100%; }
+#sheetPal.mq .ed-suppr { background: transparent; border: 1px solid var(--line); color: var(--muted); margin-top: 8px; } #sheetPal.mq .ed-suppr.rouge { border-color: var(--pv); color: var(--pv); background: color-mix(in srgb, var(--pv) 10%, transparent); font-weight: 700; }
 .ge-p { flex: none; align-self: center; min-height: 44px; min-width: 44px; margin-right: 10px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 12.5px var(--f-texte); white-space: nowrap; cursor: pointer; }
 .ge-p.rep { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); color: var(--gold); }
 .ge-aide-pause { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--gold) 50%, var(--line)); font-size: 13px; line-height: 1.45; } .ge-aide-pause b { color: var(--gold); }
@@ -10300,13 +10301,15 @@ function texteChangement(p, q) {
   if (p.champ === 'dd') return 'niveau ' + ddTxt(Math.round(Number(v)) || 10);
   if (p.champ === 'pause') return 'en pause' + (v ? ' (reprise le ' + jourMois(v) + ')' : '');
   if (p.champ === 'reprise') return 'reprise';
+  if (p.champ === 'suppression') return 'supprimée';
+  if (p.champ === 'restauration') return 'remise dans tes quêtes';
   if (p.champ === 'ajout') return 'elle rejoint ton aventure';
   if (p.champ === 'rang') return 'monte au rang ' + (v || '');
   return p.champ;
 }
 /** La quête telle qu'elle sera après ses changements prévus (le formulaire part de là) */
 const futurQ = q => { const x = Object.assign({}, q); (q.prevus || []).forEach(p => { if (['jours', 'type', 'tousLes', 'cible', 'unite', 'carac', 'carac2', 'categorie', 'dd'].includes(p.champ)) x[p.champ] = p.champ === 'dd' ? Number(p.apres) : p.apres; }); return x; };
-const nomQ = (s, nom) => { const q = mqDe(s, nom); return (q && (q.sous || q.nom)) || nom; };
+const nomQ = (s, nom) => { const q = mqDe(s, nom); const x = q ? null : ((s.mesQuetes || {}).supprimees || []).find(y => y.nom === nom); return (q && (q.sous || q.nom)) || (x && x.sous) || nom; };
 
 /* ----- Journal de l'XP ----- */
 const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['express', '⏱️ Express'], ['boss', '🐉 Boss'], ['series', '🔥 Séries'], ['pacte', '🤝 Pacte'], ['defis', '🎄 Défis'], ['encouragements', '👏 Encouragements'],
@@ -10413,6 +10416,13 @@ function ligneQuete(s, q) {
   return `<div class="ge-q ${q.enPause ? 'pause' : ''}"><div class="ge-l"><button class="ge-b" data-grim-q="${esc(q.nom)}"><span class="ge-ic" aria-hidden="true">${ICONES[q.carac] || '⭐'}</span>
     <span class="ge-t"><b>${esc(q.sous || q.nom)}</b><small>${infos}</small>${texteGalon(q) ? `<small class="${q.partagee ? 'ge-commune' : 'ge-rang'}">${esc(texteGalon(q))}</small>` : ''}${q.aVenir ? `<small class="ge-av">Arrive ${esc(lundiTxt(q.aVenir))}</small>` : ''}</span><i aria-hidden="true">›</i></button>${bP}</div>${prev}</div>`;
 }
+/** Quêtes supprimées (30/12) : repliées en bas de la liste, avec « Remettre » en cas de regret. */
+function blocSupprimees(M) {
+  const L = M.supprimees || []; if (!L.length) return '';
+  return `<details class="ge-hist ge-suppr"><summary>🗑 Quêtes supprimées (${L.length})</summary><ul>${L.map(x => `<li><b>${esc(x.sous || x.nom)}</b><small>supprimée le ${esc(dateCourte(x.le))}</small><button class="btn mini" data-mq-remettre="${esc(x.nom)}">↩ Remettre</button></li>`).join('')}</ul></details>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mq-remettre]'); if (!b) return; b.disabled = true;
+  regler('planifierQuete', { action: 'restaurer', quete: b.dataset.mqRemettre, champs: {} }).then(ok => ok && toast('↩ La quête est de retour dans ta liste.')); });
 let sousMq = 'jour';
 const maintEnCours = new Set(); // « Appliquer maintenant » en cours (avocat 17/12) // Mes quêtes en 4 sous-onglets (Théo, 16/12 : « ça fait trop one page »)
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mq]'); if (!b) return; sousMq = b.dataset.sousMq; render(); window.scrollTo(0, 0); });
@@ -10420,7 +10430,7 @@ function vueEditeurQuetes(s) {
   const M = s.mesQuetes, Q = M.quetes || [], actives = Q.filter(q => !q.enPause), pause = Q.filter(q => q.enPause);
   const plein = M.limite && M.limite.utilisees >= M.limite.max;
   const vusM = new Set(), aMaint = h => { // « Appliquer maintenant » (Théo, 16/12) : un bouton par quête qui attend encore un lundi
-    if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['pause', 'reprise', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
+    if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['suppression', 'restauration', 'pause', 'reprise', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Journal de l\'XP' : 'Quêtes du jour'}</button>
@@ -10431,7 +10441,8 @@ function vueEditeurQuetes(s) {
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
     ${pause.length ? `<div class="section"><h2>En pause</h2><span>pas de raté, série gelée</span></div><div class="ge-liste">${pause.map(q => ligneQuete(s, q)).join('')}</div>` : ''}
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
-    ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : il faut en retirer une avant d'en ajouter une nouvelle.</p>` : ''}
+    ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : plus de place pour une nouvelle. Une quête supprimée libère la sienne au bout de 60 jours.</p>` : ''}
+    ${blocSupprimees(M)}
     ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? (maintEnCours.has(h.quete) ? `<button class="btn mini ge-maint en-cours" disabled>⏳ En cours… (le registre recalcule ta semaine)</button>` : `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>`) : ''}</li>`).join('')}</ul></details>` : ''}`
     : sousMq === 'annexes' ? blocAnnexesEpiques(s, 'an') + blocAnnexesArchivees(s) : sousMq === 'epiques' ? blocAnnexesEpiques(s, 'ep') : (blocPieges(s) || '<div class="empty">Les pièges arrivent bientôt.</div>')}
   </div>`;
@@ -10490,12 +10501,12 @@ function blocAnnexesArchivees(s) {
 }
 let edForm = null; // { type: 'an' | 'ep', nom | null, arme: horodatage du 1er toucher de suppression }
 /** Suppression en deux touchers (ergonome, 10/12) : le 1er arme le bouton (5 s), un 2e trop rapide (< 0,6 s, double toucher) est ignoré. Rend true quand on peut supprimer. */
-function armerSuppr(sel, texteArme, texteRepos) {
-  const b = document.querySelector('#sheetPal ' + sel), t = Date.now(), a = edForm.arme || 0;
+function armerSuppr(sel, texteArme, texteRepos, form) {
+  const F = form || edForm, b = document.querySelector('#sheetPal ' + sel), t = Date.now(), a = F.arme || 0;
   if (a && t - a >= 600 && t - a < 5000) return true;
   if (a && t - a < 600) return false;
-  edForm.arme = t; if (b) { b.textContent = texteArme; b.classList.add('rouge'); }
-  setTimeout(() => { if (edForm && edForm.arme === t && b && b.isConnected) { edForm.arme = 0; b.textContent = texteRepos; b.classList.remove('rouge'); } }, 5000);
+  F.arme = t; if (b) { b.textContent = texteArme; b.classList.add('rouge'); }
+  setTimeout(() => { if (F.arme === t && b && b.isConnected) { F.arme = 0; b.textContent = texteRepos; b.classList.remove('rouge'); } }, 5000);
   return false;
 }
 const annexeEditable = nom => { const E = state && state.mesQuetes && state.mesQuetes.edition, a = E && (E.annexes || []).find(x => x.nom === nom); return !!(a && a.modifiable); };
@@ -10712,6 +10723,7 @@ function ouvrirFormQuete(nom, vue) {
         : `<div class="mq-l">${q ? 'Le niveau, la caractéristique et le nombre de fois changent le' : 'Ça commence le'}${lundis('mqEffet', false)}${q ? '<small class="mq-sous">Tout de suite : le nom, l\'objectif, la 2e caractéristique, et les jours si tu gardes le même nombre de fois (sans en laisser moins à faire d\'ici dimanche).</small>' : ''}</div>`}
       <p class="mq-calc" id="mqCalc"></p>
       <button class="btn or mq-ok" data-mq-ok="1">${q ? 'Valider le changement' : 'Ajouter la quête'}</button>
+      ${q && M.supprimees ? `<button class="btn mq-ok ed-suppr" data-mq-supprimer="1">🗑 Supprimer cette quête</button><p class="mq-aide mq-suppr-aide">${q.aVenir ? 'Elle n\'arrivera pas.' : 'Elle disparaît de tes listes. L\'XP gagnée et l\'historique restent.'}</p>` : ''}
       <button class="cancel" data-pal-close="1">Fermer</button>`;
   }
   el.innerHTML = corps; el.scrollTop = 0; el.classList.add('mq'); el.dataset.q = nom || '';
@@ -10848,6 +10860,13 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-ep-ok]')) { validerFormEpique(false); return; }
   if (e.target.closest('[data-ep-abandon]')) { validerFormEpique(true); return; }
   if (e.target.closest('[data-mq-vers-pause]')) { ouvrirFormQuete(grimForm.nom, 'pause'); return; }
+  if (e.target.closest('[data-mq-supprimer]')) { // Théo, 30/12 : « ajoute le bouton supprimer cette quête » (deux touchers)
+    const nom = grimForm.nom, q = mqDe(state, nom); if (!q) return;
+    const ep = (((state.mesQuetes || {}).edition || {}).epiques || []).find(x => x.habitude === nom && !/accompli|échou|abandon/i.test(x.statut || ''));
+    if (ep) { toast('Elle compte pour ta quête épique « ' + (ep.sous || ep.nom) + ' » : change ou abandonne d\'abord l\'épique', 'info'); return; }
+    if (!armerSuppr('[data-mq-supprimer]', 'Oui, supprimer « ' + (q.sous || q.nom) + ' »', '🗑 Supprimer cette quête', grimForm)) return;
+    fermerMenu(); regler('planifierQuete', { action: 'supprimer', quete: nom, champs: {} }).then(ok => ok && toast('🗑 Quête supprimée. Tout ce qu\'elle t\'a rapporté reste acquis.', 'info')); return;
+  }
   if (e.target.closest('[data-mq-retour]')) { ouvrirFormQuete(grimForm.nom); return; }
   if (e.target.closest('[data-mq-reprendre]')) { const nom = grimForm.nom; fermerMenu(); regler('planifierQuete', { action: 'reprendre', quete: nom, effet: 'maintenant', champs: {} }).then(ok => ok && toast('▶ La quête reprend aujourd\'hui ; son XP revient ' + lundiTxt(((state.mesQuetes || {}).prochainsLundis || [])[0] || state.today) + ' (PV et série comptent déjà)')); return; }
   if (e.target.closest('[data-mq-pause-ok]')) {
@@ -13225,7 +13244,12 @@ const EFFETS_REGLAGE = {
   piegeAnnuler: (n, quoi) => { const P = n.pieges; if (!P) return; if (quoi === 'chute' && P.pris) { if (!P.pris.aTerre && typeof n.pv === 'number') n.pv += (P.chute ?? 6); P.pris = null; }
     else if (quoi === 'liberation' && P.libere) P.libere = null; },
   // Mes quêtes, annexes, épiques, express : tout de suite à l'écran, le registre confirme (et recalcule l'XP) ensuite (Théo, 16/12 : « corrige aussi… Mes quêtes pour qu'ils soient instantanés »)
-  planifierQuete: (n, chg) => { if (!chg || chg.action === 'ajouter') return; const c = chg.champs || {}, imm = modifImm(n) || !chg.effet;
+  planifierQuete: (n, chg) => { if (!chg || chg.action === 'ajouter') return;
+    if (chg.action === 'supprimer') { const M = n.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === chg.quete), pas = x => x.nom !== chg.quete;
+      n.habitudes = (n.habitudes || []).filter(pas); M.quetes = (M.quetes || []).filter(pas); if (q && !q.aVenir && M.supprimees) M.supprimees = [{ nom: q.nom, sous: q.sous || '', le: n.today }].concat(M.supprimees);
+      return; }
+    if (chg.action === 'restaurer') { const M = n.mesQuetes || {}; M.supprimees = (M.supprimees || []).filter(x => x.nom !== chg.quete); return; } // la quête revient avec la réponse du registre
+    const c = chg.champs || {}, imm = modifImm(n) || !chg.effet;
     const ap = x => { if (!x || x.nom !== chg.quete) return; if ('sous' in c) x.sous = c.sous;
       if (imm) ['type', 'jours', 'tousLes', 'cible', 'unite', 'carac', 'carac2', 'dd'].forEach(k => { if (k in c) x[k] = c[k]; });
       if (chg.action === 'reprendre') x.enPause = false; if (chg.action === 'pause' && chg.effet === 'maintenant') x.enPause = true; };
@@ -13314,7 +13338,7 @@ async function regler(fn, ...args) {
     envoisEnCours--;
     const m = e && e.message ? e.message : String(e);
     // les refus normaux du serveur (« déjà encouragé », « plus de joker »…) ne sont pas des pannes
-    const refus = /^(Tu as beaucoup parlé|Rien d'attendu|Piège|Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
+    const refus = /^(Tu as beaucoup parlé|Rien d'attendu|Piège|Tu as supprimé|Donne un nom|Le nom ne|Choisis|Vise au moins|Une séance par jour|Une quête épique|Une nouvelle quête|Une quête porte|Elle compte|Elle a déjà|Les 30|Niveau :|Plus de place|Quête commune|Quête épique|Cette quête épique|Catégorie|Caractéristique|Échéance|Dates invalides|Le début|OCCUPE|Congé|En congé|Pas assez|Pas en vente|Plus de joker|Seules|On ne|Le décalage|Cette quête|Ce jour|Jours invalides|Palier|C'est déjà|Nom trop|Le nouveau nom|Plus rien|Déjà|Tu as déjà|Une fois|Le pacte|C'est à ton|Aucun pacte|Le destin|Le chapitre|Le vote de la revanche|Ce boss ne peut|Ce titre|Prochain changement|Ces dates|La fin|Choisis|Quête commune|Le rythme|Le type|La cible|Unité inconnue|Caractéristique inconnue|Les deux caractéristiques|La catégorie|Le nom|Une quête porte|Plus de place|Ce changement|Changement introuvable|Aucune proposition|Date de reprise|Seul le maître|Aucune adresse|Un mail de test|Rien à changer|Express)/.test(m);
     toast(estHorsLigne(e) ? (registrePanne ? '⚠️ Registre en panne : ce réglage n\'est pas passé, réessaie plus tard' : '📴 Hors connexion : ce réglage demande le réseau, réessaie quand tu es connecté') : m.replace(/^OCCUPE : /, ''), estHorsLigne(e) || refus ? 'info' : 'erreur');
     if (confirme && envoisEnCours === 0) { state = confirme; confirme = null; }
     render(); return false;
