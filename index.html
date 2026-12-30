@@ -6813,7 +6813,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
-        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles : <b>+1 000 XP</b> chacun. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
+        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles, avec l\'XP d\'une annexe. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible' + (String(s.today || '') < '2027-01-01' ? ' : <b>+1 000 XP</b> à cette caractéristique' : ', avec l\'XP d\'une annexe') + '. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
   // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
   { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
@@ -10207,7 +10207,7 @@ function legendeCarte(s, h, r) {
 function ficheAnnexe(s, a) {
   if (a && a.entrainement && a.carac) { // entraînement (carte compacte, 15/12) : ce que la carte ne dit plus
     const defE = (((s.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
-    return `<div class="fq-boite"><div class="fq-r"><span>🏋️ Entraînement : ${ICONES[a.carac] || '⭐'} ${esc(a.carac)}</span><b>+1\u00a0000 XP</b></div>${Number(a.xp) > 0 ? `<div class="fq-r"><span>⚔ Ton héros</span><b>+${xpFr(Number(a.xp))} XP</b></div>` : ''}${defE ? `<small>🩹 soigne ton défaut ${esc(defE.nom)}</small>` : ''}</div>`; }
+    return `<div class="fq-boite"><div class="fq-r"><span>🏋️ Entraînement : ${ICONES[a.carac] || '⭐'} ${esc(a.carac)}</span><b>+${String(s.today || '') < '2027-01-01' ? '1\u00a0000' : xpFr(Number(a.xp) || 0)} XP</b></div>${Number(a.xp) > 0 ? `<div class="fq-r"><span>⚔ Ton héros</span><b>+${xpFr(Number(a.xp))} XP</b></div>` : ''}${defE ? `<small>🩹 soigne ton défaut ${esc(defE.nom)}</small>` : ''}</div>`; }
   if (!a || !annexeVraie(a)) return '';
   const part = (s.regles && s.regles.partSec) || 0.5, P = [], b = s.boss && s.boss.semaine, R = (s.boss && s.boss.regles) || {}, ic = c => ICONES[c] || '⭐', L = [];
   if (b && b.statut === 'En cours' && a.carac) {
