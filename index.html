@@ -1642,6 +1642,10 @@
   #carnetBox iframe { display: block; width: 100%; height: 100%; border: 0; background: #120d22; }
   /* Clavier ouvert dans le Carnet : la barre d'onglets s'efface pour laisser toute la place (sinon l'écran saute) */
   body.clavier-carnet nav.tabs { display: none; }
+  body.maj-lente nav.tabs::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent) 0 0 / 45% 100% no-repeat; animation: majFilet 1.8s ease-in-out infinite alternate; pointer-events: none; }
+  body.maj-lente nav.tabs::after { content: 'Mise à jour…'; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 3px 14px 2px; border-radius: 10px 10px 0 0; font: 600 11.5px var(--f-texte); color: var(--muted); background: color-mix(in srgb, var(--bg, #0c111e) 88%, transparent); white-space: nowrap; pointer-events: none; }
+  @keyframes majFilet { from { background-position: 0 0; } to { background-position: 100% 0; } }
+  body.calme.maj-lente nav.tabs::before { animation: none; background-position: 50% 0; } @media (prefers-reduced-motion: reduce) { body.maj-lente nav.tabs::before { animation: none; background-position: 50% 0; } }
   body.clavier-carnet #carnetBox { bottom: 0 !important; }
   #carnetBox .ld { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; justify-content: center; gap: 8px;
@@ -7341,7 +7345,20 @@ const RE_PLANTAGE = /(?:\w+Error|Exception)\b[\s\S]{0,300}?\(line \d+, file[^)]{
 let causeHL = ''; // 'lent' = Google n'a pas répondu à temps ; 'reseau' = la requête n'est pas partie (Théo, 19/12 : « hors connexion, mais rien ne me dit pourquoi »)
 const libHL = () => registrePanne ? '⚠️ Registre en panne' : (typeof navigator !== 'undefined' && navigator.onLine === false) ? '📴 Hors connexion (le téléphone n\'a plus de réseau)' : causeHL === 'lent' ? '🐢 Le registre répond trop lentement (réseau faible ou Google lent)' : '📴 Réseau instable : le registre est injoignable'; // version courte : le bandeau dit le reste
 const suiteHL = () => registrePanne ? 'dès qu\'il sera réparé' : 'au retour du réseau';
+/* Fiche lente à charger (Théo, 30/12 : « juste en bas, en mieux implanté, mais pas à chaque fois ») : au bout de 8 s seulement, un filet doré et deux mots
+   sur le bord de la barre du menu (classe sur body : la barre est redessinée à chaque rendu). */
+const MAJ_LENTE_MS = 8000;
+let majEnCours = 0, majMinuteur = 0;
+function filetMaj(d) {
+  majEnCours = Math.max(0, majEnCours + d);
+  if (!majEnCours) { clearTimeout(majMinuteur); majMinuteur = 0; document.body.classList.remove('maj-lente'); }
+  else if (!majMinuteur) majMinuteur = setTimeout(() => document.body.classList.add('maj-lente'), MAJ_LENTE_MS);
+}
 async function appelDistant(fn, args) {
+  if (fn !== 'getState') return appelRegistre(fn, args);
+  filetMaj(1); try { return await appelRegistre(fn, args); } finally { filetMaj(-1); }
+}
+async function appelRegistre(fn, args) {
   if (!cleHeros && fn !== 'verifierCle') { if (!cleRefusee) { cleRefusee = true; setTimeout(() => ecranCle(), 0); } throw new Error('Clé de héros manquante'); }
   let j = null;
   for (let essai = 0; ; essai++) {
