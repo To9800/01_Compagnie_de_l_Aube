@@ -2560,7 +2560,7 @@ function mapSVG(W){
   const done=nodes.map(n=>!!state.run.logs[n.key]); const next=done.indexOf(false);
   const d=a=>a.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ");
   const walkedTo=next<0?nodes.length:next;
-  const labels=W.map((w,i)=>{/* centrée sur la semaine, jamais coupée (avocat 18.51) */const k0=W.slice(0,i).reduce((a,v)=>a+v.s.length,0),n=w.s.length;if(!pos[k0])return"";const P2=pos[k0+n-1]&&pos[k0+n-1][1]===pos[k0][1]?pos[k0+n-1]:pos[k0];const y=pos[k0][1],x=Math.max(52,Math.min(288,(pos[k0][0]+P2[0])/2));return `<text x="${x}" y="${n<3&&i%2?y+24:y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join(""); /* à 2 par semaine, une étiquette sur deux sous la route : elles ne se touchent plus */
+  const labels=W.map((w,i)=>{/* centrée sur la semaine, jamais coupée (avocat 18.51) */const k0=W.slice(0,i).reduce((a,v)=>a+v.s.length,0),n=w.s.length;if(!pos[k0])return"";const P2=pos[k0+n-1]&&pos[k0+n-1][1]===pos[k0][1]?pos[k0+n-1]:pos[k0];const y=pos[k0][1],x=Math.max(une?60:52,Math.min(288,(pos[k0][0]+P2[0])/2));return `<text x="${x}" y="${n<3&&i%2?y+24:y-17}" text-anchor="middle">${esc(regionOf(w)[0])}</text>`}).join(""); /* à 2 par semaine, une étiquette sur deux sous la route : elles ne se touchent plus */
   const dots=nodes.map((n,i)=>{const [x,y]=pos[i];const fin=n.tag==="Course";
     const cls=`${fin?"final":"n"}${n.tag==="Qualité"?" q":""}${done[i]?" done":""}${n.date===t&&!done[i]?" today":""}`;
     return fin?`<polygon class="${cls}" points="${x},${y-10} ${x+9},${y} ${x},${y+10} ${x-9},${y}"><title>${esc(sessLabel(n,W[n.wi]))}</title></polygon>`
