@@ -6812,7 +6812,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
-        '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique.']; } },
+        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles : <b>+1 000 XP</b> chacun.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
   // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
   { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
@@ -8060,16 +8060,16 @@ document.addEventListener('click', e => {
   const n = Number(l.dataset.bkJours) || 1;
   toast(`🔗 Chaque jour où vous frappez ${(state.compagnie || []).filter(c => !c.apprenti).length > 2 ? 'tous ensemble' : 'tous les deux'}, vos coups font +${l.dataset.bkLien} %. Cette semaine : ${n} jour${n > 1 ? 's' : ''}.`, 'ok');
 });
-/** Annexes +30 % d'XP dès le lundi 04/01/2027 (Théo, 15/12 : « Annexes 30 pourcent » ; même date que ANNEXES_30_.depuis du moteur), MAIS mêmes coups au boss
+/** Annexes +30 % d'XP dès le vendredi 01/01/2027 (avant le 30/12 : 04/01 ; Théo, 15/12 : « Annexes 30 pourcent » ; même date que ANNEXES_30_.depuis du moteur), MAIS mêmes coups au boss
  *  qu'à +50 % (maître du jeu, 15/12 : l'équilibrage des boss ne bouge pas) : coups d'une annexe = son XP × 1,5 / 1,3 (kCoupsAnnexe, comme kCoupsAnnexe_ du moteur) ;
  *  hors du bloc ci-dessous : l'écran des quêtes s'en sert (14/12) */
-const ANNEXES_30_DEPUIS = '2027-01-04';
+const ANNEXES_30_DEPUIS = '2027-01-01';
 const annexes30 = s => !!ANNEXES_30_DEPUIS && String(s && s.today || '') >= ANNEXES_30_DEPUIS;
 /** L'XP d'annexe affichée (moteur, au jour de s.today) → ses coups au boss : toujours ceux du barème +50 % */
 const kCoupsAnnexe = s => annexes30(s) ? 1.5 / 1.3 : 1;
 /** Phrase du livret et du Grimoire : juste avant et après le 04/01 (en pourcentages, jamais ×) */
-const txtAnnexes30 = s => !ANNEXES_30_DEPUIS ? '' : annexes30(s) ? ' Une annexe rapporte <b>30 % d\'XP de plus</b> qu\'une quête du jour du même niveau (50 % avant le 4 janvier), et frappe le boss <b>aussi fort qu\'avant</b> (15 % de coups de plus que son XP).'
-  : ' Dès le 4 janvier, une annexe rapportera 30 % d\'XP de plus au lieu de 50 %, et frappera le boss aussi fort qu\'aujourd\'hui.';
+const txtAnnexes30 = s => !ANNEXES_30_DEPUIS ? '' : annexes30(s) ? ' Une annexe rapporte <b>30 % d\'XP de plus</b> qu\'une quête du jour du même niveau (50 % avant le 1er janvier), et frappe le boss <b>aussi fort qu\'avant</b> (15 % de coups de plus que son XP).'
+  : ' Dès le 1er janvier, une annexe rapportera 30 % d\'XP de plus au lieu de 50 %, et frappera le boss aussi fort qu\'aujourd\'hui.';
 /* ===== Option B v2 : « fiche de bestiaire » compacte (choix du joueur, 19/11/2026) ===== */
 (function () {
 const css = `
@@ -10226,7 +10226,7 @@ function ficheAnnexe(s, a) {
   const quand = (a.finDeMois ? `bilan de ${moisNom(a.moisBilan)} · ` : '') + (a.mensuel ? 'une fois par mois' : a.repetable ? 'autant de fois que tu veux' + (a.fois ? ` (faite ${a.fois} fois)` : '') : (finie ? 'déjà faite (une seule fois)' : 'une seule fois'));
   L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''}</small>`); L.push('<small>❤️ +6 PV, jamais de raté</small>');
   const pct = annexes30(s) ? '30' : '50';
-  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 4 janvier).' : ''} La 1re caractéristique gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p></details>`);
+  L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 1er janvier).' : ''} La 1re caractéristique gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p></details>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${!finie && !plein ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
 }
 /** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
