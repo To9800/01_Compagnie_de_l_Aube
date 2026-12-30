@@ -8916,7 +8916,7 @@ function vitPlus(c, echec) {
   const vus = j7.filter(d => B[d]), jv = vus.slice().reverse();
   const ligne = d => { const x = B[d]; return `<div class="vp-j"><div><b>${nomJ(d)}</b><span>${x.avant} → ${x.apres}</span><b class="${x.net > 0 ? 'bph-p' : x.net < 0 ? 'bph-m' : ''}">${x.net ? (x.net > 0 ? '+' : '−') + Math.abs(x.net) : '='}</b></div><p>${x.puces}</p></div>`; };
   const pv = vus.length ? `<div class="section"><h2>❤️ Ses PV</h2><span>${vus.length > 1 ? vus.length + ' jours' : 'aujourd\'hui'}</span></div><div class="panel vp-p">
-    ${vus.length > 1 ? stCourbe(j7.map(d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), v: B[d] ? B[d].apres : null })), { ref: sp.pvMax, refTxt: String(sp.pvMax), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'ses points de vie des 7 derniers jours' }) : ''}
+    ${vus.length > 1 ? courbePvJours(j7.map(d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), nom: nomJ(d), v: B[d] ? B[d].apres : null, net: B[d] ? B[d].net : 0 })), sp.pvMax) : ''}
     ${jv.slice(0, 3).map(ligne).join('')}${jv.length > 3 ? `<details class="bph-plus"><summary><span class="bph-vp">Voir plus (${jv.length - 3} jour${jv.length > 4 ? 's' : ''})</span><span class="bph-vm">Voir moins</span></summary>${jv.slice(3).map(ligne).join('')}</details>` : ''}</div>` : '';
   const H = c.habitudes.filter(h => !h.enPause), ob = H.reduce((t, h) => t + (Number(h.objectif) || 0), 0), ft = H.reduce((t, h) => t + Math.min(Number(h.semaine) || 0, Number(h.objectif) || 0), 0);
   const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
@@ -9262,7 +9262,7 @@ const jmCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric
 const mmss = sec => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 /** Courbe (aire) : points du plus ancien au plus récent ; ref = ligne pointillée (ex. 1 500 XP) ; inverse = plus bas c'est mieux (allure). */
 function stCourbe(pts, o) {
-  o = o || {}; const W = 320, H = o.h || 112, pg = 4, pd = 30, ph = 10, pb = 18;
+  o = o || {}; const W = 320, H = o.h || 112, pg = 8, pd = 10, ph = 10, pb = 18;
   const vals = pts.map(p => p.v).filter(v => v != null && isFinite(v)); if (vals.length < 2) return '<p class="st-vide">Pas encore assez de semaines pour une courbe.</p>';
   let lo = o.min != null ? o.min : Math.min(...vals), hi = Math.max(...vals, o.ref || -Infinity); if (o.inverse) { lo = Math.min(...vals); hi = Math.max(...vals); }
   if (hi === lo) { hi += 1; lo -= 1; } if (o.min === 0 && !o.ref) hi = Math.max(hi, Math.max(...vals) * 1.25); const pad = (hi - lo) * .08; if (o.min == null) lo -= pad; hi += pad;
@@ -9274,10 +9274,44 @@ function stCourbe(pts, o) {
   const ref = o.ref ? `<line x1="${pg}" x2="${W - pd}" y1="${Y(o.ref).toFixed(1)}" y2="${Y(o.ref).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(o.ref) - 4).toFixed(1)}" class="st-ax">${o.refTxt || nbF(o.ref)}</text>` : '';
   const etq = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" class="st-ax">${esc(pts[i].x)}</text>`).join('');
   const fmt = o.fmt || nbF;
-  return `<svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+  const iv = pts.map((p, i) => i).filter(i => pts[i].v != null && isFinite(pts[i].v)), id0 = iv[iv.length - 1], lire = i => `${esc(pts[i].x)} : <b>${fmt(pts[i].v)}</b>`; // toucher ou glisser, comme les PV (Théo, 30/12)
+  return `<div class="pvc" data-pvc="1"><p class="pvc-l" aria-live="polite">${lire(id0)}</p><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
     ${ref}<path d="${aire}" fill="url(#${id})"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${der[0].toFixed(1)}" cy="${der[1].toFixed(1)}" r="3.5" fill="${c}" class="st-pt"/><text x="${(der[0] + 4).toFixed(1)}" y="${(der[1] - 6).toFixed(1)}" class="st-val">${fmt(pts.map(p => p.v).filter(v => v != null && isFinite(v)).pop())}</text>${etq}</svg>`;
+    <line class="pvc-v" x1="${der[0].toFixed(1)}" x2="${der[0].toFixed(1)}" y1="${ph}" y2="${H - pb}"/>${iv.map((i, k) => `<circle class="pvc-p${i === id0 ? ' on' : ''}" cx="${vus[k][0].toFixed(1)}" cy="${vus[k][1].toFixed(1)}" r="2.4" fill="${c}" data-l="${esc(lire(i))}"/>`).join('')}${etq}</svg></div>`;
 }
+/** Courbe des PV jour par jour (Théo, 30/12 : « une échelle sur le graphique… un peu interactif, qu'on passe dessus et qu'on voie l'évolution de la vie ») :
+ *  échelle fixe de 0 à M, un point par jour ; toucher ou glisser le doigt = le jour lu au-dessus. pts : [{ x: étiquette, nom: jour en clair, v: PV du soir | null, net }]. */
+function courbePvJours(pts, M) {
+  const W = 320, H = 150, g = 26, d = 8, h = 8, b = 20, n = pts.length, X = i => g + 8 + (W - g - d - 16) * i / Math.max(1, n - 1), Y = v => h + (H - h - b) * (1 - Math.max(0, Math.min(M, v)) / M);
+  const vus = pts.map((p, i) => i).filter(i => pts[i].v != null), der = vus[vus.length - 1], xy = i => X(i).toFixed(1) + ' ' + Y(pts[i].v).toFixed(1);
+  const ligne = vus.map((i, k) => (k ? 'L' : 'M') + xy(i)).join(' '), c = '#d4574d';
+  const lire = i => { const p = pts[i], t = p.net ? ` <i class="${p.net > 0 ? 'bph-p' : 'bph-m'}">${p.net > 0 ? '+' : '−'}${Math.abs(p.net)}</i>` : ''; return `${esc(p.nom)} : <b>${p.v} PV</b>${t}`; };
+  return `<div class="pvc" data-pvc="1"><p class="pvc-l" aria-live="polite">${lire(der)}</p><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('points de vie du soir : ' + vus.map(i => pts[i].x + ' ' + pts[i].v).join(', '))}">
+    ${[0, .25, .5, .75, 1].map(k => `<line x1="${g}" x2="${W - d}" y1="${Y(M * k)}" y2="${Y(M * k)}" class="pvc-g"/><text x="${g - 5}" y="${Y(M * k) + 3.5}" text-anchor="end" class="st-ax">${Math.round(M * k)}</text>`).join('')}
+    <path d="${ligne} L${X(der).toFixed(1)} ${Y(0)} L${X(vus[0]).toFixed(1)} ${Y(0)} Z" fill="${c}" opacity=".18"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line class="pvc-v" x1="${X(der).toFixed(1)}" x2="${X(der).toFixed(1)}" y1="${h}" y2="${H - b}"/>
+    ${vus.map(i => `<circle class="pvc-p${i === der ? ' on' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(pts[i].v).toFixed(1)}" r="3" fill="${c}" data-l="${esc(lire(i))}"/>`).join('')}
+    ${pts.map((p, i) => `<text x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="st-ax">${esc(p.x)}</text>`).join('')}</svg></div>`;
+}
+let pvcG = null, stbGlisse = 0;
+function pvcToucher(e) { // toucher = le jour ; glisser de côté = le point suit le doigt ; glisser vertical = la page défile
+  if (e.type === 'pointerdown') { const z = e.target.closest && e.target.closest('[data-pvc], .stb'); pvcG = z && e.isPrimary !== false ? { z, x: e.clientX, y: e.clientY, h: false } : null; return; }
+  if (!pvcG) return; if (e.type === 'pointercancel') { pvcG = null; return; }
+  const dx = Math.abs(e.clientX - pvcG.x), dy = Math.abs(e.clientY - pvcG.y);
+  if (!pvcG.h && dy > 8 && dy >= dx) { pvcG = null; return; }
+  if (dx > 8) pvcG.h = true;
+  if (pvcG.z.classList.contains('stb')) { // barres : le toucher simple reste au clic ; ici, glisser d'une barre à l'autre
+    if (pvcG.h) { stbGlisse = Date.now(); const Z = [...pvcG.z.querySelectorAll('.stb-z')], q = Z.find(y => { const r = y.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }), sel = pvcG.z.querySelector('.stb-sel'), bu = pvcG.z.querySelector('.stb-bulle');
+      if (q && (sel.getAttribute('visibility') === 'hidden' || sel.getAttribute('x') !== q.getAttribute('x'))) { sel.setAttribute('x', q.getAttribute('x')); sel.setAttribute('visibility', 'visible'); bu.textContent = q.dataset.stbT; bu.classList.add('on'); vib(8); } }
+    if (e.type === 'pointerup') pvcG = null; return;
+  }
+  if (pvcG.h || e.type === 'pointerup') {
+    const P = [...pvcG.z.querySelectorAll('.pvc-p')], m = q => { const r = q.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - e.clientX); }, q = P.reduce((a, y) => (m(y) < m(a) ? y : a), P[0]);
+    if (q && !q.classList.contains('on')) { P.forEach(y => y.classList.toggle('on', y === q)); const v = pvcG.z.querySelector('.pvc-v'); v.setAttribute('x1', q.getAttribute('cx')); v.setAttribute('x2', q.getAttribute('cx')); pvcG.z.querySelector('.pvc-l').innerHTML = q.dataset.l; vib(8); }
+  }
+  if (e.type === 'pointerup') pvcG = null;
+}
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, pvcToucher));
 /** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] */
 /** Toucher une barre = le détail de la semaine sous le graphique (Théo, 15/12 : « toucher une barre »). det(col) donne le texte ; par défaut « valeur légende ». */
 function stBarres(cols, legende, det) {
@@ -9289,7 +9323,7 @@ function stBarres(cols, legende, det) {
     return c.parts.map(([v, cl]) => { if (!v) return ''; const h = (H - pb - 8) * v / max; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h - 1).toFixed(1)}" rx="2" class="${cl}"/>`; }).join(''); }).join('');
   const etq = [0, n - 1].map(i => `<text x="${(4 + lw * i + lw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${i ? 'end' : 'start'}" class="st-ax">${esc(cols[i].x)}</text>`).join('');
   const zones = cols.map((c, i) => `<rect class="stb-z" x="${(4 + lw * i).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="${H}" fill="transparent" data-stb-t="${esc('Semaine du ' + c.x + ' : ' + txt(c))}"/>`).join('');
-  return `<div class="stb"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="barres par semaine ; touche une barre pour son détail">${barres}${etq}<rect class="stb-sel" x="0" y="0" width="${lw.toFixed(1)}" height="${H - pb + 2}" rx="4" visibility="hidden"/>${zones}</svg><p class="stb-bulle" aria-live="polite">👆 Touche une barre : le détail de la semaine.</p></div><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
+  return `<div class="stb"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="barres par semaine ; touche une barre pour son détail">${barres}${etq}<rect class="stb-sel" x="0" y="0" width="${lw.toFixed(1)}" height="${H - pb + 2}" rx="4" visibility="hidden"/>${zones}</svg><p class="stb-bulle" aria-live="polite">👆 Touche ou glisse : le détail de la semaine.</p></div><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
 }
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
@@ -9330,7 +9364,7 @@ function vueStatsCompagnie(s, part) {
   const A = d.annexes || [], nA4 = finies.slice(0, 4).reduce((a, w) => a + w.annexes, 0), nA4p = finies.slice(4, 8).reduce((a, w) => a + w.annexes, 0);
   const annexes = chrono.some(w => w.annexes) ? `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>${nA4} en 4 semaines${stFleche(nA4, nA4p)}</span></div>
     ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'annexe faite', 'annexes faites') : 'aucune annexe')}
-    ${b12.some(w => w.xpAnnexes) ? `<div class="st-t st-t2"><b>XP des annexes</b><span>par semaine</span></div>${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.xpAnnexes || 0 })), { min: 0, h: 88, c: '#a78be0', titre: 'XP des annexes' })}` : ''}
+    ${b12.some(w => w.xpAnnexes) ? `<div class="st-t st-t2"><b>XP des annexes</b><span>par semaine</span></div>${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.xpAnnexes || 0 })), { min: 0, h: 88, c: '#a78be0', fmt: v => nbF(v) + ' XP', titre: 'XP des annexes' })}` : ''}
     ${A.length ? `<div class="st-t st-t2"><b>Tes annexes préférées</b><span>8 semaines</span></div>${A.map(x => `<div class="st-ann"><span>${esc(x.quete)}</span><b>× ${x.n}</b><small>+${nbF(x.xp)} XP</small></div>`).join('')}` : ''}
     ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}${stConseilAnnexes(s, nA4)}</div>` : `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>aucune pour l'instant</span></div>${stConseilAnnexes(s, 0)}</div>`;
   const epiques = stEpiques(s);
@@ -9340,10 +9374,10 @@ function vueStatsCompagnie(s, part) {
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
   const PJ = s.pvJours || {}, jours7 = s.hierDate && s.today ? Array.from({ length: 7 }, (_, i) => isoPlus(s.today, i - 6)) : []; // finit AUJOURD'HUI (Théo, 18/12 : « simulation de la barre de vie d'aujourd'hui »)
-  const pvPts = jours7.map(j => ({ x: j === s.today ? 'auj.' : j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
+  const pvPts = jours7.map(j => ({ x: j === s.today ? 'auj.' : j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), nom: j === s.today ? 'Aujourd\'hui' : j === s.hierDate ? 'Hier' : JOURS_LONGS[indexJour(j)] + ' ' + versDate(j).getDate(), net: PJ[j] ? PJ[j].apres - PJ[j].avant : 0, v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
   const courbePv = s.hierDate && pvPts.filter(p => p.v != null).length >= 2, journalPv = bilanPvHistorique(s); // le journal s'affiche dès qu'il a un jour (relecture 18/12 : pas caché les 2 premiers jours de 2027)
   const pvSem = courbePv || journalPv ? `<div class="panel st-bloc st-pv-sem">${courbePv ? `<div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours · aujourd'hui = pour l'instant</span></div>
-    ${stCourbe(pvPts, { ref: s.pvMax || 100, refTxt: String(s.pvMax || 100), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'points de vie des 7 derniers jours' })}` : ''}
+    ${courbePvJours(pvPts, s.pvMax || 100)}` : ''}
     ${journalPv}</div>` : '';
   if (part === 'ensemble') { // 2 sous-onglets (Théo, 16/12 : « le tableau et un autre sous-onglet avec ces informations-là… sinon on n'ira jamais les voir »)
     if (!vueCoteDispo(s)) return sem + stCompagnie(s, d) + stDuel(s) + copie;
@@ -9739,10 +9773,10 @@ function vueStatsCarnet(s) {
   }
   return barre + corps;
 }
-document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-stb-t]'); if (!z) return; const box = z.closest('.stb'), sel = box.querySelector('.stb-sel'), bu = box.querySelector('.stb-bulle');
+document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('[data-stb-t]'); if (!z || Date.now() - stbGlisse < 400) return; const box = z.closest('.stb'), sel = box.querySelector('.stb-sel'), bu = box.querySelector('.stb-bulle');
   const deja = sel.getAttribute('visibility') !== 'hidden' && sel.getAttribute('x') === z.getAttribute('x');
   sel.setAttribute('x', z.getAttribute('x')); sel.setAttribute('visibility', deja ? 'hidden' : 'visible');
-  bu.textContent = deja ? '👆 Touche une barre : le détail de la semaine.' : z.dataset.stbT; bu.classList.toggle('on', !deja); });
+  bu.textContent = deja ? '👆 Touche ou glisse : le détail de la semaine.' : z.dataset.stbT; bu.classList.toggle('on', !deja); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-carnet]'); if (!b) return; sousCarnetSt = b.dataset.stCarnet; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-ens]'); if (!b) return; sousEns = b.dataset.stEns; render(); window.scrollTo(0, 0); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-moi]'); if (!b) return; sousMoi = b.dataset.stMoi; render(); window.scrollTo(0, 0); });
@@ -10002,6 +10036,8 @@ body.calme .ar-lire i { transition: none; }
 .stm-b { display: block; height: 8px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; } .stm-b i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, #000), var(--gold)); }
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
 .stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
+.pvc, .stb { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; } .pvc-l { margin: 0 0 6px; font-size: 14px; color: var(--muted); } .pvc-l b { color: var(--text); } .pvc-l i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-l .bph-p { color: #7fd3a0; } .pvc-l .bph-m { color: #e58a7a; }
+.pvc-g { stroke: var(--muted); stroke-width: .6; opacity: .28; } .pvc-v { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; } .pvc-p.on { r: 5px; stroke: var(--text); stroke-width: 1.5; } .pvc .st-ax { font-size: 10.5px; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
 .stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; text-wrap: balance; } .stx-c .st-ax { font-size: 11px; } /* ergonome C2 : ≥ 10 px à 360 px */ .stx-phr b { color: var(--text); }
 .stx-bulle { margin-top: 6px; } .stx-aide { margin: 0; font-size: 12px; color: var(--muted); }
@@ -14510,7 +14546,7 @@ else if (herosActif) lancer(); else choisirHerosEcran();
     g = null; if (e.touches.length !== 1) return;
     const t = e.touches[0], w = window.innerWidth;
     if (t.clientX < 30 || t.clientX > w - 30) return; // bord de l'écran : réservé au « retour » du téléphone
-    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe, [data-cd], [data-stx-c], [data-annee]') || defileCote(e.target)) return;
+    if (ouvert() || saisie() || e.target.closest('input, textarea, select, [contenteditable], .rg-livre, iframe, [data-cd], [data-stx-c], [data-pvc], .stb, [data-annee]') || defileCote(e.target)) return;
     g = { x: t.clientX, y: t.clientY };
   }, { passive: true });
   document.addEventListener('touchcancel', () => { g = null; }, { passive: true });
