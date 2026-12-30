@@ -1567,8 +1567,6 @@
   .rebond { margin-top: 10px; padding: 9px 11px; border-radius: 12px; border-left: 3px solid var(--gold); background: rgba(242,165,65,.08); }
   .rebond b { color: var(--gold); display: block; font-size: 13px; } .rebond .pl-t { font-size: 13px; color: var(--text); margin: 4px 0 2px; }
   .rebond > span { font-size: 12px; color: var(--gold); }
-  #majPast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4px); transform: translateX(-50%); z-index: 60; padding: 3px 12px; border-radius: 99px; font: 600 12px var(--f-texte); color: var(--text); background: var(--card); border: 1px solid var(--line); pointer-events: none; display: none; }
-  #majPast.on { display: block; }
   .leg-chap { padding: 8px 0; border-bottom: 1px solid var(--line); } .leg-chap:last-child { border-bottom: 0; }
   .leg-chap b { display: block; font: 700 14px var(--f-recit); color: var(--gold); } .leg-chap > span { font-size: 11.5px; color: var(--muted); }
   .leg-chap .pl-t { font-family: var(--f-lecture, var(--f-recit)); font-size: 13.5px; line-height: 1.5; color: var(--text); margin: 4px 0 0; }
@@ -7343,18 +7341,7 @@ const RE_PLANTAGE = /(?:\w+Error|Exception)\b[\s\S]{0,300}?\(line \d+, file[^)]{
 let causeHL = ''; // 'lent' = Google n'a pas répondu à temps ; 'reseau' = la requête n'est pas partie (Théo, 19/12 : « hors connexion, mais rien ne me dit pourquoi »)
 const libHL = () => registrePanne ? '⚠️ Registre en panne' : (typeof navigator !== 'undefined' && navigator.onLine === false) ? '📴 Hors connexion (le téléphone n\'a plus de réseau)' : causeHL === 'lent' ? '🐢 Le registre répond trop lentement (réseau faible ou Google lent)' : '📴 Réseau instable : le registre est injoignable'; // version courte : le bandeau dit le reste
 const suiteHL = () => registrePanne ? 'dès qu\'il sera réparé' : 'au retour du réseau';
-/* « Mise à jour… » (30/12) : pendant que la fiche se charge, l'écran montre la dernière copie connue ; on le dit au bout de 1,5 s (le registre peut mettre 30 s). */
-let majEnCours = 0, majMinuteur = 0;
-function pastilleMaj(d) {
-  majEnCours = Math.max(0, majEnCours + d); clearTimeout(majMinuteur);
-  const poser = () => { let e = document.getElementById('majPast'); if (!e) { e = document.createElement('div'); e.id = 'majPast'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = majEnCours ? '⏳ Mise à jour…' : ''; e.classList.toggle('on', majEnCours > 0); };
-  if (majEnCours) majMinuteur = setTimeout(poser, 1500); else if (document.getElementById('majPast')) poser();
-}
 async function appelDistant(fn, args) {
-  if (fn !== 'getState') return appelRegistre(fn, args);
-  pastilleMaj(1); try { return await appelRegistre(fn, args); } finally { pastilleMaj(-1); }
-}
-async function appelRegistre(fn, args) {
   if (!cleHeros && fn !== 'verifierCle') { if (!cleRefusee) { cleRefusee = true; setTimeout(() => ecranCle(), 0); } throw new Error('Clé de héros manquante'); }
   let j = null;
   for (let essai = 0; ; essai++) {
