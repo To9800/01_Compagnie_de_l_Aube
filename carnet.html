@@ -887,7 +887,11 @@ const VERSION_CARNET_APP = (window.COMPAGNIE || {}).VERSION_CARNET || '?'; // r�
 const NUMERO_CARNET_APP = (window.COMPAGNIE || {}).NUMERO_CARNET || '?'; // affichée en bas des réglages
 const SESSION_MIN = 20;          // durée d'une séance d'anglais
 const EN_EVERY_DAYS = 3;         // une séance tous les 3 jours
-const runParSem = () => state.run.parSem===2?2:3; // séances de course par semaine (2 dès janvier 2027, Théo 15/12 : « 2 fois par semaine… sinon trop compliqué à tenir »)
+/* Reprise douce (Théo, 30/12/2026 : « footing classique avec un peu un aspect fractionné… sessions de 30 minutes… système évolutif » ; « pas mettre de jour précis ») :
+   run.reprise = 1 → une sortie de 30 min par semaine (2 quand il l'accepte), quand on veut ; renfo proposé le vendredi, anglais 2 fois par semaine. */
+const enReprise = () => !!state.run.reprise;
+const runParSem = () => state.run.parSem===1?1:state.run.parSem===2?2:3; // séances de course par semaine (2 dès janvier 2027, Théo 15/12 : « 2 fois par semaine… sinon trop compliqué à tenir »)
+const strDay = () => enReprise()?4:3; // reprise douce : vendredi (la course du mercredi garde un jour d'écart) ; sinon le jeudi
 const STR_DAY = 3;               // renfo le jeudi (0 = lundi) ; Théo, 25/11 : on garde ses jours (le préparateur proposait le mercredi)
 const SRS_DAYS = [0,1,3,7,14,30,60];
 const REVIEW_MAX = 12;
@@ -1039,7 +1043,7 @@ function defaultState(){
     en:{active:"travail", mods:{travail:{unit:0,pack:null,stars:{}},voyage:{unit:0,pack:null,stars:{}},series:{unit:0,pack:null,stars:{}}},
         game:{xp:0,ear:0,spk:0,badges:{},stats:{missions:0,maxCombo:0,dictPerfect:0,speakPerfect:0,bossWins:0,noJoker:0,threeStars:0,worlds:{}}},
         sessions:[], avances:1, deck:STARTER.map(([en,fr],i)=>cardInit({id:"s"+i,en,fr,box:0,due:todayISO(),lvl:NIVEAUX_DEPART[en]||"A2"})).concat(AVANCES.map(([en,fr,ex,lvl],i)=>cardInit({id:"a"+i,en,fr,ex,lvl,due:todayISO()}))), errors:[], oubli:{rank:1,hp:150,max:150,kills:0}, newLog:{date:"",n:0}},
-    run:{goal:"43:00", ref:"43:55", start:nextMonday(), weeks:12, logs:{}, days:{q:2,s:0,l:5}, parSem:2, m2027:1},
+    run:{goal:"43:00", ref:"43:55", start:nextMonday(), weeks:12, logs:{}, days:{q:2,s:0,l:5}, parSem:1, reprise:1, m2027:1, m2027b:1},
     str:{logs:{}}};
 }
 function migrate(s){
@@ -1052,8 +1056,11 @@ function migrate(s){
   s.en.deck.forEach(c=>{if(!c.lvl&&/^s\d+$/.test(c.id))c.lvl=NIVEAUX_DEPART[c.en]||"A2"});
   if(!s.en.avances){AVANCES.forEach(([en,fr,ex,lvl],i)=>{if(!s.en.deck.some(c=>norm(c.en)===norm(en)))s.en.deck.push(cardInit({id:"a"+i,en,fr,ex,lvl,due:todayISO()}))});s.en.avances=1}
   s.en.game=Object.assign({},d.en.game,en.game||{}); s.en.game.stats=Object.assign({},d.en.game.stats,(en.game||{}).stats||{});
+  if(s.run){s.run.m2027=s.run.m2027||0;s.run.m2027b=s.run.m2027b||0} // les réglages par défaut portent déjà ces drapeaux : sans ça, la reprise ne s'appliquait jamais à un Carnet existant (30/12)
   s.run=Object.assign({},d.run,s.run||{}); s.run.days=Object.assign({},d.run.days,s.run.days||{});
   if(!s.run.m2027){s.run.parSem=2;if(s.run.goal==="42:00")s.run.goal="43:00";s.run.m2027=1} // reprise du 04/01/2027 (Théo, 15/12) : 2 sorties par semaine (dure + longue), but 43:00
+  if(!s.run.m2027b){s.run.parSem=1;s.run.reprise=1;s.run.days.q=2;s.run.m2027b=1; // reprise douce (Théo, 30/12) : 1 sortie de 30 min par semaine
+    if(!Object.keys(s.run.logs||{}).length&&!Object.keys((s.str||{}).logs||{}).length&&String(s.run.start)<"2027-01-04"){s.run.start="2027-01-04";s.run.bilans={};s.run.allege={};s.run.facteur=1}} // rien de coché : la semaine 1 est celle du 04/01
   if(typeof s.run.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s.run.start)) s.run.start=mondayOf(s.run.start);
   s.str=Object.assign({},d.str,s.str||{});
   if(s.ttsRate==null) s.ttsRate=0.85; if(!s.micLang) s.micLang="en-GB"; s.v=2; return s;
@@ -1127,7 +1134,7 @@ let versionLocale=0, envoiEnCours=false, aRenvoyer=false;
 function remplacerState(n){Object.keys(state).forEach(k=>{delete state[k]});Object.assign(state,n)}
 /* Réglages de la course datés (gardien 15/12, B3) : entre deux téléphones, les plus récents l'emportent (avant, le local gagnait toujours) */
 /* gardien 15/12 (B2) : seulement les réglages faits à la main ; le chrono a sa propre date (refT), les sorties vues sont unies, facteur et allège suivent le plan */
-const REGL_RUN=["pauses","goal","days","parSem"];
+const REGL_RUN=["pauses","goal","days","parSem","reprise"];
 function daterReglages(){const r=state.run||{},sig=JSON.stringify(REGL_RUN.map(k=>r[k]===undefined?null:r[k]));if(sig!==r.reglSig){r.reglSig=sig;r.reglT=Date.now()}}
 /* Sorties bonus envoyées à la Compagnie : gardées 400 jours (l'épique des sorties les compte sur 6 mois, MJ 15/12 B3), jamais d'accumulation jusqu'en 2050 */
 function purgerBonus(){const b=state.run&&state.run.bonus;if(!b)return;const lim=addDays(todayISO(),-400);Object.keys(b).forEach(k=>{if(!b[k]||!(b[k].date>=lim))delete b[k]})}
@@ -1480,8 +1487,9 @@ function enStatus(){
   // jours de vacances de la Compagnie entre l'échéance et aujourd'hui : pas comptés en retard
   let left=daysBetween(todayISO(),due);
   if(left<0){let L=[];try{L=VACANCES}catch(e){}let v=0;for(let i=1;i<=Math.min(-left,400);i++){const x=addDays(due,i);if(L.some(p=>p.debut&&x>=p.debut&&(!p.fin||x<=p.fin)))v++}left=Math.min(0,left+v)}
+  const ecartMax=todayISO()>=REPRISE_EN?7:EN_EVERY_DAYS; // 2 par semaine quand on veut : la série tient tant qu'une semaine n'est pas passée sans anglais
   let streak=0; const j=[...new Set(s.map(x=>x.date))].sort(); // deux séances le même jour comptent pour un seul jour de série
-  if(last&&daysBetween(last,todayISO())<=EN_EVERY_DAYS){streak=1;for(let i=j.length-1;i>0;i--){if(daysBetween(j[i-1],j[i])<=EN_EVERY_DAYS)streak++;else break}}
+  if(last&&daysBetween(last,todayISO())<=ecartMax){streak=1;for(let i=j.length-1;i>0;i--){if(daysBetween(j[i-1],j[i])<=ecartMax)streak++;else break}}
   return {last,due,left,streak,doneToday:last===todayISO()};
 }
 const modUnit=m=>{const M=MODULES[m];return M.units[Math.min(state.en.mods[m].unit,M.units.length-1)]};
@@ -1489,10 +1497,11 @@ function renderQuestEn(){
   const st=enStatus(); const L=levelOf(G().xp,XP_BASE);
   let pill;
   if(st.doneToday) pill='<span class="pill ok">Faite aujourd\'hui</span>';
+  else if(todayISO()>=REPRISE_EN){const m=mondayOf(todayISO()),n=new Set(state.en.sessions.filter(x=>x.date>=m).map(x=>x.date)).size;pill=enPauseLe(todayISO())?'<span class="pill neutral">En pause</span>':`<span class="pill ${n>1?"ok":"neutral"}">Semaine : ${Math.min(n,2)}/2</span>`}
   else if(st.left<0) pill=`<span class="pill bad">Retard : ${-st.left} j</span>`;
   else if(st.left===0) pill='<span class="pill warn">Aujourd\'hui</span>';
   else pill=`<span class="pill neutral">Prochaine : ${frDate(st.due)}</span>`;
-  $("#qEn").innerHTML=`<span class="k">Anglais<i class="kx"> · un message d'Albion tous les ${EN_EVERY_DAYS} jours</i></span>
+  $("#qEn").innerHTML=`<span class="k">Anglais<i class="kx"> · ${todayISO()>=REPRISE_EN?"2 messages d'Albion par semaine":`un message d'Albion tous les ${EN_EVERY_DAYS} jours`}</i></span>
    <span class="big">Niveau ${L}</span>
    <span class="row">${pill}<span class="pill neutral">Série : ${st.streak}</span></span>`;
 }
@@ -2346,7 +2355,7 @@ const toSec=s=>{const m=String(s).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[
 const mmss=sec=>{const t=Math.round(sec);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}; // arrondi d'abord : jamais « 5:60 » (gardien 15/12, B1)
 /* Allures (25/11) : les allures faciles partent de ton VRAI dernier 10 km (state.run.ref) s'il est plus lent que l'objectif
    (avant : de l'objectif, ~4 % trop vite) ; l'allure 10 km et la VMA restent celles de l'objectif (c'est elles qu'on travaille). */
-function paces(){const f=Number(state.run.facteur)||1;const g0=toSec(state.run.goal)/10, r0=toSec(state.run.ref)/10, r=r0>g0?r0:g0;return {EF:r*1.27*f,SL:r*1.30*f,SEUIL:r*1.06*f,AS10:g0*f,VMA:g0*0.93*f}}
+function paces(){const f=(Number(state.run.facteur)||1)*(enReprise()?1.05:1); /* reprise : 5 % plus doux */const g0=toSec(state.run.goal)/10, r0=toSec(state.run.ref)/10, r=r0>g0?r0:g0;return {EF:r*1.27*f,SL:r*1.30*f,SEUIL:r*1.06*f,AS10:g0*f,VMA:g0*0.93*f}}
 /* Plan 10 km (refait le 25/11/2026 avec le préparateur physique) : UNE seule séance de course dure (mercredi, la qualité ; renfo le jeudi),
    lundi toujours facile, samedi sortie longue facile. Avant, la 2e colonne était du seuil 7 semaines sur 12, posé le lundi : 2 jours durs. */
 const PLAN=[
@@ -2363,6 +2372,21 @@ const PLAN=[
  ["3 × 1000 m allure 10 km, récup 2'","35' EF + 3 lignes droites",50],
  ["5 × 400 m allure 10 km (rappel)","20' EF + 3 lignes droites","RACE"]
 ];
+/* Les 12 paliers de la reprise, 30 min chacun : [tranquille avant, répétitions, min vite, min lent, tranquille après] ; [30] = tout tranquille ; acc = 4 accélérations de 20 s.
+   On monte d'un palier seulement quand la sortie est FAITE (et pas « très dure ») : une semaine ratée ne fait rien perdre, la même séance revient. */
+const REPRISE=[[30],{acc:1},[12,5,1,1,8],[10,7,1,1,6],[10,4,2,2,4],{acc:1},[10,5,2,1,5],[10,3,3,2,5],[9,4,3,1,5],{acc:1},[8,3,4,2,4],[10,2,6,2,4]];
+function paliersReprise(L){let k=Number(state.run.repBase)||0;const t=todayISO();
+  return L.map((mon,i)=>{const p=Math.min(k,REPRISE.length-1),l=state.run.logs[`${i}-0`];if(l?!(l.rpe>=9):addDays(mon,6)>=t)k++;return p})}
+function semaineReprise(mon,i,p){
+  const x=REPRISE[p],D=state.run.days,f=x.acc?null:x.length>1?x:null;
+  const o=(k,dow,z)=>({key:`${i}-${k}`,dow,date:addDays(mon,dow),tag:"Footing",detail:"",...z});
+  const L=[o(0,D.q,{palier:p,rep:x,zone:f?"AS10":"EF",title:f?`30' dont ${f[1]} × ${f[2]}' vite`:x.acc?"30' tranquille + 4 accélérations":"30' tranquille"})];
+  if(runParSem()>1)L.push(o(1,D.s===D.q?(D.q+5)%7:D.s,{rep:[30],zone:"EF",title:"30' tranquille"}));
+  return L.sort((a,b)=>a.dow-b.dow)}
+/* Passer à 2 sorties : proposé (jamais imposé) après 4 semaines tenues d'affilée, ou 3 avec au moins 2 sorties en plus ; « Pas encore » : reproposé 4 semaines plus tard */
+function proposer2(){const r=state.run;if(!enReprise()||runParSem()!==1||r.prop2&&addDays(r.prop2,28)>todayISO())return 0;
+  const W=weeksPlan(),t=todayISO();let n=0;for(let i=W.length-1;i>=0;i--){if(W[i].monday>t)continue;const f=W[i].s.some(s=>r.logs[s.key]);if(f)n++;else if(addDays(W[i].monday,6)<t)break}
+  const plus=Object.values(r.bonus||{}).filter(b=>b&&b.date>=addDays(t,-28)).length;return n>=4||n>=3&&plus>=2?n:0}
 /* Semaine allégée par l'adaptation : une répétition de moins, sortie longue −15 % */
 function alleger(w){const red=t=>String(t).replace(/^(\d+) ×/,(m,n)=>`${Math.max(2,+n-1)} ×`);
   return [red(w[0]),red(w[1]),w[2]==="RACE"?"RACE":Math.round(w[2]*0.85/5)*5]}
@@ -2417,6 +2441,7 @@ const seancesPlan=()=>Object.keys(state.run.logs||{}).length+Object.keys(state.s
 function archiverPlan(debut,weeks){
   const r=state.run, st=state.str, lun=mondayOf(todayISO());
   if(seancesPlan()||r.start!==debut) r.archives=(r.archives||[]).concat([{debut:r.start,fin:addDays(lun,-1),logs:r.logs||{},bilans:r.bilans||{},facteur:r.facteur||1,strLogs:st.logs||{}}]);
+  if(enReprise()&&Object.keys(r.logs||{}).length){const W=weeksPlan(),x=W[W.length-1]&&W[W.length-1].s.find(s=>s.palier!==undefined);r.repBase=Math.min(x?x.palier:0,8)} // le plan suivant repart près du palier atteint
   r.start=debut; if(weeks) r.weeks=weeks; r.logs={}; r.bilans={}; r.allege={}; r.facteur=1; r.pauses=[]; r.supprimes={}; r.planT=Date.now();
   st.logs={}; st.supprimes={};
 }
@@ -2471,7 +2496,9 @@ function bindHisto(){if(!$("#histo")||runVue!=="montre"||histoMontre&&!histoMont
 function weeksPlan(){
   const n=Math.max(6,Math.min(12,state.run.weeks|0||12)); const off=PLAN.length-n; const D=state.run.days;
   const L=lundisPlan(n);
-  return PLAN.slice(off).map((w0,i)=>{const mon=L[i]||addDays(state.run.start,7*i);
+  const lun=i=>L[i]||addDays(state.run.start,7*i);
+  if(enReprise()){const pal=paliersReprise(Array.from({length:n},(_,i)=>lun(i)));return pal.map((p,i)=>({n:i+1,abs:i+off,monday:lun(i),auto:false,s:semaineReprise(lun(i),i,p)}))}
+  return PLAN.slice(off).map((w0,i)=>{const mon=lun(i);
     const auto=(state.run.allege||{})[i];
     const w=auto?alleger(w0):w0;const mk=(k,dow,o)=>({key:`${i}-${k}`,dow,date:addDays(mon,dow),...o});
     const list=[
@@ -2521,13 +2548,13 @@ function renderQuestRun(){
   const label=wi<0?`Début le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Voyage accompli":`Semaine ${wi+1} / ${W.length}`;
   const today=W[wi]?.s.find(s=>s.date===todayISO());
   const pill=today?(state.run.logs[today.key]?'<span class="pill ok">Faite aujourd\'hui</span>':`<span class="pill warn">Aujourd'hui : ${esc(sessLabel(today,W[wi]).split(" · ")[0])}</span>`):"";
-  $("#qRun").innerHTML=`<span class="k">Course<i class="kx"> · ${runParSem()} étapes / semaine</i></span>
+  $("#qRun").innerHTML=`<span class="k">Course<i class="kx"> · ${runParSem()} étape${runParSem()>1?"s":""} / semaine</i></span>
    <span class="big">${wi<0?esc(jourMois(W[0]?.monday||state.run.start))+'<small class="bsub">début '+esc(jourLong(W[0]?.monday||state.run.start))+'</small>':wi>=W.length?'<span class="sem-l">Plan terminé</span><span class="sem-c">Terminé</span>':`<span class="sem-l">Semaine</span><span class="sem-c">Sem.</span> ${wi+1} / ${W.length}`}</span>
    <span class="row"><span class="dots">${Array.from({length:runParSem()},(_,i)=>i).map(i=>`<span class="dot ${i<done?"on":""}">${i<done?"✓":i+1}</span>`).join("")}</span>${pill||(wi<0?`<span class="pill neutral">J-${daysBetween(todayISO(),W[0]?.monday||state.run.start)}</span>`:`<span class="pill neutral">Sorties : ${Math.min(done,runParSem())}/${runParSem()}</span>`)}</span>`;
 }
 function mapSVG(W){
   const nodes=[];W.forEach((w,wi)=>w.s.forEach(s=>nodes.push({...s,wi})));
-  const cols=6,dx=52,x0=40,dy=66,y0=40;
+  const une=nodes.length<=W.length, cols=une?4:6,dx=une?84:52,x0=une?44:40,dy=66,y0=40; // une étape par semaine : 4 par ligne, les noms ne se touchent pas
   const pos=nodes.map((n,i)=>{const r=Math.floor(i/cols),c=i%cols;return [x0+(r%2?cols-1-c:c)*dx,y0+r*dy]});
   const H=y0+(Math.ceil(nodes.length/cols)-1)*dy+28, t=todayISO();
   const done=nodes.map(n=>!!state.run.logs[n.key]); const next=done.indexOf(false);
@@ -2584,12 +2611,12 @@ function renderRun(){
   p.innerHTML=`
   ${bilanCourseHTML()}
   <div class="card">
-    <span class="kicker" style="color:var(--run)">Plan 10 km · ${esc(R[0])}</span>
+    <span class="kicker" style="color:var(--run)">${enReprise()?"Reprise en douceur":"Plan 10 km"} · ${esc(R[0])}</span>
     <h2>${wi<0?`Début le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Voyage accompli":`Semaine ${cw.n} sur ${W.length}`}</h2>
     <p class="story">${esc(R[2])}</p>
     <details class="parcours"><summary>🗺️ Carte du voyage · ${nDone} / ${nAll} étapes</summary>
     <div class="mapwrap">${mapSVG(W)}</div>
-    <div class="row small muted"><span>cercle rouge : séance de qualité</span><span>·</span><span>grand cercle : sortie longue</span><span>·</span><span>losange : le 10 km</span></div></details>
+    <div class="row small muted"${enReprise()?" hidden":""}><span>cercle rouge : séance de qualité</span><span>·</span><span>grand cercle : sortie longue</span><span>·</span><span>losange : le 10 km</span></div></details>
     ${pauseVacances()}
     ${wi>=0&&wi<W.length?'<button class="btn sm" id="goWeek" style="margin:6px 0">↓ Aller à la semaine en cours</button>':""}
     ${decalerHTML()}
@@ -2600,15 +2627,15 @@ function renderRun(){
     ${valid?`<div class="paces">${Object.keys(zoneTxt).map(k=>`<div class="pace"><span class="small muted">${zoneTxt[k]}</span><b>${mmss(P[k])}/km</b></div>`).join("")}</div>`:'<p class="err">Objectif invalide : écris-le sous la forme 42:00 dans les réglages.</p>'}
     <p class="small muted">Calculées à partir de ton objectif (${esc(state.run.goal)}). Ton dernier 10 km : ${esc(state.run.ref)}. Si l'endurance te semble dure, ralentis : c'est l'erreur la plus courante.</p></div>
   </div>
-  ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:STR_DAY,date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
+  ${(RAT=>W.map((w,i)=>{const st=S[i];const sl=state.str.logs[st.key];const rows=[...w.s.map(s=>({...s,kind:"run"})),{kind:"str",dow:strDay(),date:st.date,st,sl}].sort((a,b)=>a.dow-b.dow);
   const wd=w.s.filter(s=>state.run.logs[s.key]).length;
   return `<details class="week ${i===wi?"cur":""}" ${i===wi||(wi<0&&i===0)?(runVue===""?'id="curweek"':'open id="curweek"'):""}>
-    <summary><h3>Semaine ${w.n}${[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wi>=0&&i>wi?"à venir":`${wd}/${w.s.length} ${wd>=w.s.length?"✦":i<wi?"· passée":""}`}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
+    <summary><h3>Semaine ${w.n}${!enReprise()&&[3,7].includes(w.abs)||w.auto?" · allégée":""} <span class="small muted" style="font-family:var(--body);font-weight:400">· ${esc(regionOf(w)[0])}</span></h3><span class="small muted">${frDate(w.monday)} · ${wi>=0&&i>wi?"à venir":`${wd}/${w.s.length} ${wd>=w.s.length?"✦":i<wi?"· passée":""}`}${i===wi&&rows.some(s=>RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key))?' <span class="rattr">· à rattraper</span>':""}</span></summary>
     ${rows.map(s=>{
       /* ergonome 14/12 : « à rattraper » seulement si la séance peut encore se faire (même règle que les ronds d'Aujourd'hui) ;
          une séance dure manquée ne se rattrape jamais : elle est dite « ratée » */
       const manque=i===wi&&s.date<todayISO()&&!(s.kind==="str"?s.sl:state.run.logs[s.key]), rat=!manque?"":RAT.has(s.kind==="str"?"str|"+s.st.key:"run|"+s.key)?' <span class="rattr">· à rattraper</span>':' <span class="rattr">· ratée</span>';
-      if(s.kind==="str") return `<div class="sess strrow ${s.date===todayISO()?"today":""}${manque?" manque":""}"><button class="check ${s.sl?"on":""}" data-gostr aria-label="Voir le renfo">✓</button><div class="detail"><span class="tag">${DAYS[STR_DAY]} · Renfo${rat}</span><div><b>Séance ${esc(s.st.seance)} · ${esc(s.st.phase)}</b> · ${s.st.list.length} exercices · ~${tlMinutes(s.st)} min</div><div class="small muted">Séance guidée dans l'onglet Renfo</div></div></div>`;
+      if(s.kind==="str") return `<div class="sess strrow ${s.date===todayISO()?"today":""}${manque?" manque":""}"><button class="check ${s.sl?"on":""}" data-gostr aria-label="Voir le renfo">✓</button><div class="detail"><span class="tag">${DAYS[strDay()]} · Renfo${rat}</span><div><b>Séance ${esc(s.st.seance)} · ${esc(s.st.phase)}</b> · ${s.st.list.length} exercices · ~${tlMinutes(s.st)} min</div><div class="small muted">Séance guidée dans l'onglet Renfo</div></div></div>`;
       const l=state.run.logs[s.key], x=texteRun(s), dure=s.tag==="Qualité";
       /* Ergonome (01/12) : les mêmes mots que la carte du jour (« Mercredi · Séance dure », « Lundi · Sortie facile : 45 min ») */
       const court=dure?"Séance dure":x.t.replace(/ \+ \d+ accélérations$/,""), corps=dure?x.t.replace(/^Séance dure : /,""):"";
@@ -2824,7 +2851,7 @@ const doseTxt=x=>x.s?`${x.s} s`:`${x.r} rép.${EX[x.id]&&EX[x.id].sides?" par ja
 /* ---------- Quêtes épiques (reprises de La Compagnie de l'Aube) ---------- */
 const EPICS={
   en:{name:"Anglais : 45 séances avant fin juin",goal:45,unit:"séances",start:"2027-01-04",end:"2027-06-30"},
-  run:{name:"Course : 45 sorties avant fin juin",goal:45,unit:"sorties",start:"2027-01-04",end:"2027-06-30"}
+  run:{name:"Course : 20 sorties avant fin juin",goal:20,unit:"sorties",start:"2027-01-04",end:"2027-06-30"}
 };
 /* Les vraies quêtes épiques de la Compagnie remplacent ces valeurs (moteur 6.36, carnetCharger → epiques) : elles repartent au 01/01 */
 window.majEpiques=L=>{if(!Array.isArray(L))return;try{localStorage.setItem("quetes-epiques",JSON.stringify(L))}catch(e){}
@@ -2848,12 +2875,12 @@ function forgeCard(S){
   const n=S.filter(w=>state.str.logs[w.key]).length, tot=S.length, hp=tot-n, pieces=FORGE.slice(FORGE.length-tot);
   return `<div class="card"><span class="kicker" style="color:var(--str)">Progression du renfo</span>
     <h2>${n} séance${n>1?"s":""} sur ${tot}</h2>
-    <p class="story">Figée sur les toits, elle change en pierre les muscles qu'on oublie. Chaque jeudi de forge fissure sa carapace et t'apporte une pièce d'armure.</p>
+    <p class="story">Figée sur les toits, elle change en pierre les muscles qu'on oublie. Chaque séance de forge fissure sa carapace et t'apporte une pièce d'armure.</p>
     <div class="foe"><div class="row" style="justify-content:space-between"><b class="foe-name">Gargouille de la Raideur</b><span class="small mono">${hp} / ${tot} PV</span></div><div class="hp"><i style="width:${hp/tot*100}%"></i></div></div>
     <div class="slots">${pieces.map((f,i)=>`<div class="slot ${i<n?"on":""}">${i<n?"✦ ":""}${esc(f)}</div>`).join("")}</div>
   </div>`;
 }
-function strWeeks(){return weeksPlan().map((w,i)=>({...strProgram(w.abs,i),n:w.n,key:String(i),date:addDays(w.monday,STR_DAY)}))}
+function strWeeks(){return weeksPlan().map((w,i)=>({...strProgram(w.abs,i),n:w.n,key:String(i),date:addDays(w.monday,strDay())}))}
 /* Déroulé : échauffement, puis chaque bloc en circuit. Exercice en secondes = minuteur ; en répétitions = bouton « Fait ».
    Pas de pause entre les exercices d'un tour (10 s pour se placer), 1 min 30 entre les tours et entre les blocs. */
 function buildTimeline(P){
@@ -2879,7 +2906,7 @@ function renderQuestStr(){
   else if(cur.date===t) pill='<span class="pill warn">Aujourd\'hui</span>';
   else if(cur.date<t) pill='<span class="pill bad">À rattraper</span>';
   else pill=`<span class="pill neutral">${frDate(cur.date)}</span>`;
-  $("#qStr").innerHTML=`<span class="k">Renfo<i class="kx"> · la forge du jeudi</i></span><span class="big">${esc(cur.phase)}<small class="bsub">~${tlMinutes(cur)} min</small></span><span class="row">${pill}<span class="pill neutral">${Object.keys(state.str.logs).length} séance${Object.keys(state.str.logs).length>1?"s":""}</span></span>`;
+  $("#qStr").innerHTML=`<span class="k">Renfo<i class="kx"> · la forge de la semaine</i></span><span class="big">${esc(cur.phase)}<small class="bsub">~${tlMinutes(cur)} min</small></span><span class="row">${pill}<span class="pill neutral">${Object.keys(state.str.logs).length} séance${Object.keys(state.str.logs).length>1?"s":""}</span></span>`;
 }
 
 /* ---------- Lecteur de séance guidée ---------- */
@@ -2977,7 +3004,7 @@ function renderStr(){
   if(pl) return renderPlayer(p);
   majFocus();
   const {S,wi,cur}=strCurrent(); const log=state.str.logs[cur.key];
-  const jour=DAYS[STR_DAY].toLowerCase();
+  const jour=DAYS[strDay()].toLowerCase();
   p.innerHTML=`
   ${forgeCard(S)}
   ${enteteRenfo(cur,wi,S,log)}
@@ -2987,7 +3014,7 @@ function renderStr(){
     <div class="tbl"><table><thead><tr><th>Sem.</th><th>Date</th><th>Phase</th><th>Séance</th><th></th></tr></thead><tbody>
     ${S.map((w,i)=>`<tr class="${i===wi?"cur":""}"><td class="mono">${w.n}</td><td class="nw">${jourMois(w.date)}</td><td>${esc(w.phase)}${w.light?" (allégée)":""}</td><td class="mono nw">${w.seance} · ${w.blocs.map(b=>b.tours).join("+")}</td><td>${state.str.logs[w.key]?'<span class="pill ok">fait</span>':""}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="small muted">« A · 3+2 » : séance A, 3 tours du bloc 1 puis 2 tours du bloc 2. Le renfo se fait le ${jour}, au lendemain de la séance dure : les jours d'effort restent groupés, et la sortie longue du samedi arrive après 48 h de récupération.</p>
+    <p class="small muted">« A · 3+2 » : séance A, 3 tours du bloc 1 puis 2 tours du bloc 2. ${enReprise()?`Le renfo est proposé le ${jour}, mais tu le fais quand tu veux dans la semaine (pas le même jour que la course).`:`Le renfo se fait le ${jour}, au lendemain de la séance dure : les jours d'effort restent groupés, et la sortie longue du samedi arrive après 48 h de récupération.`}</p>
   </div>
   <div class="card manuel"><div class="exgrid">${Object.keys(EX).map(id=>`<div class="ex"><div class="figbox">${figSVG(id)}</div><b>${esc(EX[id].name)}</b><ul class="small muted">${EX[id].cues.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")}</div></div>`;
   $("#sgo")&&($("#sgo").onclick=()=>startPlayer(cur));
@@ -3012,6 +3039,10 @@ function seanceTexte(s){
   const ech=`Échauffement\n- 15m ${EF}\n`, rac=`\nRetour au calme\n- 10m ${EF}`;
   const t=s.title;
   let m;
+  if(s.rep){const x=s.rep, vite=`${allureTxt(P.AS10,0.03)}`;
+    if(x.acc) return `Footing\n- 24m ${EF}\n\nAccélérations 4x\n- 20s ${allureTxt(P.VMA,0.04)}\n- 70s ${EF}`;
+    if(x.length===1) return `Footing\n- ${x[0]}m ${EF}`;
+    return `Tranquille\n- ${x[0]}m ${EF}\n\n${x[1]}x\n- ${x[2]}m ${vite}\n- ${x[3]}m ${EF}\n\nRetour au calme\n- ${x[4]}m ${EF}`}
   if(s.tag==="Course") return `${ech}\nCourse\n- 10km ${allureTxt(P.AS10,0.01)}${rac}`;
   if(s.tag==="Sortie longue"){const min=+(t.match(/^(\d+)/)||[0,60])[1];
     if(s.qualiteRatee) return `Sortie longue\n- ${Math.max(20,min-25)}m ${allureTxt(P.SL,0.04)}\n\n3x\n- 5m ${allureTxt(P.AS10)}\n- 2m ${EF}\n\nRetour au calme\n- 4m ${EF}`;
@@ -3054,9 +3085,9 @@ async function synchroMontre(){
     const w=W.find(w=>a.date>=w.monday&&a.date<=addDays(w.monday,6)); if(!w) return;
     /* Sans fractions (25/11, ergonome 01/12) : jamais la séance dure, jamais une séance à venir ; seulement une sortie facile
        du même jour ou d'un jour passé (le 10 km : le jour même). Sinon on le dit, et c'est à toi de cocher. */
-    const libres=w.s.filter(s=>!state.run.logs[s.key]&&(a.travail||(s.tag==="Course"?s.date===a.date:s.tag!=="Qualité"&&s.date<=a.date)));
+    const libres=w.s.filter(s=>!state.run.logs[s.key]&&(enReprise()||a.travail||(s.tag==="Course"?s.date===a.date:s.tag!=="Qualité"&&s.date<=a.date)));
     const s=libres.find(s=>s.date===a.date)||libres.sort((x,y)=>a.travail?Math.abs(daysBetween(x.date,a.date))-Math.abs(daysBetween(y.date,a.date)):(x.date<y.date?1:-1))[0];
-    if(!s){const q=w.s.find(s=>s.tag==="Qualité"&&!state.run.logs[s.key]);if(!a.travail&&q&&(runParSem()===3||q.date===a.date)){state.run.garmin[a.id]="?"+a.date;sansFr=a.date}else if(!a.travail){state.run.garmin[a.id]="+"+a.date;state.run.bonus=state.run.bonus||{};state.run.bonus[a.id]={date:a.date,km:a.km,min:a.min,at:Date.now()};bonus=a.date}return} // à 2 par semaine : une sortie un autre jour = bonus, hors plan (avocat 18.51)
+    if(!s){const q=w.s.find(s=>s.tag==="Qualité"&&!state.run.logs[s.key]);if(!a.travail&&q&&(runParSem()===3||q.date===a.date)){state.run.garmin[a.id]="?"+a.date;sansFr=a.date}else if(!a.travail||enReprise()){state.run.garmin[a.id]="+"+a.date;state.run.bonus=state.run.bonus||{};state.run.bonus[a.id]={date:a.date,km:a.km,min:a.min,at:Date.now()};bonus=a.date}return} // à 2 par semaine : une sortie un autre jour = bonus, hors plan (avocat 18.51)
     state.run.logs[s.key]={date:a.date,rpe:a.rpe||null,note:"",auto:true,km:a.km,min:a.min,allure:a.allure,fc:a.fc,id:a.id,travail:a.travail||null,at:Date.now()};
     state.run.garmin[a.id]=s.key; n++;
   });
@@ -3094,7 +3125,8 @@ async function adapterPlan(){
     const P=paces(), cible=qual?P[qual.zone]:null;
     const ratio=lq&&lq.travail&&cible?lq.travail/cible:null; // < 1 : plus vite que prévu
     let delta=0, allege=false, raison;
-    if(logs.length<2){allege=true;raison=`${logs.length} sortie sur ${w.s.length} : on consolide la semaine suivante (allégée)`}
+    if(enReprise()){if(!logs.length)raison="pas de sortie cette semaine : la même séance revient, tranquillement";else if(rpe&&rpe>=8.5){delta=0.01;raison="c'était très dur : la même séance revient, allures un peu plus douces"}else raison="sortie faite : on monte d'un palier"}
+    else if(logs.length<2){allege=true;raison=`${logs.length} sortie sur ${w.s.length} : on consolide la semaine suivante (allégée)`}
     else if(rpe&&rpe>=8.5){allege=true;delta=0.01;raison=`effort moyen ${rpe.toFixed(1)}/10 : semaine suivante allégée et allures un peu plus douces`}
     else if(ratio&&ratio>1.03){delta=0.01;raison="fractions plus lentes que la cible : allures assouplies de 1 %"}
     else if(ratio&&ratio<0.98&&(!rpe||rpe<=7)){delta=-0.01;raison="fractions plus rapides que la cible avec un effort maîtrisé : allures accélérées de 1 %"}
@@ -3131,7 +3163,7 @@ let setSale=false, setCompteOuvert=false; // setSale : un champ des réglages mo
 addEventListener("beforeunload",e=>{if(setSale){e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&setSale){const a=document.activeElement;if(a&&a.closest&&a.closest("#p-set"))a.blur()}}); // le blur déclenche l'enregistrement
 function renderSet(){
-  const D=state.run.days, opt=v=>DAYS.map((d,i)=>`<option value="${i}" ${i===v?"selected":""}>${d}${i===STR_DAY?" (renfo)":""}</option>`).join("");
+  const D=state.run.days, opt=v=>DAYS.map((d,i)=>`<option value="${i}" ${i===v?"selected":""}>${d}${i===strDay()?" (renfo)":""}</option>`).join("");
   $("#p-set").innerHTML=`
   <div class="row" style="justify-content:space-between"><button class="btn sm" id="setBack">‹ Retour</button><h2>Réglages</h2></div>
   <p class="small muted set-auto" id="svm" role="status">Chaque changement s'enregistre tout seul.</p>
@@ -3141,12 +3173,12 @@ function renderSet(){
       <label>Dernier 10 km couru<input id="sr" value="${esc(state.run.ref)}"></label>${(h=>h&&toSec(h.ancien)>0?`<p class="small muted" style="margin:-4px 0 6px">Mis à jour par ta montre le ${frDate(h.date)} (avant ${esc(h.ancien)}).</p><button class="lien" id="srBack" data-v="${esc(h.ancien)}" style="justify-self:start;margin:-6px 0 6px">Remettre ${esc(h.ancien)}</button>`:"")((state.run.refHist||[]).slice(-1)[0])}
       <label>Début du plan (un lundi)<input type="date" id="ss" value="${esc(state.run.start)}"></label>
       <label>Durée du plan<select id="sw">${[8,10,12].map(n=>`<option value="${n}" ${+state.run.weeks===n?"selected":""}>${n} semaines</option>`).join("")}</select></label>
-      <label>Jour de la séance dure<select id="dq">${opt(D.q)}</select></label>
-      <label>Sorties par semaine<select id="dn"><option value="2" ${runParSem()===2?"selected":""}>2 (dure + longue)</option><option value="3" ${runParSem()===3?"selected":""}>3 (dure + facile + longue)</option></select></label>
-      <label ${runParSem()===2?"hidden":""}>Jour de la sortie d'endurance<select id="ds">${opt(D.s)}</select></label>
-      <label>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
+      <label>${enReprise()?"Jour proposé du footing":"Jour de la séance dure"}<select id="dq">${opt(D.q)}</select></label>
+      <label>Sorties par semaine<select id="dn"><option value="r1" ${enReprise()&&runParSem()===1?"selected":""}>1 (reprise, 30 min)</option><option value="r2" ${enReprise()&&runParSem()>1?"selected":""}>2 (reprise, 30 min)</option><option value="2" ${!enReprise()&&runParSem()===2?"selected":""}>2 (dure + longue)</option><option value="3" ${!enReprise()&&runParSem()===3?"selected":""}>3 (dure + facile + longue)</option></select></label>
+      <label ${(enReprise()?runParSem()===1:runParSem()===2)?"hidden":""}>Jour ${enReprise()?"proposé du 2e footing":"de la sortie d'endurance"}<select id="ds">${opt(D.s)}</select></label>
+      <label ${enReprise()?"hidden":""}>Jour de la sortie longue<select id="dl">${opt(D.l)}</select></label>
     </div>
-    <p class="small muted">Conseillé : ${runParSem()===2?"":"lundi facile, "}mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.</p>
+    <p class="small muted">${enReprise()?"Ces jours sont des propositions : tu fais la séance quand tu veux dans la semaine. Quand une sortie est faite, la suivante monte d'un palier.":`Conseillé : ${runParSem()===2?"":"lundi facile, "}mercredi séance dure, jeudi renfo, samedi sortie longue. Une seule séance de course dure par semaine.`}</p>
   </div>
   <div class="card" id="setEn"><h2>Anglais</h2>
     <div class="grid2">
@@ -3174,7 +3206,7 @@ function renderSet(){
       if(seancesPlan()&&!confirm("Changer le début ou la durée du plan range l'ancien plan dans les archives (séances de course et jeudis de renfo, rien n'est effacé). Continuer ?")){$("#ss").value=state.run.start;$("#sw").value=String(state.run.weeks);setSale=false;$("#svm").textContent="Plan inchangé.";return}
       archiverPlan(debut,duree)}
     if(butOk)state.run.goal=but;if($("#sr").value.trim()!==$("#sr").defaultValue.trim()){state.run.ref=$("#sr").value.trim();state.run.refT=Date.now()} // le chrono automatique n'est pas réécrasé (gardien 15/12)
-    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; const ps0=runParSem();state.run.parSem=+$("#dn").value===2?2:3;if(ps0!==runParSem())setTimeout(()=>envoyerSeances(true),0); // montre à jour tout de suite (avocat 18.51)
+    state.run.days={q:+$("#dq").value,s:+$("#ds").value,l:+$("#dl").value}; const dn=$("#dn").value,ps0=runParSem()+"|"+enReprise();state.run.reprise=dn[0]==="r"?1:0;state.run.parSem=+dn.replace("r","");if(ps0!==runParSem()+"|"+enReprise())setTimeout(()=>envoyerSeances(true),0); // montre à jour tout de suite (avocat 18.51)
     for(const k in MODULES){const u=+$("#su-"+k).value;if(u!==state.en.mods[k].unit){state.en.mods[k].unit=u;state.en.mods[k].pack=null;state.en.mods[k].unitT=Date.now()}}
     state.ttsRate=+$("#st").value;state.micLang=$("#sml").value;setSale=false;save();renderAll();const m=$("#svm");if(m)m.textContent=butOk?"✓ Enregistré":"✓ Enregistré, sauf l'objectif 10 km";
     if(!butOk){const g=$("#sg"),e=$("#sgErr");if(g)g.value=but;if(e)e.textContent="Objectif illisible : écris-le en minutes:secondes, par exemple 55:00. Cet objectif n'est pas enregistré (les autres réglages, si)."}
@@ -3242,7 +3274,9 @@ function bindAcct(){
    Il ne change aucune donnée : il lit le plan (weeksPlan, strWeeks) et appelle les vrais démarrages (startReview, startMission,
    startConv, startPlayer) ; les détails restent dans les anciens écrans (Anglais, Course, Renfo, Réglages).
    ====================================================================== */
-const EN_JOURS=[1,3,6];            // anglais : mardi, jeudi, dimanche (jamais un jour dur)
+const EN_JOURS=[1,3,6];            // anglais : mardi, jeudi, dimanche (jamais un jour dur) ; avant la reprise
+const EN_JOURS_2=[0,3];            // 2 séances par semaine, quand on veut (Théo, 30/12) : lundi et jeudi proposés, le nombre compte, pas le jour
+const enJours=d=>d>=REPRISE_EN?EN_JOURS_2:EN_JOURS;
 const SCEN_PRO=["labo","congres","cafe","visio"];
 const dowOf=d=>daysBetween(mondayOf(d),d);
 const LETTRES=["L","M","M","J","V","S","D"];
@@ -3255,17 +3289,24 @@ function prevusDu(d){
   const out=[];
   weeksPlan().forEach(w=>w.s.forEach(s=>{if(s.date===d)out.push({k:"run",key:"run|"+s.key,date:d,s,w,fait:!!state.run.logs[s.key]})}));
   strWeeks().forEach(x=>{if(x.date===d)out.push({k:"str",key:"str|"+x.key,date:d,x,fait:!!state.str.logs[x.key]})});
-  if(EN_JOURS.includes(dowOf(d))&&!enPauseLe(d))out.push({k:"en",key:"en|"+d,date:d,fait:state.en.sessions.some(x=>x.date===d)});
+  if(enJours(d).includes(dowOf(d))&&!enPauseLe(d))out.push({k:"en",key:"en|"+d,date:d,fait:state.en.sessions.some(x=>x.date===d)});
   return out;
 }
 /* Anglais rattrapé : une séance faite un autre jour de la même « période » (jusqu'au prochain jour d'anglais) compte */
 function enFaitEntre(a,b){return state.en.sessions.some(x=>x.date>=a&&x.date<=b)}
-function enFait(it){if(it.fait)return true;let f=it.date;for(let i=1;i<7;i++){const d=addDays(it.date,i);if(EN_JOURS.includes(dowOf(d)))break;f=d}return enFaitEntre(it.date,f>todayISO()?todayISO():f)}
+/* 2 par semaine : la 1re séance de la semaine remplit la 1re case, la 2e la 2e, quel que soit le jour */
+function enFaitSemaine(it){const mon=mondayOf(it.date),fin=addDays(mon,6);const n=new Set(state.en.sessions.filter(x=>x.date>=mon&&x.date<=fin).map(x=>x.date)).size;
+  const rang=enJours(it.date).filter(j=>addDays(mon,j)<it.date&&!enPauseLe(addDays(mon,j))).length;return n>rang}
+function enFait(it){if(it.date>=REPRISE_EN)return enFaitSemaine(it);if(it.fait)return true;let f=it.date;for(let i=1;i<7;i++){const d=addDays(it.date,i);if(enJours(d).includes(dowOf(d)))break;f=d}return enFaitEntre(it.date,f>todayISO()?todayISO():f)}
 const estFait=it=>it.k==="en"?enFait(it):it.fait;
 /* Textes simples, sans jargon (ergonome) */
 function texteRun(s){
   const P=paces(), t=s.title, ok=!isNaN(toSec(state.run.goal));
   const al=z=>ok?mmss(P[z])+" /km":"";
+  if(s.rep){const x=s.rep, doux=`vers ${al("EF")} : tu dois pouvoir parler`;
+    if(x.acc) return {t:"Footing : 30 min + 4 accélérations",p:`Tranquille, ${doux}. À la fin, 4 fois 20 s plus vite, en souplesse.`,min:30};
+    if(x.length===1) return {t:"Footing : 30 min tranquilles",p:`Tranquille, ${doux}. Marcher un peu est permis.`,min:30};
+    return {t:`Footing : 30 min dont ${x[1]} × ${x[2]} min vite`,p:`${x[0]} min tranquilles, puis ${x[1]} fois ${x[2]} min à ${al("AS10")} avec ${x[3]} min tranquille${x[3]>1?"s":""} entre, et ${x[4]} min pour finir.`,min:30}}
   if(s.tag==="Course") return {t:"Le jour J : ton 10 km",p:`Objectif ${state.run.goal}. Échauffe-toi 15 min, pars à ${al("AS10")}, pas plus vite sur le 1er km.`,min:60};
   if(s.zone==="EF"||s.zone==="SL"){
     const min=+(t.match(/^(\d+)'/)||[0,45])[1], lg=(t.match(/(\d+) lignes droites/)||[])[1];
@@ -3281,7 +3322,7 @@ function detailIt(it){
   if(it.k==="run"){const x=texteRun(it.s);return {tag:"Course",t:x.t,p:x.p,min:x.min}}
   if(it.k==="str"){const c=it.x;return {tag:"Renfo",t:`Renfo ${c.seance} · ${c.phase}${c.light?" (allégé)":""}`,p:`${c.blocs.length} blocs en circuit, guidé à la voix. Matériel : haltères, élastique, une marche.`,min:tlMinutes(c)}}
   const q=srsQueue().length, conv=prochainEstConv();
-  if(estFait(it)){const x=state.en.sessions.filter(s=>s.date>=it.date&&s.date<=todayISO()).pop(); // ergonome 09/12 : une séance faite montre ce qui a été fait, pas la suivante
+  if(estFait(it)){const x=state.en.sessions.filter(s=>s.date>=(it.date>=REPRISE_EN?mondayOf(it.date):it.date)&&s.date<=todayISO()).pop(); // ergonome 09/12 : une séance faite montre ce qui a été fait, pas la suivante
     if(x)return {tag:"Anglais",t:x.mod==="conv"&&x.scen?`Conversation : ${scenOf(x.scen).nom}`:x.mod==="conv"?"Conversation":`Mission : ${MODULES[x.mod]?.units?.[x.unit]?.[0]||MODULES[x.mod]?.name||"révisions"}`,p:"",min:Number(x.min)||20}}
   return {tag:"Anglais",t:conv?`Conversation : ${scenOf(prochainScen()).nom}`:`Mission : ${modUnit("travail")[0]}`,
     p:`${q?`D'abord ${q} carte${q>1?"s":""} de vocabulaire (~${Math.max(2,Math.round(q/3))} min), puis `:""}${conv?"une vraie discussion à voix haute avec Claude":"écoute, parole et le boss du chapitre"}.`,min:20};
@@ -3363,6 +3404,7 @@ function aRattraper(corpsAujourdhui){
 function rattrapablesSemaine(){
   const t=todayISO(), dim=addDays(mondayOf(t),6), S=new Set(aRattraper(prevusDu(t).some(x=>x.k!=="en")).map(x=>x.key));
   for(let d=addDays(t,1);d<=dim;d=addDays(d,1))if(!prevusDu(d).some(x=>x.k!=="en")){aRattraper(false).filter(x=>x.k!=="en").forEach(x=>S.add(x.key));break}
+  if(enReprise()){const Z=sautes();for(let d=mondayOf(t);d<t;d=addDays(d,1))prevusDu(d).forEach(x=>{if(!estFait(x)&&!Z[x.key])S.add(x.key)})} // sans jour fixe : rien n'est raté avant dimanche soir
   return S;
 }
 /* Écran de pause (ergonome 14/12) : quand rien n'est prévu parce que le plan est en pause (pause des fêtes, « Décaler le plan », vacances
@@ -3375,7 +3417,7 @@ function pauseHTML(t){
   const pp=pausePlanActive(), fetes=t>=DEBUT_PAUSE_EN&&t<REPRISE_EN;
   if(fetes&&d<REPRISE_EN&&!semaineVacances(mondayOf(t)))return ""; // plan de course pas décalé : des séances restent prévues pendant les fêtes, simple jour de repos
   const pourquoi=fetes?"Pause des fêtes : course, renfo et anglais reprennent ensemble.":pp&&t>=pp.debut?"Tu as décalé le plan : il reprend là où tu en étais.":"Vacances de la Compagnie : le plan attend ton retour.";
-  const w=weeksPlan().find(w=>w.s.some(s=>s.date===d)||addDays(w.monday,STR_DAY)===d), n=daysBetween(t,d);
+  const w=weeksPlan().find(w=>w.s.some(s=>s.date===d)||addDays(w.monday,strDay())===d), n=daysBetween(t,d);
   return `<div class="card aj aj-grande aj-repos aj-enpause"><span class="kicker aj-tag">⏸️ Plan en pause</span>
     <h2>Reprise ${n===1?"demain, ":"le "}${dateLongue(d)}</h2>
     <p>${pourquoi} D'ici là, rien à faire et rien n'est compté comme raté.</p>
@@ -3387,6 +3429,10 @@ function renderAuj(){
   const corpsAuj=A.some(x=>x.k!=="en"&&!estFait(x)), R=aRattraper(A.some(x=>x.k!=="en"));
   const todo=A.filter(x=>!estFait(x)), principal=todo.find(x=>x.k!=="en")||todo[0]||R[0];
   const autres=A.filter(x=>x!==principal), autresR=R.filter(x=>x!==principal);
+  /* sans jour fixe (Théo, 30/12) : le reste de la semaine peut se faire dès aujourd'hui ; toujours une seule séance du corps par jour */
+  const avance=[];if(enReprise()&&!enPauseLe(t)){const corps=A.concat(R).some(x=>x.k!=="en")||[state.run.logs,state.str.logs].some(o=>Object.values(o||{}).some(l=>l&&l.date===t)), en=A.concat(R).some(x=>x.k==="en")||state.en.sessions.some(x=>x.date===t);
+    for(let d=addDays(t,1);d<=addDays(mondayOf(t),6);d=addDays(d,1))prevusDu(d).forEach(x=>{if(!estFait(x)&&!(x.k==="en"?en:corps)&&!avance.some(y=>(y.k==="en")===(x.k==="en")))avance.push(x)})}
+  const p2=proposer2();
   const premiere=d=>{if(!prevusDu(d).length)return false;for(let k=1;k<=10;k++){const x=addDays(d,-k);if(enPauseLe(x))return true;if(prevusDu(x).length)return false}return false};
   const veilleReprise=!A.length&&premiere(addDays(t,1)); // ergonome 15/12 (C2) : le bandeau « Demain, la reprise » suffit, pas de 2e « Demain »
   let prochain="";
@@ -3407,6 +3453,8 @@ function renderAuj(){
   ${principal?carteIt(principal,true):enPause||`<div class="card aj aj-grande aj-repos"><span class="kicker aj-tag">${A.length?"Tout est fait":"Jour de repos"}</span><h2>${A.length?"Bravo, la journée est faite ✓":"Repos : ton corps progresse aujourd'hui"}</h2><p>${prochain||"Profite, la suite est prévue."}</p></div>`}
   ${principal&&!estFait(principal)?`<div class="aj-boss">${bossDuJour(principal)}</div>`:""}
   ${autres.length||autresR.length?`<p class="aj-sous">Aussi aujourd'hui</p>${autres.map(x=>carteIt(x,false)).join("")}${autresR.map(x=>carteIt(x,false,true)).join("")}`:""}
+  ${avance.length?`<p class="aj-sous">Envie d'avancer ? Dès aujourd'hui</p>${avance.map(x=>carteIt(x,false)).join("")}`:""}
+  ${p2?`<div class="card aj" style="--c:var(--run)"><span class="kicker aj-tag">Course</span><h2>${p2} semaines tenues : on passe à 2 sorties ?</h2><p>La 2e serait un footing tranquille de 30 min, le jour que tu veux. Dans la Compagnie, passe aussi « Course à pied » à 2 fois par semaine (Mes quêtes).</p><div class="aj-act"><button class="btn primary run" data-p2="1">Oui, 2 sorties</button><button class="btn sm" data-p2="0">Pas encore</button></div></div>`:""}
   ${glisseCorps?`<p class="aj-pause">↪ La séance de ${esc(detailIt(glisseCorps.it).tag.toLowerCase())} de ${jourLong(glisseCorps.it.date)} peut encore se faire ${jourLong(glisseCorps.d)}, ton jour libre.</p>`:""}
   ${bilanSemaine()}
   ${vide?"":rondsSemaine()}
@@ -3415,7 +3463,8 @@ function renderAuj(){
   p.querySelector("[data-voir-decal]")&&(p.querySelector("[data-voir-decal]").onclick=()=>{setTab("run");runVue="plan";renderRun();
     const d=document.getElementById("decal"),v=p.querySelector("[data-voir-decal]")&&p.querySelector("[data-voir-decal]").dataset.voirDecal,I=document.getElementById("dcR");if(I&&v&&!pausePlanActive())I.value=v;if(d){d.open=true;d.scrollIntoView({block:"start"})}});
   p.querySelector("[data-bilan-vu]")&&(p.querySelector("[data-bilan-vu]").onclick=e=>{try{localStorage.setItem("carnet-bilan-vu",e.target.dataset.bilanVu)}catch(x){}renderAuj()});
-  const trouve=k=>A.concat(R).find(x=>x.key===k);
+  p.querySelectorAll("[data-p2]").forEach(b=>b.onclick=()=>{const oui=b.dataset.p2==="1";state.run.prop2=todayISO();if(oui)state.run.parSem=2;save();renderAll();toast(oui?"2 sorties par semaine : c'est noté":"D'accord, on en reparle dans 4 semaines");if(oui)envoyerSeances(true)});
+  const trouve=k=>A.concat(R,avance).find(x=>x.key===k);
   p.querySelectorAll("[data-it]").forEach(c=>{const it=trouve(c.dataset.it);if(!it)return;
     c.querySelector("[data-go-auj]")&&(c.querySelector("[data-go-auj]").onclick=()=>commencer(it));
     c.querySelector("[data-faite]")&&(c.querySelector("[data-faite]").onclick=()=>commencer(it));
@@ -3488,10 +3537,10 @@ function renderProg(){
   const tot=Math.max(1,actifs(E.start,addDays(E.end,1))), el=Math.min(tot,actifs(E.start,t)), dansLesTemps=enF>=E.goal*el/tot-1, enPause=enPauseLe(t);
   const parSemEn=Math.ceil(Math.max(0,E.goal-enF)/Math.max(1,actifs(t>E.start?t:E.start,addDays(E.end,1))/7)*10)/10;
   const phraseEn=enF>=E.goal?"Objectif atteint 🏆":enPause?`En pause jusqu'au ${frDate(repriseEn(t))} : ce qui est fait compte quand même`
-    :dansLesTemps?"Dans les temps ✓":t>E.end?`Échéance passée : ${enF} sur ${E.goal}`:actifs(t,addDays(E.end,1))<7?`Encore ${E.goal-enF} séance${E.goal-enF>1?"s":""} d'ici le ${frDate(E.end)}`:`Il te faut ${String(parSemEn).replace(".",",")} séance${parSemEn>1?"s":""} par semaine d'ici le ${frDate(E.end)}`+(parSemEn<=3?" : 3 par semaine suffisent ✓":" : un jour d'anglais en plus t'aiderait");
+    :dansLesTemps?"Dans les temps ✓":t>E.end?`Échéance passée : ${enF} sur ${E.goal}`:actifs(t,addDays(E.end,1))<7?`Encore ${E.goal-enF} séance${E.goal-enF>1?"s":""} d'ici le ${frDate(E.end)}`:`Il te faut ${String(parSemEn).replace(".",",")} séance${parSemEn>1?"s":""} par semaine d'ici le ${frDate(E.end)}`+(parSemEn<=2?" : tes 2 par semaine suffisent ✓":" : un jour d'anglais en plus t'aiderait");
   const ph=(f,p_)=>f>=p_?"à l'heure ✓":`${p_-f} en retard`;
   p.innerHTML=`<button class="btn sm en-ret" data-retour-auj="1">‹ Aujourd'hui</button><h2 class="en-h">Ma progression</h2>
-  <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · plan 10 km</span>
+  <div class="card pg" style="--c:var(--run)"><span class="kicker">Course · ${enReprise()?"reprise en douceur":"plan 10 km"}</span>
     <h2>${wi<0?`Départ le ${frDate(W[0]?.monday||state.run.start)}`:wi>=W.length?"Plan terminé":`Semaine ${wi+1} sur ${W.length}`}</h2>
     ${segs(W.length,i=>W[i].s.filter(s=>state.run.logs[s.key]).length/Math.max(1,W[i].s.length))}
     <p>${runPrevues?`${runFaites} sortie${runFaites>1?"s":""} sur ${runPrevues} prévue${runPrevues>1?"s":""}${runFaites>=runPrevues?" : à l'heure ✓":(runRat?` · ${runRat} à rattraper`:"")+(duresRatees?` · ${duresRatees} séance${duresRatees>1?"s":""} dure${duresRatees>1?"s":""} ratée${duresRatees>1?"s":""}`:"")+(autresRatees?` · ${autresRatees} autre${autresRatees>1?"s":""} ratée${autresRatees>1?"s":""}`:"")}`:(()=>{const p1=W.flatMap(w=>w.s).filter(x=>x.date>=t&&!state.run.logs[x.key]).sort((a,b)=>a.date<b.date?-1:1)[0];return p1?(p1.date===t?"Première sortie aujourd'hui.":finPhrase("Première sortie le "+frDate(p1.date))):"Aucune sortie prévue pour l'instant."})()}${allure?`<br>Allure moyenne des sorties faciles (4 sem.) : <b>${allure} /km</b>. Si elle baisse, tu progresses.`:""}</p></div>
@@ -3684,8 +3733,8 @@ forgeCard=function(S){
   const neuve=now-t<2000?n-1:-1;
   return `<div class="card forge"><span class="kicker" style="color:var(--str)">La forge du Veilleur</span>
     <h2>${n} séance${n>1?"s":""} sur ${tot}</h2>
-    <p class="story">Figée sur les toits, elle change en pierre les muscles qu'on oublie. Chaque jeudi de forge fissure sa carapace et t'apporte une pièce d'armure.</p>
-    ${sceneBoss({cle:"gargouille",id:"gargouille",kicker:"Boss du renfo",nom:"Gargouille de la Raideur",pv:tot-n,max:tot,sous:n>=tot?"":"un jeudi = un coup"})}
+    <p class="story">Figée sur les toits, elle change en pierre les muscles qu'on oublie. Chaque séance de forge fissure sa carapace et t'apporte une pièce d'armure.</p>
+    ${sceneBoss({cle:"gargouille",id:"gargouille",kicker:"Boss du renfo",nom:"Gargouille de la Raideur",pv:tot-n,max:tot,sous:n>=tot?"":"une séance = un coup"})}
     <div class="forge-tete"><b>Armurerie du Veilleur</b><span class="small muted mono">${n} / ${tot} pièces</span></div>
     ${armurerie(pieces,n,neuve)}
   </div>`};
