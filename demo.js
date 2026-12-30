@@ -24,7 +24,7 @@ window.demo = (() => {
     { nom: 'Déchiffrer un grimoire', sous: 'Lire un chapitre', categorie: 'Perso', carac: 'Sagesse', carac2: 'Intelligence', repetable: true, echeance: '', xp: 120, fois: 2 },
     { nom: 'L\'Alchimie des fourneaux', sous: 'Cuisiner un vrai repas maison', categorie: 'Perso', carac: 'Volonté', carac2: '', repetable: true, echeance: '', xp: 75, fois: 0 },
     { nom: 'Pèlerinage aux Anciens', sous: 'Aller voir mes grands-parents à Perpignan', categorie: 'Perso', carac: 'Charisme', carac2: 'Sagesse', repetable: true, echeance: '', xp: 225, fois: 0 },
-    { nom: 'Entraînement de Force', sous: '20 pompes, en plusieurs fois si besoin', categorie: 'Perso', carac: 'Force', carac2: '', repetable: false, entrainement: true, echeance: '', xp: 80, fois: 0 }
+    { nom: 'Entraînement de Force', sous: '20 pompes, en plusieurs fois si besoin', categorie: 'Perso', carac: 'Force', carac2: '', repetable: false, entrainement: true, idees: 3, suivantes: ['3 séries de 15 squats', 'Porter tes courses à pied, sans chariot'], echeance: '', xp: 80, fois: 0 }
   ].map(x => Object.assign(x, { jour: vide() }));
   const objectifs = [
     { nom: 'Le Codex des Langues Oubliées', sous: 'Anglais : 60 séances avant fin mars', categorie: 'Perso', habitude: 'Maîtrise de la Langue Ancienne', debut: ilYa(20), echeance: ilYa(-140), visees: 60, recompense: 1500, faites: 9 },
@@ -495,6 +495,14 @@ window.demo = (() => {
     return J; };
   const jx = demo.journalXp; // rubrique à part « express » des extras (moteur 6.42)
   demo.journalXp = function () { const J = jx.apply(this, arguments); J.semaine.extras.express = 135; return J; };
+})();
+/* Entraînement de l'aperçu : « Une autre idée » et « Ne plus me proposer » (moteur 7.28, Théo 30/12) */
+(function () {
+  let L = ['20 pompes, en plusieurs fois si besoin', '3 séries de 15 squats', 'Porter tes courses à pied, sans chariot'];
+  Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
+    demo[k] = function () { const r = f.apply(this, arguments), a = r && r.habitudes && (r.annexes || []).find(x => x.entrainement); if (a) { a.sous = L[0]; a.idees = L.length; a.suivantes = L.slice(1); } return r; }; });
+  demo.entrAutreIdee = () => { L = L.slice(1).concat(L[0]); return demo.getState(); };
+  demo.entrEcarter = (nom, t) => { if (L.length <= 1) throw new Error('Rien à changer : garde au moins une idée pour cette caractéristique.'); L = L.filter(x => x !== t); return demo.getState(); };
 })();
 /* Jet de sauvegarde (moteur 6.49, app 16.7, Théo 04/12 : lancé automatiquement au raté, révélé au toucher) : deux ratés dont le dé est déjà lancé,
  * pas encore vus : hier (raté, 8 + 1), avant-hier (réussi, 14 + 1) ; « Compris » les retire */

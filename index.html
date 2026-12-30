@@ -3551,6 +3551,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
   <div class="sheet-xp" id="sheetXp" hidden></div>
   <!-- Menu ⋯ (Théo, 14/12 : « on garde uniquement annuler la dernière saisie, repos et modifier » ; Fait et Raté se font sur la carte et seuls le lendemain) -->
   <button data-act="undo" class="sh-gros">↩️ Annuler la dernière saisie</button>
+  <div id="btnEntr" hidden><button data-entr="autre">🔄 Une autre idée</button><button data-entr="ecarter">✖️ Ne plus me proposer celle-ci</button></div>
   <div class="sh-ligne"><button data-act="Repos" id="btnRepos">💤 Repos</button><button data-act="jour" id="btnJour" style="display:none">📅 Changer de jour</button><button data-act="renommer" id="btnModifier">📒 Modifier</button></div>
   <button class="cancel" data-act="close">Fermer</button>
 </div>
@@ -6812,7 +6813,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
-        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles : <b>+1 000 XP</b> chacun.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
+        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles : <b>+1 000 XP</b> chacun. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible : <b>+1 000 XP</b> à cette caractéristique. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
   // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
   { t: 'Les boss', s: (() => { const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
@@ -7559,7 +7560,7 @@ try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, lireChatApp: 0, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
-  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
+  planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
 function api(fn, ...args) {
@@ -13283,6 +13284,8 @@ const EFFETS_REGLAGE = {
     (E.epiques || []).forEach(ap); if (Array.isArray(n.epiques)) n.epiques.forEach(ap); },
   // express et congés tout de suite (Théo, 16/12 : « fais les 3 ») : le moteur envoie les idées suivantes (express.suivantes, moteur 6.999)
   expressAutreIdee: n => { const E = n.express; if (!E || E.fait || !Array.isArray(E.suivantes) || !E.suivantes.length) return; const t = E.texte; E.texte = E.suivantes[0]; E.suivantes = E.suivantes.slice(1).concat(E.idees > E.suivantes.length ? [] : [t]); },
+  entrAutreIdee: (n, nom) => { const E = (n.annexes || []).find(x => x.nom === nom); if (!E || !Array.isArray(E.suivantes) || !E.suivantes.length) return; const t = E.sous; E.sous = E.suivantes[0]; E.suivantes = E.suivantes.slice(1).concat(E.idees > E.suivantes.length + 1 ? [] : [t]); },
+  entrEcarter: (n, nom) => { const E = (n.annexes || []).find(x => x.nom === nom); if (!E || !Array.isArray(E.suivantes) || !E.suivantes.length || !(E.idees > 1)) return; E.sous = E.suivantes[0]; E.suivantes = E.suivantes.slice(1); E.idees--; },
   expressEcarter: n => { const E = n.express; if (!E || !Array.isArray(E.suivantes) || !E.suivantes.length || !(E.idees > 1)) return; E.texte = E.suivantes[0]; E.suivantes = E.suivantes.slice(1); E.idees--; },
   congeHeros: (n, o) => { const c = (n.congeHeros || []).find(x => x.nom === (o && o.nom)); if (!c) return;
     if (o.actif && c.etat === 'present') Object.assign(c, { etat: 'part', du: c.prochain }); else if (!o.actif && c.etat === 'conge') Object.assign(c, { etat: 'revient', au: c.prochain });
@@ -13977,6 +13980,7 @@ function ouvrirMenu(nom) {
   document.getElementById('btnJour').style.display = h && h.type === 'Routine' && SEANCES_MOBILES.test(nom) ? '' : 'none';
   const an = !h && state && (state.annexes || []).find(x => x.nom === nom), anEd = an && annexeEditable(nom); // annexe : « Modifier » ouvre son éditeur (Théo, 14/12)
   document.getElementById('btnModifier').textContent = (h && state.mesQuetes) || anEd ? '📒 Modifier' : '✏️ Renommer';
+  document.getElementById('btnEntr').hidden = !(an && an.entrainement && !an.jour.fait && !an.fois && Number(an.idees) > 1); // entraînement : changer d'idée, comme l'express (Théo, 30/12 ; moteur 7.28)
   document.getElementById('btnRepos').style.display = an ? 'none' : ''; // une annexe n'a jamais de raté : un joker n'y servirait à rien
   document.getElementById('sheetTitle').textContent = nomVu(h || ((state && state.annexes) || []).find(x => x.nom === nom)) || nom;
   { const x = document.getElementById('sheetXp'), r = h && state.mesQuetes && !h.jour.fait && !h.jour.rate && !h.jour.repos ? xpReussite(h) : null;
@@ -14004,6 +14008,12 @@ document.addEventListener('click', e => {
   else if (a === 'undo') agir(q.nom, 'undo');
   else if (a === 'autre') regler('expressAutreIdee').then(ok => { const n = expressQ(state); if (ok && n) toast('🔄 Nouvelle idée : « ' + n.sous + ' »', 'info'); });
   else if (a === 'ecarter') regler('expressEcarter', state.express.texte).then(ok => ok && toast('✖️ « ' + q.sous + ' » ne te sera plus proposée', 'info'));
+});
+document.addEventListener('click', e => { // « Une autre idée » de l'entraînement (Théo, 30/12)
+  const b = e.target.closest('[data-entr]'); if (!b || !state) return;
+  const nom = menuQuete, a = (state.annexes || []).find(x => x.nom === nom), t = a && a.sous; fermerMenu(); if (!a) return;
+  if (b.dataset.entr === 'autre') regler('entrAutreIdee', nom).then(ok => { const n = (state.annexes || []).find(x => x.nom === nom); if (ok && n) toast('🔄 Nouvelle idée : « ' + n.sous + ' »', 'info'); });
+  else regler('entrEcarter', nom, t).then(ok => ok && toast('✖️ « ' + t + ' » ne te sera plus proposée', 'info'));
 });
 function ouvrirChangerJour(nom) {
   const h = state.habitudes.find(x => x.nom === nom);
