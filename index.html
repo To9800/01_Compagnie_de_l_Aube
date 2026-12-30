@@ -467,6 +467,13 @@
   #vitrine { position: fixed; inset: 0; z-index: 60; background: rgba(8,6,12,.86); backdrop-filter: blur(6px); display: none; overflow-y: auto; }
   #vitrine.on { display: block; animation: vitIn .25s ease-out; }
   @keyframes vitIn { from { opacity: 0; } to { opacity: 1; } }
+  .vp-att { text-align: center; color: var(--muted); font-size: 13.5px; margin: 22px 0; } .vp-p { padding: 12px 14px 6px; }
+  .vp-p > .vp-j:first-child { border-top: 0; }
+  .vp-j { padding: 9px 0; border-top: 1px solid var(--line); } .vp-j > div { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; } .vp-j > div span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; } .vp-j > div b:last-child { min-width: 38px; text-align: right; }
+  .vp-j p { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 12.5px; color: var(--muted); } .vp-j .bph-p { color: #7fd3a0; } .vp-j .bph-m { color: #e58a7a; }
+  .vp-t { display: flex; padding: 12px 6px; } .vp-t div { flex: 1; min-width: 0; text-align: center; padding: 0 6px; } .vp-t div + div { border-left: 1px solid var(--line); } .vp-t b { display: block; font-size: 18px; } .vp-t span { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+  .vp-c { padding: 12px 14px; } .vp-c p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); } .vp-c div + p { margin-top: 12px; } .vp-c div { display: flex; flex-wrap: wrap; gap: 6px; } .vp-c span { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13.5px; }
+  .vp-b { display: block; width: 100%; min-height: 46px; margin: 16px 0 0; }
   .vit-box { max-width: 460px; margin: 0 auto; padding: 18px 16px 40px; position: relative; }
   #armurerie > .section:first-child { padding-right: 52px; }
   .vit-x { position: sticky; top: 0; float: right; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 16px; cursor: pointer; z-index: 2; }
@@ -8892,9 +8899,33 @@ function ouvrirVitrine(comp) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'vitrine'; document.body.appendChild(ov); }
   dessinerVitrine();
   ov.classList.add('on'); document.body.classList.add('bloque');
+  if (comp) { // sa fiche fraîche, en arrière-plan : seul le bas se redessine (Théo, 30/12)
+    const nom = comp.heros || comp.nom, poser = c => { if (!vitrineCible || (vitrineCible.heros || vitrineCible.nom) !== nom) return; if (c) vitrineCible = c; const z = document.getElementById('vitPlus'); if (z) z.innerHTML = vitPlus(vitrineCible, !c); };
+    chargerFiche(nom).then(poser).catch(() => poser(null));
+  }
   if (vitrineVaAuNeuf) { vitrineVaAuNeuf = false; requestAnimationFrame(() => { const t = ov.querySelector('.orn-b i.neuf'); if (t) t.closest('.orn-t').scrollIntoView({ block: 'center' }); }); }
 }
 function fermerVitrine() { const ov = document.getElementById('vitrine'); if (ov) ov.classList.remove('on'); vitrineCible = null; marchandOuvert = false; if (nouveauxVitrine && nouveauxVitrine.length) { nouveauxVitrine = null; setTimeout(() => { try { render(); } catch (e) {} }, 0); } else nouveauxVitrine = null; /* la pastille disparaît une fois les objets vus */ document.body.classList.remove('bloque'); if (figAnim) { cancelAnimationFrame(figAnim); figAnim = null; } }
+/** Sous le héros d'un ami (Théo, 30/12 : « l'évolution de leur vie par jour, un peu comme l'historique que j'ai moi… plus de détails sur cette partie-là ») :
+ *  ses PV des 7 derniers jours, sa semaine, ses caractéristiques. Lecture seule, sa fiche (moteur 7.31 : pvJours dans voirCompagnon). */
+function vitPlus(c, echec) {
+  if (!c || !Array.isArray(c.habitudes)) return `<p class="vp-att">${echec ? 'Sa fiche n\'a pas pu être chargée : réessaie dans un instant.' : '⏳ Sa fiche arrive…'}</p>`;
+  const sp = { pvJours: c.pvJours || {}, pvMax: Number(c.pvMax) || 100, debutAffichage: state.debutAffichage || '' }, auj = state.today, hier = isoPlus(auj, -1);
+  const nomJ = d => d === auj ? 'Aujourd\'hui' : d === hier ? 'Hier' : JOURS_LONGS[indexJour(d)].slice(0, 3) + ' ' + versDate(d).getDate();
+  const j7 = Array.from({ length: 7 }, (_, i) => isoPlus(auj, i - 6)), B = {}; j7.forEach(d => { const b = bilanPvJour(sp, d, d === auj); if (b) B[d] = b; });
+  const vus = j7.filter(d => B[d]), jv = vus.slice().reverse();
+  const ligne = d => { const x = B[d]; return `<div class="vp-j"><div><b>${nomJ(d)}</b><span>${x.avant} → ${x.apres}</span><b class="${x.net > 0 ? 'bph-p' : x.net < 0 ? 'bph-m' : ''}">${x.net ? (x.net > 0 ? '+' : '−') + Math.abs(x.net) : '='}</b></div><p>${x.puces}</p></div>`; };
+  const pv = vus.length ? `<div class="section"><h2>❤️ Ses PV</h2><span>${vus.length > 1 ? vus.length + ' jours' : 'aujourd\'hui'}</span></div><div class="panel vp-p">
+    ${vus.length > 1 ? stCourbe(j7.map(d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), v: B[d] ? B[d].apres : null })), { ref: sp.pvMax, refTxt: String(sp.pvMax), c: '#d4574d', fmt: v => v + '\u00a0PV', titre: 'ses points de vie des 7 derniers jours' }) : ''}
+    ${jv.slice(0, 3).map(ligne).join('')}${jv.length > 3 ? `<details class="bph-plus"><summary><span class="bph-vp">Voir plus (${jv.length - 3} jour${jv.length > 4 ? 's' : ''})</span><span class="bph-vm">Voir moins</span></summary>${jv.slice(3).map(ligne).join('')}</details>` : ''}</div>` : '';
+  const H = c.habitudes.filter(h => !h.enPause), ob = H.reduce((t, h) => t + (Number(h.objectif) || 0), 0), ft = H.reduce((t, h) => t + Math.min(Number(h.semaine) || 0, Number(h.objectif) || 0), 0);
+  const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
+  const tu = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
+  const sem = ob ? `<div class="section"><h2>Sa semaine</h2></div><div class="panel vp-t">${tu(`${ft}/${ob}`, 'quêtes faites')}${k.xpSemaine != null ? tu(xpFr(Number(k.xpSemaine) || 0), 'XP gagnés') : ''}${se ? tu(`🔥 ${se.serie}`, 'd\'affilée<br>' + esc(nomVu(se))) : ''}</div>` : '';
+  const st = (c.stats || []).filter(x => isFinite(Number(x.score))).slice().sort((a, b) => b.score - a.score), puce = x => `<span>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.score}</b></span>`;
+  const car = st.length >= 4 ? `<div class="section"><h2>Ses caractéristiques</h2></div><div class="panel vp-c"><p>Ses points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
+  return pv + sem + car + `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`;
+}
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
   const S = state.armurerie.saison; if (S.palier >= S.paliers) return 'Chemin terminé ›';
@@ -8927,6 +8958,7 @@ function dessinerVitrine() {
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
+    ${moi ? '' : `<div id="vitPlus">${vitPlus(vitrineCible)}</div>`}
     ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
 
   </div>`;
