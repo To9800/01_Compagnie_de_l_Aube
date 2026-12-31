@@ -11889,7 +11889,7 @@ function enteteJour(s) {
 }
 function carteHier(q, annexe, Q) {
   const H = q.hier || { fait: 0, rate: 0, repos: 0, auto: false }, ok = hierRattrapable(H), peut = ok && (annexe ? !!state.annexes.find(a => a.nom === q.nom) && !dejaPayeeUnique(q) : true);
-  const etat = H.fait ? 'Faite hier' : H.rate ? (H.auto ? 'Notée ratée cette nuit' : 'Ratée hier') : H.repos ? (H.auto ? 'Joker posé cette nuit' : 'Joker hier') : annexe ? '' : 'Pas encore validée';
+  const etat = H.fait ? 'Faite hier' : H.rate ? (H.auto ? 'Notée ratée cette nuit' : 'Ratée hier') : H.repos ? (H.auto ? 'Joker posé cette nuit' : 'Joker hier') : annexe || !H.prevue ? '' : 'Pas encore validée';
   const pvSeul = annexe && peut && Q && Q.n >= Q.max && annexeVraie(q);
   const sous = [etat, !H.fait && !ok ? 'à corriger dans le Journal (en bas)' : annexe && ok && dejaPayeeUnique(q) ? 'déjà accomplie' : ''].filter(Boolean).join(' · ');
   return `<div class="card small hier-q ${H.fait ? 'done' : H.rate ? 'rate' : ''}" data-hq="${esc(q.nom)}">
@@ -11960,8 +11960,11 @@ function vueHier(s) {
   const ann = (s.annexes || []).filter(a => !a.destin && !a.express && !estNomExpress(a.nom) && !a.membres && !(a.entrainement && indexJour(s.today) === 0) && !(a.des && a.des > s.hierDate)) // pas encore ouverte hier : rien à valider pour hier.concat(s.annexesHier || []); // lundi : l'entraînement est celui de la nouvelle semaine
   const Q = quotaHier(s);
   const habs = habsHier(s).filter(h => !h.enPause || (h.hier && (h.hier.fait || h.hier.rate)));
+  // Une quête « N fois par semaine » ou « tous les N jours » pas encore obligatoire hier a pu être faite quand même (3e héroïne, 31/12 : « hier ne marche que pour les annexes ») ;
+  // une quête à jours fixes, hors de ses jours (séance en plus) : repliée
+  const autres = (s.habitudes || []).filter(h => !h.enPause && habs.indexOf(h) < 0 && !estNomExpress(h.nom)), souples = autres.filter(h => h.type === 'Semaine' || h.type === 'Rythme'), enPlus = autres.filter(h => souples.indexOf(h) < 0), ouvertH = aideBossOuverte.has('hierPlus');
   return `<div class="hier-intro"><b>${esc(dateLongueCourte(s.hierDate))}</b></div>
-    <div class="list">${habs.length ? habs.map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}</div>
+    <div class="list">${habs.length + souples.length ? habs.concat(souples).map(h => carteHier(h, false)).join('') : '<div class="empty">Aucune quête du jour n\'était prévue hier.</div>'}${ouvertH ? enPlus.map(h => carteHier(h, false)).join('') : ''}</div>${enPlus.length ? boutonDetails('hierPlus', ouvertH, 'Une autre quête faite hier ?') : ''}
     ${ann.length ? `<div class="section"><h2>Annexes faites hier ?</h2></div><div class="list">${ann.map(a => carteHier(a, true, Q)).join('')}</div>` : ''}
     <button class="reg reg-lien hier-journal" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Annuler une saisie, ou corriger un jour plus ancien</small></div><i>›</i></button>`;
 }
