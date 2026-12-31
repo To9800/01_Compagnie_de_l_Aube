@@ -10484,12 +10484,14 @@ function ficheQuete(s, h, r) {
   ['semaine', 'mois'].forEach(t => { const b = s.boss && s.boss[t], c = coupActif(b); if (!c) return;
     if (c.capacite === 'malediction' && maudite(s, h)) P.push(`<span class="fq-puce maud">💀 −15 % · une quête ${ICONES[c.remede] || esc(c.remede || '')} la lève d'abord</span>`);
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });
-  if (s.capacites && (s.capacites.sortPrepare === h.nom || s.capacites.oeil === h.nom)) P.push(`<span class="fq-puce faib">${sortSur(h.nom).replace(/^ · /, '')}</span>`);
+  if (s.capacites && (s.capacites.sortPrepare === h.nom || s.capacites.oeil === h.nom)) P.push(`<span class="fq-puce faib">${sortSur(h.nom).replace(/^ · /, '').replace(/ : XP [^<]*/, '')}</span>`);
   // Maquette A choisie par Théo (31/12/2026) : ce qu'elle rapporte aujourd'hui, ce qu'elle fait progresser, où tu en es ; le calcul dans « ? »
   const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0, x = r ? Number(r.xp) || 0 : Number(h.xp) || 0, nbS = Number(h.semaine) || 0, jo = h.type === 'Routine' ? joursOrdre(h.jours) : '';
   const etat = h.jour.fait ? '✓ Faite aujourd\'hui' : h.jour.rate ? 'Notée ratée aujourd\'hui' : h.jour.repos ? 'En repos aujourd\'hui' : '';
   let H = etat ? `<div class="ux-t" style="margin-top:0">${etat}</div>` : casesGain(s, h, x, Number((s.regles || {}).soinHab) || 4, '');
-  if (r && r.det && r.det.length) H += `<p class="ux-n">${x > 0 ? '✨ Déjà compté dans l\'XP : ' : 'ⓘ '}${(x > 0 ? r.det : r.det.filter(d => d === r.raison).concat(r.det).slice(0, 1)).map(esc).join(' · ')}</p>`;
+  // Une ligne : seulement ce qui s'applique maintenant (Théo, 31/12 : « pourquoi autant de détail, je veux juste ce que ça applique à l'instant t ») ; la liste des bonus est dans « ? »
+  const now = x > 0 ? effetXp(s, h, r) : r && r.det ? r.det.filter(d => d === r.raison).concat(r.det).slice(0, 1).map(esc) : [];
+  if (now.length) H += `<p class="ux-n">${x > 0 ? 'En ce moment : ' : 'ⓘ '}${now.join(' · ')}</p>`;
   H += lignesCarac(h, x, part);
   const quand = h.type === 'Rythme' ? `tous les ${T} jours` : h.type === 'Routine' ? (jo.split(',').length === 7 ? 'chaque jour' : 'prévue ' + esc(jo.toLowerCase())) : `quand tu veux${h.hebdo && h.hebdo.reste > 0 && !h.jour.fait ? `, encore ${h.hebdo.reste} en ${h.hebdo.jours}\u00a0j` : ''}`;
   const ld = (i, t) => `<div class="ux-l"><i>${i}</i><span>${t}</span></div>`, serie = Number(h.serie) || 0, rec = Number(h.record) || 0;
@@ -10499,7 +10501,7 @@ function ficheQuete(s, h, r) {
   if (!h.jour.fait) H += ld('💔', `Si tu la rates : <b class="perte">−${penaliteDuJour(s, h)} PV</b>${serie > 0 ? ', et ta série repart à zéro' : ''}`);
   const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
     : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
-  H += aideMenu(legendeCarte(s, h, r) + `<p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e reçoit en plus la moitié de l'XP (ton héros ne la compte qu'une fois)` : ''} ; cette XP les fait monter vers leur prochain point, donc vers tes talents. ${quart}</p>`);
+  H += aideMenu(legendeCarte(s, h, r) + (x > 0 && r && r.det && r.det.length ? `<p>Déjà compté dans l'XP : ${r.det.map(esc).join(' · ')}.</p>` : '') + `<p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e reçoit en plus la moitié de l'XP (ton héros ne la compte qu'une fois)` : ''} ; cette XP les fait monter vers leur prochain point, donc vers tes talents. ${quart}</p>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
 }
 /** Les cases « Si tu la fais aujourd'hui » du menu ⋯ : XP pour toi, PV retirés au boss en cours, PV pour toi. */
@@ -10551,6 +10553,13 @@ function ficheAnnexe(s, a) {
   const pct = annexes30(s) ? '30' : '50';
   if (!ent) H += aideMenu(`<p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 1er janvier).' : ''} La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
+}
+/** Ce qui s'applique maintenant à l'XP, en trois morceaux au plus : total des bonus (plafond compris), ce qui la baisse, la raison du moteur. */
+function effetXp(s, h, r) {
+  const m = multsXp(s, h), L = [], g = (v, t) => { if (Math.abs(v - 1) > 0.004) L.push(`<b>${pc(v)}</b> ${t}`); };
+  g(m.autres, m.autres > 1 ? 'de bonus' : 'd\'XP'); g(m.epuise * m.piege, [m.epuise !== 1 ? (s.arc ? 'à terre' : 'épuisé') : '', m.piege !== 1 ? 'pris au piège' : ''].filter(Boolean).join(' et '));
+  if (r && r.raison) L.push(esc(r.raison));
+  return L;
 }
 /** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
 function detailXp(s, h, raison) {
