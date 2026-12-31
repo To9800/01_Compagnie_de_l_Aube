@@ -10131,6 +10131,7 @@ function vueCote(s) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); window.scrollTo(0, 0); });
 (function () { const css = `
+.ar-record { display: grid; justify-items: center; gap: 0; margin: 2px 0 8px; padding: 6px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 9%, transparent); text-align: center; font-size: 14px; line-height: 1.4; text-wrap: balance; } .ar-record b { color: var(--gold); font-size: 16px; } .ar-record small { font-size: 12.5px; color: var(--muted); }
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
 #sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
@@ -12947,7 +12948,7 @@ function vueCompagnie(s, faits, total) { // l'Arène : le duel / podium ; pacte,
   const C = s.camp; // le bilan de la semaine passée vit dans Stats › Cette semaine (13/12) : l'Arène garde toujours sa couronne
   const flamme = C && C.ensemble > 1 ? `<div class="ar-flamme">🔥 <b>${C.ensemble}</b> ${soloConge(s) ? 'jours d\'affilée' : 'jours ensemble'}</div>` : '';
   return `
-    ${flamme}
+    ${ligneRecord(s)}${flamme}
     ${autres.length + (s.reserveHeros || []).length >= 2 ? compagnieArene3(s, moi, autres, s.reserveHeros || [], total, xpComp, mot, false)
       : autres[0] ? compagnieFusion(s, moi, autres[0], total, xpComp, mot) : ''}
     ${!autres.length && soloConge(s) && (s.conges || []).length ? compagnieArene3(s, moi, [], [], total, xpComp, mot, true, s.conges) : ''}
@@ -13030,6 +13031,12 @@ document.addEventListener('click', e => { const q = e.target.closest('[data-reci
 function effetVoie(s, c) {
   const T = effetTableau(s, c.effet, c.effetTexte);
   return T.carac ? `<span class="sv-b">${ICONES[T.carac] || '✦'} ${T.pct || '+20 %'} d'XP sur les quêtes ${/^[AEIOUÉ]/.test(T.carac) ? 'd\'' : 'de '}${esc(T.carac)}</span>${T.html.replace(/<p class="ar-note">.*?<\/p>/, '')}` : `<span class="sv-b">✦ ${esc(String(c.effetTexte || '').replace(/ jusqu'à dimanche/, ''))}</span>`;
+}
+/** Le lundi : la semaine finie hier est la meilleure ensemble de la saison (Théo, 31/12). Le compte de tous, jamais un classement. */
+function ligneRecord(s) {
+  const R = s.recordSemaine; if (!R || !R.avant) return '';
+  const de = x => `${nbF(x.tenues)}\u00a0sur\u00a0${nbF(x.prevues)}`;
+  return `<div class="ar-record"><b>🏆 Meilleure semaine battue\u00a0!</b><span>${de(R)} quêtes tenues <small>(avant : ${de(R.avant)})</small></span></div>`;
 }
 /** Ce que la voie de la semaine passée a rapporté (Théo, 31/12), sous « Suite de votre choix ». */
 function phraseGain(s) {
