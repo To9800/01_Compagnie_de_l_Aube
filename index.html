@@ -3518,6 +3518,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ap27 { margin-top: 12px; } .ap27-b { all: unset; box-sizing: border-box; width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; color: var(--gold); }
 .ap27-p { font-size: 13px; color: var(--muted); margin: 6px 0; } .ap27-l { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); }
 .ap27-l b { font-size: 18px; } .ap27-n small { display: block; color: #e88; font-size: 12px; } .ap27-x { grid-column: 2 / 4; color: var(--muted); font-size: 12px; } .ap27-l.def b { color: #e88; }
+.leg-quoi { margin: 0 2px 8px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cfu-q em.vac { color: var(--text); white-space: normal; }
 .fq-leg { margin: 0 0 8px; } .fq-leg summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font-size: 13px; }
 .fq-leg > div { display: grid; gap: 6px; padding: 2px 0 6px; } .fq-lg { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; } .fq-lg > i { font-style: normal; min-width: 30px; text-align: center; flex: none; }
 .fq-boite { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text); }
@@ -8948,7 +8950,9 @@ function lignePieges(G, debut) {
   const d = ecartJours(c.du, c.fin);
   return `<p class="vp-g">🔓 <b>${c.nom ? esc(c.nom) : 'Sorti du piège'}</b> · sorti ${j(ecartJours(c.fin, auj))}, ${d <= 0 ? 'le jour même' : `en ${d} jour${d > 1 ? 's' : ''}`}</p>`;
 }
-function vitPlus(c, echec) {
+/** Ma propre fiche au format de celle d'un compagnon (Théo, 31/12 : « avoir la même chose pour moi quand je clique sur ma photo »). */
+const maFiche = s => Object.assign({}, s, { piege: s.pieges && (s.pieges.liste || []).length ? { liste: s.pieges.liste, pris: s.pieges.pris, recents: s.pieges.recents || [] } : null });
+function vitPlus(c, echec, moi) {
   if (!c || !Array.isArray(c.habitudes)) return `<p class="vp-att">${echec ? 'Sa fiche n\'a pas pu être chargée : réessaie dans un instant.' : '⏳ Sa fiche arrive…'}</p>`;
   const sp = { pvJours: c.pvJours || {}, pvMax: Number(c.pvMax) || 100, debutAffichage: state.debutAffichage || '' }, auj = state.today, hier = isoPlus(auj, -1);
   const nomJ = d => d === auj ? 'Aujourd\'hui' : d === hier ? 'Hier' : JOURS_LONGS[indexJour(d)].slice(0, 3) + ' ' + versDate(d).getDate();
@@ -8956,17 +8960,17 @@ function vitPlus(c, echec) {
   const vus = j7.filter(d => B[d]);
   const G = c.piege, M = marquesPieges(G, sp.debutAffichage), pt = d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), nom: nomJ(d), v: B[d] ? B[d].apres : null, net: B[d] ? B[d].net : 0, det: B[d] ? B[d].puces : '', m: M[d] || '' });
   // Théo, 31/12 : « réduire un peu en hauteur » : plus de liste de jours, le détail du jour se lit en touchant la courbe
-  const pv = vus.length || G ? `<div class="section"><h2>❤️ Ses PV</h2><span>${vus.length > 1 ? 'touche un jour' : ''}</span></div><div class="panel vp-p">
+  const pv = vus.length || G ? `<div class="section"><h2>❤️ ${moi ? 'Tes' : 'Ses'} PV</h2><span>${vus.length > 1 ? 'touche un jour' : ''}</span></div><div class="panel vp-p">
     ${vus.length > 1 ? courbePvJours(j7.map(pt), sp.pvMax, 104) : vus.length ? lirePv(pt(vus[0])) : ''}${lignePieges(G, sp.debutAffichage)}</div>` : '';
   const H = c.habitudes.filter(h => !h.enPause), ob = H.reduce((t, h) => t + (Number(h.objectif) || 0), 0), ft = H.reduce((t, h) => t + Math.min(Number(h.semaine) || 0, Number(h.objectif) || 0), 0);
-  const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
+  const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = moi ? { xpSemaine: ((c.bilan || {}).semaine || {}).xp } : ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
   const tu = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-  const sem = ob ? `<div class="section"><h2>Sa semaine</h2></div><div class="panel vp-t">${tu(`${ft}/${ob}`, 'quêtes faites')}${k.xpSemaine != null ? tu(xpFr(Number(k.xpSemaine) || 0), 'XP gagnés') : ''}${se ? tu(`🔥 ${se.serie}`, 'd\'affilée<br>' + esc(nomVu(se))) : ''}</div>` : '';
+  const sem = ob ? `<div class="section"><h2>${moi ? 'Ta' : 'Sa'} semaine</h2></div><div class="panel vp-t">${tu(`${ft}/${ob}`, 'quêtes faites')}${k.xpSemaine != null ? tu(xpFr(Number(k.xpSemaine) || 0), 'XP gagnés') : ''}${se ? tu(`🔥 ${se.serie}`, 'd\'affilée<br>' + esc(nomVu(se))) : ''}</div>` : '';
   const st = (c.stats || []).filter(x => isFinite(Number(x.score))).slice().sort((a, b) => b.score - a.score), puce = x => `<span>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.score}</b></span>`;
-  const car = st.length >= 4 ? `<div class="section"><h2>Ses caractéristiques</h2></div><div class="panel vp-c"><p>Ses points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
+  const car = st.length >= 4 ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} caractéristiques</h2></div><div class="panel vp-c"><p>${moi ? 'Tes' : 'Ses'} points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
   const EP = (c.objectifs || []).filter(o => o && Number(o.visees) > 0 && !/Accompli|Échoué|Abandonnée/.test(o.statut || ''));
-  const ep = EP.length ? `<div class="section"><h2>Ses quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
-  return pv + sem + ep + car + `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`;
+  const ep = EP.length ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
+  return pv + sem + ep + car + (moi ? '<button class="btn vp-b" data-tab="quetes" data-vit-close="1">Voir toutes tes quêtes ›</button>' : `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`);
 }
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
@@ -9000,7 +9004,7 @@ function dessinerVitrine() {
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
-    ${moi ? '' : `<div id="vitPlus">${vitPlus(vitrineCible)}</div>`}
+    <div id="vitPlus">${moi ? vitPlus(maFiche(state), false, true) : vitPlus(vitrineCible)}</div>
     ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
 
   </div>`;
@@ -9092,12 +9096,13 @@ function montrerLegende(c) {
     <button class="cancel" data-pal-close="1">Fermer</button>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
-let legendeOuverte = false;
+let legendeOuverte = true; // ouverte d'office (Théo, 31/12)
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.legende')) legendeOuverte = e.target.open; }, true);
 function blocLegende(s) {
   const L = s.legende || {}, ks = Object.keys(L).map(Number).filter(k => k <= (Number(s.niveau) || 1)).sort((a, b) => b - a); // niveau annulé le jour même : le chapitre attend (Théo, 13/12)
   if (!ks.length) return '';
-  return `<details class="legende" ${legendeOuverte ? 'open' : ''}><summary><div class="section"><h2>📖 Ta légende</h2><span>${ks.length} chapitre${ks.length > 1 ? 's' : ''} · toucher</span></div></summary>
+  return `<details class="legende" ${legendeOuverte ? 'open' : ''}><summary><div class="section"><h2>📖 Ta légende</h2><span>${ks.length} chapitre${ks.length > 1 ? 's' : ''}</span></div></summary>
+    <p class="leg-quoi">Ton histoire à toi : le Maître du Jeu en écrit un chapitre à chaque évolution de ton héros.</p>
     <div class="panel">${ks.map(k => `<div class="leg-chap"><b>${esc(L[k].titre)}</b><span>niveau ${k} · ${esc(L[k].palier || '')}</span>${plie(L[k].texte, 'leg-t')}</div>`).join('')}</div></details>`;
 }
 
@@ -11358,7 +11363,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${salleTrophees(s)}
-    ${B.semaine && B.semaine.statut !== 'À venir' ? `${boutonDetails('journal', aideBossOuverte.has('journal'), 'Journal des coups')}${aideBossOuverte.has('journal') ? `<div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}` : ''}
+    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
 }
 let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
@@ -12173,10 +12178,10 @@ function renderBrut() {
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
     ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : '')(quotaAnnexes(s))}</span></div>
-    ${(G => { const o = aideBossOuverte.has('annexes'), n = G.length - 3; return `<div class="list">${(o || n < 2 ? G : G.slice(0, 3)).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>${n < 2 ? '' : boutonDetails('annexes', o, `${n} autres annexes`)}`; })(regrouperPaliers(annexes))}` : ''}`}
+    <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
     ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2></div>
-    ${aideBossOuverte.has('epiques') ? `<div class="list">${epiques.map(o => carteEpique(o, true)).join('')}</div>` : `<div class="ep-mini">${epiques.map(o => `<div><span>${esc(o.sous || o.nom)}</span><div class="bar"><i style="width:${Math.min(100, o.progression * 100)}%"></i></div>${o.statut === 'En retard' ? '<em>en retard</em>' : ''}</div>`).join('')}</div>`}${boutonDetails('epiques', aideBossOuverte.has('epiques'))}` : ''}
+    <div class="list">${epiques.map(o => carteEpique(o, true)).join('')}</div>` : ''}
     ${!vueJourHier(s) && enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} </button>` : ''}`}`;
 
   const CL = classeDe(s), pal = palierDe(s.niveau, CL), prochain = CL.paliers[pal + 1];
@@ -12615,7 +12620,8 @@ function cfuDonnees(s, moi, lui) {
     return n ? `<span class="cfu-pips">${Array.from({ length: n }, (_, i) => `<i class="${i < f ? 'on' : i === f ? 'nx' : ''}" style="--i:${i}"></i>`).join('')}</span>` : ''; };
   const quetes = (c, total) => { total = totalDe(c, total); const f = Number(c.faitsAujourdhui) || 0; if (total) total = Math.max(total, f); return total ? `<b>${f}</b>/${total} quête${total > 1 ? 's' : ''}` : `<b>${f}</b> quête${f > 1 ? 's' : ''}`; };
   const couronne = meneur ? `<span class="dl-couronne" aria-label="En tête cette semaine"><svg viewBox="0 0 40 30" aria-hidden="true"><defs><linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".55" stop-color="var(--xp2)"/><stop offset="1" stop-color="var(--gold)"/></linearGradient></defs><path d="M4 24 L2 7 L12 15 L20 3 L28 15 L38 7 L36 24Z" fill="url(#crg)" stroke="#6b4321" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="23" width="32" height="5" rx="1.5" fill="url(#crg)" stroke="#6b4321" stroke-width="1.2"/><circle cx="20" cy="12" r="2.2" fill="var(--theron)"/><circle cx="11" cy="17" r="1.6" fill="var(--wax2)"/><circle cx="29" cy="17" r="1.6" fill="var(--allie)"/></svg></span>` : '';
-  return { B, bossOk, dg, dessin, a, b, meneur, ecart, prenom, pvPct, pips, quetes, couronne, cM: couleurClasse(moi.classe), cL: couleurClasse(lui.classe) };
+  const auj = (c, total) => !c.moi && c.vacances && !(Number(c.faitsAujourdhui) > 0) ? `<em class="vac">🏖️ en vacances${c.vacances.fin ? '<br>jusqu\'au ' + esc(dateCourte(c.vacances.fin)) : ''}</em>` : `<em>${quetes(c, total)} auj.</em>`; // Théo, 31/12 : « 0 quête » alors qu'il est en vacances
+  return { auj, B, bossOk, dg, dessin, a, b, meneur, ecart, prenom, pvPct, pips, quetes, couronne, cM: couleurClasse(moi.classe), cL: couleurClasse(lui.classe) };
 }
 /** Option A « L'Arène » : le duel garde sa mise en scène ; sous chaque niche, la fiche du héros (une seule fois) ; le total en pied */
 function compagnieFusion(s, moi, lui, total, xpComp, mot) {
@@ -12628,7 +12634,7 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
       <div class="dl-noms"><b>${K.prenom(c)}</b></div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv. ${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}<em>${K.quetes(c, total)} auj.</em></div>
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
     </div>`;
   return `<div class="duel cfu cfa" data-meneur="${K.meneur}">
     <div class="dl-face">${col(moi, 'g')}<div class="dl-vs">VS</div>${col(lui, 'd')}${K.couronne}</div>
@@ -12666,7 +12672,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
       <div class="dl-noms">${nomA3(K.prenom(c))}</div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv.&nbsp;${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}<em>${K.quetes(c, total)} auj.</em></div>
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
     </div>`; };
   const couronne = podium ? K.couronne.replace('class="dl-couronne', 'class="dl-couronne a3') : '';
   const barre3 = (titre, val) => { const v = joueurs.map(val), t = v.reduce((a, b) => a + b, 0);
@@ -12720,7 +12726,7 @@ function vueCompagnie(s, faits, total) { // l'Arène : le duel / podium ; pacte,
         <span class="tt">${esc(c.titre || '')} · niveau ${c.niveau || 1} · ${esc(c.classe || '')}</span>
         ${c.surnom ? `<span class="surnom">« ${esc(c.surnom)} »</span>` : ''}
         <div class="bar pv"><i style="width:${pv}%"></i></div>
-        <span>${c.pv} PV · ${c.faitsAujourdhui} quête${c.faitsAujourdhui > 1 ? 's' : ''} aujourd'hui</span>
+        <span>${c.pv} PV · ${c.vacances && !(c.faitsAujourdhui > 0) ? '🏖️ en vacances' : `${c.faitsAujourdhui} quête${c.faitsAujourdhui > 1 ? 's' : ''} aujourd'hui`}</span>
         ${c.moi ? '' : '<span class="voir">Voir ses quêtes ›</span>'}
       </div></div>`;
   };
