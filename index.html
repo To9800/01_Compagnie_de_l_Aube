@@ -10581,7 +10581,7 @@ function vueEditeurQuetes(s) {
   return `<div class="grim-ed">
     <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Journal de l\'XP' : 'Quêtes du jour'}</button>
     <div class="sous-onglets trois ge-onglets">${[['jour', '⚔️', 'Du jour'], ['annexes', '📜', 'Annexes'], ['epiques', '🏔️', 'Épiques'], ['pieges', '🪤', 'Pièges']].map(([k, ic, t]) => `<button class="${sousMq === k ? 'on' : ''}" data-sous-mq="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>
-    ${sousMq === 'jour' ? `${(pr => pr ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${pr}` : '')(propositionsHTML(s))}<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste. Une nouvelle quête démarre au lundi choisi.' : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
+    ${sousMq === 'jour' ? `${(pr => pr ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${pr}` : '')(propositionsHTML(s))}<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste.' + (ajoutImm(s) ? ' Une nouvelle quête aussi.' : ' Une nouvelle quête démarre au lundi choisi.') : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
     <div class="ge-res">${resumeEnveloppe(s)}</div>
     <div class="ge-liste">${actives.map(q => ligneQuete(s, q)).join('') || '<div class="empty">Aucune quête du jour active.</div>'}</div>
@@ -10845,7 +10845,7 @@ function ouvrirFormQuete(nom, vue) {
     const opt = (v, cur, lib) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(lib)}</option>`;
     corps = `<h3>${q ? (ICONES[q.carac] || '⭐') + ' ' + esc(q.sous || q.nom) : '+ Nouvelle quête'}</h3>
       ${q ? `<div class="mq-haut">${q.enPause || q.pause ? '<button class="btn" data-mq-reprendre="1">▶ Reprendre</button>' : '<button class="btn" data-mq-vers-pause="1">⏸ Mettre en pause…</button>'}</div>` : ''}
-      ${q ? '' : `<p class="mq-aide">Une nouvelle quête : choisis son niveau selon ce qu'elle te demande. Elle rejoint ton aventure <span id="mqQuand">${lundiTxt(L[0])}</span>.</p>`}
+      ${q ? '' : `<p class="mq-aide">Une nouvelle quête : choisis son niveau selon ce qu'elle te demande. Elle rejoint ton aventure <span id="mqQuand">${ajoutImm(s) ? 'dès aujourd\'hui' : lundiTxt(L[0])}</span>.</p>`}
       ${q && q.carnet && s.carnet !== false ? '<p class="mq-aide">📖 Reliée à ton Carnet.</p><p class="mq-carnet" id="mqCarnet" hidden>⚠ Ton Carnet garde ses jours de séance jusqu\'en janvier. Change les jours ici seulement si tu fais tes séances ces jours-là.</p>' : ''}
       <label class="mq-l">Nom affiché<input type="text" id="mqNom" maxlength="60" value="${esc(q ? q.sous || q.nom : '')}" placeholder="Ex. Lire 20 pages"></label>
       <div class="mq-l">Objectif (facultatif)<div class="mq-obj">${champCible(x.unite || '', x.cible)}
@@ -10866,6 +10866,7 @@ function ouvrirFormQuete(nom, vue) {
         <small class="mq-sous">Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP de la semaine. Une quête que tu réussis sans effort : mets-la en Facile.</small>
         <p class="mq-calc mq-calcniv" id="mqCalcNiv"></p></div>
       ${q && modifImm(s) ? '<div class="mq-l">⚡ Tout change dès aujourd\'hui<small class="mq-sous">L\'XP déjà gagnée ne bouge pas, et le prix d\'une réussite est recalculé tout de suite (jamais plus de 1&nbsp;500&nbsp;XP dans la semaine). Tes autres quêtes ne montent pas avant lundi. Une nouvelle caractéristique compte pour le boss et ta favorite ★ dès lundi.</small></div>'
+        : !q && ajoutImm(s) ? '<div class="mq-l">⚡ Elle commence aujourd\'hui<small class="mq-sous">Tes 1&nbsp;500&nbsp;XP de la semaine se partagent tout de suite avec elle, et l\'XP déjà gagnée ne bouge pas. Pas de raté possible le jour de l\'ajout.</small></div>'
         : `<div class="mq-l">${q ? 'Le niveau, la caractéristique et le nombre de fois changent le' : 'Ça commence le'}${lundis('mqEffet', false)}${q ? '<small class="mq-sous">Tout de suite : le nom, l\'objectif, la 2e caractéristique, et les jours si tu gardes le même nombre de fois (sans en laisser moins à faire d\'ici dimanche).</small>' : ''}</div>`}
       <p class="mq-calc" id="mqCalc"></p>
       <button class="btn or mq-ok" data-mq-ok="1">${q ? 'Valider le changement' : 'Ajouter la quête'}</button>
@@ -10887,11 +10888,11 @@ function lireFormQuete() {
 /** Lignes calculées du formulaire (même calcul que l'enveloppe du moteur : 1 500 × niveau / max(poids, 70), poids = Σ niveau × fois prévues des quêtes
  *  de ce lundi-là, changements prévus et pauses compris) : « → Avec ce niveau, chaque réussite vaut ≈ N XP » et le rythme de la quête. */
 /** Moteur 6.92 (Théo, 15/12 : « il faut que ça soit fait immédiatement ») : modifier une quête compte dès aujourd'hui. */
-const modifImm = s => !!(s && s.mesQuetes && s.mesQuetes.immediat);
+const modifImm = s => !!(s && s.mesQuetes && s.mesQuetes.immediat), ajoutImm = s => !!(s && s.mesQuetes && s.mesQuetes.ajoutImmediat); // ajouter aussi (moteur 7.37, Théo, 31/12)
 function majCalcQuete() {
   const c = document.getElementById('mqCalc'), cn2 = document.getElementById('mqCalcNiv'), s = state, M = s && s.mesQuetes; if (!c || !M || !grimForm) return;
-  const imm = !!grimForm.nom && modifImm(s), f = lireFormQuete(), L = M.prochainsLundis || [], lundi = imm ? s.today : L[Number(f.effet) || 0] || s.today, dep = M.uniqueDepuis || '2026-12-14';
-  const quand = document.getElementById('mqQuand'); if (quand) quand.textContent = lundiTxt(lundi);
+  const imm = grimForm.nom ? modifImm(s) : ajoutImm(s), f = lireFormQuete(), L = M.prochainsLundis || [], lundi = imm ? s.today : L[Number(f.effet) || 0] || s.today, dep = M.uniqueDepuis || '2026-12-14';
+  const quand = document.getElementById('mqQuand'); if (quand) quand.textContent = imm ? 'dès aujourd\'hui' : lundiTxt(lundi);
   const rythme = f.type !== 'Routine', fq = foisQ(f.type === 'Routine' ? { type: 'Routine', jours: f.jours } : { type: f.type, tousLes: f.tousLes });
   const moi = grimForm.nom ? mqDe(s, grimForm.nom) : null;
   const enPauseLe = (q, l) => { const p = q && q.pause; return !!(p && p.debut <= l && (!p.reprise || p.reprise > l)); };
@@ -10921,6 +10922,8 @@ function majCalcQuete() {
   let prix = A.poids > 0 ? 1500 * f.dd / diviseurQ(A.poids, A.n, pl) : 0; const RP = imm && M.repartage, rq = RP && RP.q && RP.q[grimForm.nom];
   if (rq) { const reste = Math.max(0, rq.reste + (fq - rq.fois)), autres = Object.keys(RP.q).reduce((t, k) => k === grimForm.nom ? t : t + (RP.q[k].reste || 0) * (RP.q[k].dd || 0), 0), den = autres + reste * f.dd;
     prix = den > 0 ? Math.min(prix, RP.pot * f.dd / den) : prix; }
+  if (RP && !grimForm.nom) { const j0 = indexJour(s.today), act = 7 - j0, reste = f.type === 'Routine' ? JOURS.filter((j, k) => k >= j0 && f.jours.split(', ').includes(j)).length : f.type === 'Semaine' ? Math.max(1, Math.round(fq * act / 7)) : fq * act / 7, // ajoutée aujourd'hui : ce qui reste jouable cette semaine (foisAjout_ du moteur)
+    den = Object.keys(RP.q || {}).reduce((t, k) => t + (RP.q[k].reste || 0) * (RP.q[k].dd || 0), 0) + reste * f.dd; prix = den > 0 ? Math.min(prix, RP.pot * f.dd / den) : prix; }
   if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lundi) ? `→ ${imm ? 'Dès aujourd\'hui, chaque' : 'Avec ce niveau, chaque'} réussite vaut ≈ <b>${xpFr(prix * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
   const C = A;
   if (!(C.n > 0)) { c.textContent = ''; return; }
@@ -10936,7 +10939,7 @@ async function validerFormQuete() {
   if (!q) {
     if (!f.sous) { toast('Donne un nom à ta quête', 'info'); return; }
     if (!f.carac) { toast('Choisis une caractéristique', 'info'); return; }
-    chg = { action: 'ajouter', effet, champs: { nom: f.sous, type: f.type, jours: f.type === 'Routine' ? f.jours : '', tousLes: f.type !== 'Routine' ? f.tousLes : '', cible: f.cible, unite: f.cible ? f.unite : '', sous: '', carac: f.carac, carac2: f.carac2, categorie: 'Perso', dd: f.dd } };
+    chg = { action: 'ajouter', effet: ajoutImm(s) ? 'maintenant' : effet, champs: { nom: f.sous, type: f.type, jours: f.type === 'Routine' ? f.jours : '', tousLes: f.type !== 'Routine' ? f.tousLes : '', cible: f.cible, unite: f.cible ? f.unite : '', sous: '', carac: f.carac, carac2: f.carac2, categorie: 'Perso', dd: f.dd } };
   } else {
     const champs = {}, egal = (a, b) => String(a == null ? '' : a).trim() === String(b == null ? '' : b).trim();
     if (f.sous && !egal(f.sous, q.sous || q.nom)) champs.sous = f.sous;
@@ -10954,9 +10957,9 @@ async function validerFormQuete() {
   fermerMenu();
   if (await regler('planifierQuete', chg)) {
     // Théo (14/12) : « que ça prenne en compte directement » ; le moteur dit ce qui compte dès aujourd'hui (planImmediat), le reste au lundi choisi
-    const pi = state && state.planImmediat && state.planImmediat.quete === chg.quete ? state.planImmediat : null;
+    const pi = state && state.planImmediat && state.planImmediat.quete === (chg.quete || f.sous) ? state.planImmediat : null;
     const px = pi && pi.xp && pi.xp.avant != null && pi.xp.apres != null && Math.round(pi.xp.avant) !== Math.round(pi.xp.apres) ? ' Chaque réussite : ' + xpFr(pi.xp.avant) + ' → ' + xpFr(pi.xp.apres) + ' XP.' : '';
-    toast(seulNom ? 'C\'est noté ! Le nouveau nom s\'affiche déjà.' : pi && pi.champs.length && !pi.lundi ? '⚡ C\'est fait, dès aujourd\'hui !' + px
+    toast(pi && pi.champs[0] === 'ajout' ? '⚡ C\'est fait : ta quête commence aujourd\'hui !' + (pi.xp && pi.xp.apres ? ' Chaque réussite : ' + xpFr(pi.xp.apres) + ' XP.' : '') : seulNom ? 'C\'est noté ! Le nouveau nom s\'affiche déjà.' : pi && pi.champs.length && !pi.lundi ? '⚡ C\'est fait, dès aujourd\'hui !' + px
       : pi && pi.champs.length ? 'C\'est noté ! Une partie compte dès aujourd\'hui, le reste ' + lundiTxt(pi.lundi) + '.' : 'C\'est noté ! Ça commence ' + lundiTxt(lundi) + '.');
   }
 }
