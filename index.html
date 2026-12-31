@@ -2060,6 +2060,7 @@
   .toast.erreur::before { content: '⚠️ '; }
   .toast.info { background: #2f2614; color: #f3dca6; border-color: rgba(224,160,64,.45); }
   .toast.ok { background: #18291f; color: #c9f0d4; border-color: rgba(79,191,122,.5); }
+  body.calme .toast { animation: none; } @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
   .loading { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14px; }
   .demo { text-align: center; font-size: 11px; color: var(--warn); padding-top: 10px; }
