@@ -176,6 +176,7 @@ window.demo = (() => {
     proposerPacte(id) { const m = MODELES_PACTE.find(x => x.id === id); if (m) pacteDemo = { id: m.id, texte: m.texte, par: moiDemo(), accepte: false }; return etat(); },
     accepterPacte() { if (pacteDemo) Object.assign(pacteDemo, { accepte: true, scelleLe: today, ok: true, detail: 'en bonne voie' }); return etat(); }, // comme evaluerPacte_ du moteur
     voterMJ(i) { voteDemo = Number(i); return etat(); },
+    retroSaison(id) { return { id, debut: '2027-01-01', fin: '2027-06-30', boss: 21, heros: [{ nom: moiDemo(), faits: 612, tenues: 9, serie: 47, top: [['Coucher avant 22 h 30', 128], ['Anglais 20 min', 117], ['Course à pied', 66]] }, { nom: autreDemo(), faits: 540, tenues: 8, serie: 31, top: [['Lecture', 101]] }] }; },
     encourager(msg, cible) { encDemo = true; chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:15', de: moiDemo(), texte: '📣 ' + String(msg || 'Courage !'), enc: true, a: cible && cible !== 'tous' ? cible : '' }); return etat(); },
     ecrireChat(t) { t = String(t || '').trim().slice(0, 120); if (t) chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:16', de: moiDemo(), texte: t, enc: false }); return etat(); },
     voirCompagnon(nom) { let v = 92; const J = {}; [[2, 1, 0], [3, 0, 10], [1, 2, 0], [0, 1, 0], [4, 0, 10], [2, 1, 0], [1, 0, 0]].forEach(([n, r, c], i) => { const avant = v, plus = n * 4 + c, moins = r * 8, b = avant + plus - moins; v = Math.min(100, b); J[ilYa(6 - i)] = { avant, plus, moins, n, r, perdu: Math.max(0, b - 100), complete: c, apres: v }; });

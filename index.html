@@ -1018,6 +1018,20 @@
   @media (prefers-reduced-motion: reduce) { .tr-etoiles i.neuve { animation: none; } }
   #recapOv { position: fixed; inset: 0; z-index: 75; display: none; background: radial-gradient(circle at 50% 30%, #2e2240, #0c0912 75%); color: var(--text); padding: 54px 24px 30px; text-align: center; }
   #recapOv.on { display: block; }
+  /* Mini-rétrospective de saison (31/12/2026) */
+  #retroOv { position: fixed; inset: 0; z-index: 160; display: none; background: #0a1c2b; color: #fff; font: 17px/1.45 var(--f-texte); font-variant-numeric: lining-nums; } #retroOv.on { display: block; }
+  .rt-att { display: grid; place-items: center; height: 100%; } .rt-pist { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; } .rt-pist::-webkit-scrollbar { display: none; }
+  .rt-s { position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; padding: calc(78px + env(safe-area-inset-top, 0px)) max(26px, calc(50% - 230px)) 30px; display: flex; flex-direction: column; text-align: left; }
+  .rt-s > * { position: relative; } .rt-s > svg.rt-fond { position: absolute; inset: 0; width: 100%; height: 100%; } #retroOv h2 { font: 400 34px/1.1 var(--f-titre); margin: 0; color: inherit; text-wrap: balance; letter-spacing: 0; text-transform: none; } .rt-s p { margin: 10px 0 0; text-wrap: pretty; } .rt-g { font-size: 20px; }
+  .rt-1 { background: #0a1c2b; } .rt-2 { background: #10483f; } .rt-3 { background: #f0a765; color: #2a1508; } .rt-n { font-weight: 800; font-size: clamp(84px, 25vmin, 118px); line-height: 1; letter-spacing: -.03em; margin-top: 8px; }
+  .rt-car { flex: 1; display: grid; align-content: space-evenly; margin: 14px 0; } .rt-car > div { display: grid; grid-template-columns: 108px minmax(0, 1fr) 30px; gap: 10px; align-items: center; font-size: 17px; } .rt-car i { height: 18px; border-radius: 9px; background: #ffffff22; overflow: hidden; display: flex; } .rt-car s { background: #8fd6b8; } .rt-car em { background: #ffd27a; } .rt-car b { text-align: right; } .rt-car .g { font-weight: 800; } .rt-car .g i { height: 30px; border-radius: 15px; }
+  .rt-top { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; } .rt-top li { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; } .rt-top li > span { font-weight: 800; font-size: 66px; line-height: 1; } .rt-top b { font-size: 22px; line-height: 1.2; } .rt-top u { display: block; height: 16px; border-radius: 0 8px 8px 0; background: #ffd27a; margin: 7px 0 2px; }
+  .rt-carte { flex: 1; min-height: 0; max-height: 620px; border-radius: 22px; overflow: hidden; background: #fdf1dc; display: flex; flex-direction: column; box-shadow: 0 14px 40px #0006; } .rt-img { position: relative; height: 42%; flex: none; } .rt-img > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .rt-heros { position: absolute; left: 0; right: 0; bottom: 4%; height: 86%; } .rt-heros svg { display: block; margin: 0 auto; height: 100%; width: auto; max-width: 100%; }
+  .rt-txt { flex: 1; min-height: 0; padding: 14px 20px; display: flex; flex-direction: column; } #retroOv .rt-txt h2 { font-size: 27px; } .rt-txt dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: auto 0; } .rt-txt dt { font-size: 14px; line-height: 1.2; } .rt-txt dd { margin: 0; font-size: 29px; font-weight: 800; line-height: 1.05; } .rt-txt small { font-size: 13px; color: #6d4a30; }
+  .rt-env { z-index: 3; margin-top: 14px; min-height: 50px; border: 0; border-radius: 25px; background: #2a1508; color: #fff; font: 600 17px var(--f-texte); width: 100%; } .rt-barres { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; display: flex; gap: 5px; } .rt-barres i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff55; overflow: hidden; } .rt-barres i::after { content: ''; display: block; height: 100%; width: var(--w, 0); background: #fff; } #retroOv.clair .rt-barres i { background: #2a150844; } #retroOv.clair .rt-barres i::after { background: #2a1508; }
+  .rt-nav { position: absolute; z-index: 2; top: 78px; bottom: 110px; width: 26%; border: 0; background: none; } .rt-nav.g { left: 0; } .rt-nav.d { right: 0; } .rt-x, .rt-p { position: absolute; z-index: 4; top: calc(22px + env(safe-area-inset-top, 0px)); right: 8px; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 20px; } .rt-p { right: 52px; font-size: 15px; } #retroOv.clair .rt-x, #retroOv.clair .rt-p { color: #2a1508; } #retroOv button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; border-radius: 12px; } .rt-ouvre { width: 100%; min-height: 44px; margin: 8px 0 12px; }
+  .rt-pist.anim .rt-s > *:not(.rt-fond) { transition: opacity .5s, transform .6s cubic-bezier(.2, .8, .2, 1); } .rt-pist.anim .rt-s:not(.vu) > *:not(.rt-fond) { opacity: 0; transform: translateY(26px); } .rt-pist.anim .rt-s.vu > *:nth-child(3) { transition-delay: .15s; } .rt-pist.anim .rt-s.vu > *:nth-child(4) { transition-delay: .3s; }
+  @media (max-height: 700px) { .rt-s { padding-top: 68px; padding-bottom: 16px; } #retroOv h2 { font-size: 28px; } #retroOv .rt-txt h2 { font-size: 22px; } .rt-txt { padding: 10px 16px; } .rt-txt dd { font-size: 23px; } .rt-n { font-size: 78px; } .rt-g { font-size: 17px; } }
   .rc-barres { position: absolute; top: 14px; left: 14px; right: 54px; display: flex; gap: 4px; } .rc-barres i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
   .rc-barres i b { display: block; height: 100%; width: 0; background: var(--gold); } .rc-barres i.ok b { width: 100%; } .rc-barres i.en b { animation: rcBarre 3.6s linear forwards; }
   .rc-x { position: absolute; top: 6px; right: 10px; background: none; border: 0; color: var(--text); font-size: 22px; padding: 6px; cursor: pointer; }
@@ -6679,6 +6693,97 @@ function bilanSaison(s) {
     ${d.leves.length ? `<p>⛓️‍💥 Défaut${d.leves.length > 1 ? 's' : ''} levé${d.leves.length > 1 ? 's' : ''} : ${d.leves.map(esc).join(' · ')}</p>` : ''}
     <p class="mbe-fin">${s.today > d.fin ? 'La saison est finie : cette page garde la trace de ce que tu y as gagné.' : 'Dernier jour de la saison : voilà le chemin parcouru depuis ton départ, le ' + dateCourte(d.depuis).replace(/\.$/, '') + '.'}</p></div>`;
 }
+/* ---------- Mini-rétrospective de fin de saison (Théo, 31/12/2026 : « en 3 écrans… sur le même format que celle de décembre ») ----------
+ * S'ouvre avec la ligne « 🏁 Bilan de ta saison » (dernier jour), puis se revoit depuis le Journal de bord. Chiffres : retroSaison (moteur) ;
+ * caractéristiques avant → après : bilanSaisonDonnees (téléphone). Gardée sur le téléphone une fois la saison finie. */
+let retroEtat = null;
+function ouvrirRetroSaison(id) {
+  const s = state; if (!s || !/^s\d+$/.test(id || '')) return;
+  const k = 'saisonRetro|' + id + '|' + s.heros, d = bilanSaisonDonnees(s); let g = null;
+  try { g = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  let ov = document.getElementById('retroOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'retroOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Rétrospective de ta saison'); document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="rt-att">Ta saison se rassemble…</div><button class="rt-x" data-rt-x="1" aria-label="Fermer">✕</button>';
+  ov.classList.add('on'); document.body.classList.add('bloque');
+  const moi = {}; retroEtat = moi; // fermée ou rouverte entre-temps : on n'affiche plus l'ancienne
+  const poser = x => { if (retroEtat === moi) dessinerRetro(ov, x, s); };
+  if (g) return poser(g);
+  api('retroSaison', id).then(R => {
+    if (!R || !(R.heros || []).some(h => h.nom === s.heros)) throw new Error('vide');
+    const x = { R, d: d && d.id === id ? { stats: d.stats, niveau0: d.niveau0, niveau: d.niveau } : null, titre: s.titre || '' };
+    if (s.today > R.fin) try { localStorage.setItem(k, JSON.stringify(x)); } catch (e) {} // le dernier jour, une quête peut encore s'ajouter
+    poser(x);
+  }).catch(() => { if (retroEtat === moi) { fermerRetro(); toast('La rétrospective n\'a pas pu se charger : réessaie dans un moment', 'info'); } });
+}
+function fermerRetro() { const ov = document.getElementById('retroOv'); if (ov) { ov.classList.remove('on'); ov.innerHTML = ''; } if (retroEtat && retroEtat.raf) cancelAnimationFrame(retroEtat.raf); retroEtat = null; document.body.classList.remove('bloque'); }
+/** Les chiffres de la carte finale : [valeur, libellé] (quatre au plus). */
+function retroChiffres(x, h, solo) {
+  const m = retroMeilleure(x);
+  return [[nbF(h.faits), h.faits > 1 ? 'quêtes réussies' : 'quête réussie'], [`${h.serie} jour${h.serie > 1 ? 's' : ''}`, 'd\'affilée'],
+    m ? ['+' + m.plus, 'en ' + m.nom] : null, [String(x.R.boss), `boss abattu${x.R.boss > 1 ? 's' : ''}${solo ? '' : ' ensemble'}`]].filter(Boolean);
+}
+const retroMeilleure = x => ((x.d && x.d.stats) || []).map(c => ({ nom: c.nom, plus: c.score - c.avant })).filter(c => c.plus > 0).sort((a, b) => b.plus - a.plus)[0] || null;
+const RETRO_CIEL = `<svg class="rt-fond" viewBox="0 0 390 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="rtc" x2="0" y2="1"><stop stop-color="#0a1c2b"/><stop offset=".5" stop-color="#1f4a5e"/><stop offset=".74" stop-color="#e88a4f"/><stop offset=".84" stop-color="#ffd08a"/></linearGradient></defs><path fill="url(#rtc)" d="M0 0h390v800H0z"/><circle cx="250" cy="600" r="66" fill="#fff0c4"/><path fill="#b9694f" d="M0 610l70-60 60 40 80-70 90 80 90-50v250H0z"/><path fill="#6b4048" d="M0 670l90-50 90 60 70-40 140 60v100H0z"/><path fill="#1a2430" d="M0 720q110-60 210-20t180-10v110H0z"/></svg>`;
+const RETRO_PAYSAGE = [['#ffcf8d', 'M0 0h340v190H0z'], ['#fff4d6', 'M120 112a50 50 0 1 0 100 0a50 50 0 1 0 -100 0z'], ['#d97a4c', 'M0 130l60-44 60 34 60-40 80 50 80-36v96H0z'], ['#8a4438', 'M0 160q90-44 170-14t170-12v56H0z']];
+const retroHeros = s => { const cl = classeDe(s); return cl.dessin(palierDe(Number(s.niveau) || 1, cl), 'rt', lookDe(s.look)); };
+function dessinerRetro(ov, x, s) {
+  const h = x.R.heros.find(y => y.nom === s.heros), num = (x.R.id.match(/\d+/) || [''])[0], prenom = String(s.heros).split(' ')[0], solo = x.R.heros.length < 2, m = retroMeilleure(x), top = h.top || [];
+  const reine = top[0] ? `Ta quête reine : <b>${esc(top[0][0])}</b>, ${nbF(top[0][1])} fois.` : '';
+  const S = [`<section class="rt-s rt-1">${RETRO_CIEL}<h2>${esc(prenom)}, voici ta saison ${num}</h2><p>Du ${esc(dateCourte(x.R.debut))} au ${esc(dateCourte(x.R.fin))}, et toi :</p><div class="rt-n">${nbF(h.faits)}</div><p class="rt-g">quête${h.faits > 1 ? 's' : ''} réussie${h.faits > 1 ? 's' : ''}${h.tenues ? `, et <b>${h.tenues} sur 10</b> de tes quêtes du jour tenues` : ''}.</p></section>`];
+  if (m) S.push(`<section class="rt-s rt-2"><h2>${esc(m.nom)}, ta plus belle progression</h2><p>${x.d.niveau > x.d.niveau0 ? `Du niveau ${x.d.niveau0} au niveau <b>${x.d.niveau}</b>.` : 'Tes points gagnés, en jaune.'}</p>
+    <div class="rt-car">${x.d.stats.slice().sort((a, b) => (b.score - b.avant) - (a.score - a.avant) || b.score - a.score).map((c, i) => `<div class="${i ? '' : 'g'}"><span>${esc(c.nom)}</span><i><s style="width:${Math.min(c.avant, c.score, 20) * 5}%"></s><em style="width:${Math.max(0, Math.min(c.score, 20) - c.avant) * 5}%"></em></i><b>${c.score}</b></div>`).join('')}</div><p class="rt-g">${reine}</p></section>`);
+  else if (top.length) S.push(`<section class="rt-s rt-2"><h2>Tes quêtes de la saison</h2><ol class="rt-top">${top.map(([q, n], i) => `<li><span>${i + 1}</span><div><b>${esc(q)}</b><u style="width:${n / top[0][1] * 100}%"></u>${nbF(n)} fois</div></li>`).join('')}</ol></section>`);
+  const C = retroChiffres(x, h, solo), nomT = prenom + (x.titre ? ', ' + x.titre : '');
+  S.push(`<section class="rt-s rt-3"><div class="rt-carte"><div class="rt-img"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${RETRO_PAYSAGE.map(([c, p]) => `<path fill="${c}" d="${p}"/>`).join('')}</svg><div class="rt-heros" aria-hidden="true">${retroHeros(s)}</div></div>
+    <div class="rt-txt"><h2>${esc(nomT)}</h2><dl>${C.map(([v, l]) => `<div><dd>${v}</dd><dt>${esc(l)}</dt></div>`).join('')}</dl><small>La Compagnie de l'Aube · Saison ${num}</small></div></div><button class="rt-env" data-rt-env="1">Envoyer l'image</button></section>`);
+  const calme = document.body.classList.contains('calme') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  ov.innerHTML = `<div class="rt-pist${calme ? '' : ' anim'}" tabindex="0">${S.join('')}</div><div class="rt-barres" aria-hidden="true">${S.map(() => '<i></i>').join('')}</div>
+    <button class="rt-nav g" data-rt-va="-1" aria-label="Écran précédent"></button><button class="rt-nav d" data-rt-va="1" aria-label="Écran suivant"></button>
+    <button class="rt-p" data-rt-pause="1" aria-label="${calme ? 'Lecture' : 'Pause'}">${calme ? '▶' : '❚❚'}</button><button class="rt-x" data-rt-x="1" aria-label="Fermer">✕</button>`;
+  const P = ov.querySelector('.rt-pist'), E = [...P.children], B = [...ov.querySelectorAll('.rt-barres i')], Z = retroEtat; Object.assign(Z, { P, E, k: -1, t: 0, joue: !calme, tenu: false, calme, fichier: null });
+  const maj = () => { const i = Math.max(0, Math.min(E.length - 1, Math.round(P.scrollLeft / (P.clientWidth || 1)))); if (i === Z.k) return; Z.k = i; Z.t = 0; E[i].classList.add('vu'); ov.classList.toggle('clair', i === E.length - 1); B.forEach((b, j) => b.style.setProperty('--w', j < i ? '100%' : '0%')); };
+  P.addEventListener('scroll', maj, { passive: true }); maj();
+  P.addEventListener('pointerdown', () => { Z.tenu = true; }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => P.addEventListener(n, () => { Z.tenu = false; }));
+  let av = 0; const pas = t => { if (retroEtat !== Z) return; const dt = Math.min(100, t - av); av = t;
+    if (Z.joue && !Z.tenu && Z.t < 1) { Z.t += dt / 7000; if (Z.t >= 1) { Z.t = 1; if (Z.k < E.length - 1) retroVa(1); else retroPause(false); } }
+    B[Z.k].style.setProperty('--w', (Z.calme ? 100 : Z.t * 100) + '%'); Z.raf = requestAnimationFrame(pas); };
+  Z.raf = requestAnimationFrame(pas);
+  retroImage(nomT, C, `La Compagnie de l'Aube · Saison ${num}`, ov.querySelector('.rt-heros svg')).then(f => { Z.fichier = f; }).catch(() => {}); // prête avant le toucher : le partage doit partir tout de suite
+}
+function retroVa(n) { const Z = retroEtat; if (!Z || !Z.P) return; const i = Math.max(0, Math.min(Z.E.length - 1, Z.k + n)); Z.P.scrollTo({ left: i * Z.P.clientWidth, behavior: Z.calme ? 'auto' : 'smooth' }); }
+function retroPause(joue) { const Z = retroEtat, b = document.querySelector('#retroOv .rt-p'); if (!Z || !b) return; Z.joue = joue; if (joue) Z.calme = false; if (joue && Z.t >= 1) { Z.t = 0; if (Z.k === Z.E.length - 1) Z.P.scrollTo({ left: 0 }); } b.textContent = joue ? '❚❚' : '▶'; b.setAttribute('aria-label', joue ? 'Pause' : 'Lecture'); }
+/** L'image à envoyer (1080 × 1350), dessinée sur le téléphone ; rien ne part tant que le joueur n'a pas choisi à qui. */
+async function retroImage(titre, C, pied, svgHeros) {
+  try { await document.fonts.ready; } catch (e) {}
+  const c = document.createElement('canvas'), g = c.getContext('2d'), css = getComputedStyle(document.documentElement), fT = css.getPropertyValue('--f-titre') || 'Georgia, serif', fX = css.getPropertyValue('--f-texte') || 'Georgia, serif';
+  c.width = 1080; c.height = 1350; g.fillStyle = '#fdf1dc'; g.fillRect(0, 0, 1080, 1350);
+  g.save(); g.scale(1080 / 340, 1080 / 340); RETRO_PAYSAGE.forEach(([k, p]) => { g.fillStyle = k; g.fill(new Path2D(p)); }); g.restore();
+  if (svgHeros) try { // le vrai dessin du héros, styles compris
+    const n = svgHeros.cloneNode(true), O = [svgHeros, ...svgHeros.querySelectorAll('*')], D = [n, ...n.querySelectorAll('*')], vb = svgHeros.viewBox.baseVal;
+    O.forEach((o, i) => { const st = getComputedStyle(o); ['fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'display', 'stop-color', 'stop-opacity'].forEach(p => { const v = st.getPropertyValue(p); if (v) D[i].style.setProperty(p, v); }); D[i].style.animation = 'none'; });
+    const H = 470, W = Math.round(H * vb.width / vb.height); n.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); n.setAttribute('width', W); n.setAttribute('height', H); n.style.opacity = 1; n.style.transform = 'none';
+    const im = new Image(); await new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; setTimeout(ko, 4000); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(n)); });
+    g.drawImage(im, 540 - W / 2, 588 - H, W, H);
+  } catch (e) {}
+  const lignes = (t, l) => t.split(' ').reduce((L, m) => { const e = L[L.length - 1] ? L[L.length - 1] + ' ' + m : m; if (g.measureText(e).width <= l || !L[L.length - 1]) L[L.length - 1] = e; else L.push(m); return L; }, ['']);
+  g.fillStyle = '#2a1508'; g.textBaseline = 'alphabetic'; g.font = '84px ' + fT; const T = lignes(titre, 940).slice(0, 2); T.forEach((l, i) => g.fillText(l, 70, 710 + i * 92));
+  const y0 = 720 + T.length * 92 + 60; C.forEach(([v, l], i) => { const x = 70 + (i % 2) * 490, y = y0 + (i >> 1) * 190; g.font = '800 96px ' + fX; g.fillText(v, x, y); g.font = '40px ' + fX; g.fillText(l, x, y + 54); });
+  g.fillStyle = '#6d4a30'; g.font = '36px ' + fX; g.fillText(pied, 70, 1300);
+  const b = await new Promise(ok => c.toBlob(ok, 'image/png')); return new File([b], 'ma-saison.png', { type: 'image/png' });
+}
+async function retroEnvoyer() {
+  const f = retroEtat && retroEtat.fichier; if (!f) { toast('L\'image se prépare : réessaie dans une seconde', 'info'); return; }
+  retroPause(false);
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('Image enregistrée dans tes téléchargements');
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const o = e.target.closest('[data-retro-saison]'); if (o) { ouvrirRetroSaison(o.dataset.retroSaison); return; }
+  if (!e.target.closest('#retroOv')) return;
+  if (e.target.closest('[data-rt-x]')) fermerRetro(); else if (e.target.closest('[data-rt-env]')) retroEnvoyer(); else if (e.target.closest('[data-rt-pause]')) retroPause(!(retroEtat && retroEtat.joue));
+  else { const v = e.target.closest('[data-rt-va]'); if (v) retroVa(Number(v.dataset.rtVa)); }
+});
+const boutonRetro = id => { const m = /^saison(\d+)$/.exec(id || ''); return m ? `<button class="btn rt-ouvre" data-retro-saison="s${m[1]}">▶ Revivre ta saison</button>` : ''; };
 const bilanEssaiAVoir = s => { try { return !!(s && s.essai && s.today === BILAN_ESSAI_JOUR && !localStorage.getItem('essaiBilanVu|' + s.heros)); } catch (err) { return false; } };
 function bilanEssai(s) {
   if (!s || !s.essai || s.today < BILAN_ESSAI_JOUR) { bilanEssaiDonnees(s); return ''; }
@@ -6746,7 +6851,7 @@ function momentsDuJour(s) {
   const e = bilanEssai(s), b = bilanSaison(s), m = moment(s), M = momentDu(s), idS = 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || '');
   if (e) noterJournal(s, 'essai', '🧪 Bilan de ton essai', BILAN_ESSAI_JOUR, e);
   if (b) noterJournal(s, idS, '🏁 Bilan de ta saison', s.today, b);
-  return (s.today <= BILAN_ESSAI_JOUR ? enTeteUnJour(s, 'essai', e) : '') + enTeteUnJour(s, idS, b) + (M ? enTeteUnJour(s, M.id, m) : '');
+  return (s.today <= BILAN_ESSAI_JOUR ? enTeteUnJour(s, 'essai', e) : '') + (h => h && h + boutonRetro(idS))(enTeteUnJour(s, idS, b)) + (M ? enTeteUnJour(s, M.id, m) : '');
 }
 /* 📖 Journal de bord : chaque bilan ou moment montré est gardé sur le téléphone (par héros), pour le relire plus tard, au même endroit.
  * Une entrée par moment (la dernière version vue), ≈ 1,5 Ko chacune, quelques-unes par an : rien ne déborde jusqu'en 2050. */
@@ -6773,7 +6878,7 @@ function journalBord(s) {
   const J = lireJdb(s), L = Object.keys(J).map(id => Object.assign({ id }, J[id])).sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (!L.length) return '';
   return `<div class="section"><h2>Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
-    <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>`;
+    <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html + boutonRetro(x.id) : ''}`).join('')}</div>`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb;
   const y0 = b.getBoundingClientRect().top, id = b.dataset.jdb; render(); // pas de saut sous le doigt (ergonome 16/12)
@@ -7394,7 +7499,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['lireChatApp', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
+const LECTURES = new Set(['lireChatApp', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'retroSaison', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -7620,7 +7725,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -13062,7 +13167,7 @@ function bandeauAction(s) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
   const c = b.dataset.actionCible;
-  if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); } catch (err) {} }
+  if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); if (d) setTimeout(() => ouvrirRetroSaison(d.id), 60); } catch (err) {} }
   else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem((b.dataset.moment || 'jour7') + 'Vu|' + state.heros, '1'); } catch (err) {} } // jour7Vu| / jour30Vu|
   else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.vu) try { localStorage.setItem('effetVu|' + b.dataset.vu + '|' + state.heros, '1'); } catch (err) {} if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
@@ -14275,6 +14380,7 @@ window.addEventListener('popstate', () => {
   if (document.getElementById('routeOv')) { fermerRoute(); return ok(); } // route en perspective // familier qui grandit (ergonome, 24/11)
   if (ouvert('ouvertureOv')) { ouvert('ouvertureOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
   if (ouvert('reglesOv')) { fermerRegles(); return ok(); }
+  if (ouvert('retroOv')) { fermerRetro(); return ok(); }
   if (ouvert('recapOv')) { fermerRecap(); return ok(); }
   if (ouvert('coffreOv')) { ouvert('coffreOv').classList.remove('on'); document.body.classList.remove('bloque'); render(); return ok(); }
   if (ouvert('bossVue')) { vuReglesSiAnnonce(); ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
