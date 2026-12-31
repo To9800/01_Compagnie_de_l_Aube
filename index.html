@@ -6802,19 +6802,19 @@ function talentsAFaire() {
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
     get v() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, mal = Math.round((1 - (Number(s.malus) || 0.85)) * 100); // DA 15/12 : ce qu'on gagne, puis ce qu'on perd (en rouge)
-      return [['🗓️', '1 500 XP', 'la semaine parfaite'], ['❤️', '+' + (Number(R.soinHab) || 4) + ' / +' + (Number(R.soinAnnexe) || 6), 'PV par quête · par annexe'], ['🌟', '+10 PV', 'le lendemain de 2 quêtes sans raté'],
+      return [['🗓️', '1 500 XP', 'la semaine parfaite'], ['❤️', '+' + (Number(R.soinHab) || 4) + ' / +' + (Number(R.soinAnnexe) || 6), 'PV par quête · par annexe'], ['🌟', '+' + (R.soinComplete ?? 10) + ' PV', 'le lendemain de 2 quêtes sans raté'],
         ['💔', '−' + pen + ' PV', 'une quête ratée', 1], [RG_JAUGE, 'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV', mal > 0 ? 'Épuisé : −' + mal + ' % d\'XP' : 'Épuisé', 1]]; },
     get p() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {}, pen = Number(R.pen) || 8, pen0 = Number(R.penSansTalent) || pen;
       return ['⚔️ Chaque quête faite te donne de l\'<b>XP</b> et frappe le boss. Une semaine parfaite = <b>1 500 XP</b> pour chacun. Un ▲ / ▼ : un bonus ou un malus joue.',
-        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${Number(R.refRate) > 0 ? ` (un peu moins si tu as plus de ${Number(R.refRate)} quêtes dans la journée)` : ''}${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}. Au moins 2 quêtes sans raté dans la journée : <b>+10</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté compte toujours (les quêtes du jour passent d'abord, les ratés ensuite ; le second souffle vient le lendemain).`,
+        `❤️ <b>Tes PV</b> : une quête <b>+${Number(R.soinHab) || 4}</b>, une annexe <b>+${Number(R.soinAnnexe) || 6}</b>, un raté <b>−${pen}</b>${Number(R.refRate) > 0 ? ` (un peu moins si tu as plus de ${Number(R.refRate)} quêtes dans la journée)` : ''}${pen0 !== pen ? ` (${pen0} sans ton ${pen < pen0 ? 'talent' : 'défaut'})` : ''}.${R.partage ? ' Au-delà de 21 quêtes du jour par semaine, chacune rend moins et chaque raté coûte moins : personne n\'est avantagé.' : ''} Au moins 2 quêtes sans raté dans la journée : <b>+${R.soinComplete ?? 10}</b> le lendemain. Tes PV ne dépassent jamais ${Number(s.pvMax) || 100} : à ce niveau, une quête faite ne met rien de côté, et un raté compte toujours (les quêtes du jour passent d'abord, les ratés ensuite ; le second souffle vient le lendemain).`,
         '📜 Une <b>annexe</b> (✎ Mes quêtes) rapporte plus qu\'une quête du jour du même niveau.',
         'Sous ' + (Number(s.seuilEpuise) || 40) + ' PV, tu es <b>Épuisé</b> : ton XP ' + ((s.malus || 0.85) >= 1 ? 'n\'est pas freinée' : 'perd <b>' + pc(s.malus || 0.85).replace('−', '') + '</b>') + '. À 0, tu tombes : 3 jours de quêtes pour te relever.']; },
     get d() { const s = (typeof state !== 'undefined' && state) || {}, R = s.regles || {};
       return ['📜 <b>3 annexes par jour</b> au plus donnent XP et coups ; les suivantes, seulement les PV.' + txtAnnexes30(s),
-        'La première quête faite après un raté ' + (R.souffle === 0 ? 'ne soigne pas plus' : 'soigne <b>' + (R.souffle > 0 ? '+' + R.souffle + ' PV' : 'un peu') + ' de plus</b>') + '. L\'express ne compte pas pour les +10 ; un raté ou un joker les annule.',
-        ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
+        'La première quête faite après un raté ' + (R.souffle === 0 ? 'ne soigne pas plus' : 'soigne <b>' + (R.souffle > 0 ? '+' + R.souffle + ' PV' : 'un peu') + ' de plus</b>') + '. L\'express ne compte pas pour les +' + (R.soinComplete ?? 10) + ' ; un raté ou un joker les annule.',
+        ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinExpress ?? R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
         '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
-        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de +10 ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
+        ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de journée complète ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
         '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
         String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles, avec l\'XP d\'une annexe. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible' + (String(s.today || '') < '2027-01-01' ? ' : <b>+1 000 XP</b> à cette caractéristique' : ', avec l\'XP d\'une annexe') + '. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
@@ -8913,10 +8913,10 @@ function marquesPieges(G, debut) {
 function lignePieges(G, debut) {
   if (!G) return '';
   const auj = state.today, j = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : `il y a ${n} jours`, R = (G.recents || []).filter(c => !c.fin || !(c.fin < debut));
-  if (G.pris) { const n = ecartJours(G.pris.du, auj); return `<p class="vp-g pris">🪤 <b>Pris au piège</b> ${n <= 0 ? 'depuis aujourd\'hui' : n === 1 ? 'depuis hier' : `depuis ${n} jours`} · ${Math.min(2, Number(G.pris.express) || 0)}/2 express</p>`; }
+  if (G.pris) { const n = ecartJours(G.pris.du, auj); return `<p class="vp-g pris">🪤 <b>${G.pris.nom ? esc(G.pris.nom) : 'Pris au piège'}</b> · pris ${n <= 0 ? 'depuis aujourd\'hui' : n === 1 ? 'depuis hier' : `depuis ${n} jours`} · ${Math.min(2, Number(G.pris.express) || 0)}/2 express</p>`; }
   const c = R[R.length - 1]; if (!c) return '<p class="vp-g">🪤 Pas de piège en ce moment</p>';
   const d = ecartJours(c.du, c.fin);
-  return `<p class="vp-g">🔓 <b>Sorti du piège</b> ${j(ecartJours(c.fin, auj))}, ${d <= 0 ? 'le jour même' : `en ${d} jour${d > 1 ? 's' : ''}`}${c.par === 'express' ? ' (express)' : ''}</p>`;
+  return `<p class="vp-g">🔓 <b>${c.nom ? esc(c.nom) : 'Sorti du piège'}</b> · sorti ${j(ecartJours(c.fin, auj))}, ${d <= 0 ? 'le jour même' : `en ${d} jour${d > 1 ? 's' : ''}`}</p>`;
 }
 function vitPlus(c, echec) {
   if (!c || !Array.isArray(c.habitudes)) return `<p class="vp-att">${echec ? 'Sa fiche n\'a pas pu être chargée : réessaie dans un instant.' : '⏳ Sa fiche arrive…'}</p>`;
@@ -8934,7 +8934,9 @@ function vitPlus(c, echec) {
   const sem = ob ? `<div class="section"><h2>Sa semaine</h2></div><div class="panel vp-t">${tu(`${ft}/${ob}`, 'quêtes faites')}${k.xpSemaine != null ? tu(xpFr(Number(k.xpSemaine) || 0), 'XP gagnés') : ''}${se ? tu(`🔥 ${se.serie}`, 'd\'affilée<br>' + esc(nomVu(se))) : ''}</div>` : '';
   const st = (c.stats || []).filter(x => isFinite(Number(x.score))).slice().sort((a, b) => b.score - a.score), puce = x => `<span>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.score}</b></span>`;
   const car = st.length >= 4 ? `<div class="section"><h2>Ses caractéristiques</h2></div><div class="panel vp-c"><p>Ses points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
-  return pv + sem + car + `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`;
+  const EP = (c.objectifs || []).filter(o => o && Number(o.visees) > 0 && !/Accompli|Échoué|Abandonnée/.test(o.statut || ''));
+  const ep = EP.length ? `<div class="section"><h2>Ses quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
+  return pv + sem + ep + car + `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`;
 }
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
@@ -10049,6 +10051,7 @@ body.calme .ar-lire i { transition: none; }
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
 .stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
 .pvc, .stb { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; } .pvc-l { margin: 0 0 6px; font-size: 14px; color: var(--muted); } .pvc-l b { color: var(--text); } .pvc-t { font-size: 14px; color: var(--muted); } .pvc-t b { color: var(--text); } .pvc-t i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-t .bph-p { color: #7fd3a0; } .pvc-t .bph-m { color: #e58a7a; } .pvc-d { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; min-height: 18px; font-size: 12.5px; color: var(--muted); } .pvc-m { font-size: 10px; } .vp-g { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); } .vp-g b { color: var(--text); } .vp-g.pris b { color: #e58a7a; }
+.vp-e > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; font-size: 14px; } .vp-e > div > b { white-space: nowrap; } .vp-e .t { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.09); overflow: hidden; display: block; } .vp-e .t i { display: block; height: 100%; border-radius: 6px; background: var(--gold); }
 .pvc-l i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-l .bph-p { color: #7fd3a0; } .pvc-l .bph-m { color: #e58a7a; }
 .pvc-g { stroke: var(--muted); stroke-width: .6; opacity: .28; } .pvc-v { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; } .pvc-p.on { r: 5px; stroke: var(--text); stroke-width: 1.5; } .pvc .st-ax { font-size: 10.5px; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
@@ -10306,7 +10309,7 @@ function ficheAnnexe(s, a) {
   } else if (plein && !finie) L.push(`<div class="fq-r"><span>${Q.max}/${Q.max} annexes aujourd'hui : celle-ci donne seulement les PV, jusqu'à demain</span></div>`);
   if ((finie || plein) && a.carac) L.push(`<div class="fq-r"><span>📈 ${ic(a.carac)} ${esc(a.carac)}${a.carac2 ? ` · ${ic(a.carac2)} ${esc(a.carac2)}` : ''}</span></div>`); // les caracs quittent la carte compacte
   const quand = (a.finDeMois ? `bilan de ${moisNom(a.moisBilan)} · ` : '') + (a.mensuel ? 'une fois par mois' : a.repetable ? 'autant de fois que tu veux' + (a.fois ? ` (faite ${a.fois} fois)` : '') : (finie ? 'déjà faite (une seule fois)' : 'une seule fois'));
-  L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''}</small>`); L.push('<small>❤️ +6 PV, jamais de raté</small>');
+  L.push(`<small>📅 ${quand}${a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : ''}${Q ? ` · aujourd'hui ${Q.n}/${Q.max} qui rapportent` : ''}</small>`); L.push(`<small>❤️ +${(state.regles || {}).soinAnnexe ?? 6} PV, jamais de raté</small>`);
   const pct = annexes30(s) ? '30' : '50';
   L.push(`<details><summary>ⓘ D'où viennent ces chiffres</summary><p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 1er janvier).' : ''} La 1re caractéristique gagne tout, et c'est elle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p></details>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + `<div class="fq-boite">${!finie && !plein ? '<span class="fq-t">À LA PROCHAINE RÉUSSITE</span>' : ''}${L.join('')}</div>`;
@@ -12420,6 +12423,13 @@ function ligneMajCompagnon(c) {
   return compMaj.echec ? `<div class="cv-maj echec">⚠️ Copie ${esc(quand)} : pas pu la mettre à jour. <button class="lien" data-cv-maj="1">Réessayer</button></div>`
     : `<div class="cv-maj">⏳ Mise à jour de sa fiche…${quand ? ` (copie ${esc(quand)})` : ''}</div>`;
 }
+/** Ses pièges, avec ses quêtes (Théo, 31/12 : « pourquoi est-ce que le nom du piège est caché ? ça serait bien de le voir, comme pour les quêtes ») : nom, réparation, où il en est. */
+function piegesAmi(G) {
+  const L = ((G && G.liste) || []).filter(p => p && p.nom && !p.off); if (!L.length) return '';
+  const auj = state.today, etat = p => { if (G.pris && G.pris.nom === p.nom) { const n = ecartJours(G.pris.du, auj); return `<span class="chip r">pris${n > 0 ? ' · ' + n + ' j' : ''}</span>`; }
+    const c = (G.recents || []).filter(x => x.nom === p.nom && x.fin && !(x.fin < (state.debutAffichage || ''))).pop(); return c ? '<span class="chip f">🔓 sorti</span>' : '<span class="wk">libre</span>'; };
+  return `<div class="section"><h2>Pièges</h2><span></span></div><div class="panel">${L.map(p => `<div class="cl cv-l"><div><b>🪤 ${esc(p.nom)}</b><span>🔧 ${esc(p.rep || '')}</span></div><span class="cv-d">${etat(p)}</span></div>`).join('')}</div>`;
+}
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓</span>' : h.jour.rate ? '<span class="chip r">raté</span>' : h.jour.repos ? '<span class="chip p">repos</span>' : h.aFaire ? '<span class="chip n">à faire</span>' : '';
@@ -12437,13 +12447,13 @@ function vueCompagnonDetail(c) {
   const quetes = `${ligneMajCompagnon(c)}<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
     <div class="panel">${sem.length ? sem.map(h => ligne(h, `<span class="cv-d">${etat(h)}<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span></span>`)).join('') : '<div class="muted">Aucune quête du jour.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>déjà accomplies</span></div>
-    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}`;
+    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}
+    ${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}${piegesAmi(c.piege)}`;
   const carac = (c.stats || []).length ? `<div class="section mh-sec-carac"><h2>Caractéristiques</h2>${(c.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(c, couleurClasse(c.classe && c.classe.nom ? c.classe.nom : c.classe))}</button>` : ''}</div>
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsHtml(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
   const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
     <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
-  const parcours = `${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}
-    ${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
+  const parcours = `${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
     <div class="aide-coop">${Math.round(Number(c.xpTotale) || 0).toLocaleString('fr-FR').replace(/ /g, ' ')} XP au total.</div>`;
   return `<div class="comp-detail cv">${tete}${sousCV === 'carac' ? carac : sousCV === 'parcours' ? parcours : quetes}
     <div class="aide-coop">Lecture seule : chacun valide ses propres quêtes avec sa clé.</div></div>`;
@@ -13181,13 +13191,13 @@ function vueProfil(s) {
       <i class="mt-barre" style="--p:${pctT10}%"><i></i></i>
       <p class="mt-aide">${Number(TB.erreurs) || 0} ligne${TB.erreurs > 1 ? 's' : ''} dans «&nbsp;Erreurs de l'app&nbsp;»${TB.archivees ? ` · ${TB.archivees} déjà rangée${TB.archivees > 1 ? 's' : ''} dans «&nbsp;Archives des erreurs&nbsp;»` : ''}. Ranger déplace les erreurs traitées de plus de 7 jours dans l'onglet «&nbsp;Archives des erreurs&nbsp;» : rien n'est effacé. Le Journal n'est jamais touché, tout le jeu se calcule avec lui.</p>
       <button class="btn plein" data-pr="ranger">🗄️ Ranger les erreurs traitées</button></div>`;
-    const PVR = SV.pvRegles, pvLignes = [['rate', '💔', 'PV perdus par raté'], ['ref', '📚', 'Raté plus doux au-delà de… quêtes par jour'], ['souffle', '🌬️', 'Bonus du second souffle'], ['piege', '🪤', 'PV perdus par piège'], ['jour', '⏳', 'PV perdus par jour passé dans le piège'], ['libere', '🔓', 'PV rendus en sortant du piège']];
+    const PVR = SV.pvRegles, pvLignes = [['quete', '✅', 'PV rendus par quête'], ['annexe', '📜', 'PV rendus par annexe'], ['complete', '🎯', 'PV de la journée complète'], ['rate', '💔', 'PV perdus par raté'], ['ref', '📚', 'Raté plus doux au-delà de… quêtes par jour'], ['souffle', '🌬️', 'Bonus du second souffle'], ['piege', '🪤', 'PV perdus par piège'], ['jour', '⏳', 'PV perdus par jour passé dans le piège'], ['libere', '🔓', 'PV rendus en sortant du piège']];
     const pvReglesHTML = !PVR ? '' : `<div class="mt-carte">
         <h3>❤️ Règles des PV</h3>
         ${pvLignes.map(([c, ic, nom]) => { const r = PVR[c]; if (!r) return ''; const v = r.demain === null ? null : Number(r.demain), prog = r.demain !== r.aujourdhui;
           return `<div class="mt-pvl"><span class="mt-pvn">${ic} ${nom}${prog ? ` <small>(dès demain ; aujourd'hui ${r.aujourdhui === null ? 'le double' : c === 'ref' && r.aujourdhui === 0 ? 'fixe' : r.aujourdhui})</small>` : ''}</span>
-            <span class="mt-pvb" role="group" aria-label="${nom}"><button data-pvr="${c}" data-pvd="-1" aria-label="Moins : ${nom}"${v !== null && v <= r.min ? ' disabled' : ''}>−</button><b>${v === null ? '×2' : c === 'ref' ? (v === 0 ? 'fixe' : v) : (c === 'souffle' || c === 'libere' ? '+' : '−') + v}</b><button data-pvr="${c}" data-pvd="1" aria-label="Plus : ${nom}"${v !== null && v >= r.max ? ' disabled' : ''}>+</button></span></div>`; }).join('')}
-        <p class="mt-aide">Un réglage compte <b>dès demain</b> pour les trois héros : le passé et aujourd'hui ne bougent jamais. « Raté plus doux » : au-delà de ce nombre de quêtes dans la journée, un raté coûte moins (jamais moins de la moitié), parce qu'avoir beaucoup de quêtes rend la journée parfaite plus dure ; « fixe » le coupe. Les boss se calent sur ton rythme et compensent déjà les ratés.</p>
+            <span class="mt-pvb" role="group" aria-label="${nom}"><button data-pvr="${c}" data-pvd="-1" aria-label="Moins : ${nom}"${v !== null && v <= r.min ? ' disabled' : ''}>−</button><b>${v === null ? '×2' : c === 'ref' ? (v === 0 ? 'fixe' : v) : (['souffle', 'libere', 'quete', 'annexe', 'complete'].includes(c) ? '+' : '−') + v}</b><button data-pvr="${c}" data-pvd="1" aria-label="Plus : ${nom}"${v !== null && v >= r.max ? ' disabled' : ''}>+</button></span></div>`; }).join('')}
+        <p class="mt-aide">Un réglage compte <b>dès demain</b> pour les trois héros : le passé et aujourd'hui ne bougent jamais. ${PVR.ref ? '« Raté plus doux » : au-delà de ce nombre de quêtes dans la journée, un raté coûte moins (jamais moins de la moitié), parce qu\'avoir beaucoup de quêtes rend la journée parfaite plus dure ; « fixe » le coupe.' : 'Au-delà de 21 quêtes du jour prévues dans la semaine, chaque quête rend moins et chaque raté coûte moins : la vie bouge pareil pour vous trois.'} Les boss se calent sur ton rythme et compensent déjà les ratés.</p>
       </div>`;
     const equilibre = `<div class="mt-carte">
         <h3>⚖️ Équilibre des boss de la semaine</h3>
@@ -13824,7 +13834,7 @@ function predire(s, nom, statut) {
   };
   // Coups spéciaux que cette quête brise (le Bouclier demande une quête de chacun : le Sheet tranchera)
   const brises = statut === 'Fait' && n.boss ? ['semaine', 'mois'].filter(t => { const b = n.boss[t], c = coupActif(b); return c && c.capacite !== 'bouclier' && briseCoup(n, b, q); }) : [];
-  const soin = estAnnexe && !estEx ? R.soinAnnexe : R.soinHab; // l'express soigne comme une quête du jour (+4)
+  const soin = estEx ? R.soinExpress ?? R.soinHab : estAnnexe ? R.soinAnnexe : R.soinHab; // l'express soigne comme une quête du jour (+4)
   // raté adapté au nombre de quêtes du jour (réglage du maître, `refRate`) : même formule que le moteur (penAdapte_) ; le moteur corrige à la réponse
   const penA = (() => { const pen = Number(R.pen) || 8, ref = Number(R.refRate) || 0; if (!(ref > 0) || pen <= 2) return pen;
     const nq = (n.habitudes || []).filter(x => x === q || (x.jour && (x.jour.fait > 0 || x.jour.rate > 0))).length;

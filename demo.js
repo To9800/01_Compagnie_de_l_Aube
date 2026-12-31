@@ -179,7 +179,7 @@ window.demo = (() => {
     ecrireChat(t) { t = String(t || '').trim().slice(0, 120); if (t) chatDemo.push({ id: chatDemo.length + 1, date: today, h: '20:16', de: moiDemo(), texte: t, enc: false }); return etat(); },
     voirCompagnon(nom) { let v = 92; const J = {}; [[2, 1, 0], [3, 0, 10], [1, 2, 0], [0, 1, 0], [4, 0, 10], [2, 1, 0], [1, 0, 0]].forEach(([n, r, c], i) => { const avant = v, plus = n * 4 + c, moins = r * 8, b = avant + plus - moins; v = Math.min(100, b); J[ilYa(6 - i)] = { avant, plus, moins, n, r, perdu: Math.max(0, b - 100), complete: c, apres: v }; });
       Object.assign(J[ilYa(4)], { piege: 6, moins: J[ilYa(4)].moins + 6 }); Object.assign(J[ilYa(2)], { libere: 4, plus: J[ilYa(2)].plus + 4 });
-      return Object.assign(etat(), { heros: nom, moi: false, pvJours: J, pv: v, piege: { pris: null, recents: [{ du: ilYa(4), fin: ilYa(2), par: 'express' }] } }); }, // fiche du compagnon (contrôle d'écran, 25/11)
+      return Object.assign(etat(), { heros: nom, moi: false, pvJours: J, pv: v, piege: { pris: null, liste: [{ nom: 'Scroller au lit', rep: 'Lire 10 pages au lit à la place' }, { nom: 'Commander à manger le soir', rep: 'Cuisiner un vrai repas le lendemain' }], recents: [{ nom: 'Scroller au lit', du: ilYa(4), fin: ilYa(2), par: 'express' }] } }); }, // fiche du compagnon (contrôle d'écran, 25/11)
     maitreDuJeu() { return mjDemo(); },
     getHeros() {
       return duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', titre: 'le Vagabond', niveau: 12, look: '' },
