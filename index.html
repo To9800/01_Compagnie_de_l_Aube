@@ -4886,12 +4886,6 @@ const t_ = id => s => !!((s.titres && s.titres.liste) || []).find(x => x.id === 
 /* Flamme de quête (Théo, 05/12) : la 🔥 grandit avec la série de la quête, purement visuel, aucun bonus. 5 paliers : 1-2 braise, 3-6, 7-13, 14-29 (vacille), 30+ (brasier). */
 function flammeQ(h) { const n = Number(h.serie) || 0, st = n >= 30 ? 5 : n >= 14 ? 4 : n >= 7 ? 3 : n >= 3 ? 2 : 1, rec = n >= 3 && n >= (Number(h.record) || 0); return `<span class="streak fl${st}" style="--fd:-${(String(h.nom || '').length % 7) / 5}s" title="${n} validations d'affilée${rec ? ' · record !' : ''}"><i>🔥</i> ${n}</span>`; }
 const recordMax = s => Number(s.recordJours) || Math.max(0, ...(s.habitudes || []).map(h => Number(h.record) || 0)); // jours de régularité (moteur), validations sinon
-const EMPLACEMENTS = [
-  { id: 'familier', nom: 'Familier', aide: 'un petit compagnon à tes pieds' },
-  { id: 'sol', nom: 'Sol', aide: 'sous tes pas' },
-  { id: 'embleme', nom: 'Emblème', aide: 'au-dessus de ton épaule' },
-  { id: 'lueur', nom: 'Lueur', aide: 'un halo discret autour de toi' }
-];
 const ORNEMENTS = [
   { id: 'luciole', slot: 'familier', nom: 'Luciole', cond: 'Atteindre le niveau 3', ok: s => s.niveau >= 3 },
   { id: 'feufollet', slot: 'familier', nom: 'Feu follet', cond: 'Atteindre le niveau 5', ok: s => s.niveau >= 5 },
@@ -6019,7 +6013,8 @@ function plateauHTML(s) {
  * Replié par défaut à chaque lancement ; l'état ouvert/fermé vit le temps de la session (parcoursOuvert).
  * Remplace blocSaison(s, true) + plateauHTML(s) dans Héros → Aventure. */
 let parcoursOuvert = true; // le joueur (19/11) : déplié par défaut, sinon l'onglet Aventure paraît vide ; un toucher le replie
-const xpFr = v => Math.max(0, Math.round(v)).toLocaleString('fr-FR').replace(/ /g, ' ');
+const FR_NB = new Intl.NumberFormat('fr-FR'), FR_JM = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }); // formats préparés une fois (31/12/2026) : les recréer à chaque nombre coûtait un quart de l'affichage de Stats
+const xpFr = v => FR_NB.format(Math.max(0, Math.round(v))).replace(/ /g, ' ');
 const ECLAT_SVG = (w = 22) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true"><path d="M12 2 L19 9 L12 22 L5 9 Z" fill="#9fe4ff"/><path d="M12 2 L19 9 H5 Z" fill="#dff7ff"/><path d="M12 9 V22" stroke="#4aa8d0" stroke-width="1"/></svg>`;
 /* Trésor sans coffres (Théo, 13/12 : « les enlever… laisser la piste, mais débloquer les objets immédiatement » ; marchand et éclats supprimés) :
  * un palier « coffre » devient une surprise tirée au passage (silhouette de sa rareté), un palier « éclats » une simple étape de la route. Moteur : A.sansCoffres. */
@@ -6253,8 +6248,6 @@ document.addEventListener('click', e => { // le compteur d'éclats ouvre la bout
 /* Option C « L'Horizon » (v2) : panorama en silhouettes aux couleurs du thème ; le soleil de l'Aube monte avec ta progression
  * et se lève tout à fait au dernier palier. Replié = panorama + ligne « prochaine » ; déplié = 6 prochaines récompenses + gros lot.
  * Le Livret des règles est rangé dans le « ? » de l'en-tête. Aucun émoji : coffres, éclats, épée et objets sont dessinés. */
-const EPEE_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M19.5 2.5 L21.5 4.5 L10 16 L8 14 Z" fill="#dfe4ec" stroke="#5a6070" stroke-width=".8"/><path d="M20 3 L10.6 12.4" stroke="#fff" stroke-width=".8" opacity=".8"/>
-  <path d="M5.5 11.5 L12.5 18.5" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 15.4 L4.6 19.4" stroke="#6a4424" stroke-width="2.6" stroke-linecap="round"/><circle cx="3.8" cy="20.2" r="1.6" fill="var(--gold)"/></svg>`;
 /* La récompense qui vient (Théo, 25/11 : « prochaine, palier… je trouve assez moche ») : médaillon (A) choisi par Théo ; b / c gardés (localStorage « recompVar ») */
 const CAMP_ETE = `<svg class="camp-ete" viewBox="0 0 320 110" aria-hidden="true"><defs><linearGradient id="ceCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2350"/><stop offset=".55" stop-color="#5a4a8a"/><stop offset="1" stop-color="#f0a070"/></linearGradient>
   <radialGradient id="ceHalo"><stop offset="0" stop-color="#ffe08a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>
@@ -7967,20 +7960,6 @@ function d20Svg(n, cls) {
     <text x="50" y="${String(n).length > 1 ? 58 : 59}" text-anchor="middle" font-size="${String(n).length > 1 ? 19 : 22}" fill="#2a1a05">${n}</text></svg>`;
 }
 /* Dé de SAUVEGARDE (02/12) : acier (couleurs : CSS .acier), bouclier sur le 20. etat : '' repos, 'ok', 'crit', 'rate' (assombri). */
-function deSauvegardeSvg(n, cls, etat) {
-  const v = String(n), vingt = v === '20', mini = /jet-mini/.test(cls || '') && v === '?', H = 'points="50,3 91,26 91,74 50,97 9,74 9,26"', B = 'd="M40,40H60V50Q60,59 50,64Q40,59 40,50Z"';
-  const de = `<svg class="d20 acier ${cls || ''} ${etat ? 'pose' : ''}" viewBox="0 0 100 100" aria-hidden="true"><defs>
-    <linearGradient id="dsg" x2="1" y2="1"><stop class="a1"/><stop offset=".55" class="a2"/><stop offset="1" class="a3"/></linearGradient>
-    <linearGradient id="dsf" x2="0" y2="1"><stop class="f1"/><stop offset="1" class="f2"/></linearGradient><clipPath id="dsc"><polygon ${H}/></clipPath></defs>
-    <polygon class="ds-tr" ${H} fill="url(#dsg)" stroke-width="2.2"/><polygon class="ds-tr" points="50,22 76,66 24,66" fill="url(#dsf)" stroke-width="1.8"/>
-    <path class="ds-tr" d="M50,3V22M9,26L50,22L91,26L76,66L91,74M9,26L24,66L9,74M24,66L50,97L76,66" fill="none" stroke-width="1.5"/>
-    <path d="M10.5,27L49,23.5M50,4.5V21M25,65L49.5,23.5" fill="none" stroke="#fff8" stroke-width=".8"/><path d="M50,3L91,26L50,22Z" fill="#ffffff47"/><path d="M24,66L50,97L76,66Z" fill="#00142833"/>
-    <g clip-path="url(#dsc)"><rect class="ds-reflet" x="-30" y="-20" width="14" height="140" fill="#fff8"/></g>
-    ${mini ? '<path class="ds-tr" d="M34,33H66V50Q66,64 50,72Q34,64 34,50Z" style="fill:var(--bt)" stroke-width="2.6"/>' : vingt || v === '?' ? `<g class="ds-motif" opacity="${vingt ? 1 : .4}"><path ${B} fill="none" stroke="#fffc" stroke-width=".8" transform="translate(.6 .8)"/><path class="ds-tr" ${B} fill="#1e3c5a24"/></g>` : ''}
-    ${etat === 'rate' ? `<polygon class="ds-ombre" ${H} fill="#0a1018"/>` : ''}
-    <text class="ds-n" x="50" y="${vingt ? 56.5 : v.length > 1 || mini ? 58 : 59}" text-anchor="middle" font-size="${vingt ? 15 : mini ? 20 : v.length > 1 ? 19 : 22}">${n}</text></svg>`;
-  return etat ? `<div class="ds-scene ds-${etat}"><svg class="ds-eclat" viewBox="0 0 100 100" aria-hidden="true"><path d="M12,8H88V46Q88,80 50,97Q12,80 12,46Z" fill="#6eb4ff33" stroke="#9fd6ff" stroke-width="2.5"/></svg>${de}</div>` : de;
-}
 const COURT_MOD = m => (m >= 0 ? '+' : '−') + Math.abs(m);
 /* Dessins des boss (BOSS_DESSINS, BOSS_DESSINS_2, lots du Rodage, bossSvg, attributBoss…) : dans boss-dessins.js, chargé juste avant ce script (partagé avec carnet.html depuis le 24/11/2026, app 11.6). */
 
@@ -8019,7 +7998,6 @@ document.addEventListener('click', e => {
 /** Étoiles d'un boss (Théo, 09/12 : tout boss peut revenir, une étoile de plus à chaque retour, même force, jamais en baisse, sans plafond) :
  *  des ★ jusqu'à 5, « ★×N » au-delà (la carte ne déborde jamais, 360 px). Sur la carte : son RANG (rang de départ + 1 à chaque retour) ; dans la vitrine : vos victoires (etoilesTr). */
 const etoiles = r => { const n = Math.max(0, Math.floor(Number(r) || 0)); return n <= 5 ? '★'.repeat(n) : '★×' + n; };
-const ETOILES_AIDE = '★ = son rang : une de plus à chaque retour, même force';
 const ligneEtoiles = (r, inedit) => { const n = Math.max(0, Math.floor(Number(r) || 0)); if (!n) return '';
   return `<span class="bf-rang"><span class="et${n > 5 ? ' n' : ''}" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} : son rang dans le Bestiaire${inedit ? '' : ', une de plus s\'il revient, même force'}">${etoiles(n)}</span>${inedit ? '' : '<small aria-hidden="true">rang du Bestiaire · +1 s\'il revient</small>'}</span>`; };
 const joursRestants = fin => Math.max(0, Math.round((versDate(fin) - versDate(state.today)) / 864e5));
@@ -8030,7 +8008,7 @@ const estRoublard = s => /voleur|assassin|roublard/i.test(String(((s || state).c
 const couleurClasseDe = (nom, s) => { if (nom === s.heros) return couleurClasse((s.classe || {}).nom); const x = (s.compagnons || []).find(h => h.nom === nom); return couleurClasse(x && (x.classe && x.classe.nom ? x.classe.nom : x.classe)); };
 function couleurHeros(nom, s) { return (s.compagnons || []).length > 1 ? couleurClasseDe(nom, s) : nom === s.heros ? 'var(--moi)' : 'var(--allie)'; }
 /* ===== Cartes de boss : outils communs aux options A et B (maquette de l'Enlumineur, 19/11/2026) ===== */
-const nbF = n => Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/ /g, ' ');
+const nbF = n => FR_NB.format(Math.round(Number(n) || 0)).replace(/ /g, ' ');
 /** Les chiffres d'un boss, prêts à afficher. Jamais PV > PV max, même si le moteur renvoie un PV trop haut. */
 function bossChiffres(b, s) {
   const max = Math.max(0, Number(b.pvMax) || 0);
@@ -9322,7 +9300,7 @@ function chargerStats() {
     try { localStorage.setItem(h, JSON.stringify({ data: d, le: stx.le })); } catch (e) {}
   }).catch(() => { if (stx.heros === h) stx.etat = stx.data ? 'copie' : 'ko'; }).then(fin, fin);
 }
-const jmCourt = iso => versDate(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '').replace(/^1 /, '1er ');
+const jmCourt = iso => FR_JM.format(versDate(iso)).replace('.', '').replace(/^1 /, '1er ');
 const mmss = sec => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 /** Courbe (aire) : points du plus ancien au plus récent ; ref = ligne pointillée (ex. 1 500 XP) ; inverse = plus bas c'est mieux (allure). */
 function stCourbe(pts, o) {
@@ -9729,10 +9707,6 @@ function stEpiques(s) {
     const vise = faut != null && f < v ? `<span class="${ok ? 'st-ok' : 'st-ko'}">${decFr(Math.round(parSem * 10) / 10)} / sem. · il en faut ${decFr(Math.round(faut * 10) / 10)}</span>` : '';
     return `<div class="st-epi"><div class="st-epi-h"><span>${esc(e.sous || e.nom)}</span><b>${f}/${v}</b></div><span class="st-qb"><i style="width:${pct}%"></i></span>
       <div class="st-epi-b">${vise}<small>${fin}${e.echeance ? ' · échéance ' + jmCourt(e.echeance) : ''}</small></div>${livresEpique(e)}</div>`; }).join('')}</div>`;
-}
-function stAnneau(parts, tot) {
-  const r = 26, C = 2 * Math.PI * r; let o = 0;
-  return `<svg class="st-anneau" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>${parts.map(([v, c]) => { if (!v) return ''; const l = C * v / tot, x = `<circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="9" stroke-dasharray="${l.toFixed(2)} ${(C - l).toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" transform="rotate(-90 32 32)"/>`; o += l; return x; }).join('')}<text x="32" y="36" text-anchor="middle" class="st-an">${tot}</text></svg>`;
 }
 /** Carnet : séances de course (montre : km, minutes, allure en s/km), renfo, anglais ; tout vient de la sauvegarde du Carnet sur ce téléphone. */
 function donneesCarnet() {
@@ -11727,9 +11701,6 @@ document.addEventListener('click', e => {
  * lancés, pas encore vus (lance: true). Dans « Ratées » : le dé d'acier « ? » ; UN toucher (dé ou ligne) révèle le résultat sur place (rotation courte
  * ≤ 0,6 s, aucune en mode calme), explication en clair, « Compris » → vu (moteur : marquerVu('jet|date|quête') ; téléphone : jetsVus|héros).
  * Révéler n'appelle PAS le réseau : plus de bouton « Lancer », plus de fenêtre « Le dé roule… » (bug du 04/12 : roulement sans fin). */
-const nomQueteJet = (s, q) => { const h = ((s && s.habitudes) || []).find(x => x.nom === q); return (h && h.sous) || q; };
-const quandJet = (s, d) => d === s.today ? 'aujourd\'hui' : d === plusJours(s.today, -1) ? 'hier' : d === plusJours(s.today, -2) ? 'avant-hier' : dateLongue(d).split(' ')[0].toLowerCase();
-const tonCarac = c => (/^(Force|Sagesse|Volonté)$/.test(c) ? 'ta ' : 'ton ') + c;
 const cleJetsVus = () => 'jetsVus|' + (herosActif || '');
 function jetsVusLocaux() { try { const a = JSON.parse(localStorage.getItem(cleJetsVus()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 /** Jets à montrer : déjà lancés, pas vus, pas esquivés (un raté esquivé ne coûte rien). Un jet « à lancer » d'un ancien moteur n'est jamais montré. */
@@ -11742,17 +11713,7 @@ function marquerJetVu(id) {
   api('marquerVu', 'jet|' + id).catch(() => {}); // sans réseau : le téléphone s'en souvient
   render();
 }
-/** L'explication, en clair : « 8 + 1 (ton Endurance) = 9 : raté, tu perds 8 PV. » / « … : réussi ! Tu as récupéré 2 PV (6 au lieu de 8). » / « 20 naturel : aucun PV perdu ! » */
-function phraseJetLance(s, j) {
-  const mod = Number(j.mod) || 0, pen = Number(j.pen) || 0, calc = `${j.de} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${j.carac ? tonCarac(j.carac) : 'ton bonus'}) = ${j.total}`;
-  const res = j.res === 'critique' ? '20 naturel : aucun PV perdu !'
-    : j.res === 'reussie' ? `${calc} : réussi ! Tu as récupéré ${j.rendus} PV (${j.perdus} au lieu de ${pen}).`
-    : `${calc} : raté, tu perds ${pen} PV.`;
-  return { tete: `🎲 ${nomQueteJet(s, j.quete)} (${quandJet(s, j.date)})`, texte: (j.mode === 'ancien' ? 'Ancienne règle, dé fixé d\'avance. ' : '') + res };
-}
 /** Les quêtes ratées, juste sous les quêtes du jour : une ligne par jet pas encore vu ; dé « ? » à toucher, ou résultat révélé + « Compris ». */
-/** « ✓ Je l'avais faite » sur un raté d'hier posé seul la nuit (encore rattrapable) */
-const boutonHierJet = (s, j, h) => h && j.date === s.hierDate && h.hier && h.hier.rate && h.hier.auto && !h.hier.fait ? ` <button class="btn mini hier-ok" data-hier-ok="${esc(h.nom)}">✓ Je l'avais faite</button><small class="hier-aide">Oubli de saisie ? Ça efface le raté et les PV perdus.</small>` : '';
 /** Un toucher : le résultat tout de suite (aucun appel réseau). Petite rotation de 0,5 s au plus (mode calme / mouvement réduit : aucune). */
 function revelerJet(id) {
   const j = jetsAMontrer(state).find(x => x.id === id); if (!j || jetsReveles.has(id)) return;
@@ -12042,32 +12003,6 @@ function ligneBilan(s) {
   const m = s.habitudes.reduce((a, h) => (h.serieNb > 0 && h.serie > a.serie ? h : a), { serie: 0 });
   const jours = J.length ? `<b>${faits} jour${faits > 1 ? 's' : ''} sur ${7 - vac}</b>` : `<b>${s.bilan.semaine.faits || 0} quête${(s.bilan.semaine.faits || 0) > 1 ? 's' : ''}</b> cette semaine`;
   return `<div class="bilan-1"><span>📅 ${jours}${m.serie ? ` · ta meilleure série : <b>${esc(nomVu(m))}</b> (${m.serie}\u00a0réussites d'affilée)` : ''}</span><button class="btn mini or" data-recap="sem" aria-label="Revoir le récap animé de la semaine">▶ Récap</button></div>`;
-}
-function carteBilan(s, dimanche) {
-  if (!s.bilan || !s.bilan.semaine || !s.bilan.precedente) return '';
-  const b = s.bilan.semaine, pr = s.bilan.precedente;
-  const delta = pr.xp ? Math.round((b.xp - pr.xp) / pr.xp * 100) : null;
-  const tendance = delta === null ? '' : `<div class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} % vs sem. dern.</div>`;
-  const meilleure = s.habitudes.reduce((m, h) => (h.serieNb > 0 && h.serie > m.serie ? h : m), { serie: 0 });
-  let mot;
-  if (b.aJour === b.total && b.total) mot = 'Semaine parfaite : toutes tes habitudes sont à jour. Légendaire.';
-  else if (b.rates === 0) mot = 'Aucun raté cette semaine. Continue comme ça.';
-  else if (delta !== null && delta > 0) mot = 'Plus d\'XP que la semaine dernière malgré quelques ratés : la progression est là.';
-  else mot = 'Semaine plus difficile. Choisis UNE habitude à sécuriser la semaine prochaine.';
-  return `<div class="bilan ${dimanche ? 'dimanche' : ''}">
-    <h3>${dimanche ? 'Bilan du dimanche' : 'Semaine en cours'}</h3>
-    <div class="sous">Du ${dateCourte(b.lundi)} au ${dateCourte(b.dimanche)}</div>
-    <div class="kpis">
-      <div class="kpi"><b>${b.xp}</b><span>XP gagnée</span>${tendance}</div>
-      <div class="kpi"><b>${b.faits}</b><span>quêtes faites</span></div>
-      <div class="kpi"><b>${b.aJour}/${b.total}</b><span>habitudes à jour</span></div>
-      <div class="kpi"><b>${b.rates}</b><span>ratés</span></div>
-      <div class="kpi"><b>${b.jokers}</b><span>joker utilisé</span></div>
-      <div class="kpi"><b>${b.bonus}</b><span>bonus de série</span></div>
-    </div>
-    <p>${meilleure.serie ? `🔥 Meilleure série : <b>${esc(meilleure.nom)}</b>, ${meilleure.serie} validations d'affilée. ` : ''}${mot}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn mini or" data-recap="sem">▶ Récap animé</button>${s.bilan.precedente && s.bilan.precedente.faits ? '<button class="btn mini" data-recap="prec">▶ Semaine dernière</button>' : ''}</div>
-  </div>`;
 }
 
 let renduEnAttente = false, dernierHtml = '';

@@ -1,6 +1,6 @@
 /* La Compagnie de l'Aube : copie de l'app sur le téléphone pour l'ouvrir sans réseau.
  * Pages (index, carnet) : réseau d'abord (les mises à jour arrivent tout de suite), copie locale si le réseau
- * manque ou traîne plus de 4 s. Icônes et polices : copie locale d'abord.
+ * manque ou traîne plus de 2,5 s (et alors, pour 15 s, la copie d'abord pour tous les fichiers : une ouverture n'attend qu'une fois, et ne mélange pas deux versions). Icônes et polices : copie locale d'abord.
  * Les échanges avec le Sheet (POST vers Apps Script) ne passent jamais par ici.
  */
 /* Réglages communs (config.js) : une nouvelle version dans config.js renouvelle aussi cette copie. */
@@ -21,6 +21,7 @@ self.addEventListener('activate', e => {
 function avecDelai(p, ms) {
   return new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error('lent')), ms); p.then(r => { clearTimeout(t); ok(r); }, e => { clearTimeout(t); ko(e); }); });
 }
+let lentLe = 0; // dernière fois que le réseau a traîné
 /* Clé de copie : la page sans « ?v=… » (le carnet est demandé avec un numéro de version) */
 function cleCopie(url) { const u = new URL(url); u.search = ''; return u.href; }
 
@@ -46,8 +47,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     // « no-cache » : le navigateur redemande toujours à GitHub si le fichier a changé (sinon il resservait jusqu'à 10 min l'ancienne version)
     const reseau = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(r => { if (r && r.ok) c.put(cleCopie(req.url), r.clone()); return r; });
-    try { return await avecDelai(reseau, 4000); }
+    try { return await avecDelai(reseau, Date.now() - lentLe < 15000 ? 1 : 2500); }
     catch (err) {
+      if (err && err.message === 'lent' && Date.now() - lentLe > 15000) lentLe = Date.now();
       const copie = await c.match(cleCopie(req.url)) || (req.mode === 'navigate' ? (await c.match(new URL('index.html', self.location).href) || await c.match(new URL('./', self.location).href)) : null);
       if (copie) return copie;
       try { return await reseau; } catch (e2) { return new Response('Hors connexion : ouvre l\'app une fois avec du réseau pour qu\'elle se garde sur ce téléphone.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
