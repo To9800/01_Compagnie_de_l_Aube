@@ -10554,10 +10554,12 @@ function ficheAnnexe(s, a) {
   if (!ent) H += aideMenu(`<p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 1er janvier).' : ''} La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p>`);
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
 }
-/** Ce qui s'applique maintenant à l'XP, en trois morceaux au plus : total des bonus (plafond compris), ce qui la baisse, la raison du moteur. */
+/** Ce qui s'applique maintenant à l'XP : LE pourcentage final, puis entre parenthèses d'où il vient (Théo, 31/12 : « il faut que le pourcentage final soit affiché »).
+ *  Un seul effet : son nom suffit. Bonus et malus se multiplient (+20 % puis −15 % = +2 %). */
 function effetXp(s, h, r) {
-  const m = multsXp(s, h), L = [], g = (v, t) => { if (Math.abs(v - 1) > 0.004) L.push(`<b>${pc(v)}</b> ${t}`); };
-  g(m.autres, m.autres > 1 ? 'de bonus' : 'd\'XP'); g(m.epuise * m.piege, [m.epuise !== 1 ? (s.arc ? 'à terre' : 'épuisé') : '', m.piege !== 1 ? 'pris au piège' : ''].filter(Boolean).join(' et '));
+  const m = multsXp(s, h), k = m.epuise * m.piege, a = Math.abs(m.autres - 1) > 0.004, b = Math.abs(k - 1) > 0.004, L = [];
+  const mal = [m.epuise !== 1 ? (s.arc ? 'à terre' : 'épuisé') : '', m.piege !== 1 ? 'pris au piège' : ''].filter(Boolean).join(' et '), bon = m.autres > 1 ? 'bonus' : 'malus';
+  if (a || b) L.push(`<b>${pc(m.autres * k)} d'XP</b> (${a && b ? `${bon} ${pc(m.autres)}, ${mal} ${pc(k)}` : a ? bon : mal})`);
   if (r && r.raison) L.push(esc(r.raison));
   return L;
 }
