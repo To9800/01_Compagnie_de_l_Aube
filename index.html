@@ -10080,10 +10080,6 @@ body.calme .ar-lire i { transition: none; }
 .bf-faible { display: block; margin-top: 4px; font-size: 14px; color: var(--gold); }
 .bf-butin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .bf-bt { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); } .bf-bt svg { flex: none; } .bf-bt small { font-size: 13px; line-height: 1.25; color: var(--text); } .bf-bt.ok small { color: var(--gold); }
 .bf-det { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; margin-top: 4px; text-align: center; font: 600 14px/40px var(--f-texte); color: var(--muted); } .bf-det:focus-visible { outline: 2px solid var(--gold); border-radius: 10px; }
-.hxa.court .hxt-t, .hxa.court .hxc-vs > .hxc-j:not(.pv), .hxa.court:not(.fini) > .hx-txt > .hxc-j.q, .hxa.court .hxs, .hxa.court .hxc-j.q .lien { display: none; }
-.hxa.court { align-items: center; } .hxa.court .hx-txt { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; } .hxa.court .hxc-l1 { flex: 1 1 auto; max-height: none; } .hxa.court .hero-name { white-space: nowrap; }
-.hxa.court .hxt { flex: none; margin: 0 0 0 auto; min-width: 0; width: auto; } .hxa.court .hxc-vs, .hxa.court .hxc-j.q { flex: 0 0 100%; min-width: 0; } .hxa.court .hxc-vs { margin: 0; padding: 4px 0; } .hxa.court .hxc-j .t { height: 9px; } .hxa.court .hxc-j em { font-size: 13px; }
-.hxa.court .engrenage { display: none; } .hxa.court .hxc-d { align-self: center; justify-content: center; margin-right: 6px; } .hxa.court .hxd svg { width: 40px; height: 40px; }
 .sac-duo { display: flex; margin-top: 4px; padding: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); } .sac-duo button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; font: 600 13px var(--f-texte); color: var(--muted); }
 .sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.p { background: linear-gradient(135deg, #ffffff, #8fc3e8 60%, #d9c8ff); } .sac-duo i.j { background: linear-gradient(135deg, #ffd9e2, #e0284f 60%, #7a0f2c); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
 .sac-duo button.on { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); } .sac-duo button.on i { opacity: 1; } .sac-duo button:focus-visible { outline: 2px solid var(--gold); } .sac-duo.grand { max-width: 290px; margin: 8px 0; } .sac-duo.grand button { min-height: 38px; }
@@ -12172,10 +12168,8 @@ function renderBrut() {
         const icoQ = plein ? '<svg class="hxq-rune" viewBox="0 0 12 16" aria-hidden="true"><path class="pl" d="M2.6 4.6 L9.4 11.4 V4.6 L2.6 11.4 Z"/><path d="M2.6 1.2 V14.8 M9.4 1.2 V14.8"/></svg>'
           : '<svg class="hxq-ep" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.6 1.4 L4.4 7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 6 L6 9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.4 8.6 L1.5 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
         const de = `<button class="jour-d20 hxd ${d ? 'fait' : ''} ${d && d.mult < 1 ? 'malus' : ''}" data-d20="1" aria-label="${d ? 'd20 du jour : ' + d.de : 'Lancer le d20 du jour'}">${d20Svg(d ? d.de : '?')}${d ? (d.mult !== 1 ? `<small>${pc(d.mult)}</small>` : '') : '<small>Lance</small>'}</button>`;
-        // Bandeau épuré (Théo, 31/12 : « allège aussi le bandeau du haut ») : portrait et niveau, nom, PV, dé ; toucher le portrait montre ou cache le reste (titre, XP, quêtes du jour, série)
-        const tout = aideBossOuverte.has('bandeau');
-        const medaille = `<div class="hxc-m"><button class="hx-med ${bas ? 'fatigue' : ''}" data-bf-aide="bandeau" aria-expanded="${tout}" aria-label="${tout ? 'Voir moins' : 'Voir ton titre, ton XP, ta journée et les réglages'}">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'hxm', s)}</button>
-          <span class="hxc-niv" data-bf-aide="bandeau" aria-label="Niveau ${s.niveau}"><small>niv.</small>${s.niveau}${marqueSouvenir(s)}</span></div>`;
+        const medaille = `<div class="hxc-m"><button class="hx-med ${bas ? 'fatigue' : ''}" data-tab="profil" data-mode="profil" aria-label="Ouvrir le profil du héros">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'hxm', s)}</button>
+          <span class="hxc-niv" data-tab="profil" data-mode="profil" aria-label="Niveau ${s.niveau}"><small>niv.</small>${s.niveau}${marqueSouvenir(s)}</span></div>`;
         /* titre TOUJOURS visible (choisi, sinon titre de niveau) sur sa ligne ; la devise suit, défile si elle est longue ; un toucher ouvre « Ton titre » */
         const choisi = surnomDe(s), dv = String((s.reglages || {}).devise || '').trim();
         /* devise fixe (jamais de défilement, le joueur) : « … » si elle est trop longue, en entier dans la feuille « Ton titre » */
@@ -12187,7 +12181,7 @@ function renderBrut() {
         const reglages = `<button class="engrenage hx-btn" data-tab="profil" data-mode="reglages" aria-label="Réglages">${PICTO.reglages}</button>`, joker = `<span class="joker" title="Jokers de la semaine">🃏 ${s.jokersRestants}/${s.jokersParSemaine}</span>`;
         const flamme = serie ? `<span class="hxs" title="Meilleure série en cours : ${serie} validations d'affilée"><i>🔥</i><b>${serie}</b></span>` : '';
         const l1A = l1.replace('JOKER_L1', iconesHeros(s)) /* ergonome 16/12 : 🃏 retiré de la carte (le titre du Magicien était coupé à 360 px) ; les jokers restent dans « 💤 Repos » */, l1B = l1.replace('JOKER_L1', '');
-        return `<div class="hx-row hxc hxa${tout ? '' : ' court'}${plein ? ' fini' : ''}">
+        return `<div class="hx-row hxc hxa">
         ${medaille}
         <div class="hx-txt" data-tab="profil" data-mode="profil" role="button">
           ${l1A}
