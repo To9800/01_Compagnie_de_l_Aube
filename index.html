@@ -5696,7 +5696,7 @@ function sacGarde(s) {
   const orn = ornementsDe(s) || {}, CL = classeDe(s), pal = palierDe(s.niveau, CL), souv = new Set(A.souvenirsRodage || []);
   const visible = x => cosmPossede(x.id) || (!vide && !souv.has(x.id) && x.saison !== 'reserve' && x.saison !== 'butin' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible);
-  const brut = slot => liste.filter(x => x.slot === slot), objets = slot => brut(slot).filter(x => !/^dp[op]_/.test(x.id)); // butin doré ou platine : même tuile que le normal, avec son choix (Théo, 31/12)
+  const brut = slot => liste.filter(x => x.slot === slot), objets = slot => brut(slot).filter(x => !/^dp[opj]_/.test(x.id)); // butin doré ou platine : même tuile que le normal, avec son choix (Théo, 31/12)
   const petits = slot => ornAnciensCoupes(s) ? [] : slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
   const compte = slot => { const b = slot === 'sceau' ? 1 : 0; return [b + objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, b + objets(slot).length + petits(slot).length]; }; // sceau de base compté (« Sceau 0/0 » alors qu'il est là)
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
@@ -5718,7 +5718,7 @@ function sacGarde(s) {
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
     eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
     const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">✦</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) { o.av = null; o.court = 'Secret'; o.nom = 'Objet secret'; } }); // défi secret : ni son nom ni celui du boss avant d'être relevé (avocat, 15/12)
-  if (E === 'depouille') L.forEach(o => { const v = o.id.slice(3), x = brut(E).find(y => y.id === 'dpo_' + v || y.id === 'dpp_' + v); if (!x) return; const id = x.id; o.duo = [id, o.id]; const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
+  if (E === 'depouille') L.forEach(o => { const v = o.id.slice(3), X = ['dpj_', 'dpo_', 'dpp_'].map(z => brut(E).find(y => y.id === z + v)).filter(Boolean), x = X.find(y => y.id === orn[E]) || X[0]; if (!x) return; const id = x.id; o.duo = X.map(y => y.id).concat(o.id); const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
     if (!n) { o.id = id; o.eq = orn[E] === id; o.img = apercuCosm(x); o.comment = x.comment; } o.neuf = o.neuf || neufs.indexOf(id) >= 0; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
@@ -5778,13 +5778,14 @@ function presqueSac(s, tout) {
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
 /** Or ou normal, sur la même tuile (Théo, 31/12) : toucher une moitié = porter cette version. */
-const choixOr = (o, slot, cl) => `<div class="${cl}" role="group" aria-label="Version de l'objet">${o.duo.map((id, k) => `<button class="${o.id === id ? 'on' : ''}" data-orn="${slot}|${id}" data-id="${id}" aria-pressed="${o.id === id}" aria-label="Version ${k ? 'normale' : /^dpp_/.test(id) ? 'platine' : 'dorée'}"><i class="${k ? 'n' : /^dpp_/.test(id) ? 'p' : 'o'}"></i>${/grand/.test(cl) ? (k ? 'Normal' : /^dpp_/.test(id) ? 'Platine' : 'Or') : ''}</button>`).join('')}</div>`;
+const VERSION_BUTIN = { dpj: ['j', 'Rubis', 'rubis'], dpo: ['o', 'Or', 'dorée'], dpp: ['p', 'Platine', 'platine'], dp: ['n', 'Normal', 'normale'] };
+const choixOr = (o, slot, cl) => `<div class="${cl}" role="group" aria-label="Version de l'objet">${o.duo.map(id => { const v = VERSION_BUTIN[id.split('_')[0]]; return `<button class="${o.id === id ? 'on' : ''}" data-orn="${slot}|${id}" data-id="${id}" aria-pressed="${o.id === id}" aria-label="Version ${v[2]}"><i class="${v[0]}"></i>${/grand/.test(cl) ? v[1] : ''}</button>`; }).join('')}</div>`;
 function detailSac(s, o, col, slot) {
   const A = s.armurerie, S = A.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''];
   let corps;
   if (o.ok && o.hf && o.hf.t) corps = `<p>✓ Gagné : « ${esc(o.hf.t)} »</p>`;
   else if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
-  else if (o.ok && slot === 'depouille') corps = `<p>🦴 ${esc(o.comment.charAt(0).toUpperCase() + o.comment.slice(1))}.</p><p class="sac-d-s">Pour le style : aucun bonus. ${o.duo ? (/^dpp_/.test(o.duo[0]) ? 'Platine' : 'Or') + ' ou normal : change quand tu veux.' : 'Celui qui tient la plus grande part de ses quêtes prévues ' + ((cosmItem(o.id) || {}).rarete === 'epique' ? 'sur le mois gagne aussi la version platine.' : 'la semaine du boss gagne aussi la version dorée.')}</p>${o.duo ? choixOr(o, slot, 'sac-duo grand') : ''}`;
+  else if (o.ok && slot === 'depouille') corps = `<p>🦴 ${esc(o.comment.charAt(0).toUpperCase() + o.comment.slice(1))}.</p><p class="sac-d-s">Pour le style : aucun bonus. ${o.duo ? 'Change de version quand tu veux.' + (/^dpj_/.test(o.duo[0]) ? '' : ' Encore le meilleur contre ce boss : version rubis.') : 'Celui qui tient la plus grande part de ses quêtes prévues ' + ((cosmItem(o.id) || {}).rarete === 'epique' ? 'sur le mois gagne aussi la version platine.' : 'la semaine du boss gagne aussi la version dorée.')}</p><p class="sac-d-s">${(n => n > 1 ? '★'.repeat(n) + ' Son éclat vient de vos ' + (n > 3 ? 'victoires, il est au maximum.' : n + ' victoires.') : 'S\'il revient et tombe encore, le morceau brillera plus.')(Number((cosmItem(o.id) || {}).niv) || 1)}</p>${o.duo ? choixOr(o, slot, 'sac-duo grand') : ''}`;
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.hf) { const h = o.hf;
     corps = h.perdu ? `<p>✗ Manqué : « ${esc(h.t)} ». ${h.perdu === 'conge' ? 'Tu étais en congé tout ce mois-là : ce défi ne peut plus être relevé.' : 'Ce défi ne peut plus être relevé.'}</p>` : h.mystere ? `<p>À gagner : « ${esc(h.t)} » (boss d'un mois à venir : son nom apparaît le jour où il arrive).</p>`
@@ -5830,11 +5831,16 @@ Object.assign(BUTINS_SVG, {
   doute: [['#eaf8ff', '#c39b57', '#48341a'], ([l, m, s]) => p('M18 27 H22 L23.5 38 H16.5 Z',s) + o(20,16,13,m,s,1.6) + o(20,16,9.2,l,s,.9) + p('M14.5 18 L20 9.5 M18.5 21.5 L25.5 11.5',0,'#ffffff',2)],
   tentation: [['#f3f6fa', '#93a1b3', '#343e4c'], ([l, m, s]) => `<g transform="rotate(-45 20 20)">${[7, 20, 33].map(x => `<ellipse cx="${x}" cy="20" rx="8" ry="5.4" fill="none" stroke="${s}" stroke-width="5"/><ellipse cx="${x}" cy="20" rx="8" ry="5.4" fill="none" stroke="${m}" stroke-width="2.8"/>`).join('')}</g>` + p('M10 25 L13 28 M19 16 L22 19',0,l,1.8)] }); }
 const BUTIN_OR = ['#fff3b8', '#f0b93a', '#7a4a10'], BUTIN_PLATINE = ['#ffffff', '#a9d3ee', '#35506b']; // platine (dpp_) : boss du mois, halo et deux éclats
-function butinSvg(id) {
-  const m = /^dp([op]?)_(\w+)$/.exec(id || ''); if (!m) return '';
+const BUTIN_RUBIS = ['#ffd9e2', '#e0284f', '#560a20']; // rubis (dpj_) : meilleur deux fois contre le même boss
+/* Éclat des retours (Théo, 31/12) : 2 victoires = lueur, 3 = étincelles, 4 = couronne de flammes. */
+const butinEclat = n => (n > 3 ? '<path d="M20 -3 L24 4 L31 0 L32 8 L40 9 L36 16 L43 20 L36 24 L40 31 L32 32 L31 40 L24 36 L20 43 L16 36 L9 40 L8 32 L0 31 L4 24 L-3 20 L4 16 L0 9 L8 8 L9 0 L16 4 Z" fill="#ff9d3c" opacity=".34"/>' : '') + '<circle cx="20" cy="20" r="18.5" fill="#ffe9a8" opacity=".2"/><circle cx="20" cy="20" r="13" fill="#fff6d8" opacity=".24"/>';
+const butinFeux = n => n < 3 ? '' : `<g class="scint" fill="#fff3c0">${[[5, 6], [35, 33], [6, 33]].map(([x, y]) => `<path d="M${x} ${y - 4} L${x + 1.1} ${y - 1.1} L${x + 4} ${y} L${x + 1.1} ${y + 1.1} L${x} ${y + 4} L${x - 1.1} ${y + 1.1} L${x - 4} ${y} L${x - 1.1} ${y - 1.1} Z"/>`).join('')}</g>`;
+function butinSvg(id, nu) {
+  const m = /^dp([opj]?)_(\w+)$/.exec(id || ''); if (!m) return '';
+  const niv = Number((cosmListe().find(x => x.id === id) || {}).niv) || 1; if (niv > 1 && !nu) return butinEclat(niv) + butinSvg(id, true) + butinFeux(niv); // victoires contre ce boss : l'éclat grandit
   const [c, f] = BUTINS_SVG[m[2]] || BUTINS_SVG.griffe;
   if (m[1] === 'p') return '<circle cx="20" cy="20" r="19" fill="#cfeaff" opacity=".16"/><circle cx="20" cy="20" r="14" fill="#e6dcff" opacity=".2"/>' + f(BUTIN_PLATINE) + '<g class="scint" fill="#ffffff"><path d="M31 2 L32.9 7.1 L38 9 L32.9 10.9 L31 16 L29.1 10.9 L24 9 L29.1 7.1 Z"/><path d="M8 27 L9.2 30.3 L12.5 31.5 L9.2 32.7 L8 36 L6.8 32.7 L3.5 31.5 L6.8 30.3 Z"/></g>';
-  return f(m[1] ? BUTIN_OR : c) + (m[1] ? '<path class="scint" d="M31 3 L32.6 7.4 L37 9 L32.6 10.6 L31 15 L29.4 10.6 L25 9 L29.4 7.4 Z" fill="#fffbe0"/>' : '');
+  return f(m[1] === 'j' ? BUTIN_RUBIS : m[1] ? BUTIN_OR : c) + (m[1] ? '<path class="scint" d="M31 3 L32.6 7.4 L37 9 L32.6 10.6 L31 15 L29.4 10.6 L25 9 L29.4 7.4 Z" fill="#fffbe0"/>' : '');
 }
 function apercuCosm(x) {
   const p = 'ap' + x.id;
@@ -6347,9 +6353,8 @@ function salleTrophees(s) {
   for (let k = 0; k < rangs * nichesParRangee; k++) cases += k < nSem ? niche(semL[k], 's' + k, placer(k % nichesParRangee + 1, Math.floor(k / nichesParRangee) + 2)) : vide(placer(k % nichesParRangee + 1, Math.floor(k / nichesParRangee) + 2));
   for (let k = 0; k < rangs; k++) cases += k < nMois ? niche(moisL[k], 'm' + k, placer(4, k + 2)) : vide(placer(4, k + 2));
   const plusN = (semL.length - nSem) + (moisL.length - nMois);
-  const a = stAide('salle', 'Le dernier boss vaincu est en vitrine, et garde un halo doré à son rang. Les boss de la semaine sont à gauche, ceux du mois dans la colonne de droite, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
+  const a = stAide('salle', 'Le dernier boss vaincu a un halo doré. Touche un trophée pour revoir la victoire. Les boss de la semaine sont à gauche, ceux du mois dans la colonne de droite, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}</span></div>
-    <div class="trv ${dernier.t.type}"><div class="trv-st">${dernier.t.visuel ? bossSvg(dernier.t.visuel, 'trh') : '🏆'}</div><div class="trv-t"><small>Dernier trophée${dernier.t.victoires > 1 ? ' · ' + '★'.repeat(Math.min(5, dernier.t.victoires - 1)) : ''}</small><b>${esc(dernier.t.trophee || dernier.t.nom)}</b><span>${esc(dernier.t.nom)} · ${dt(dernier.t.date)}</span><button data-trophee="${dernier.i}">▶ Revoir la victoire</button></div></div>
     <div class="trophees t4 t4s" style="grid-template-rows:auto repeat(${rangs}, auto)">${cases}</div>
     <div class="da-pied">${plusN > 0 || sallePlus ? `<button class="ens-tout" data-salle-plus="1">${sallePlus ? 'Moins' : `Voir plus (${plusN})`}</button>` : '<span style="flex:1"></span>'}${a.q}</div>${a.t}`;
 }
@@ -8348,7 +8353,7 @@ function compteurBoss0(b, s, court) {
   // Trop tôt (lundi, ou sans historique) : prudence, sans promesse
   if (!P.fiable) {
     const quand = mois ? 'dans quelques jours' : auj === b.debut && P.base === 'rythme' ? 'demain' : 'mercredi';
-    if (court) return `<span class="bfm-proj">🎯 Trop tôt pour prévoir : revenez ${quand}</span>`;
+    if (court) return ''; // écran épuré (31/12) : rien à dire tant que c'est trop tôt, l'explication est dans Détails
     const habitude = P.base === 'rythme' ? (P.jourChute ? ` D'après vos dernières semaines, il tomberait <b>${jr(P.jourChute)}</b>.` : ' D\'après vos dernières semaines, il tiendrait jusqu\'au bout.') : '';
     return net(`<div class="bf-compteur prudent"><span class="ic" aria-hidden="true">🎯</span><p>Trop tôt pour prévoir.${habitude} Revenez ${quand}.</p></div>`);
   }
@@ -8360,7 +8365,7 @@ function compteurBoss0(b, s, court) {
   } else if (J) { // samedi ou dimanche : ce qu'il faut pour gagner un jour
     const k = js === 6 ? 'samedi' : 'vendredi', n = P.annexesPour[k], cible = isoPlus(b.debut, js === 6 ? 5 : 4);
     l1 = court ? `À ce rythme : <b>${jr(J)}</b>` : `À votre rythme, il tombe <b>${jr(J)}</b>.`;
-    if (n > 0 && cible >= auj) l2 = court ? ` · +${an(n)}${ch} → <b>${jr(cible)}</b>` : `<b>${an(n)} de plus${ch}</b> d'ici ${ici(cible)}, et il <b>devrait</b> tomber dès <b>${jr(cible)}</b>${ex(k)}.`;
+    if (n > 0 && cible >= auj) l2 = court ? '' : `<b>${an(n)} de plus${ch}</b> d'ici ${ici(cible)}, et il <b>devrait</b> tomber dès <b>${jr(cible)}</b>${ex(k)}.`;
   } else { // il s'échappe à votre rythme
     const n = P.annexesPour[fin];
     l1 = court ? '' : `À votre rythme, il s'échappe ${mois ? 'le ' + dateCourte(b.fin) : 'dimanche'} soir${P.pvFin > 0 ? ` (il lui resterait ≈&nbsp;${nbF(P.pvFin)}&nbsp;PV)` : ''}.`;
@@ -8396,7 +8401,7 @@ function pluieBoss(b, s) {
 }
 /** Carte de boss, maquette v3 (Théo, 14/12) : « ? » à côté du ruban (règle, butin, prévision, détails) ; Faible / Résiste se touchent
  *  et disent quelles quêtes de chaque héros comptent plus ou moins. Quêtes : les siennes (state), celles des compagnons si leur fiche est sur le téléphone. */
-const aideBossOuverte = new Set(), plaqueBossOuverte = {};
+const aideBossOuverte = window.aideBossOuverte = new Set(), plaqueBossOuverte = {};
 function quetesCarac(s, carac, b) { // mêmes listes que l'annonce des coups (qcTexte) ; seulement les héros de CE combat (avocat, 15/12)
   const dans = n => !b || !Array.isArray(b.combattants) || b.combattants.indexOf(n) >= 0;
   return (horsDuCombat(s, b) ? [] : [['Toi', quetesDeCarac(s, carac)]]).concat((soloConge(s) ? [] : s.compagnons || []).filter(x => Array.isArray(x.quetes) && dans(x.nom)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
@@ -8419,26 +8424,34 @@ document.addEventListener('click', e => {
   const p = e.target.closest('[data-bf-plaque]');
   if (p) { const [t, c] = p.dataset.bfPlaque.split('|'); plaqueBossOuverte[t] = plaqueBossOuverte[t] === c ? '' : c; render(); }
 });
+/** Ce que le boss laisse (Théo, 31/12 : « est-ce qu'on voit les objets à gagner directement sur l'affichage des boss ? ») : le morceau pour tous, la version du meilleur ; déjà à soi = ✓. */
+function butinDuBoss(b, s) {
+  if (!b.visuel || String(b.debut || '') < '2027-01-01' || b.statut === 'Enfui') return '';
+  const mois = b.type === 'mois', a = id => ((s.armurerie || {}).butins || []).some(x => x.id === id), v = b.visuel, or = (mois ? 'dpp_' : 'dpo_') + v, haut = a(or) || a('dpj_' + v) ? 'dpj_' + v : or;
+  const c = (id, t, ok) => `<span class="bf-bt${ok ? ' ok' : ''}"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">${butinSvg(id)}</svg><small>${t}${ok ? ' ✓' : ''}</small></span>`;
+  const deja = a('dp_' + v);
+  return `<div class="bf-butin" role="group" aria-label="Butin à gagner">${c('dp_' + v, deja && b.statut === 'En cours' ? 'Pour tous : plus brillant' : 'Pour tous', deja && b.statut !== 'En cours')}${c(haut, haut === or ? `${mois ? 'Platine' : 'Or'} : au meilleur` : 'Rubis : encore le meilleur', a(haut))}</div>`;
+}
+const boutonDetails = window.boutonDetails = (cle, ouvert, nom) => `<button class="bf-det" data-bf-aide="${cle}" aria-expanded="${ouvert}">${ouvert ? 'Moins' : nom || 'Détails'} <i aria-hidden="true">${ouvert ? '▴' : '▾'}</i></button>`;
 window.carteBoss = function (b, s) {
   if (!b) return '';
   const mois = b.type === 'mois', vaincu = b.statut === 'Vaincu', enfui = b.statut === 'Enfui', c = bossChiffres(b, s), enCours = b.statut === 'En cours';
-  const aura = BOSS_AURA[b.visuel] || '255,120,90';
+  const aura = BOSS_AURA[b.visuel] || '255,120,90', ouvert = aideBossOuverte.has(b.type); // fiche épurée (Théo, 31/12 : « épurer au maximum pour comprendre très rapidement ») : le reste dans « Détails »
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
       <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${pluieBoss(b, s)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
-      <div class="bf-id"><span class="bf-tete"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span>${enCours ? `<button class="bf-aide-b" data-bf-aide="${b.type}" aria-expanded="${aideBossOuverte.has(b.type)}" aria-label="Règles et détails du boss"><span>?</span></button>` : ''}</span><b>${nomBoss(b)}</b>${ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit)}${mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
+      <div class="bf-id"><span class="bf-tete"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span></span><b>${nomBoss(b)}</b>${(enCours || b.statut === 'À venir') && b.faible ? `<span class="bf-faible">⚡ Faible : ${ICONES[b.faible] || ''} ${esc(b.faible)}</span>` : ''}${ouvert ? ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit) : ''}${ouvert && mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
     </div>`;
   const plaques = plaquesBoss(b, s);
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
-  if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${coups}`;
-  else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${coups}`;
-  else if (b.statut === 'À venir') corps = `${plaques}<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV · ses PV tiennent compte de vos vacances.</span></div>`;
+  if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${butinDuBoss(b, s)}${ouvert ? coups : ''}${boutonDetails(b.type, ouvert)}`;
+  else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${ouvert ? coups : ''}${boutonDetails(b.type, ouvert)}`;
+  else if (b.statut === 'À venir') corps = `<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV</span></div>${butinDuBoss(b, s)}`;
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
-  else corps = `${repliqueB(b)}${plaques}
-      <div class="bf-pvl"><b>${nbF(c.pv)} <small>/ ${nbF(c.max)} PV</small></b><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${ligneArmure(b, s)}${aideBossOuverte.has(b.type) ? '' : (x => x ? `<div class="bf-proj">${x}</div>` : '')(compteurBoss(b, s, true))}${c.rip && !aideBossOuverte.has(b.type) ? `<div class="bf-appris">↺ +${nbF(c.rip)} PV regagnés par les ratés</div>` : ''}${coupLigneB(b)}
-      ${aideBossOuverte.has(b.type) ? `<div class="bf-aide">${regleXpPv()}<p class="bf-xpf"><b>Butin +${nbF(b.xp)} XP</b>${mois ? ' et une relique (+1 joker le mois prochain)' : ''}</p>${compteurBoss(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${coups}</div>` : ''}`; // maquette v3 (Théo, 14/12) : le « ? » du ruban ouvre la règle, le butin, la prévision et le détail des coups
+  else corps = `<div class="bf-pvl"><b>${c.pct}&nbsp;% <small>de vie</small></b><span>${joursTexte(c)}</span></div>
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${(x => x ? `<div class="bf-proj">${x}</div>` : '')(compteurBoss(b, s, true))}${coupLigneB(b)}${butinDuBoss(b, s)}${boutonDetails(b.type, ouvert)}
+      ${ouvert ? `<div class="bf-aide">${repliqueB(b)}${plaques}<p class="bf-xpf"><b>${nbF(c.pv)}</b> / ${nbF(c.max)} PV${c.rip ? ` · ↺ +${nbF(c.rip)} regagnés par les ratés` : ''}</p>${ligneArmure(b, s)}${compteurBoss(b, s)}<p class="bf-xpf"><b>Victoire : +${nbF(b.xp)} XP</b>${mois ? ' et une relique (+1 joker le mois prochain)' : ''}</p>${ligneAppris(b)}${ligneRenforce(b, s)}${noteRiposte(c)}${regleXpPv()}${coups}</div>` : ''}`; // fiche épurée (Théo, 31/12), remplace la maquette v3 du 14/12
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
@@ -10060,9 +10073,16 @@ body.calme .ar-lire i { transition: none; }
 .sac-t { position: relative; }
 .sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 10px 2px 3px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
+/* Écrans épurés (Théo, 31/12) : carte de quête = nom, XP, avancement ; les signes restent dans ⋯ (ficheQuete, legendeCarte) */
+.card.cmp .gains .gf, .card.cmp .gains .xp-fl, .card.cmp .name .galon, .card.cmp .streak.fl1, .card.cmp .streak.fl2, .epic .epic-reward { display: none; }
+.card.cmp .gains .cm > .week:first-child::before, .card.cmp .streak.fl1 + *::before, .card.cmp .streak.fl2 + *::before { content: none !important; }
+.ep-mini { display: grid; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); } .ep-mini > div { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 2px 12px; font-size: 15px; } .ep-mini span { min-width: 0; overflow-wrap: anywhere; } .ep-mini .bar { height: 7px; border-radius: 99px; overflow: hidden; } .ep-mini .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7a3fd0, #a98bff); } .ep-mini em { grid-column: 1 / -1; font: 13px var(--f-texte); color: var(--gold); }
+.bf-faible { display: block; margin-top: 4px; font-size: 14px; color: var(--gold); }
+.bf-butin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .bf-bt { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); } .bf-bt svg { flex: none; } .bf-bt small { font-size: 13px; line-height: 1.25; color: var(--text); } .bf-bt.ok small { color: var(--gold); }
+.bf-det { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; margin-top: 4px; text-align: center; font: 600 14px/40px var(--f-texte); color: var(--muted); } .bf-det:focus-visible { outline: 2px solid var(--gold); border-radius: 10px; }
 .sac-duo { display: flex; margin-top: 4px; padding: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); } .sac-duo button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; font: 600 13px var(--f-texte); color: var(--muted); }
-.sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.p { background: linear-gradient(135deg, #ffffff, #8fc3e8 60%, #d9c8ff); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
-.sac-duo button.on { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); } .sac-duo button.on i { opacity: 1; } .sac-duo button:focus-visible { outline: 2px solid var(--gold); } .sac-duo.grand { max-width: 220px; margin: 8px 0; } .sac-duo.grand button { min-height: 38px; }
+.sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.p { background: linear-gradient(135deg, #ffffff, #8fc3e8 60%, #d9c8ff); } .sac-duo i.j { background: linear-gradient(135deg, #ffd9e2, #e0284f 60%, #7a0f2c); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
+.sac-duo button.on { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); } .sac-duo button.on i { opacity: 1; } .sac-duo button:focus-visible { outline: 2px solid var(--gold); } .sac-duo.grand { max-width: 290px; margin: 8px 0; } .sac-duo.grand button { min-height: 38px; }
 .sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
 .sac-tb b { padding-top: 2px; overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
@@ -10350,7 +10370,7 @@ function legendeCarte(s, h, r) {
   if (s.capacites && s.capacites.sortPrepare === h.nom) add('✨', 'Ton sort est préparé sur elle : +20 % d\'XP à la validation.');
   if (s.capacites && s.capacites.oeil === h.nom) add('🪶', 'L\'œil du corbeau : +20 % jusqu\'à dimanche.');
   if (h.galon && Number(h.galon.niveau) > 0) add(badgeGalon(h, true), 'Son rang : il monte quand tu la tiens longtemps.');
-  return L.length ? `<details class="fq-leg"><summary>🔎 Ce que montre la carte</summary><div>${L.join('')}</div></details>` : '';
+  return L.length ? `<details class="fq-leg"><summary>🔎 Série, bonus et signes</summary><div>${L.join('')}</div></details>` : '';
 }
 /** Fiche technique d'une annexe dans le menu ⋯ (Théo, 14/12 : « au niveau des quêtes annexes, t'as rien mis ») : même boîte que les quêtes du jour, aucune nouvelle règle */
 function ficheAnnexe(s, a) {
@@ -11355,7 +11375,7 @@ function vueCombat(s) {
       <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ${pc(c.armure)}">🛡 ${pc(c.armure)}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}">⚭ ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}</b>` : ''}<small>${jour(c.date)}</small></span>
       <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
   return `
-    <div class="section"><h2>Boss du Crépuscule</h2><span>${estApprentie(s) ? 'la Compagnie au combat' : soloConge(s) ? 'à abattre' : 'à abattre ensemble'}</span></div>
+    <div class="section"><h2>Boss du Crépuscule</h2></div>
     ${carteApprentie(s, 'combat')}
     ${revancheEnHaut(s) ? carteRevanche(s) : ''}
     ${B.semaine || B.mois ? carteBoss(B.semaine, s) + carteBoss(B.mois, s)
@@ -11363,8 +11383,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${salleTrophees(s)}
-    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2><span>cette semaine</span></div>
-    <div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}
+    ${B.semaine && B.semaine.statut !== 'À venir' ? `${boutonDetails('journal', aideBossOuverte.has('journal'), 'Journal des coups')}${aideBossOuverte.has('journal') ? `<div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}` : ''}
     ${B.regles ? regleBoss(s) : ''}`;
 }
 let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
@@ -11976,7 +11995,7 @@ function quotaAnnexes(s) {
 }
 /** Carte compacte d'une annexe : seulement ce qui presse (bilan du mois, échéance, ×N aujourd'hui, sort) ; « répétable », « unique », « une fois par mois »,
  *  « faite N fois » dans ⋯ (ficheAnnexe) (proposition du 15/12) */
-const ligneAnnexe = (a, defE) => '<span class="cm">' + [a.entrainement ? `<b class="exp-t">🏋️ ${defE ? `entraîne ${esc(a.carac)} · lève « ${esc(defE.nom)} »` : 'Entraînement'}</b>` : '', a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
+const ligneAnnexe = (a, defE) => '<span class="cm">' + [a.entrainement ? `<b class="exp-t">🏋️ ${defE ? 'Entraînement 🩹' : 'Entraînement'}</b>` : '', a.finDeMois ? `bilan de ${moisNom(a.moisBilan)}` : '', a.echeance ? `avant le ${dateCourte(a.echeance)}` : '', a.jour.fait > 1 ? `<b class="ok-t">×${a.jour.fait} aujourd'hui</b>` : '', a.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('') + sortIcone(a.nom) + '</span>';
 function carteAnnexe(a) {
   const Q = quotaAnnexes(state), pvSeul = Q && Q.n >= Q.max && annexeVraie(a) && (!a.jour.fait || a.repetable);
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
@@ -12199,12 +12218,12 @@ function renderBrut() {
     ${cartePiege(s)}
     ${plusTard.length ? `<div class="section"><h2>Plus tard</h2><span>tap = séance bonus</span></div>
     <div class="list">${plusTard.map(h => carteHabitude(h, true)).join('')}</div>` : ''}
-    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : (annexes30(s) ? '+30 % d\'XP, mêmes coups au boss' : 'rapportent 50 % d\'XP en plus'))(quotaAnnexes(s))}</span></div>
-    <div class="list">${regrouperPaliers(annexes).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>` : ''}`}
+    ${annexes.length ? `<div class="section"><h2>Quêtes annexes</h2><span>${(Qa => Qa && Qa.n >= Qa.max ? `${Qa.max}/${Qa.max} faites : PV seulement jusqu'à demain` : '')(quotaAnnexes(s))}</span></div>
+    ${(G => { const o = aideBossOuverte.has('annexes'), n = G.length - 3; return `<div class="list">${(o || n < 2 ? G : G.slice(0, 3)).map(a => a.membres ? carteGroupe(a) : carteAnnexe(a)).join('')}</div>${n < 2 ? '' : boutonDetails('annexes', o, `${n} autres annexes`)}`; })(regrouperPaliers(annexes))}` : ''}`}
     ${vueJourHier(s) ? '' : aVenirHTML(s)}
-    ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2><span>trait doré = temps écoulé</span></div>
-    <div class="list">${epiques.map(o => carteEpique(o, true)).join('')}</div>` : ''}
-    ${!vueJourHier(s) && enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} · gérer dans ✎ Mes quêtes</button>` : ''}`}`;
+    ${!vueJourHier(s) && epiques.length ? `<div class="section"><h2>Quêtes épiques</h2></div>
+    ${aideBossOuverte.has('epiques') ? `<div class="list">${epiques.map(o => carteEpique(o, true)).join('')}</div>` : `<div class="ep-mini">${epiques.map(o => `<div><span>${esc(o.sous || o.nom)}</span><div class="bar"><i style="width:${Math.min(100, o.progression * 100)}%"></i></div>${o.statut === 'En retard' ? '<em>en retard</em>' : ''}</div>`).join('')}</div>`}${boutonDetails('epiques', aideBossOuverte.has('epiques'))}` : ''}
+    ${!vueJourHier(s) && enPause.length ? `<button class="pause-note" data-grimoire="1" data-grim-mes="1">⏸ ${enPause.length > 1 ? enPause.length + ' quêtes en pause' : esc(enPause[0].nom) + ' est en pause'} </button>` : ''}`}`;
 
   const CL = classeDe(s), pal = palierDe(s.niveau, CL), prochain = CL.paliers[pal + 1];
   const cl = s.classe || { nom: 'Magicien', fav1: 'Intelligence', fav2: 'Sagesse', bonus: 1.1, epiques: 1.2 };
