@@ -5696,7 +5696,7 @@ function sacGarde(s) {
   const orn = ornementsDe(s) || {}, CL = classeDe(s), pal = palierDe(s.niveau, CL), souv = new Set(A.souvenirsRodage || []);
   const visible = x => cosmPossede(x.id) || (!vide && !souv.has(x.id) && x.saison !== 'reserve' && x.saison !== 'butin' && deSaison(x, A.saison.id, s));
   const tout = cosmListe(s), liste = tout.filter(visible);
-  const objets = slot => liste.filter(x => x.slot === slot);
+  const brut = slot => liste.filter(x => x.slot === slot), objets = slot => brut(slot).filter(x => !/^dpo_/.test(x.id)); // butin doré : même tuile que le normal, avec son choix (Théo, 31/12)
   const petits = slot => ornAnciensCoupes(s) ? [] : slot === 'poche' ? ORNEMENTS.filter(o => o.slot === 'familier' && ornementDebloque(s, o)) : slot === 'familier' ? [] : ORNEMENTS.filter(o => o.slot === slot);
   const compte = slot => { const b = slot === 'sceau' ? 1 : 0; return [b + objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, b + objets(slot).length + petits(slot).length]; }; // sceau de base compté (« Sceau 0/0 » alors qu'il est là)
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
@@ -5704,7 +5704,7 @@ function sacGarde(s) {
   const slots = GARDE_ROBE.filter(([id]) => compte(id)[1] || id === 'sceau');
   if (!slots.some(g => g[0] === slotGarde)) slotGarde = (slots.find(g => compte(g[0])[0]) || slots[0] || ['cape'])[0];
   const tot = slots.reduce((a, g) => { const [x, y] = compte(g[0]); return [a[0] + x, a[1] + y]; }, [0, 0]);
-  const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = objets(id).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0).map(x => x.id);
+  const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = brut(id).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0).map(x => x.id);
     return `<button class="sac-p ${slotGarde === id ? 'on' : ''}" data-sac-slot="${id}"${nf.length ? ` data-neufs="${nf.join(',')}"` : ''} aria-pressed="${slotGarde === id}" aria-label="${nom}, ${a} sur ${b}${nf.length ? ', nouveau' : ''}"><span><i aria-hidden="true">${ic}</i> ${nom}</span><small>${a}/${b}</small>${nf.length ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>`; }).join('');
   const E = slotGarde;
   /* Sac v2 (Théo, 14/12 : « des récompenses plus compactes… le point d'interrogation juste en dessous de la tuile ») : 5 petites tuiles par ligne, pas de rareté,
@@ -5712,12 +5712,14 @@ function sacGarde(s) {
   const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${!o.ok && o.hf && o.hf.perdu ? 'perdu' : ''} ${sacOuvert === o.cle ? 'sel' : ''}">
       <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'avoir'}${o.neuf ? ', nouveau' : ''}">
         <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok || (o.hf && o.hf.perdu) ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.hf && o.hf.perdu ? '<span class="sac-av" aria-hidden="true">✗</span>' : !o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : !o.ok && o.hf && o.hf.s ? '<span class="sac-av sac-sec" aria-hidden="true">secret</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
-      <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button></div>`;
+      <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button>${o.duo ? choixOr(o, E, 'sac-duo') : ''}</div>`;
   const L = [];
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
     eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
     const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">✦</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) { o.av = null; o.court = 'Secret'; o.nom = 'Objet secret'; } }); // défi secret : ni son nom ni celui du boss avant d'être relevé (avocat, 15/12)
+  if (E === 'depouille') L.forEach(o => { const id = 'dpo_' + o.id.slice(3), x = brut(E).find(y => y.id === id); if (!x) return; o.duo = [id, o.id]; const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
+    if (!n) { o.id = id; o.eq = orn[E] === id; o.img = apercuCosm(x); o.comment = x.comment; } o.neuf = o.neuf || neufs.indexOf(id) >= 0; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
   L.sort((a, b) => (b.ok - a.ok));
   const grille = L.map((o, k) => { const fin = k % 5 === 4 || k === L.length - 1, deb = k - k % 5, pos = L.findIndex(y => y.cle === sacOuvert);
@@ -5775,12 +5777,14 @@ function presqueSac(s, tout) {
     return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : ${enc ? 'encore ' : ''}${reste}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>${enc}${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** Ce qu'il faut faire pour un objet, juste sous sa ligne (flèche vers la tuile). */
+/** Or ou normal, sur la même tuile (Théo, 31/12) : toucher une moitié = porter cette version. */
+const choixOr = (o, slot, cl) => `<div class="${cl}" role="group" aria-label="Version de l'objet">${o.duo.map((id, k) => `<button class="${o.id === id ? 'on' : ''}" data-orn="${slot}|${id}" data-id="${id}" aria-pressed="${o.id === id}" aria-label="Version ${k ? 'normale' : 'dorée'}"><i class="${k ? 'n' : 'o'}"></i>${/grand/.test(cl) ? (k ? 'Normal' : 'Or') : ''}</button>`).join('')}</div>`;
 function detailSac(s, o, col, slot) {
   const A = s.armurerie, S = A.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''];
   let corps;
   if (o.ok && o.hf && o.hf.t) corps = `<p>✓ Gagné : « ${esc(o.hf.t)} »</p>`;
   else if (o.orn) corps = `<p>${o.ok ? '✓ Gagné' : 'À gagner'} : ${esc(o.orn.cond || o.orn.comment || o.orn.desc || '')}</p>`;
-  else if (o.ok && slot === 'depouille') corps = `<p>🦴 ${esc(o.comment.charAt(0).toUpperCase() + o.comment.slice(1))}.</p><p class="sac-d-s">Pour le style : aucun bonus. Celui qui tient le mieux sa semaine gagne aussi la version dorée.</p>`;
+  else if (o.ok && slot === 'depouille') corps = `<p>🦴 ${esc(o.comment.charAt(0).toUpperCase() + o.comment.slice(1))}.</p><p class="sac-d-s">Pour le style : aucun bonus. ${o.duo ? 'Or ou normal : change quand tu veux.' : 'Celui qui tient la plus grande part de ses quêtes prévues la semaine du boss gagne aussi la version dorée.'}</p>${o.duo ? choixOr(o, slot, 'sac-duo grand') : ''}`;
   else if (o.ok) corps = `<p>✓ À toi${o.comment && !/coffre|marchand/i.test(o.comment) ? ` · ${esc(o.comment)}` : ''}.</p>`;
   else if (o.hf) { const h = o.hf;
     corps = h.perdu ? `<p>✗ Manqué : « ${esc(h.t)} ». ${h.perdu === 'conge' ? 'Tu étais en congé tout ce mois-là : ce défi ne peut plus être relevé.' : 'Ce défi ne peut plus être relevé.'}</p>` : h.mystere ? `<p>À gagner : « ${esc(h.t)} » (boss d'un mois à venir : son nom apparaît le jour où il arrive).</p>`
@@ -9869,6 +9873,27 @@ function meilleurDe(h) {
   return w.faites ? `${w.faites} quête${w.faites > 1 ? 's' : ''} du jour cette semaine` : 'la semaine ne fait que commencer';
 }
 const vueCoteDispo = s => (s.compagnons || []).length > 0 || (s.reserveHeros || []).length > 0;
+let meritePer = 'cours';
+/** 🏅 « Qui a le mieux tenu ? » (Théo, 31/12 : « un petit ratio sympa pour voir celui qui a le plus contribué par semaine et par mois », « celui qui a fini premier… et celui qui a eu l'objet or ») :
+ *  part des quêtes du jour prévues tenues (la même que pour le butin doré), avec 👑 premier en XP et ✨ butin doré. Tout vient de statsCote (moteur 7.35). */
+function stMerite(s, D) {
+  const T = D.tenue || {}, Ls = Object.keys(T).sort(), H = D.heros.filter(h => !h.reserve && !h.erreur && h.i != null); if (!Ls.length || H.length < 2) return '';
+  const lun = stLundi(D.le), moisDe = L => isoPlus(L, 3).slice(0, 7), per = { cours: Ls.filter(L => L === lun), passe: Ls.filter(L => L === isoPlus(lun, -7)), mois: Ls.filter(L => moisDe(L) === moisDe(lun)) };
+  const dispo = [['cours', 'Cette semaine'], ['passe', 'La dernière'], ['mois', versDate(moisDe(lun) + '-15').toLocaleDateString('fr-FR', { month: 'long' }).replace(/^./, c => c.toUpperCase())]].filter(x => per[x[0]].length);
+  if (!dispo.length) return ''; if (!dispo.some(x => x[0] === meritePer)) meritePer = dispo[0][0];
+  const P = per[meritePer], xpDe = (h, L) => ((h.xps || []).find(x => x[0] === L) || [0, 0])[1] || 0, min = D.tenueMin || 7;
+  const premiers = {}; P.forEach(L => { const m = Math.max(...H.map(h => xpDe(h, L))); if (m > 0 && (meritePer !== 'mois' || L < lun)) H.forEach(h => { if (xpDe(h, L) === m) premiers[h.i] = (premiers[h.i] || 0) + 1; }); });
+  const R = H.map(h => { let t = 0, p = 0, or = 0, xp = 0; P.forEach(L => { const x = (T[L].p || {})[h.i]; if (x && x[1] >= min) { t += x[0]; p += x[1]; } if ((T[L].g || []).includes(h.i)) or++; xp += xpDe(h, L); }); return { h, t, p, or, xp, part: p ? t / p : -1, un: premiers[h.i] || 0 }; }).sort((a, b) => b.part - a.part || b.xp - a.xp);
+  const haut = R[0].part, nom = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]), fois = n => meritePer === 'mois' && n > 1 ? ' ×\u00a0' + n : '';
+  const juge = P.length && P.every(L => T[L].g), a = stAide('merite', 'La <b>part de tes quêtes du jour prévues</b> que tu as tenues, pas leur nombre : 11 ou 31 quêtes prévues, chacun a sa chance. Le premier d\'une semaine gagne le <b>butin doré</b> du boss, s\'il est vaincu (résultat le mardi). 👑 : le plus d\'XP de la semaine.');
+  return `<div class="panel st-bloc st-merite"><div class="st-t"><b>🏅 Qui a le mieux tenu ?${a.q}</b></div>${a.t}
+    <div class="st-puces">${dispo.map(([k, t]) => `<button class="${meritePer === k ? 'on' : ''}" data-merite="${k}">${t}</button>`).join('')}</div>
+    ${R.map(r => { const c = couleurClasseDe(r.h.nom, s), pc = Math.round(r.part * 100); return `<div class="me-l"><div class="me-t"><span>${r.part === haut && haut > 0 ? '🥇 ' : ''}<b>${nom(r.h)}</b></span><b>${r.p ? pc + '\u00a0%' : '—'}</b></div>
+      <span class="du-b"><i style="width:${r.p ? Math.max(2, pc) : 0}%;background:${c}"></i></span>
+      <div class="me-s"><span>${r.p ? `${nbF(Math.round(r.t))} quête${r.t >= 1.5 ? 's' : ''} sur ${nbF(Math.round(r.p))}` : 'pas assez de quêtes prévues'} · ${nbF(r.xp)}\u00a0XP</span><em>${[r.un ? '👑' + fois(r.un) : '', r.or ? '✨' + fois(r.or) : ''].filter(Boolean).join('\u2002')}</em></div></div>`; }).join('')}
+    <p class="st-note">${meritePer === 'cours' ? 'En cours : tout peut encore changer.' : meritePer === 'passe' && !juge ? 'Résultat définitif mardi.' : '👑 le plus d\'XP · ✨ la semaine la mieux tenue'}</p></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-merite]'); if (b) { meritePer = b.dataset.merite; render(); } });
 function vueCote(s) {
   chargerCote();
   const D = cote.data;
@@ -9889,11 +9914,11 @@ function vueCote(s) {
     ['solides', '🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`, ''],
     ['meilleure', '🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—', ''],
   ].filter(Boolean);
-  const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble : pas de classement. Touche une ligne marquée 📈 pour voir ses 8 dernières semaines, puis glisse le doigt sur la courbe. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
+  const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble. Touche une ligne marquée 📈 pour voir ses 8 dernières semaines, puis glisse le doigt sur la courbe. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
   const courbeDe = (cle, champ) => { const ref = (jeu.find(h => (h.courbe || []).length) || {}).courbe || []; const et = ref.map(w => jmCourt(w.lundi)).reverse();
     return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
   const mdc = jeu.length ? `<div class="cote-mdc"><b>✨ Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
-  return `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
+  return stMerite(s, D) + `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
     <div class="cote" style="--cols:minmax(0,1.6fr) ${H.map(() => 'minmax(0,1fr)').join(' ')}">
       <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
       ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
@@ -10012,6 +10037,9 @@ body.calme .ar-lire i { transition: none; }
 .sac-t { position: relative; }
 .sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 10px 2px 3px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
+.sac-duo { display: flex; margin-top: 4px; padding: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); } .sac-duo button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; font: 600 13px var(--f-texte); color: var(--muted); }
+.sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
+.sac-duo button.on { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); } .sac-duo button.on i { opacity: 1; } .sac-duo button:focus-visible { outline: 2px solid var(--gold); } .sac-duo.grand { max-width: 220px; margin: 8px 0; } .sac-duo.grand button { min-height: 38px; }
 .sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
 .sac-tb b { padding-top: 2px; overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
@@ -10095,6 +10123,7 @@ body.calme .ar-lire i { transition: none; }
 .du-f { display: flex; flex-direction: column; gap: 3px; } .du-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--text); }
 .du-t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .du-t em { flex: none; font-style: normal; font-size: 12.5px; color: var(--gold); white-space: nowrap; }
 .du-l { display: grid; grid-template-columns: minmax(0, 1fr) 46px; align-items: center; gap: 8px; } .du-cour { display: block; flex: none; } .du-l b { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11.5px; color: var(--muted); } .du-l b.du-gag { color: var(--text); font-weight: 700; }
+.me-l { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; } .me-t, .me-s { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .me-t { font-size: 14.5px; color: var(--text); } .me-s { font-size: 12px; color: var(--muted); } .me-s em { font-style: normal; flex: none; font-size: 13px; color: var(--gold); } .st-merite .du-b { display: block; }
 .du-b { height: 7px; border-radius: 4px; background: rgba(255,255,255,.05); overflow: hidden; } .du-b i { display: block; height: 100%; border-radius: 4px; }
 .du-seul { margin-top: 0; }
 .st-bt { display: flex; align-items: center; gap: 6px; margin: 18px 2px 6px; font: 700 13px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }

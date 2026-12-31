@@ -611,7 +611,9 @@ window.demo = (() => {
     (st.compagnons || []).forEach((c, i) => L.push({ nom: c.nom, semaine: { taux: 90 - 6 * i, xp: 1460 - 200 * i, faites: 12, annexes: 2 }, reussite4: 84 - 5 * i, reussite4Avant: 86 - 5 * i, solides: 2, solidesRecord: 4, meilleureXp: { lundi: plus(lun - 21), xp: 2410 }, pvSauves: 4, des: 9, courbe: courbe(88 - 4 * i, -1), annexes4: 7, epiques: [{ nom: 'Lire 12 livres', faites: 5, visees: 12 }] }));
     (st.reserveHeros || []).forEach(r => L.push({ nom: r.nom, reserve: 1 })); if (!(st.reserveHeros || []).length) L.push({ nom: 'Lyra', reserve: 1 });
     L.forEach(h => { if (h.courbe && h.semaine) Object.assign(h.courbe[0], { taux: h.semaine.taux, xp: h.semaine.xp, annexes: h.semaine.annexes }); }); // même semaine que le tableau (DA 13/12)
-    return { le: jIso(n0), heros: L }; };
+    const T = {}; [0, 1, 2, 3].forEach(k => { const L0 = plus(lun - 7 * k); T[L0] = { p: { 0: [[14, 23], [21, 23], [17, 23], [18, 23]][k], 1: [[9, 11], [9, 11], [10, 11], [7, 11]][k], 2: [[15, 31], [25, 31], [22, 31], [27, 31]][k] } }; if (k) T[L0].g = [[], [0], [1], [2]][k]; });
+    L.filter(h => !h.reserve).forEach((h, i) => { h.i = i; h.xps = (h.courbe || []).map(w => [w.lundi, w.xp]); });
+    return { le: jIso(n0), heros: L, tenue: T, tenueMin: 7 }; };
   demo.statsHeros = () => {
     const semaines = [];
     for (let k = 0; k < 26; k++) {
