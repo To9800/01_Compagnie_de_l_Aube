@@ -10518,9 +10518,7 @@ function ficheQuete(s, h, r) {
   const g = h.galon; if (g && Number(g.niveau) > 0) H += ld(badgeGalon(h, true), `Rang <b>${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}</b>${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}`);
   if (!h.jour.fait) H += ld('💔', `Si tu la rates : <b class="perte">−${penaliteDuJour(s, h)} PV</b>${serie > 0 ? ', et ta série repart à zéro' : ''}`);
   // « ? » : une idée par ligne, la valeur à droite (Théo, 31/12 : « plus concis et mieux structuré et clair ») ; jamais ce que la fiche dit déjà au-dessus
-  const bonus = x > 0 && r && r.det ? r.det : [];
-  H += aideMenu((bonus.length ? `<div class="ux-t">${r.sens === 'haut' ? '▲ ' : r.sens === 'bas' ? '▼ ' : ''}Ce qui joue aujourd'hui</div>` + bonus.map(d => { const m = /^(.*?)\s*([+−][\d,.]+\s*%)$/.exec(d), t = m ? m[1] : d; return ligneCalc(d.includes('−') ? '🔻' : '✦', esc(/^bonus plafonnés/.test(t) ? 'Plafond des bonus' : t.charAt(0).toUpperCase() + t.slice(1)), m ? esc(m[2]) : ''); }).join('') : '')
-    + '<div class="ux-t">Son XP de base</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
+  H += aideMenu('<div class="ux-t">Son XP de base</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
     + (h.type === 'Semaine' ? ligneCalc('🎯', `La ${N}<sup>e</sup> de la semaine`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Le dernier jour, si tous sont faits', pcObjectif(s)) : '')
     + ligneCalc('➕', (h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours` : 'Au-delà du prévu') + (enPlus2(s) ? '<small>2 par semaine, puis PV seuls</small>' : ''), "un quart de l'XP")
     + leBossRegarde(h) + ligneCalc('🌟', 'Fait monter ses caractéristiques, donc tes talents'));
