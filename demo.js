@@ -80,8 +80,8 @@ window.demo = (() => {
         { nom: lyraMoi() ? 'Kael' : autreDemo(), moi: false, prevues: 25, faites: 19, pct: 76, annexes: 3, express: 0, coups: 1860, series: { n: 0, xp: 0 }, repos: false }].concat(trois() && !enRodage() ? [{ nom: 'Lyra', moi: lyraMoi(), prevues: 10, faites: 8, pct: 80, annexes: 2, express: 4, coups: 940, series: { n: 0, xp: 0 }, repos: false }] : []),
       commun: { faites: 31, prevues: 40, pct: 78, lien: 6, lienSur: 7, boss: { nom: 'La Liche du Scroll', vaincu: true, pv: 0, pvMax: 3200, justesse: false }, pacte: { texte: 'Au moins 3 quêtes annexes chacun', tenu: true, xp: 150 }, xpEnsemble: 5230 } }; }
   const mjDemo = () => !duo() ? { lundi, pret: false } : { lundi, pret: true, numero: 4, titre: 'Le gué des brumes',
-    texte: 'La Compagnie atteint un gué noyé de brume. Une voix propose un passage sûr, contre une promesse. Il faut choisir avant la nuit.',
-    choix: [{ texte: 'Accepter la promesse et traverser', effet: maqEns() ? 'carac_Endurance' : 'tout', effetTexte: maqEns() ? 'XP ×1,2 sur les quêtes d\'Endurance' : 'XP ×1,1 sur toutes les quêtes' }, { texte: 'Chercher un autre passage', effet: 'carac_Sagesse', effetTexte: 'XP ×1,2 sur les quêtes de Sagesse' }],
+    texte: 'La Compagnie atteint un gué noyé de brume. À gauche, un long sentier contourne le lac ; à droite, un ermite garde le passage et pose ses questions. Il faut choisir avant la nuit.', suite: 'Traverser le marais sans se retourner',
+    choix: [{ texte: 'Contourner le lac par le long sentier', effet: 'carac_Endurance', effetTexte: 'XP ×1,2 sur les quêtes d\'Endurance' }, { texte: 'Répondre aux questions de l\'ermite', effet: 'carac_Sagesse', effetTexte: 'XP ×1,2 sur les quêtes de Sagesse' }],
     monVote: maqEns() ? 0 : voteDemo == null ? undefined : voteDemo, votes: maqEns() ? { [moiDemo()]: 0, [autreDemo()]: 0 } : voteDemo == null ? {} : { [moiDemo()]: voteDemo }, decision: maqEns() ? 0 : null, parMJ: false, destin: null, rebond: null, rebondPossible: false };
   /* Scores de l'aperçu : répartition de classe (15 · 14 · 13 · 12 · 10 · 10 · 8, favorites d'abord) + 1 point par tranche de XP, comme le Sheet ;
    * talents à 12/15/18 et défaut à 8, comme le moteur (TALENTS_ de Boss.js, dates fictives : éveillés il y a un mois) */
@@ -306,16 +306,15 @@ window.demo = (() => {
     const coups = [{ date: auj, heros: moi, quete: 'Lire 20 pages', type: 'coup', valeur: 312, faible: true, resiste: false, lien: true },
       { date: auj, heros: lui, quete: 'Course à pied', type: 'coup', valeur: 268, faible: false, resiste: false, lien: true },
       { date: plus(0), heros: lui, quete: 'Sommeil', type: 'riposte', valeur: 180 },
-      { date: plus(0), heros: moi, quete: 'Anglais', type: 'coup', valeur: 205, faible: false, resiste: true, armure: 0.5 }];
+      { date: plus(0), heros: moi, quete: 'Anglais', type: 'coup', valeur: 205, faible: false, resiste: true }];
     // rang 7 (Théo, 09/12 : un boss qui revient a une étoile de plus, sans plafond) : l'aperçu montre « ★×7 » ; le boss du mois a 2 étoiles (champ etoiles, moteur 6.64)
     const semaine = { coups, type: 'semaine', nom: 'La Liche du Scroll', rang: 7, faible: 'Intelligence', resiste: 'Sagesse', debut: plus(0), fin: plus(6),
       pvMax: 3200, pv: 1420, riposte: 180, degats: { [moi]: 1030, [lui]: 930 }, statut: 'En cours', vaincuLe: '', xp: 600, visuel: 'liche',
       incarne: 'Le défilement sans fin', description: 'Elle se nourrit des minutes perdues à faire défiler l\'écran.', conseil: 'Pose le téléphone, ouvre un livre.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Liche du Scroll', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null,
-      coupDemain: { date: dem, capacite: 'malediction', nom: 'Malédiction', icone: '💀', annonce: 'La Liche du Scroll prépare une malédiction pour demain.', contre: 'Brisez-la : ' + moi + ' fait une quête de Intelligence.', cible: moi, carac: 'Sagesse', remede: 'Intelligence', faible: 'Intelligence' },
-      capacites: [{ id: 'malediction', nom: 'Malédiction', icone: '💀' }, { id: 'sbire', nom: 'Sbire', icone: '👹' }],
+      coupDemain: null, capacites: [], // boss simples (moteur 7.43, Théo 31/12) : ni coup spécial, ni armure
       // moteur 6.40 (décision de Théo du 01/12) : armure du lundi-mardi, « le boss apprend », soin par raté ; l'aperçu les montre pour que les contrôles d'écran les voient
-      armure: { active: true, jusqua: auj > plus(1) ? auj : plus(1), mult: 0.5 }, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.005,
+      armure: null, regulateur: { mult: 1.1, facteur: 1.1, raison: 'le précédent est tombé mercredi : +10 %', plancher: 2900 }, riposteParRate: 0.005,
       // moteur 6.45 (Théo, 01/12) : compteur en direct (projectionBoss_) ; lundi : trop tôt, ensuite il tombe dimanche, 1 annexe chacun de plus → samedi
       projection: auj === plus(0) ? { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: 2, samedi: 1, dimanche: 0 }, annexesAvecExpress: null, heros: 2, base: 'rythme', fiable: false, gardeFou: true }
         : { pvReste: 1420, jourChute: plus(6), pvFin: 0, annexesPour: { vendredi: auj <= plus(4) ? 2 : null, samedi: auj <= plus(5) ? 1 : null, dimanche: 0 }, annexesAvecExpress: { vendredi: null, samedi: null, dimanche: null }, heros: 2, base: 'mixte', fiable: true, gardeFou: false,
@@ -325,7 +324,7 @@ window.demo = (() => {
       pvMax: 14000, pv: 9800, riposte: 540, degats: { [moi]: 2300, [lui]: 1900 }, statut: 'En cours', vaincuLe: '', xp: 2000, visuel: 'procrastination',
       incarne: 'Le « je le ferai demain »', description: 'Plus on la repousse, plus elle grandit.', conseil: 'Commence par cinq minutes.', trophee: '',
       nouvellesRegles: true, stade: 1, nomStade: 'La Procrastination', teinte: 0, attribut: '', phase: 'normal', sbire: null, enhardi: '', coupDuJour: null, coupDemain: null,
-      capacites: [{ id: 'bouclier', nom: 'Bouclier', icone: '🔰' }, { id: 'vol', nom: 'Vol de joker', icone: '🃏' }, { id: 'malediction', nom: 'Malédiction', icone: '💀' }], armure: null, regulateur: null, riposteParRate: 0.00125, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 },
+      capacites: [], armure: null, regulateur: null, riposteParRate: 0.00125, renforce: { le: plus(1) < auj ? plus(1) : auj, pvAvant: 11000 },
       projection: { pvReste: 9800, jourChute: null, pvFin: 1300, annexesPour: { fin: 2 }, annexesAvecExpress: null, heros: 2, base: 'mixte', fiable: n.getDate() >= 8, gardeFou: false } };
     // à trois (08/12) : qui est dans chaque combat (comme le moteur 6.56) ; en janvier, les trois frappent (l'avocat : la barre à trois couleurs doit être contrôlée)
     if (location.hash === '#trois' || location.hash === '#troisjanvier') {
@@ -335,7 +334,7 @@ window.demo = (() => {
         semaine.coups.unshift({ date: auj, heros: tiers, quete: 'Gammes', type: 'coup', valeur: 140, faible: false, resiste: false, lien: true });
       } else [semaine, mois].forEach(b => { b.combattants = ['Theron Corvane', 'Kael']; });
     }
-    return { semaine, mois };
+    return { semaine, mois, regles: { faible: 1.2, faibleMage: 1.2, resiste: 0.8, sort: 1.2, annexeRoublard: 1.2, ripSemaine: 0.005, ripMois: 0.00125 } };
   };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !r.boss) r.boss = bossDemo(r); return r; }; });
