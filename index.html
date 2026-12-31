@@ -10131,7 +10131,7 @@ function vueCote(s) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-stats]'); if (!b) return; sousStats = b.dataset.sousStats; render(); window.scrollTo(0, 0); });
 (function () { const css = `
-.ar-record { display: grid; justify-items: center; gap: 0; margin: 2px 0 8px; padding: 6px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 9%, transparent); text-align: center; font-size: 14px; line-height: 1.4; text-wrap: balance; } .ar-record b { color: var(--gold); font-size: 16px; } .ar-record small { font-size: 12.5px; color: var(--muted); }
+.ar-rx { position: absolute; right: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; } .ar-record { position: relative; display: grid; justify-items: center; gap: 0; margin: 2px 0 8px; padding: 6px 36px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 9%, transparent); text-align: center; font-size: 14px; line-height: 1.4; text-wrap: balance; } .ar-record b { color: var(--gold); font-size: 16px; } .ar-record small { font-size: 12.5px; color: var(--muted); }
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
 #sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
@@ -13034,10 +13034,11 @@ function effetVoie(s, c) {
 }
 /** Le lundi : la semaine finie hier est la meilleure ensemble de la saison (Théo, 31/12). Le compte de tous, jamais un classement. */
 function ligneRecord(s) {
-  const R = s.recordSemaine; if (!R || !R.avant) return '';
+  const R = s.recordSemaine; if (!R || !R.avant) return ''; try { if (localStorage.getItem('recordVu|' + s.heros) === s.today) return ''; } catch (e) {} // fermé avec la croix (Théo, 31/12)
   const de = x => `${nbF(x.tenues)}\u00a0sur\u00a0${nbF(x.prevues)}`;
-  return `<div class="ar-record"><b>🏆 Meilleure semaine battue\u00a0!</b><span>${de(R)} quêtes tenues <small>(avant : ${de(R.avant)})</small></span></div>`;
+  return `<div class="ar-record"><button class="ar-rx" data-record-x="1" aria-label="Fermer">✕</button><b>🏆 Meilleure semaine battue\u00a0!</b><span>${de(R)} quêtes tenues <small>(avant : ${de(R.avant)})</small></span></div>`;
 }
+document.addEventListener('click', e => { if (!e.target.closest('[data-record-x]') || !state) return; try { localStorage.setItem('recordVu|' + state.heros, state.today); } catch (x) {} state.recordSemaine = null; render(); });
 /** Ce que la voie de la semaine passée a rapporté (Théo, 31/12), sous « Suite de votre choix ». */
 function phraseGain(s) {
   const G = s.voieGain; if (!G) return '';
