@@ -147,6 +147,7 @@ window.demo = (() => {
       etat: pv <= 0 ? 'À terre' : pv >= 40 ? 'En forme' : 'Épuisé (XP ×' + String(malusD).replace('.', ',') + ')', xpParPoint: seuil,
       apercu2027: { date: '2027-01-01', stats: [['Intelligence', 11], ['Sagesse', 11], ['Agilité', 10], ['Endurance', 10], ['Volonté', 10], ['Force', 8], ['Charisme', 8]].map(([nom, score]) => ({ nom, score, base: score, dans: 0, cout: 2000, reste: 2000, max: 0, bareme: 1 })),
         talents: [], defauts: [{ carac: 'Force', nom: 'Bras lourds', leve: 9, xp: 2000 }, { carac: 'Charisme', nom: 'Solitaire', leve: 9, xp: 2000 }] },
+      voieGain: { total: 240, heros: { [moiDemo()]: 90 } },
       stats: statsD, talents: talD, encouragement: encouragementApp({ talents: talD }), malusSansTalent: 0.85,
       habitudes: JSON.parse(JSON.stringify(habs)),
       annexes: JSON.parse(JSON.stringify(annexes.filter(x => x.repetable || x.fois === 0 || x.jour.fait))),
@@ -159,7 +160,7 @@ window.demo = (() => {
       look: herosActif === 'Kael' ? '#c99a74,#2b1d14,#3d6e9e' : '',
       compagnie: duo() ? [{ nom: 'Theron Corvane', classe: 'Magicien', moi: moiDemo() === 'Theron Corvane' }, { nom: 'Kael', classe: 'Voleur assassin', moi: moiDemo() === 'Kael' }].concat(trois() ? [{ nom: 'Lyra', classe: 'Apprentie', moi: lyraMoi(), apprenti: enRodage() }] : []) : [{ nom: 'Ton nom de héros', classe: 'Magicien' }],
       compagnons: !duo() ? [] : [{ nom: 'Theron Corvane', classe: 'Magicien', look: '', niveau: 14, titre: 'le Vagabond', palierSaison: 5, pv: 85, faitsAujourdhui: 2, quetesDuJour: 4, quetes: [{ nom: 'Lire 15 min', carac: 'Sagesse', carac2: '' }, { nom: 'Séance de sport', carac: 'Force', carac2: 'Endurance' }, { nom: 'Coucher avant 23 h', carac: 'Endurance', carac2: 'Volonté' }, { nom: 'Méditer', carac: 'Volonté', carac2: '' }], xpSemaine: 1240 },
-        { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 70, faitsAujourdhui: 0, quetesDuJour: 3, quetes: [{ nom: 'Lecture', carac: 'Sagesse', carac2: '' }, { nom: 'Pompes', carac: 'Force', carac2: 'Endurance' }, { nom: 'Marche 30 min', carac: 'Endurance', carac2: 'Agilité' }], xpSemaine: 860 }]
+        { nom: 'Kael', classe: 'Voleur assassin', look: '#c99a74,#2b1d14,#3d6e9e', niveau: 9, titre: "l'Aventurier", palierSaison: 3, pv: 28, faitsAujourdhui: 0, quetesDuJour: 3, quetes: [{ nom: 'Lecture', carac: 'Sagesse', carac2: '' }, { nom: 'Pompes', carac: 'Force', carac2: 'Endurance' }, { nom: 'Marche 30 min', carac: 'Endurance', carac2: 'Agilité' }], xpSemaine: 860 }]
         .concat(trois() ? [LYRA] : []).filter(c => c.nom !== moiDemo()),
       camp: campDemo(), mj: mjDemo(),
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris

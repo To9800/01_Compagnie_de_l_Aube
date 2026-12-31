@@ -3540,7 +3540,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .sheet details.ux-d { margin: 8px 0 0; padding: 0; border: 0; background: none; } .sheet details.ux-d > summary { min-height: 40px; display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); font: 13px var(--f-texte); text-transform: none; letter-spacing: 0; }
 .ux-d > summary::-webkit-details-marker { display: none; } .ux-q { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--muted); border-radius: 50%; font: 700 12px/1 var(--f-texte); color: var(--text); flex: none; }
 .ux-d p { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--muted); } .ux-d > div { display: grid; gap: 6px; }
-.saga-c .sv-b { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--gold); } .saga-c .ar-ef-l { font-size: 13px; text-align: left; font-weight: 400; } .ar-suite { margin: 8px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .ar-suite b { color: var(--text); }
+.saga-c .sv-b { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--gold); } .saga-c .ar-ef-l { font-size: 13px; text-align: left; font-weight: 400; } .ar-suite { margin: 8px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .ar-suite b { color: var(--text); } .ar-gain { margin: 4px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-wrap: balance; } .ar-gain b { color: var(--gold); } .btn.mini.enc-ami { min-height: 40px; width: 100%; margin-top: 8px; padding: 6px 4px; font-size: 13px; white-space: nowrap; } .cfa-col.cote .enc-ami, .cfa-col.centre .enc-ami { font-size: 11.5px; padding: 6px 1px; letter-spacing: -.01em; } p.ar-suite { display: block; color: var(--muted); font-size: 13.5px; cursor: auto; padding: 0; text-align: center; text-wrap: balance; } .enc-ok { display: block; margin-top: 8px; font-size: 13px; color: var(--ok); }
 .mh-marche { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 40px; margin: 0 0 10px; padding: 9px 30px 9px 12px; position: relative; border: 1px solid rgba(212,168,92,.45); border-radius: 12px; background: rgba(212,168,92,.08); font-size: 14px; line-height: 1.4; } .mh-marche b { color: var(--gold); } .mh-m-fl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--gold); }
 .mh-m-det { margin: -6px 0 10px; padding: 8px 12px 10px; border: 1px solid rgba(212,168,92,.3); border-top: 0; border-radius: 0 0 12px 12px; font-size: 13.5px; line-height: 1.4; } .mh-m-det ul { list-style: none; margin: 0 0 8px; padding: 0; } .mh-m-det li { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.12); } .mh-m-det li > span { display: block; font-weight: 600; } .mh-m-det li em { font-style: normal; opacity: .85; font-size: 12.5px; } .mh-m-det li em b { color: var(--gold); } .mh-m-det .btn { min-height: 40px; }
 .card.marche-vise { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(212,168,92,.55); }
@@ -12678,6 +12678,12 @@ function cfuDonnees(s, moi, lui) {
   return { auj, B, bossOk, dg, dessin, a, b, meneur, ecart, prenom, pvPct, pips, quetes, couronne, cM: couleurClasse(moi.classe), cL: couleurClasse(lui.classe) };
 }
 /** Option A « L'Arène » : le duel garde sa mise en scène ; sous chaque niche, la fiche du héros (une seule fois) ; le total en pied */
+/** « 📣 Encourager » sous un ami épuisé (Théo, 31/12) : tant que tu n'as encouragé personne aujourd'hui ; ensuite « ✓ encouragé » s'il l'a reçu. */
+function boutonEncourager(s, c) {
+  const C = s.camp; if (c.moi || !C || !C.messages || !(Number(c.pv) < (Number(s.seuilEpuise) || 40))) return '';
+  if (!C.encourage) return `<button class="btn mini or enc-ami" data-enc-cible="${esc(c.nom)}" aria-label="Encourager ${esc(nomCompagnon(c))}">📣 Encourager</button>`;
+  return ((C.chat || {}).messages || []).some(m => m.enc && m.de === s.heros && m.date === s.today && (!m.a || m.a === c.nom)) ? '<span class="enc-ok">✓ encouragé</span>' : '';
+}
 function compagnieFusion(s, moi, lui, total, xpComp, mot) {
   const K = cfuDonnees(s, moi, lui);
   const barre = (titre, va, vb, unite) => { const t = Math.max(1, va + vb);
@@ -12688,7 +12694,7 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
       <div class="dl-noms"><b>${K.prenom(c)}</b></div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv. ${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>${boutonEncourager(s, c)}
     </div>`;
   return `<div class="duel cfu cfa" data-meneur="${K.meneur}">
     <div class="dl-face">${col(moi, 'g')}<div class="dl-vs">VS</div>${col(lui, 'd')}${K.couronne}</div>
@@ -12726,7 +12732,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
       <div class="dl-noms">${nomA3(K.prenom(c))}</div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv.&nbsp;${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>${boutonEncourager(s, c)}
     </div>`; };
   const couronne = podium ? K.couronne.replace('class="dl-couronne', 'class="dl-couronne a3') : '';
   const barre3 = (titre, val) => { const v = joueurs.map(val), t = v.reduce((a, b) => a + b, 0);
@@ -12879,6 +12885,12 @@ function effetVoie(s, c) {
   const T = effetTableau(s, c.effet, c.effetTexte);
   return T.carac ? `<span class="sv-b">${ICONES[T.carac] || '✦'} ${T.pct || '+20 %'} d'XP sur les quêtes ${/^[AEIOUÉ]/.test(T.carac) ? 'd\'' : 'de '}${esc(T.carac)}</span>${T.html.replace(/<p class="ar-note">.*?<\/p>/, '')}` : `<span class="sv-b">✦ ${esc(String(c.effetTexte || '').replace(/ jusqu'à dimanche/, ''))}</span>`;
 }
+/** Ce que la voie de la semaine passée a rapporté (Théo, 31/12), sous « Suite de votre choix ». */
+function phraseGain(s) {
+  const G = s.voieGain; if (!G) return '';
+  const moi = Number((G.heros || {})[s.heros]) || 0;
+  return `<p class="ar-gain">${G.total > 0 ? `<b>+${nbF(G.total)} XP</b> grâce à ${(s.camp || {}).solo ? 'ton' : 'votre'} choix${(s.camp || {}).solo ? '' : moi ? `, dont <b>+${nbF(moi)}</b> pour toi` : ', mais rien pour toi cette fois'}` : 'Ce choix n\'a rien rapporté : aucune quête concernée après le vote'}.</p>`;
+}
 function areneEnsemble(s) {
   const C = s.camp; if (!C) return '';
   const P = C.pacte, nV = autresVotants(s).length, hc = horsPacte(s), m = s.mj;
@@ -12920,7 +12932,7 @@ function areneEnsemble(s) {
     const sceauxV = !C.solo && votV.length > 1 ? `<p class="ar-note">${elu ? 'Les votes' : 'Qui a déjà voté'}</p><div class="ar-sceaux ar-votes">${votV.map(n => { const v = vote(n), a = v != null, autre = a && elu && v !== m.decision, col = couleurClasseDe(n, s);
       return `<span class="ar-sceau ${a ? 'oui' : 'att'}" style="color:${col}"><i style="background:${col}" aria-hidden="true">${autre ? '≠' : a ? '✓' : '?'}</i>${n === s.heros ? 'Toi' : esc(String(nomAmbiance(n, s) || n).split(' ')[0])}${autre ? ' · autre chemin' : !a && elu ? ' · pas voté' : ''}</span>`; }).join('')}</div>` : '';
     const sous = elu ? `<p class="ar-chemin"><span class="ar-lab">Chemin choisi</span><b>${esc(elu.texte)}</b>${m.monVote != null && m.monVote !== m.decision && m.choix[m.monVote] ? `<span class="ar-mon">ton vote : ${esc(m.choix[m.monVote].texte)}</span>` : m.monVote === m.decision && !sceauxV ? '<span class="ar-mon">✓ ton choix</span>' : ''}${beneditionActive(s) ? '' : `<br>✦ ${effetLisible(s, elu.effet, elu.effetTexte)}`}</p>` : '';
-    const suite = m.suite ? `<p class="ar-suite">Suite de votre choix : <b>${esc(m.suite)}</b></p>` : '';
+    const suite = m.suite ? `<p class="ar-suite">Suite de votre choix : <b>${esc(m.suite)}</b></p>${phraseGain(s)}` : '';
     const lire = suite + `<button class="ens-titre ar-lire" data-st-aide="sagaTxt" aria-expanded="${stAideOuv.has('sagaTxt')}"><b>Lire le chapitre</b><i aria-hidden="true">▾</i></button><p class="st-note st-aide-txt ens-texte" data-aide-txt="sagaTxt"${stAideOuv.has('sagaTxt') ? '' : ' hidden'}>${esc(m.texte)}</p>`;
     sagaAct = voter;
     if (elu) semaine.push(ligne('📖', `Chapitre ${m.numero}`, esc(titreChapitre(m)), '', 'sagaL', sous + sceauxV + lire, 'ancre-saga'));
