@@ -3555,7 +3555,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ux-coups .bk-lien { min-height: 40px; min-width: 40px; margin: -12px -8px -12px 0; border: 0; background: none; } .ux-ph { margin: 10px 0 0; padding: 9px 11px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); border-radius: 10px; font-size: 14px; line-height: 1.4; color: var(--text); } .ux-ph b { color: var(--gold); } .ux-ph.bf-proj { margin: 10px 0 0; font-size: 14px; line-height: 1.4; } .bf-butin + .ux-l { margin-top: 6px; border-top: 0; }
 .sheet details.ux-d { margin: 8px 0 0; padding: 0; border: 0; background: none; } .sheet details.ux-d > summary { min-height: 40px; display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); font: 13px var(--f-texte); text-transform: none; letter-spacing: 0; }
 .ux-d > summary::-webkit-details-marker { display: none; } .ux-q { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--muted); border-radius: 50%; font: 700 12px/1 var(--f-texte); color: var(--text); flex: none; }
-.ux-d p { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--muted); } .ux-d > div { display: grid; gap: 6px; }
+.sheet details.ux-d > summary { justify-content: flex-start; } .sheet details.ux-d > summary::after { margin-left: auto; } .ux-d > div .ux-l { padding: 6px 0; } .ux-d .ux-l > span { color: var(--muted); } .ux-d .ux-l small { display: block; font-size: 12px; opacity: .85; } .ux-d .ux-l:first-child { border-top: 0; } .ux-d > div .ux-t { margin: 8px 0 0; }
+.ux-d p { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--muted); } .ux-d > div { display: grid; gap: 0; }
 .saga-c .sv-b { display: block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--gold); } .saga-c .ar-ef-l { font-size: 13px; text-align: left; font-weight: 400; } .ar-suite { margin: 8px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .ar-suite b { color: var(--text); } .ar-gain { margin: 4px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-wrap: balance; } .ar-gain b { color: var(--gold); } .btn.mini.enc-ami { min-height: 40px; width: 100%; margin-top: 8px; padding: 6px 4px; font-size: 13px; white-space: nowrap; } .cfa-col.cote .enc-ami, .cfa-col.centre .enc-ami { font-size: 11.5px; padding: 6px 1px; letter-spacing: -.01em; } p.ar-suite { display: block; color: var(--muted); font-size: 13.5px; cursor: auto; padding: 0; text-align: center; text-wrap: balance; } .enc-ok { display: block; margin-top: 8px; font-size: 13px; color: var(--ok); }
 .mh-marche { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 40px; margin: 0 0 10px; padding: 9px 30px 9px 12px; position: relative; border: 1px solid rgba(212,168,92,.45); border-radius: 12px; background: rgba(212,168,92,.08); font-size: 14px; line-height: 1.4; } .mh-marche b { color: var(--gold); } .mh-m-fl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--gold); }
 .mh-m-det { margin: -6px 0 10px; padding: 8px 12px 10px; border: 1px solid rgba(212,168,92,.3); border-top: 0; border-radius: 0 0 12px 12px; font-size: 13.5px; line-height: 1.4; } .mh-m-det ul { list-style: none; margin: 0 0 8px; padding: 0; } .mh-m-det li { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.12); } .mh-m-det li > span { display: block; font-weight: 600; } .mh-m-det li em { font-style: normal; opacity: .85; font-size: 12.5px; } .mh-m-det li em b { color: var(--gold); } .mh-m-det .btn { min-height: 40px; }
@@ -10516,9 +10517,13 @@ function ficheQuete(s, h, r) {
     + ld('🔥', serie > 0 ? `<b>${serie} réussite${serie > 1 ? 's' : ''}</b> d'affilée${rec > 0 ? ` · ton record : ${rec}` : ''}` : `Pas encore de série${rec > 0 ? ` · ton record : ${rec}` : ''}`);
   const g = h.galon; if (g && Number(g.niveau) > 0) H += ld(badgeGalon(h, true), `Rang <b>${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}</b>${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}`);
   if (!h.jour.fait) H += ld('💔', `Si tu la rates : <b class="perte">−${penaliteDuJour(s, h)} PV</b>${serie > 0 ? ', et ta série repart à zéro' : ''}`);
-  const quart = h.type === 'Semaine' ? `La ${N}<sup>e</sup> de la semaine : ${pcObjectif(s)} (objectif tenu) ; au-delà, un quart de l'XP${txtEnPlus(s)}.`
-    : h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours : un quart de l'XP${txtEnPlus(s)}.` : `${objectif25(s) ? `Tous tes jours prévus faits : le dernier ${pcObjectif(s)}. ` : ''}Au-delà des jours prévus : un quart de l'XP${txtEnPlus(s)}.`;
-  H += aideMenu(legendeCarte(s, h, r) + (x > 0 && r && r.det && r.det.length ? `<p>Déjà compté dans l'XP : ${r.det.map(esc).join(' · ')}.</p>` : '') + `<p>Tes 1 500 XP de la semaine sont partagés entre tes quêtes, selon leur niveau${q.dd != null ? ` (${esc(ddTxt(ddQ(q)))})` : ''} et le nombre de fois prévu. La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${h.carac2 ? ` ; la 2e reçoit en plus la moitié de l'XP (ton héros ne la compte qu'une fois)` : ''} ; cette XP les fait monter vers leur prochain point, donc vers tes talents. ${quart}</p>`);
+  // « ? » : une idée par ligne, la valeur à droite (Théo, 31/12 : « plus concis et mieux structuré et clair ») ; jamais ce que la fiche dit déjà au-dessus
+  const bonus = x > 0 && r && r.det ? r.det : [];
+  H += aideMenu((bonus.length ? `<div class="ux-t">${r.sens === 'haut' ? '▲ ' : r.sens === 'bas' ? '▼ ' : ''}Ce qui joue aujourd'hui</div>` + bonus.map(d => { const m = /^(.*?)\s*([+−][\d,.]+\s*%)$/.exec(d), t = m ? m[1] : d; return ligneCalc(d.includes('−') ? '🔻' : '✦', esc(/^bonus plafonnés/.test(t) ? 'Plafond des bonus' : t.charAt(0).toUpperCase() + t.slice(1)), m ? esc(m[2]) : ''); }).join('') : '')
+    + '<div class="ux-t">Son XP de base</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
+    + (h.type === 'Semaine' ? ligneCalc('🎯', `La ${N}<sup>e</sup> de la semaine`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Le dernier jour, si tous sont faits', pcObjectif(s)) : '')
+    + ligneCalc('➕', (h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours` : 'Au-delà du prévu') + (enPlus2(s) ? '<small>2 par semaine, puis PV seuls</small>' : ''), "un quart de l'XP")
+    + leBossRegarde(h) + ligneCalc('🌟', 'Fait monter ses caractéristiques, donc tes talents'));
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
 }
 /** Les cases « Si tu la fais aujourd'hui » du menu ⋯ : XP pour toi, PV retirés au boss en cours, PV pour toi. */
@@ -10535,23 +10540,9 @@ function penaliteDuJour(s, h) {
   const n = (s.habitudes || []).filter(x => x === h || (!x.enPause && (x.aFaire || (x.jour && (x.jour.fait > 0 || x.jour.rate > 0))))).length;
   return n > ref ? Math.max(Math.ceil(pen / 2), 2, Math.round(pen * ref / n)) : pen;
 }
-/** Légende de la carte, en haut du menu ⋯ (Théo, 16/12 : « quand on clique sur les 3 petits points, voir la légende de ce qu'il y a sur la quête… l'étoile, les étincelles, les flammes, les petits triangles verts… ») :
- *  seulement les signes affichés sur CETTE carte, chacun avec sa phrase ; aucune règle ne change. */
-function legendeCarte(s, h, r) {
-  const L = [], b = s.boss && s.boss.semaine, enCombat = b && b.statut === 'En cours', add = (i, t) => L.push(`<span class="fq-lg"><i>${i}</i>${t}</span>`);
-  if ((queteConseillee(s) || {}).nom === h.nom) add('⭐', 'Conseillée : elle fait monter ta caractéristique la plus basse.');
-  if (r && r.sens === 'haut') add('<b class="xp-fl haut">▲</b>', 'Un bonus joue aujourd\'hui : elle rapporte plus que d\'habitude.');
-  if (r && r.sens === 'bas') add('<b class="xp-fl bas">▼</b>', 'Elle rapporte moins que d\'habitude (passage en plus, malédiction, épuisé…).');
-  if (enCombat && h.carac && h.carac === b.faible) add('⚡', 'Faiblesse du boss : tes coups font plus mal.');
-  if (enCombat && h.carac && h.carac === b.resiste) add('🧱', 'Le boss résiste : tes coups font moins mal.');
-  if (maudite(s, h)) add('💀', 'Maudite par le boss : moins d\'XP aujourd\'hui.');
-  if (Number(h.serie) > 0 && Number(h.serieNb) > 0) add('🔥', `Ta série : ${Number(h.serie)} réussite${Number(h.serie) > 1 ? 's' : ''} d'affilée, sans raté.`);
-  add(`<b>${Number(h.semaine) || 0}/${Number(h.objectif) || 0}</b>`, 'Fois faites cette semaine, sur ton objectif.');
-  if (s.capacites && s.capacites.sortPrepare === h.nom) add('✨', 'Ton sort est préparé sur elle : +20 % d\'XP à la validation.');
-  if (s.capacites && s.capacites.oeil === h.nom) add('🪶', 'L\'œil du corbeau : +20 % jusqu\'à dimanche.');
-  if (h.galon && Number(h.galon.niveau) > 0) add(badgeGalon(h, true), 'Son rang : il monte quand tu la tiens longtemps.');
-  return L.length ? `<div class="fq-lgs">${L.join('')}</div>` : '';
-}
+/** Une ligne du « ? » : icône, libellé, valeur à droite. */
+const ligneCalc = (ic, t, v) => `<div class="ux-l"><i aria-hidden="true">${ic}</i><span>${t}</span>${v ? `<b>${v}</b>` : ''}</div>`;
+const leBossRegarde = q => q.carac && q.carac2 ? ligneCalc('⚔', 'Ce qui compte contre le boss', esc(q.carac)) : '';
 /** Fiche technique d'une annexe dans le menu ⋯ (Théo, 14/12 : « au niveau des quêtes annexes, t'as rien mis ») : même boîte que les quêtes du jour, aucune nouvelle règle */
 function ficheAnnexe(s, a) {
   if (!a || !(annexeVraie(a) || (a.entrainement && a.carac))) return '';
@@ -10568,7 +10559,8 @@ function ficheAnnexe(s, a) {
   H += '<div class="ux-t">Où tu en es</div>' + ld('📅', quand + (a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : '')) + (Q ? ld('📜', `<b>${Q.n} sur ${Q.max}</b> annexes qui rapportent aujourd'hui`) : '')
     + (defE ? ld('🩹', `Soigne ton défaut ${esc(defE.nom)}`) : '') + ld('💚', 'Jamais de raté : tu ne perds rien à la laisser');
   const pct = annexes30(s) ? '30' : '50';
-  if (!ent) H += aideMenu(`<p>Une annexe rapporte selon son niveau${dd ? ` (${esc(ddTxt(dd))})` : ''}, ${pct} % d'XP de plus qu'une quête du jour du même niveau, en plus de tes 1 500 XP de la semaine.${annexes30(s) ? ' Contre le boss, elle frappe 15 % de plus que son XP (autant qu\'avant le 1er janvier).' : ''} La 1re caractéristique est celle que le boss regarde (faiblesse, résiste)${a.carac2 ? ' ; la 2e progresse en plus, de la moitié' : ''}. Chaque jour, tes ${Q ? Q.max : 3} premières annexes rapportent XP et coups ; les suivantes, seulement les PV.</p>`);
+  if (!ent) H += aideMenu((dd ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(dd))) : '') + ligneCalc('📜', 'Par rapport à une quête du jour<small>en plus de tes 1 500 XP de la semaine</small>', `+${pct}\u00a0% d'XP`)
+    + (annexes30(s) ? ligneCalc('🗡', 'Ses coups au boss, en plus de son XP', '+15\u00a0%') : '') + leBossRegarde(a) + ligneCalc('✋', `Après ${Q ? Q.max : 3} annexes dans la journée`, 'PV seulement'));
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
 }
 /** Ce qui s'applique maintenant à l'XP : LE pourcentage final, puis entre parenthèses d'où il vient (Théo, 31/12 : « il faut que le pourcentage final soit affiché »).
