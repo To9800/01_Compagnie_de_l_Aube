@@ -10074,7 +10074,7 @@ body.calme .ar-lire i { transition: none; }
 .sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 10px 2px 3px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
 /* Écrans épurés (Théo, 31/12) : carte de quête = nom, XP, avancement ; les signes restent dans ⋯ (ficheQuete, legendeCarte) */
-.card.cmp .gains .gf, .card.cmp .gains .xp-fl, .card.cmp .name .galon, .card.cmp .streak.fl1, .card.cmp .streak.fl2, .epic .epic-reward { display: none; }
+.card.cmp .gains .gf, .card.cmp .gains .xp-fl, .card.cmp .name .galon:not(.neuf), .card.cmp .streak.fl1, .card.cmp .streak.fl2, .epic .epic-reward { display: none; }
 .card.cmp .gains .cm > .week:first-child::before, .card.cmp .streak.fl1 + *::before, .card.cmp .streak.fl2 + *::before { content: none !important; }
 .ep-mini { display: grid; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); } .ep-mini > div { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 2px 12px; font-size: 15px; } .ep-mini span { min-width: 0; overflow-wrap: anywhere; } .ep-mini .bar { height: 7px; border-radius: 99px; overflow: hidden; } .ep-mini .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7a3fd0, #a98bff); } .ep-mini em { grid-column: 1 / -1; font: 13px var(--f-texte); color: var(--gold); }
 .bf-faible { display: block; margin-top: 4px; font-size: 14px; color: var(--gold); }
@@ -10432,7 +10432,8 @@ const galonsTombes = {}; // quête → instant où son écusson tombe (le lundi 
 function badgeGalon(h, sansMot) {
   const g = h && h.galon, n = g ? Math.min(3, Number(g.niveau) || 0) : 0; if (!n) return '';
   const nom = g.nom || GALONS[n], t = galonsTombes[h.nom] && Date.now() - galonsTombes[h.nom] < 1500;
-  return `<span class="galon${t ? ' tombe' : ''}" role="img" aria-label="Rang : ${esc(nom)}" data-galon="${esc(h.nom)}">${ecussonSvg(n)}<i class="atterrit" aria-hidden="true"></i>${sansMot ? '' : `<em aria-hidden="true">${esc(nom)}</em>`}</span>`;
+  const neuf = g.depuis && state && state.today && g.depuis <= state.today && g.depuis >= isoPlus(state.today, -6); // rang gagné cette semaine : montré sur la carte (écran épuré du 31/12), ensuite dans « ⋯ »
+  return `<span class="galon${neuf ? ' neuf' : ''}${t ? ' tombe' : ''}" role="img" aria-label="Rang : ${esc(nom)}" data-galon="${esc(h.nom)}">${ecussonSvg(n)}<i class="atterrit" aria-hidden="true"></i>${sansMot ? '' : `<em aria-hidden="true">${esc(nom)}</em>`}</span>`;
 }
 /** Le lundi où une quête monte d'un rang : l'écusson tombe sur la carte (mode calme : le message seul), une fois par téléphone (galonVu|héros|quête|niveau).
  *  Relectures (ergonome, 01/12) : « vu » seulement quand la carte est VISIBLE à l'écran, et jamais par-dessus le récap du dimanche ou une autre scène. */
