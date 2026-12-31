@@ -11701,6 +11701,9 @@ document.addEventListener('click', e => {
  * lancés, pas encore vus (lance: true). Dans « Ratées » : le dé d'acier « ? » ; UN toucher (dé ou ligne) révèle le résultat sur place (rotation courte
  * ≤ 0,6 s, aucune en mode calme), explication en clair, « Compris » → vu (moteur : marquerVu('jet|date|quête') ; téléphone : jetsVus|héros).
  * Révéler n'appelle PAS le réseau : plus de bouton « Lancer », plus de fenêtre « Le dé roule… » (bug du 04/12 : roulement sans fin). */
+const nomQueteJet = (s, q) => { const h = ((s && s.habitudes) || []).find(x => x.nom === q); return (h && h.sous) || q; };
+const quandJet = (s, d) => d === s.today ? 'aujourd\'hui' : d === plusJours(s.today, -1) ? 'hier' : d === plusJours(s.today, -2) ? 'avant-hier' : dateLongue(d).split(' ')[0].toLowerCase();
+const tonCarac = c => (/^(Force|Sagesse|Volonté)$/.test(c) ? 'ta ' : 'ton ') + c;
 const cleJetsVus = () => 'jetsVus|' + (herosActif || '');
 function jetsVusLocaux() { try { const a = JSON.parse(localStorage.getItem(cleJetsVus()) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 /** Jets à montrer : déjà lancés, pas vus, pas esquivés (un raté esquivé ne coûte rien). Un jet « à lancer » d'un ancien moteur n'est jamais montré. */
@@ -11712,6 +11715,14 @@ function marquerJetVu(id) {
   if (state && state.jets) state.jets = state.jets.filter(j => j.id !== id);
   api('marquerVu', 'jet|' + id).catch(() => {}); // sans réseau : le téléphone s'en souvient
   render();
+}
+/** L'explication, en clair : « 8 + 1 (ton Endurance) = 9 : raté, tu perds 8 PV. » / « … : réussi ! Tu as récupéré 2 PV (6 au lieu de 8). » / « 20 naturel : aucun PV perdu ! » */
+function phraseJetLance(s, j) {
+  const mod = Number(j.mod) || 0, pen = Number(j.pen) || 0, calc = `${j.de} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${j.carac ? tonCarac(j.carac) : 'ton bonus'}) = ${j.total}`;
+  const res = j.res === 'critique' ? '20 naturel : aucun PV perdu !'
+    : j.res === 'reussie' ? `${calc} : réussi ! Tu as récupéré ${j.rendus} PV (${j.perdus} au lieu de ${pen}).`
+    : `${calc} : raté, tu perds ${pen} PV.`;
+  return { tete: `🎲 ${nomQueteJet(s, j.quete)} (${quandJet(s, j.date)})`, texte: (j.mode === 'ancien' ? 'Ancienne règle, dé fixé d\'avance. ' : '') + res };
 }
 /** Les quêtes ratées, juste sous les quêtes du jour : une ligne par jet pas encore vu ; dé « ? » à toucher, ou résultat révélé + « Compris ». */
 /** Un toucher : le résultat tout de suite (aucun appel réseau). Petite rotation de 0,5 s au plus (mode calme / mouvement réduit : aucune). */
