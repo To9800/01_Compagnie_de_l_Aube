@@ -468,9 +468,6 @@
   #vitrine.on { display: block; animation: vitIn .25s ease-out; }
   @keyframes vitIn { from { opacity: 0; } to { opacity: 1; } }
   .vp-att { text-align: center; color: var(--muted); font-size: 13.5px; margin: 22px 0; } .vp-p { padding: 12px 14px 6px; }
-  .vp-p > .vp-j:first-child { border-top: 0; }
-  .vp-j { padding: 9px 0; border-top: 1px solid var(--line); } .vp-j > div { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; } .vp-j > div span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; } .vp-j > div b:last-child { min-width: 38px; text-align: right; }
-  .vp-j p { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 12.5px; color: var(--muted); } .vp-j .bph-p { color: #7fd3a0; } .vp-j .bph-m { color: #e58a7a; }
   .vp-t { display: flex; padding: 12px 6px; } .vp-t div { flex: 1; min-width: 0; text-align: center; padding: 0 6px; } .vp-t div + div { border-left: 1px solid var(--line); } .vp-t b { display: block; font-size: 18px; } .vp-t span { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
   .vp-c { padding: 12px 14px; } .vp-c p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); } .vp-c div + p { margin-top: 12px; } .vp-c div { display: flex; flex-wrap: wrap; gap: 6px; } .vp-c span { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13.5px; }
   .vp-b { display: block; width: 100%; min-height: 46px; margin: 16px 0 0; }
@@ -8908,16 +8905,29 @@ function ouvrirVitrine(comp) {
 function fermerVitrine() { const ov = document.getElementById('vitrine'); if (ov) ov.classList.remove('on'); vitrineCible = null; marchandOuvert = false; if (nouveauxVitrine && nouveauxVitrine.length) { nouveauxVitrine = null; setTimeout(() => { try { render(); } catch (e) {} }, 0); } else nouveauxVitrine = null; /* la pastille disparaît une fois les objets vus */ document.body.classList.remove('bloque'); if (figAnim) { cancelAnimationFrame(figAnim); figAnim = null; } }
 /** Sous le héros d'un ami (Théo, 30/12 : « l'évolution de leur vie par jour, un peu comme l'historique que j'ai moi… plus de détails sur cette partie-là ») :
  *  ses PV des 7 derniers jours, sa semaine, ses caractéristiques. Lecture seule, sa fiche (moteur 7.31 : pvJours dans voirCompagnon). */
+/** Repères des pièges sur une courbe de PV : { jour: '🪤' chute, '🔓' libération }. */
+function marquesPieges(G, debut) {
+  const m = {}; ((G && G.recents) || []).forEach(c => { if (!(c.du < debut)) m[c.du] = '🪤'; if (c.fin && !(c.fin < debut)) m[c.fin] = m[c.fin] ? '🪤🔓' : '🔓'; }); return m;
+}
+/** Où il en est avec ses pièges, en une ligne : pris, sorti, ou tranquille. */
+function lignePieges(G, debut) {
+  if (!G) return '';
+  const auj = state.today, j = n => n <= 0 ? 'aujourd\'hui' : n === 1 ? 'hier' : `il y a ${n} jours`, R = (G.recents || []).filter(c => !c.fin || !(c.fin < debut));
+  if (G.pris) { const n = ecartJours(G.pris.du, auj); return `<p class="vp-g pris">🪤 <b>Pris au piège</b> ${n <= 0 ? 'depuis aujourd\'hui' : n === 1 ? 'depuis hier' : `depuis ${n} jours`} · ${Math.min(2, Number(G.pris.express) || 0)}/2 express</p>`; }
+  const c = R[R.length - 1]; if (!c) return '<p class="vp-g">🪤 Pas de piège en ce moment</p>';
+  const d = ecartJours(c.du, c.fin);
+  return `<p class="vp-g">🔓 <b>Sorti du piège</b> ${j(ecartJours(c.fin, auj))}, ${d <= 0 ? 'le jour même' : `en ${d} jour${d > 1 ? 's' : ''}`}${c.par === 'express' ? ' (express)' : ''}</p>`;
+}
 function vitPlus(c, echec) {
   if (!c || !Array.isArray(c.habitudes)) return `<p class="vp-att">${echec ? 'Sa fiche n\'a pas pu être chargée : réessaie dans un instant.' : '⏳ Sa fiche arrive…'}</p>`;
   const sp = { pvJours: c.pvJours || {}, pvMax: Number(c.pvMax) || 100, debutAffichage: state.debutAffichage || '' }, auj = state.today, hier = isoPlus(auj, -1);
   const nomJ = d => d === auj ? 'Aujourd\'hui' : d === hier ? 'Hier' : JOURS_LONGS[indexJour(d)].slice(0, 3) + ' ' + versDate(d).getDate();
   const j7 = Array.from({ length: 7 }, (_, i) => isoPlus(auj, i - 6)), B = {}; j7.forEach(d => { const b = bilanPvJour(sp, d, d === auj); if (b) B[d] = b; });
-  const vus = j7.filter(d => B[d]), jv = vus.slice().reverse();
-  const ligne = d => { const x = B[d]; return `<div class="vp-j"><div><b>${nomJ(d)}</b><span>${x.avant} → ${x.apres}</span><b class="${x.net > 0 ? 'bph-p' : x.net < 0 ? 'bph-m' : ''}">${x.net ? (x.net > 0 ? '+' : '−') + Math.abs(x.net) : '='}</b></div><p>${x.puces}</p></div>`; };
-  const pv = vus.length ? `<div class="section"><h2>❤️ Ses PV</h2><span>${vus.length > 1 ? vus.length + ' jours' : 'aujourd\'hui'}</span></div><div class="panel vp-p">
-    ${vus.length > 1 ? courbePvJours(j7.map(d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), nom: nomJ(d), v: B[d] ? B[d].apres : null, net: B[d] ? B[d].net : 0 })), sp.pvMax) : ''}
-    ${jv.slice(0, 3).map(ligne).join('')}${jv.length > 3 ? `<details class="bph-plus"><summary><span class="bph-vp">Voir plus (${jv.length - 3} jour${jv.length > 4 ? 's' : ''})</span><span class="bph-vm">Voir moins</span></summary>${jv.slice(3).map(ligne).join('')}</details>` : ''}</div>` : '';
+  const vus = j7.filter(d => B[d]);
+  const G = c.piege, M = marquesPieges(G, sp.debutAffichage), pt = d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), nom: nomJ(d), v: B[d] ? B[d].apres : null, net: B[d] ? B[d].net : 0, det: B[d] ? B[d].puces : '', m: M[d] || '' });
+  // Théo, 31/12 : « réduire un peu en hauteur » : plus de liste de jours, le détail du jour se lit en touchant la courbe
+  const pv = vus.length || G ? `<div class="section"><h2>❤️ Ses PV</h2><span>${vus.length > 1 ? 'touche un jour' : ''}</span></div><div class="panel vp-p">
+    ${vus.length > 1 ? courbePvJours(j7.map(pt), sp.pvMax, 104) : vus.length ? lirePv(pt(vus[0])) : ''}${lignePieges(G, sp.debutAffichage)}</div>` : '';
   const H = c.habitudes.filter(h => !h.enPause), ob = H.reduce((t, h) => t + (Number(h.objectif) || 0), 0), ft = H.reduce((t, h) => t + Math.min(Number(h.semaine) || 0, Number(h.objectif) || 0), 0);
   const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
   const tu = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
@@ -9281,16 +9291,18 @@ function stCourbe(pts, o) {
 }
 /** Courbe des PV jour par jour (Théo, 30/12 : « une échelle sur le graphique… un peu interactif, qu'on passe dessus et qu'on voie l'évolution de la vie ») :
  *  échelle fixe de 0 à M, un point par jour ; toucher ou glisser le doigt = le jour lu au-dessus. pts : [{ x: étiquette, nom: jour en clair, v: PV du soir | null, net }]. */
-function courbePvJours(pts, M) {
-  const W = 320, H = 150, g = 26, d = 8, h = 8, b = 20, n = pts.length, X = i => g + 8 + (W - g - d - 16) * i / Math.max(1, n - 1), Y = v => h + (H - h - b) * (1 - Math.max(0, Math.min(M, v)) / M);
+const lirePv = p => `<span class="pvc-t">${p.m ? p.m + ' ' : ''}${esc(p.nom)} : <b>${p.v} PV</b>${p.net ? ` <i class="${p.net > 0 ? 'bph-p' : 'bph-m'}">${p.net > 0 ? '+' : '−'}${Math.abs(p.net)}</i>` : ''}</span>${p.det ? `<span class="pvc-d">${p.det}</span>` : ''}`;
+function courbePvJours(pts, M, haut) {
+  const W = 320, H = haut || 150, g = 26, d = 8, h = pts.some(p => p.m) ? 20 : 8, b = 20, n = pts.length, X = i => g + 8 + (W - g - d - 16) * i / Math.max(1, n - 1), Y = v => h + (H - h - b) * (1 - Math.max(0, Math.min(M, v)) / M);
   const vus = pts.map((p, i) => i).filter(i => pts[i].v != null), der = vus[vus.length - 1], xy = i => X(i).toFixed(1) + ' ' + Y(pts[i].v).toFixed(1);
   const ligne = vus.map((i, k) => (k ? 'L' : 'M') + xy(i)).join(' '), c = '#d4574d';
-  const lire = i => { const p = pts[i], t = p.net ? ` <i class="${p.net > 0 ? 'bph-p' : 'bph-m'}">${p.net > 0 ? '+' : '−'}${Math.abs(p.net)}</i>` : ''; return `${esc(p.nom)} : <b>${p.v} PV</b>${t}`; };
+  const lire = i => lirePv(pts[i]);
   return `<div class="pvc" data-pvc="1"><p class="pvc-l" aria-live="polite">${lire(der)}</p><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('points de vie du soir : ' + vus.map(i => pts[i].x + ' ' + pts[i].v).join(', '))}">
-    ${[0, .25, .5, .75, 1].map(k => `<line x1="${g}" x2="${W - d}" y1="${Y(M * k)}" y2="${Y(M * k)}" class="pvc-g"/><text x="${g - 5}" y="${Y(M * k) + 3.5}" text-anchor="end" class="st-ax">${Math.round(M * k)}</text>`).join('')}
+    ${(H < 130 ? [0, .5, 1] : [0, .25, .5, .75, 1]).map(k => `<line x1="${g}" x2="${W - d}" y1="${Y(M * k)}" y2="${Y(M * k)}" class="pvc-g"/><text x="${g - 5}" y="${Y(M * k) + 3.5}" text-anchor="end" class="st-ax">${Math.round(M * k)}</text>`).join('')}
     <path d="${ligne} L${X(der).toFixed(1)} ${Y(0)} L${X(vus[0]).toFixed(1)} ${Y(0)} Z" fill="${c}" opacity=".18"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <line class="pvc-v" x1="${X(der).toFixed(1)}" x2="${X(der).toFixed(1)}" y1="${h}" y2="${H - b}"/>
     ${vus.map(i => `<circle class="pvc-p${i === der ? ' on' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(pts[i].v).toFixed(1)}" r="3" fill="${c}" data-l="${esc(lire(i))}"/>`).join('')}
+    ${pts.map((p, i) => p.m ? `<text x="${X(i).toFixed(1)}" y="11" text-anchor="middle" class="pvc-m">${p.m}</text>` : '').join('')}
     ${pts.map((p, i) => `<text x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="st-ax">${esc(p.x)}</text>`).join('')}</svg></div>`;
 }
 let pvcG = null, stbGlisse = 0;
@@ -9374,7 +9386,7 @@ function vueStatsCompagnie(s, part) {
   const marche = stMarche(s, d), annee = stAnnee(s, d); // ③ et ⑥ (maquette validée, 15/12)
   // Courbe des PV des 7 derniers jours (Théo, 17/12 : « la courbe C dans les Stats ») : le soir de chaque jour, d'après pvJours du moteur
   const PJ = s.pvJours || {}, jours7 = s.hierDate && s.today ? Array.from({ length: 7 }, (_, i) => isoPlus(s.today, i - 6)) : []; // finit AUJOURD'HUI (Théo, 18/12 : « simulation de la barre de vie d'aujourd'hui »)
-  const pvPts = jours7.map(j => ({ x: j === s.today ? 'auj.' : j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), nom: j === s.today ? 'Aujourd\'hui' : j === s.hierDate ? 'Hier' : JOURS_LONGS[indexJour(j)] + ' ' + versDate(j).getDate(), net: PJ[j] ? PJ[j].apres - PJ[j].avant : 0, v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
+  const mPg = marquesPieges(s.pieges, s.debutAffichage || ''), pvPts = jours7.map(j => ({ m: mPg[j] || '', x: j === s.today ? 'auj.' : j === s.hierDate ? 'hier' : JOURS_LONGS[indexJour(j)].slice(0, 3), nom: j === s.today ? 'Aujourd\'hui' : j === s.hierDate ? 'Hier' : JOURS_LONGS[indexJour(j)] + ' ' + versDate(j).getDate(), net: PJ[j] ? PJ[j].apres - PJ[j].avant : 0, v: PJ[j] && typeof PJ[j].apres === 'number' && !(j < (s.debutAffichage || '')) ? PJ[j].apres : null })); // tout à zéro au 01/01 : pas de jour de décembre
   const courbePv = s.hierDate && pvPts.filter(p => p.v != null).length >= 2, journalPv = bilanPvHistorique(s); // le journal s'affiche dès qu'il a un jour (relecture 18/12 : pas caché les 2 premiers jours de 2027)
   const pvSem = courbePv || journalPv ? `<div class="panel st-bloc st-pv-sem">${courbePv ? `<div class="st-t"><b>❤️ Tes PV</b><span>7 derniers jours · aujourd'hui = pour l'instant</span></div>
     ${courbePvJours(pvPts, s.pvMax || 100)}` : ''}
@@ -10036,7 +10048,8 @@ body.calme .ar-lire i { transition: none; }
 .stm-b { display: block; height: 8px; border-radius: 5px; background: rgba(255,255,255,.07); overflow: hidden; } .stm-b i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, #000), var(--gold)); }
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
 .stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
-.pvc, .stb { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; } .pvc-l { margin: 0 0 6px; font-size: 14px; color: var(--muted); } .pvc-l b { color: var(--text); } .pvc-l i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-l .bph-p { color: #7fd3a0; } .pvc-l .bph-m { color: #e58a7a; }
+.pvc, .stb { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; } .pvc-l { margin: 0 0 6px; font-size: 14px; color: var(--muted); } .pvc-l b { color: var(--text); } .pvc-t { font-size: 14px; color: var(--muted); } .pvc-t b { color: var(--text); } .pvc-t i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-t .bph-p { color: #7fd3a0; } .pvc-t .bph-m { color: #e58a7a; } .pvc-d { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; min-height: 18px; font-size: 12.5px; color: var(--muted); } .pvc-m { font-size: 10px; } .vp-g { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); } .vp-g b { color: var(--text); } .vp-g.pris b { color: #e58a7a; }
+.pvc-l i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-l .bph-p { color: #7fd3a0; } .pvc-l .bph-m { color: #e58a7a; }
 .pvc-g { stroke: var(--muted); stroke-width: .6; opacity: .28; } .pvc-v { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; } .pvc-p.on { r: 5px; stroke: var(--text); stroke-width: 1.5; } .pvc .st-ax { font-size: 10.5px; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
 .stx-phr { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: right; text-wrap: balance; } .stx-c .st-ax { font-size: 11px; } /* ergonome C2 : ≥ 10 px à 360 px */ .stx-phr b { color: var(--text); }
