@@ -8456,6 +8456,7 @@ function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
   if (horsDuCombat(s, b)) return ''; // apprentie : les annexes « à faire » ne la concernent pas (maître du jeu, 08/12)
+  const plus = court === 'plus'; if (plus) court = false; // « ? » de la carte : la 2e phrase seule (la 1re est sur la carte)
   const mois = b.type === 'mois', auj = s.today, demain = isoPlus(auj, 1);
   const jr = d => d === auj ? 'aujourd\'hui' : d === demain ? 'demain' : mois ? 'le ' + dateCourte(d) : JOURS_LONGS[indexJour(d)];
   const ici = d => d === auj ? 'ce soir' : mois ? 'le ' + dateCourte(d) : jr(d);
@@ -8475,6 +8476,7 @@ function compteurBoss0(b, s, court) {
     const quand = mois ? 'dans quelques jours' : auj === b.debut && P.base === 'rythme' ? 'demain' : 'mercredi';
     if (court) return ''; // écran épuré (31/12) : rien à dire tant que c'est trop tôt, l'explication est dans Détails
     const habitude = P.base === 'rythme' ? (P.jourChute ? ` D'après vos dernières semaines, il tomberait <b>${jr(P.jourChute)}</b>.` : ' D\'après vos dernières semaines, il tiendrait jusqu\'au bout.') : '';
+    if (plus) return net(`Trop tôt pour prévoir.${habitude} Revenez ${quand}.`);
     return net(`<div class="bf-compteur prudent"><span class="ic" aria-hidden="true">🎯</span><p>Trop tôt pour prévoir.${habitude} Revenez ${quand}.</p></div>`);
   }
   const J = P.jourChute, js = J && !mois ? indexJour(J) : -1;
@@ -8484,15 +8486,16 @@ function compteurBoss0(b, s, court) {
     l1 = court ? `À votre rythme, il tombe <b>${jr(J)}</b> : continuez&nbsp;!` : `À votre rythme, il tombe <b>${jr(J)}</b>${garde}${fetes(J)} : continuez&nbsp;!`;
   } else if (J) { // samedi ou dimanche : ce qu'il faut pour gagner un jour
     const k = js === 6 ? 'samedi' : 'vendredi', n = P.annexesPour[k], cible = isoPlus(b.debut, js === 6 ? 5 : 4);
-    l1 = court && court !== 'carte' ? `À ce rythme : <b>${jr(J)}</b>` : `À votre rythme, il tombe <b>${jr(J)}</b>.`;
-    if (n > 0 && cible >= auj) l2 = court ? (court === 'carte' ? `Avec ${an(n)} de plus${ch} : <b>${jr(cible)}</b>.` : '') : `<b>${an(n)} de plus${ch}</b> d'ici ${ici(cible)}, et il <b>devrait</b> tomber dès <b>${jr(cible)}</b>${ex(k)}.`;
+    l1 = court ? `À ce rythme : <b>${jr(J)}</b>` : `À votre rythme, il tombe <b>${jr(J)}</b>.`;
+    if (n > 0 && cible >= auj) l2 = court ? '' : plus ? `<b>${an(n)} de plus${ch}</b> : il tombe <b>${jr(cible)}</b>` : `<b>${an(n)} de plus${ch}</b> d'ici ${ici(cible)}, et il <b>devrait</b> tomber dès <b>${jr(cible)}</b>${ex(k)}.`;
   } else { // il s'échappe à votre rythme
     const n = P.annexesPour[fin];
-    l1 = court === 'carte' ? 'À votre rythme, il s\'échappe.' : court ? '' : `À votre rythme, il s'échappe ${mois ? 'le ' + dateCourte(b.fin) : 'dimanche'} soir${P.pvFin > 0 ? ` (il lui resterait ≈&nbsp;${nbF(P.pvFin)}&nbsp;PV)` : ''}.`;
+    l1 = court ? '' : `À votre rythme, il s'échappe ${mois ? 'le ' + dateCourte(b.fin) : 'dimanche'} soir${P.pvFin > 0 ? ` (il lui resterait ≈&nbsp;${nbF(P.pvFin)}&nbsp;PV)` : ''}.`;
     if (n > 0) l2 = court ? (court === 'carte' ? `<b>${an(n)} de plus${ch}</b> pour l'abattre.` : `<b>+${an(n)}${ch}</b> pour l'abattre`) : `<b>${an(n)} de plus${ch}</b> pour l'abattre avant ${ech === auj ? 'ce soir' : mois ? 'le ' + dateCourte(b.fin) + ' au soir' : 'dimanche soir'}${ex(fin)}.`;
     else l2 = court ? 'Chaque annexe compte' : 'Il faudrait un très gros effort pour l\'abattre : chaque annexe compte.';
   }
-  if (court === 'carte') return net(`<div class="ux-ph bf-proj">🎯 ${l1}${l2 ? '<br>' + l2 : ''}</div>`);
+  if (plus) return J ? l2 : ''; // il s'échappe : ce qu'il faut est déjà sur la carte
+  if (court === 'carte') return net(`<span class="bf-proj">🎯 ${J ? `Il tombe <b>${jr(J)}</b>` : 'Il s\'échappe'}</span>${!J && l2 ? `<span class="bf-besoin">${l2}</span>` : ''}`);
   if (court) return `<span class="bfm-proj">🎯 ${l1}${l2}</span>`;
   return net(`<div class="bf-compteur"><span class="ic" aria-hidden="true">🎯</span><p>${l1}${l2 ? '<br>' + l2 : ''}</p></div>`);
 }
@@ -8528,16 +8531,14 @@ function quetesCarac(s, carac, b) { // mêmes listes que l'annonce des coups (qc
   return (horsDuCombat(s, b) ? [] : [['Toi', quetesDeCarac(s, carac)]]).concat((soloConge(s) ? [] : s.compagnons || []).filter(x => Array.isArray(x.quetes) && dans(x.nom)).map(x => [prenomQ(s, x.nom), quetesDuHeros(s, x.nom, carac)]))
     .map(([n, Q]) => [n.charAt(0).toUpperCase() + n.slice(1), Q.length ? listeQC(Q) : 'aucune']);
 }
-function plaquesBoss(b, s) {
-  const R = (s.boss && s.boss.regles) || {}, ouv = plaqueBossOuverte[b.type], k = b.type;
-  const pl = (cle, cls, lib, carac) => `<button class="${cls}${ouv === cle ? ' ouv' : ''}" data-bf-plaque="${k}|${cle}" aria-expanded="${ouv === cle}"><small>${lib}</small>${ICONES[carac] ? ICONES[carac] + ' ' : ''}${esc(carac)}<i aria-hidden="true">${ouv === cle ? '▴' : '›'}</i></button>`;
-  let h = `<div class="bf-plaques">${pl('f', 'f', 'Faible', b.faible)}${pl('r', 'r', 'Résiste', b.resiste)}</div>`;
-  if (ouv && b.statut !== 'Vaincu' && b.statut !== 'Enfui') {
-    const f = ouv === 'f', carac = f ? b.faible : b.resiste, m = f ? ((estMage(s) ? R.faibleMage : R.faible) || 1.2) : (R.resiste || 0.8);
-    const L = quetesCarac(s, carac, b);
-    h += `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec <span style="white-space:nowrap">${ICONES[carac] || ''} ${esc(carac)}</span> :${L.length ? L.map(([qui, q]) => `<br>${qui} : ${q}`).join('') : '<br>aucune quête sur ce téléphone'}</div>`;
-  }
-  return h;
+function plaquesBoss(b, s) { // en haut de la carte ; un toucher dit quelles quêtes comptent
+  const ouv = plaqueBossOuverte[b.type], pl = (cle, ic, lib, carac) => `<button class="${cle}${ouv === cle ? ' ouv' : ''}" data-bf-plaque="${b.type}|${cle}" aria-expanded="${ouv === cle}" aria-label="${lib} : ${esc(carac)}">${ic} ${ICONES[carac] ? ICONES[carac] + ' ' : ''}${esc(carac)}</button>`;
+  return `<span class="bf-fr">${pl('f', '⚡', 'Faible', b.faible)}${b.resiste ? pl('r', '🧱', 'Résiste', b.resiste) : ''}</span>`;
+}
+function plaqueDetail(b, s) {
+  const R = (s.boss && s.boss.regles) || {}, ouv = plaqueBossOuverte[b.type]; if (!ouv || b.statut !== 'En cours') return '';
+  const f = ouv === 'f', carac = f ? b.faible : b.resiste, m = f ? ((estMage(s) ? R.faibleMage : R.faible) || 1.2) : (R.resiste || 0.8), L = quetesCarac(s, carac, b);
+  return `<div class="bf-plaque-d ${f ? 'f' : 'r'}">Les coups comptent <b>${pc(m)}</b> avec <span style="white-space:nowrap">${ICONES[carac] || ''} ${esc(carac)}</span> :${L.length ? L.map(([qui, q]) => `<br>${qui} : ${q}`).join('') : '<br>aucune quête sur ce téléphone'}</div>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-bf-aide]');
@@ -8553,22 +8554,15 @@ function butinDuBoss(b, s) {
   const deja = a('dp_' + v);
   return `<div class="bf-butin" role="group" aria-label="Butin à gagner">${c('dp_' + v, deja && b.statut === 'En cours' ? 'Pour tous : plus brillant' : 'Pour tous', deja && b.statut !== 'En cours')}${c(haut, haut === or ? `${mois ? 'Platine' : 'Or'} : au meilleur` : 'Rubis : encore le meilleur', a(haut))}</div>`;
 }
-/** « Tes quêtes du jour contre lui » (maquette A choisie par Théo, 31/12/2026) : chaque quête du jour avec les PV qu'elle lui retire, les plus fortes d'abord, puis celles déjà faites. */
-function quetesContreBoss(b, s) {
-  if (horsDuCombat(s, b) || s.vacances || !(s.boss && s.boss.regles)) return '';
-  const R = s.boss.regles, net = t => esc(t).replace(/(\d) /g, '$1\u00a0').replace(/ (\d)/g, '\u00a0$1');
-  const signe = q => q.carac === b.faible ? ` <em class="f">⚡ ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}</em>` : q.carac === b.resiste ? ` <em class="r">🧱 ${pc(R.resiste || 0.8)}</em>` : '';
-  const porte = nom => (b.coups || []).filter(c => c.type !== 'riposte' && c.date === s.today && c.quete === nom && c.heros === s.heros).reduce((t, c) => t + (Number(c.valeur) || 0), 0);
-  const L = [], ajoute = (q, nom, d, fait) => L.push({ d, fait, h: `<div class="ux-l${fait ? ' ok' : ''}"><i>${ICONES[q.carac] || '⭐'}</i><span>${net(nom)}${fait ? '' : signe(q)}</span><b>${fait ? '✓' + (d ? ' −' + nbF(d) + ' PV' : ' faite') : '−' + nbF(d) + ' PV'}</b></div>` });
-  (s.habitudes || []).filter(h => !h.enPause && !h.jour.rate && !h.jour.repos && (h.aFaire || h.jour.fait)).forEach(h => ajoute(h, nomVu(h), h.jour.fait ? porte(h.nom) : degatsContre(b, s, h), h.jour.fait > 0));
-  const x = expressQ(s); if (x) ajoute(x, x.sous, x.jour.fait ? porte(x.nom) : degatsContre(b, s, x), x.jour.fait > 0);
-  (s.annexes || []).filter(a => a.jour && a.jour.fait).forEach(a => ajoute(a, nomVu(a), porte(a.nom), true));
-  L.sort((p, q) => p.fait - q.fait || q.d - p.d);
-  const Q = quotaAnnexes(s), libres = (s.annexes || []).filter(a => annexeVraie(a) && a.jour && !a.jour.fait).map(a => degatsContre(b, s, a)).filter(v => v > 0), n = Q ? Q.max - Q.n : 3;
-  const mi = Math.min(...libres), ma = Math.max(...libres);
-  if (libres.length && n > 0) L.push({ h: `<div class="ux-l"><i>📜</i><span>Une annexe <small class="muted">(${n > 1 ? `encore ${n}` : 'la dernière'})</small></span><b>−${mi === ma ? nbF(mi) : nbF(mi) + ' à ' + nbF(ma)} PV</b></div>` });
-  return L.length ? `<div class="ux-t">Tes quêtes du jour contre lui</div>${L.map(l => l.h).join('')}` : '';
+/** Les mêmes objets en deux petites icônes à côté de l'XP (Théo, 31/12 : « les deux cartes, avec les objets à gagner en icônes ») ; un toucher dit lequel est pour qui. */
+function butinIcones(b, s) {
+  if (!b.visuel || String(b.debut || '') < '2027-01-01') return '';
+  const mois = b.type === 'mois', a = id => ((s.armurerie || {}).butins || []).some(x => x.id === id), v = b.visuel, or = (mois ? 'dpp_' : 'dpo_') + v, haut = a(or) || a('dpj_' + v) ? 'dpj_' + v : or;
+  const ic = (id, cls, t) => `<button class="bf-ic${cls}" data-bf-dit="${t}" aria-label="${t}"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">${butinSvg(id)}</svg></button>`;
+  return ic('dp_' + v, '', a('dp_' + v) ? 'Pour chacun s\'il tombe : tu l\'as déjà, il deviendra plus brillant' : 'Pour chacun s\'il tombe : cet objet va dans ton Sac')
+    + ic(haut, ' or', `Pour le meilleur (la plus grande part de ses quêtes tenues) : la version ${haut !== or ? 'Rubis' : mois ? 'Platine' : 'Or'}`);
 }
+document.addEventListener('click', e => { const x = e.target.closest('[data-bf-dit]'); if (x) toast('🎁 ' + x.dataset.bfDit, 'info'); });
 /** PV que retirerait la quête q (du jour, express ou annexe) au boss b si elle était validée maintenant : le calcul de la saisie (degatsQuete). */
 window.degatsContre = degatsContre; // aussi pour le menu ⋯
 function degatsContre(b, s, q) {
@@ -8577,11 +8571,27 @@ function degatsContre(b, s, q) {
   const k = m ? m.autres * m.epuise * m.piege : (Number(q.xp) > 0 ? xp / Number(q.xp) : 1);
   return xp > 0 ? Math.max(0, degatsQuete(s, b, q, xp, !jour, k, !faitAujourdhui(s) && !(expressQ(s) || { jour: {} }).jour.fait)) : 0;
 }
-/** « Vos coups » : une ligne par héros, puis ce que les ratés ont rendu au boss. */
-function coupsParHeros(b, s, c) {
-  const cg = n => (s.conges || []).some(x => x.nom === n) ? ' · en congé' : '', l = (col, nom, d) => `<div class="ux-l"><i style="color:${col}">●</i><span>${nom}</span><b>${nbF(d)}</b></div>`;
-  const P = (horsDuCombat(s, b) && !c.dMoi ? [] : [[couleurClasseDe(s.heros, s), 'Toi', c.dMoi]]).concat((c.autres || []).map(a => [couleurClasseDe(a.nom, s), esc(nomCompagnon(a.nom)) + cg(a.nom), a.d]));
-  return `<div class="bf-coups ux-coups"><div class="ux-t"><span>${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'}</span>${lienCourt(b, s)}</div>${P.map(p => l(...p)).join('')}${c.rip ? `<div class="ux-l"><i>↺</i><span>Rendus au boss par vos ratés</span><b class="perte">+${nbF(c.rip)}</b></div>` : ''}</div>`;
+/** Vos coups en une ligne de couleurs, comme dans l'Arène (Théo, 31/12) : le nombre de chacun, puis sa part. */
+function coupsCouleurs(b, s, c) {
+  const cg = n => (s.conges || []).some(x => x.nom === n) ? ' (en congé)' : '';
+  const P = (c.autres || []).map(a => [couleurClasseDe(a.nom, s), esc(nomCompagnon(a.nom)) + cg(a.nom), a.d]).concat(horsDuCombat(s, b) && !c.dMoi ? [] : [[couleurClasseDe(s.heros, s), 'Toi', c.dMoi]]);
+  if (!c.tot) return `<div class="bf-zero">${horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</div>`;
+  return `<div class="bf-qui" style="--n:${P.length}">${P.map(([col, nom, d]) => `<span style="color:${col}"><b>${nbF(d)}</b> <small>${nom}</small></span>`).join('')}</div><div class="bf-parts" aria-hidden="true">${P.map(([col, , d]) => d ? `<i style="width:${d / c.tot * 100}%;background:${col}"></i>` : '').join('')}</div>`;
+}
+/** Le « ? » d'un boss en combat : des lignes courtes, jamais ce que la carte dit déjà (Théo, 31/12 : « tu remets force et faiblesse alors que c'est déjà écrit en haut »). */
+function reglesCourtes(b, s, c) {
+  const R = (s.boss && s.boss.regles) || {}, mois = b.type === 'mois', L = s.lienArmes, r = (i, t, cls) => t ? `<div class="bf-r${cls || ''}"><i aria-hidden="true">${i}</i><span>${t}</span></div>` : '', nu = h => h.replace(/^<div[^>]*>\S+\s*/, '').replace(/<\/div>$/, '');
+  return r('⚔', '1 XP gagnée = 1 PV en moins')
+    + (annexes30(s) ? r('📜', 'Une annexe frappe 15 % plus fort que son XP') : '')
+    + r('⚡', `Sa faiblesse : ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}. Ce qui lui résiste : ${pc(R.resiste || 0.8)}`)
+    + (bossSimple(b) || mois || !b.armure ? '' : r('🛡', `Lundi et mardi, son armure : vos coups ${pc(b.armure.mult || 0.5)}`))
+    + (L && L.actif && (s.compagnons || []).length ? r('🔗', `Lien d'armes aujourd'hui : vos coups ${pc(lienBonus(L))}`) : '')
+    + (c.rip ? r('↺', `Vos ratés lui ont rendu ${nbF(c.rip)} PV`) : '')
+    + (b.regulateur && b.enhardi === 'fuite' ? r('😈', 'Rancunier : il vous a déjà échappé') : '')
+    + r('🎓', nu(ligneAppris(b)).replace(/ %/g, '\u00a0%')) + r('📜', nu(ligneRenforce(b, s)))
+    + r('⭐', ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit) + (mois && b.inedit ? ' Jamais affronté au Rodage' : ''))
+    + (mois ? r('🏆', 'La victoire donne aussi une relique, et 1 joker le mois prochain') : '')
+    + r('🎯', compteurBoss(b, s, 'plus'), ' bf-plus');
 }
 const boutonDetails = window.boutonDetails = (cle, ouvert, nom) => `<button class="bf-det" data-bf-aide="${cle}" aria-expanded="${ouvert}">${ouvert ? 'Moins' : nom || 'Détails'} <i aria-hidden="true">${ouvert ? '▴' : '▾'}</i></button>`;
 window.carteBoss = function (b, s) {
@@ -8591,19 +8601,19 @@ window.carteBoss = function (b, s) {
   const scene = `<div class="bf-scene" style="--aura-c:${aura}">
       <div class="bc-av" id="bossAv-${b.type}" data-boss-vue="${b.type}" role="button" aria-label="${vaincu ? 'Revoir la victoire' : 'Ouvrir la fiche du boss'}" style="--aura-c:${aura}">${bossSvg(b.visuel, b.type, b)}${pluieBoss(b, s)}${vaincu ? '' : '<i class="bf-info" aria-hidden="true">i</i>'}</div>
       ${vaincu ? '<span class="bf-bande">Vaincu</span>' : enfui ? '<span class="bf-bande">Enfui</span>' : ''}
-      <div class="bf-id"><span class="bf-tete"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span></span><b>${nomBoss(b)}</b>${(enCours || b.statut === 'À venir') && b.faible ? `<span class="bf-faible">⚡ Faible : ${ICONES[b.faible] || ''} ${esc(b.faible)}</span>` : ''}${ouvert ? ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit) : ''}${ouvert && mois && b.inedit ? '<small class="bf-inedit">jamais affronté au Rodage, il vient enfin vous défier</small>' : ''}${false && b.stade > 1 ? `<span class="bk-et">Stade ${ROMAIN[b.stade] || b.stade}</span>` : ''}${bkEtats(b, vaincu)}</div>
+      <div class="bf-id"><span class="bf-tete"><span class="bf-ruban">${mois ? '🌑 Boss du mois' : '⚔ Boss de la semaine'}</span></span><b>${nomBoss(b)}</b>${(enCours || b.statut === 'À venir') && b.faible ? plaquesBoss(b, s) : ''}${enCours && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}</div>
+      ${enCours ? `<button class="bf-q" data-bf-aide="${b.type}" aria-expanded="${ouvert}" aria-label="Règles de ce boss"><span>${ouvert ? '✕' : '?'}</span></button>` : ''}
     </div>`;
-  const plaques = plaquesBoss(b, s);
   const coups = `<div class="bf-coups"><div class="bk-ch"><span>${c.tot ? `${horsDuCombat(s, b) ? 'Leurs coups' : 'Vos coups'} : <b>${nbF(c.tot)}</b>` : horsDuCombat(s, b) ? 'Aucun coup porté pour l\'instant' : 'Aucun coup porté : à vous !'}</span>${lienCourt(b, s)}</div>${c.tot ? barreCoups(c, s) : ''}</div>`;
   let corps;
   if (vaincu) corps = `${repliqueB(b)}<div class="bf-fin"><b>⚔ Vaincu le ${dateCourte(b.vaincuLe)}</b><span>+${nbF(b.xp)} XP pour toi · 🏆 ${esc(b.trophee || '')}</span><button class="btn mini contour-or" data-bw-revoir="${b.type}">▶ Revoir la victoire</button></div>${butinDuBoss(b, s)}${ouvert ? coups : ''}${boutonDetails(b.type, ouvert)}`;
   else if (enfui) corps = `<div class="bf-fin"><b>💨 Enfui avec ${nbF(c.pv)} PV (${c.pct} %)</b><span>${bkFuite(c, b)}</span></div>${ouvert ? coups : ''}${boutonDetails(b.type, ouvert)}`;
   else if (b.statut === 'À venir') corps = `<div class="bf-fin"><b>Il attaque ${dateLongueCourte(b.debut)}</b><span>${nbF(c.max)} PV</span></div>${butinDuBoss(b, s)}`;
   else if (b.statut === 'Trêve') corps = '<div class="bf-fin"><b>Trêve</b><span>Toute la Compagnie est en vacances.</span></div>';
-  else corps = `<div class="bf-pvl"><span><b>${nbF(c.pv)}</b> / ${nbF(c.max)} PV</span><span>${joursTexte(c)}</span></div>
-      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${ligneArmure(b, s)}${compteurBoss(b, s, 'carte')}${coupLigneB(b)}${quetesContreBoss(b, s)}${coupsParHeros(b, s, c)}
-      <div class="ux-t">À gagner</div>${butinDuBoss(b, s)}<div class="ux-l"><i>🏆</i><span>${mois ? 'La victoire, une relique et 1 joker le mois prochain' : 'La victoire'}</span><b>+${nbF(b.xp)} XP</b></div>${boutonDetails(b.type, ouvert, '? Règles et prévision')}
-      ${ouvert ? `<div class="bf-aide">${repliqueB(b)}${plaques}${compteurBoss(b, s)}${ligneAppris(b)}${ligneRenforce(b, s)}${regleXpPv(b)}</div>` : ''}`; // tout sur un seul écran (Théo, 31/12 : « pas besoin de voir plus à chaque fois ») ; « ? » pour le très précis
+  else corps = `${plaqueDetail(b, s)}<div class="bf-pvl"><span><b>${nbF(c.pv)}</b> / ${nbF(c.max)} PV</span><span>${joursTexte(c)}</span></div>
+      <div class="bf-pv${armureActive(b, s) ? ' armure' : ''}">${barreVie(c)}<i class="crans"></i>${armureActive(b, s) ? '<i class="bf-bouclier" aria-hidden="true">🛡</i>' : ''}</div>${coupsCouleurs(b, s, c)}${ligneArmure(b, s)}${coupLigneB(b)}
+      <div class="bf-pied">${compteurBoss(b, s, 'carte')}<span class="bf-gain">${butinIcones(b, s)}<b>${butinIcones(b, s) ? '' : '🏆 '}+${nbF(b.xp)} XP</b></span></div>
+      ${ouvert ? `<div class="bf-aide">${reglesCourtes(b, s, c)}</div>` : ''}`; // deux cartes compactes (maquette A choisie par Théo, 31/12) : tout tient à l'écran ; « ? » pour les règles
   return tuSeul(`<div class="boss-card bf ${mois ? 'mois' : ''} ${vaincu ? 'vaincu' : ''} ${enfui ? 'enfui' : ''}">${accueilNouvelleEre(b)}${scene}<div class="bf-corps">${corps}</div></div>`, b, s);
 };
 
@@ -10234,6 +10244,11 @@ body.calme .ar-lire i { transition: none; }
 .ep-mini { display: grid; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); } .ep-mini > div { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 2px 12px; font-size: 15px; } .ep-mini span { min-width: 0; overflow-wrap: anywhere; } .ep-mini .bar { height: 7px; border-radius: 99px; overflow: hidden; } .ep-mini .bar i { display: block; height: 100%; background: linear-gradient(90deg, #7a3fd0, #a98bff); } .ep-mini em { grid-column: 1 / -1; font: 13px var(--f-texte); color: var(--gold); }
 .bf-faible { display: block; margin-top: 4px; font-size: 14px; color: var(--gold); }
 .bf-butin { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .bf-bt { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, transparent); } .bf-bt svg { flex: none; } .bf-bt small { font-size: 13px; line-height: 1.25; color: var(--text); } .bf-bt.ok small { color: var(--gold); }
+.bf-fr { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; } .bf-fr button { position: relative; border: 0; background: none; padding: 4px 0; font: 600 13.5px/1.3 var(--f-texte); color: var(--text); white-space: nowrap; cursor: pointer; } .bf-fr button::after { content: ''; position: absolute; inset: -9px -6px; } .bf-fr .r { color: var(--muted); } .bf-fr .ouv { color: var(--gold); }
+.bf-q { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; z-index: 2; } .bf-q span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--muted) 70%, transparent); color: var(--muted); font: 700 13px/1 var(--f-texte); display: grid; place-items: center; } .bf-q[aria-expanded="true"] span { border-color: var(--gold); color: var(--gold); }
+.bf-qui { display: grid; grid-template-columns: repeat(var(--n, 3), auto); justify-content: space-between; gap: 8px; margin-top: 8px; } .bf-qui span { min-width: 0; font-size: 13px; } .bf-qui b, .boss-card .bf-pied b { font: 800 17px/1.2 var(--f-texte) !important; font-variant-numeric: lining-nums tabular-nums !important; letter-spacing: 0 !important; } .bf-qui small { font-size: 12.5px; font-weight: 600; } .bf-parts { display: flex; gap: 4px; height: 6px; margin-top: 3px; } .bf-parts i { border-radius: 4px; min-width: 5px; } .bf-zero { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+.bf-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 8px; font-size: 14px; } .boss-card .bf-pied b { font-size: 14px !important; color: var(--gold); } .bf-gain { margin-left: auto; display: flex; align-items: center; gap: 4px; } .bf-besoin { order: 3; flex: 1 0 100%; font-size: 13.5px; line-height: 1.35; } .bf-ic { position: relative; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, transparent); display: grid; place-items: center; cursor: pointer; } .bf-ic::after { content: ''; position: absolute; inset: -4px -2px; } .bf-ic.or { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); margin-right: 4px; }
+.bf-r { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 6px; font-size: 14px; line-height: 1.4; padding: 3px 0; } .bf-r i { font-style: normal; text-align: center; } .boss-card .bf-r b { font-family: var(--f-texte) !important; letter-spacing: 0; color: var(--gold); } .bf-r .bf-rang { display: inline-flex; margin: 0; }
 .bf-det { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; margin-top: 4px; text-align: center; font: 600 14px/40px var(--f-texte); color: var(--muted); } .bf-det:focus-visible { outline: 2px solid var(--gold); border-radius: 10px; }
 .sac-duo { display: flex; margin-top: 4px; padding: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); } .sac-duo button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; font: 600 13px var(--f-texte); color: var(--muted); }
 .sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.p { background: linear-gradient(135deg, #ffffff, #8fc3e8 60%, #d9c8ff); } .sac-duo i.j { background: linear-gradient(135deg, #ffd9e2, #e0284f 60%, #7a0f2c); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
