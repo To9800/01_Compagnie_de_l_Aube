@@ -1364,10 +1364,10 @@
   @keyframes cdgEclat { 0% { opacity: 0; transform: scale(.2) rotate(0); } 25% { opacity: 1; transform: scale(1) rotate(20deg); } 100% { opacity: 0; transform: scale(1.5) rotate(45deg); } }
   @media (prefers-reduced-motion: reduce) { .orn-flotte, .orn-aura, .orn-etinc, .orn-aile, .orn-souffle, .orn-flamme, .orn-runes, .orn-halo, .cof, .trainee, .cdg * { animation: none !important; } }
   .coups { padding: 4px 12px; }
-  .coup { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
-  .coup:last-child { border-bottom: 0; }
-  .coup .qui { font-weight: 700; width: 64px; flex: none; overflow: hidden; text-overflow: ellipsis; }
-  .coup .quoi { flex: 1; min-width: 0; } .coup .quoi small { display: block; color: var(--muted); font-size: 11.5px; }
+  .coup { display: flex; align-items: baseline; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; }
+  .coup-j { display: flex; align-items: baseline; gap: 8px; padding: 10px 0 3px; } .coup-j > b:first-child { font: 600 16px/1.2 var(--f-titre); color: var(--gold); } .coup-j span { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } .coup-j:first-child { padding-top: 6px; } .coup-j + .coup { border-top-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+  .coup .qui { font-weight: 700; width: 62px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .coup .quoi { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .coup.tout .quoi { white-space: normal; } .coup > b { flex: none; } .coup .val { margin-left: auto; padding-left: 4px; flex: none; }
   .coup .val { font-weight: 800; color: #ff8b7a; font-variant-numeric: tabular-nums; }
   .coup.riposte .val { color: #8fd6a0; } .coup.riposte .quoi { color: var(--muted); }
   .tabs i.pvb { background: #8f2b24; }
@@ -12104,16 +12104,19 @@ function calendrierHTML(s) {
     <div class="cal-l"><i class="f1"></i>1 <i class="f2"></i>2 <i class="f3"></i>3 <i class="f4"></i>4+ quêtes · <i class="ra"></i>raté · <i class="va"></i>vacances</div></div>`;
 }
 
+document.addEventListener('click', e => { const c = e.target.closest('[data-coup]'); if (c) c.classList.toggle('tout'); }); // nom de quête trop long : toucher la ligne le montre en entier
 function vueCombat(s) {
   const B = s.boss || {};
   const coups = (B.semaine && B.semaine.coups) || [];
-  const jour = d => d === s.today ? 'aujourd\'hui' : d === isoPlus(s.today, -1) ? 'hier' : JOURS_LONGS[indexJour(d)];
+  const jour = d => d === s.today ? 'Aujourd\'hui' : d === isoPlus(s.today, -1) ? 'Hier' : (t => t[0].toUpperCase() + t.slice(1))(JOURS_LONGS[indexJour(d)]);
   // Même quête, même nom partout : le Journal montre le nom vu au carnet (nomVu) quand la quête est à soi
   const nq = c => { const h = (!c.heros || String(c.heros) === String(s.heros || '')) && [...(s.habitudes || []), ...(s.annexes || [])].find(x => x.nom === c.quete); return h ? nomVu(h) : c.quete; };
-  const ligne = c => `<div class="coup ${c.type}">
-      <span class="qui" style="color:${couleurHeros(c.heros, s)}">${esc(nomAmbiance(c.heros, s))}</span>
-      <span class="quoi">${c.type === 'riposte' ? `rate « ${esc(nq(c))} » : le boss se soigne` : esc(nq(c))}${c.faible ? ' <b class="faible">⚡</b>' : c.resiste ? ' 🧱' : ''}${c.armure && c.type !== 'riposte' ? ` <b class="armure-x" aria-label="Armure du boss : coup ${pc(c.armure)}">🛡 ${pc(c.armure)}</b>` : ''}${c.lien && c.type !== 'riposte' ? ` <b class="lien-x" aria-label="Lien d'armes : vous avez agi tous les deux ce jour-là, coup ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}">⚭ ${pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05))}</b>` : ''}<small>${jour(c.date)}</small></span>
-      <span class="val">${c.type === 'riposte' ? '+' : '−'}${Math.round(c.valeur).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')}</span></div>`;
+  // Un titre par jour, une ligne par coup (Théo, 01/01/2027 : « comme dans ton Registre des exploits ») ; Lien d'armes et armure valent pour toute la journée : dits une fois, au titre
+  const lienPc = pc(1 + ((s.lienArmes && s.lienArmes.bonus) || 0.05)), nb = v => Math.round(v).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
+  const sLien = `<b class="lien-x" aria-label="Lien d'armes : vous avez tous agi ce jour-là, coups ${lienPc}">⚭ ${lienPc}</b>`, sArm = m => `<b class="armure-x" aria-label="Armure du boss : coups ${pc(m)}">🛡 ${pc(m)}</b>`;
+  const ligne = (c, J) => `<div class="coup ${c.type}" data-coup="1"><span class="qui" style="color:${couleurHeros(c.heros, s)}">${esc(nomAmbiance(c.heros, s))}</span><span class="quoi">${c.type === 'riposte' ? 'raté : ' : ''}${esc(nq(c))}</span>${c.type === 'riposte' ? '' : `${c.faible ? '<b class="faible">⚡</b>' : c.resiste ? '<b>🧱</b>' : ''}${c.armure && !J.armure ? sArm(c.armure) : ''}${c.lien && !J.lien ? sLien : ''}`}<span class="val">${c.type === 'riposte' ? '+' : '−'}${nb(c.valeur)}</span></div>`;
+  const journal = [...new Set(coups.map(c => c.date))].sort().reverse().map(d => { const L = coups.filter(c => c.date === d), C = L.filter(c => c.type !== 'riposte'), J = { lien: C.length > 0 && C.every(c => c.lien), armure: C.length > 0 && C.every(c => c.armure && c.armure === C[0].armure) ? C[0].armure : 0 };
+    return `<div class="coup-j"><b>${jour(d)}</b>${J.armure ? sArm(J.armure) : ''}${J.lien ? sLien : ''}${C.length > 1 ? `<span>−${nb(C.reduce((t, c) => t + Number(c.valeur || 0), 0))}</span>` : ''}</div>${L.map(c => ligne(c, J)).join('')}`; }).join('');
   return `
     <div class="section"><h2>Boss du Crépuscule</h2></div>
     ${carteApprentie(s, 'combat')}
@@ -12123,7 +12126,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${salleTrophees(s)}
-    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}`;
+    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? journal : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}`;
 }
 let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
 document.addEventListener('click', e => { if (e.target.closest('nav.tabs button, [data-sous-comp]')) { salleDe = null; sallePlus = false; } });
