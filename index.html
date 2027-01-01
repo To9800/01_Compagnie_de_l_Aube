@@ -5786,12 +5786,26 @@ let sacOuvert = '';
 /* ---------- Objet visé (Théo, 01/01/2027 : « construis l'objet à viser sur l'écran Quêtes ») : choisi dans le Sac, rappelé sur une ligne sous le boss ---------- */
 const resteObjet = (s, id, a) => { const n = a[1] - a[0]; return hautFait(s, id) ? 'encore ' + n + uniteSac(hautFait(s, id), n) : 'encore ' + n + (n > 1 ? ' paliers' : ' palier'); };
 const peutViser = (s, id) => { const a = !cosmPossede(id, s) && avanceSac(s, id); return a && a[0] < a[1] ? a : null; };
+/** Ce que compte le défi de l'objet visé (Théo, 01/01/2027 : « un petit 🎯 sur les quêtes du jour qui comptent pour lui ») : { marque(quête, annexe ?) } ou { aide } quand tout compte pareil. */
+function viseCompte(s) {
+  const id = (s.reglages || {}).vise, h = id && !cosmPossede(id, s) && peutViser(s, id) && hautFait(s, id); if (!h || !h.m) return null;
+  const c = re => ({ marque: q => re.test(q.carac || '') }), jour = { aide: 'toutes tes quêtes du jour comptent' }, boss = { aide: 'chaque coup au boss compte' }, une = { aide: 'une quête faite par jour suffit' };
+  return ({ annexes: { marque: (q, an) => an }, quetesJour: { marque: (q, an) => !an }, intelligence: c(/^intelligence$/i), corps: c(/^(force|endurance)$/i),
+    memeQuete: h.q ? { marque: q => q.nom === h.q } : { aide: 'choisis une quête et répète-la' }, serie: h.q ? { marque: q => q.nom === h.q } : { aide: 'choisis une quête du jour et ne la rate pas' },
+    quetes: { aide: 'chaque quête compte' }, suiteSansRate: jour, joursSansRate: jour, journeesCompletes: jour, semainesSolides: jour, suiteSolides: jour, renaitre: jour, joursEnsemble: une, semainesActives: une,
+    boss, bossSemaine: boss, bossAvantSamedi: boss, mois: boss, jourVictoire: { aide: 'fais une quête le jour où il tombe' }, d20: { aide: 'lance ton dé chaque jour' }, pactes: { aide: 'tiens le pacte de la semaine' }, epiques: { aide: 'avance tes quêtes épiques' }, toison: { aide: 'chaque objet gagné compte' } })[h.m] || null;
+}
+const puceVise = s => `<span class="fq-puce faib">🎯 Compte pour ton objet visé : ${esc((cosmItem(s.reglages.vise) || {}).nom || '')}</span>`;
+function marqueVise(q, annexe) {
+  const V = state && !compVue && viseCompte(state); if (!V || !V.marque || !q || (q.jour && q.jour.fait) || !V.marque(q, annexe)) return '';
+  const x = cosmItem(state.reglages.vise); return ` <span class="q-cons q-vise" data-more="${esc(q.nom)}" role="button" aria-label="Compte pour ton objet visé : ${esc(x.nom)}">🎯</span>`;
+}
 function ligneVise(s) {
   const id = (s.reglages || {}).vise, x = id && cosmItem(id, s); if (!x) return '';
   if (cosmPossede(id, s)) return `<button class="vz gagne" data-vise-suite="1"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><b>${esc(x.nom)} : gagné !</b><small>Choisis le prochain à viser</small></span><i aria-hidden="true">›</i></button>`;
   const a = peutViser(s, id); if (!a) return ''; // défi manqué ou objet d'une saison finie : la ligne s'efface
-  const h = hautFait(s, id), quoi = h && h.t ? h.t : 'Gagne de l\'XP pour avancer dans la saison';
-  return `<button class="vz" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${resteObjet(s, id, a)}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
+  const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s);
+  return `<button class="vz" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
 }
 function allerObjet(id) {
   const x = id && cosmItem(id); if (x) { slotGarde = x.slot; sacOuvert = 'c|' + id; } sacFamVue = true; onglet = 'heros'; sousHeros = 'aventure'; render(); window.scrollTo(0, 0);
@@ -8089,7 +8103,7 @@ function carteExpress(s) {
   return `<div class="list liste-express"><div class="card annexe express cmp ${fait ? 'done' : ''} ${busy.has(q.nom) ? 'busy' : ''}" data-q="${esc(q.nom)}">
     <div class="icon">${ICONES[q.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(q.sous)}</div>
+      <div class="name">${esc(q.sous)}${marqueVise(q, true)}</div>
       ${gains(q, xpExpress(s, q), undefined, '<span class="cm"><span><b class="exp-t">⏱️ Express</b></span><span>5\u00a0min</span></span>')}
     </div>
     ${fait ? `<span class="sceau ${frais ? 'tombe' : ''}">${sceauSvg()}</span>` : ''}
@@ -10386,9 +10400,11 @@ body.calme .ar-lire i { transition: none; }
 .sac-cpt { position: absolute; right: 10px; top: 10px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
 .sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
 .vz { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 6px 12px 6px 8px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); background: var(--panel); } .vz > i { flex: none; font-style: normal; color: var(--gold); }
-.vz-i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; } .vz-i svg { max-width: 36px; max-height: 36px; } .vz-t { flex: 1; min-width: 0; } .vz-t b { font-size: 14px; color: var(--text); } .vz-t small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vz-i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; } .vz-i svg { max-width: 36px; max-height: 36px; } .vz-t { flex: 1; min-width: 0; } .vz-t b { font-size: 14px; color: var(--text); } .vz-t small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); text-wrap: balance; }
 .vz-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .vz-h b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .vz-h em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--gold); }
 .vz-b { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; } .vz-b > i { display: block; height: 100%; border-radius: 4px; background: var(--gold); } .vz.gagne { border-color: var(--gold); } .vz.gagne b { color: var(--gold); }
+.card .name .q-vise { display: inline; margin-left: 2px; }
+.vz-t small.vz-a { color: var(--text); }
 .btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
 .tn { margin-top: 8px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 74px; padding: 3px 4px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
@@ -10671,6 +10687,7 @@ function ficheQuete(s, h, r) {
     else if (briseCoup(s, b, h)) P.push(`<span class="fq-puce faib">🗡 brise ${esc(ARTICLE_COUP[c.capacite] || 'son coup')}</span>`); });
   if (s.capacites && (s.capacites.sortPrepare === h.nom || s.capacites.oeil === h.nom)) P.push(`<span class="fq-puce faib">${sortSur(h.nom).replace(/^ · /, '').replace(/ : XP [^<]*/, '')}</span>`);
   // Maquette A choisie par Théo (31/12/2026) : ce qu'elle rapporte aujourd'hui, ce qu'elle fait progresser, où tu en es ; le calcul dans « ? »
+  if (marqueVise(h, false)) P.push(puceVise(s));
   const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0, x = r ? Number(r.xp) || 0 : Number(h.xp) || 0, nbS = Number(h.semaine) || 0, jo = h.type === 'Routine' ? joursOrdre(h.jours) : '';
   const etat = h.jour.fait ? '✓ Faite aujourd\'hui' : h.jour.rate ? 'Notée ratée aujourd\'hui' : h.jour.repos ? 'En repos aujourd\'hui' : '';
   let H = etat ? `<div class="ux-t" style="margin-top:0">${etat}</div>` : casesGain(s, h, x, Number((s.regles || {}).soinHab) || 4, '');
@@ -10738,6 +10755,7 @@ function ficheAnnexe(s, a) {
   const ent = !!a.entrainement, part = (s.regles && s.regles.partSec) || 0.5, P = [], ld = (i, t) => `<div class="ux-l"><i>${i}</i><span>${t}</span></div>`;
   if (maudite(s, a)) P.push('<span class="fq-puce maud">💀 −15 % aujourd\'hui (malédiction du boss)</span>');
   if (s.capacites && (s.capacites.sortPrepare === a.nom || s.capacites.oeil === a.nom)) P.push(`<span class="fq-puce faib">${sortSur(a.nom).replace(/^ · /, '')}</span>`);
+  if (marqueVise(a, true)) P.push(puceVise(s));
   const Q = ent ? null : quotaAnnexes(s), plein = Q && Q.n >= Q.max, finie = a.jour && a.jour.fait && !a.repetable && !a.mensuel;
   const e = ((s.mesQuetes || {}).edition || {}).annexes || [], ed = e.find(x => x.nom === a.nom) || {}, dd = Number(ed.dd != null ? ed.dd : a.dd) || 0, soin = (s.regles || {}).soinAnnexe ?? 6;
   const xr = Math.round(xpExpress(s, a) * (s.capacites && s.capacites.sortPrepare === a.nom ? multSort(s) : 1));
@@ -12177,7 +12195,7 @@ function carteHabitude(h, petite) {
   return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} ${marcheVise && Date.now() < marcheVise.jusqua && (h.carac === marcheVise.c || h.carac2 === marcheVise.c) ? 'marche-vise' : ''}" data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
+      <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${petite ? '' : marqueVise(h, false)}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; // carte compacte : une seule ligne sous le nom ; jours, rythme, rang, caracs et sort dans ⋯ (ficheQuete)
         const enCours = h.type === 'Semaine' && !petite && h.hebdo && h.hebdo.reste > 0 && !h.jour.fait; // « encore 2 en 3 j » dit déjà l'avancement
         const ligne = `${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : ''}<span class="week ${okSem ? 'ok' : ''}">${enCours ? rythme : `<b>${h.semaine}/${h.objectif}</b> sem.`}</span>${h.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''}${sortIcone(h.nom)}`;
@@ -12228,7 +12246,7 @@ function carteGroupe(g) {
   return `<div class="card annexe" data-groupe="${esc(g.groupe)}">
     <div class="icon">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(g.groupe)}${a.finDeMois ? ' · ' + moisNom(a.moisBilan) : ''}</div><div class="sous">${m.length} paliers · tu en valides un seul</div>
+      <div class="name">${esc(g.groupe)}${a.finDeMois ? ' · ' + moisNom(a.moisBilan) : ''}${marqueVise(a, true)}</div><div class="sous">${m.length} paliers · tu en valides un seul</div>
       <div class="meta"><span class="bonus">+${m[0].xp} à +${m[m.length - 1].xp} XP</span> · ${caracs(a)} · ${a.finDeMois ? 'jusqu\'au 5 du mois suivant' : 'une fois par mois'}</div>
     </div>
     <div class="right"><span class="chip n">choisir</span></div>
@@ -12394,7 +12412,7 @@ function carteAnnexe(a) {
   return `<div class="card annexe cmp ${classeJour(a.jour)} ${busy.has(a.nom) ? 'busy' : ''}" data-q="${esc(a.nom)}">
     <div class="icon">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${esc(a.sous || a.nom)}</div>
+      <div class="name">${esc(a.sous || a.nom)}${marqueVise(a, true)}</div>
       ${pvSeul ? `<div class="gains cmp"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span>${ligneA}</div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : a.entrainement ? Number(a.xp) || undefined : undefined, undefined, ligneA)}
     </div>
     ${a.jour.fait ? '' : `<div class="right">${chipJour(a.jour)}</div>`}
