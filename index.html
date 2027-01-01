@@ -8783,7 +8783,20 @@ const tuSeul = (h, b, s) => { const t = seulAuCombat(b, s) ? TU_SEUL.reduce((x, 
 const bossSimple = b => !!b && String(b.debut || '') >= (b.type === 'mois' ? '2027-01-01' : '2027-01-04');
 function regleXpPv(b) { return '<p class="bf-xpf"><b>1 XP = 1 PV en moins</b> · faiblesse +20 % · résiste −20 %' + (bossSimple(b) || (b && b.type === 'mois') ? '' : ' · armure lun.–mar. −50 %')
   + (annexes30(typeof state !== 'undefined' ? state : null) ? '<br>Tes annexes frappent un peu plus fort qu\'elles ne rapportent d\'XP (+30 % d\'XP, et 15 % de coups en plus).' : '') + '</p>'; } // concis (Théo, 14/12 : « clair, concis, à l\'essentiel »)
-function compteurBoss(b, s, court) { return tuSeul(compteurBoss0(b, s, court), b, s); }
+/** L'appel aux armes (Théo, 01/01/2027 : « 2 uniquement », « compact et discret mais visible ») : combien de quêtes avant qu'il tombe, d'après tes propres coups
+ *  (le tiers le plus faible, pour ne pas promettre trop) ; 0 = pas encore presque vaincu (plus de 5). */
+function quetesAvantChute(b, s) {
+  if (!b || b.statut !== 'En cours' || !(Number(b.pv) > 0) || horsDuCombat(s, b)) return 0;
+  const D = (s.habitudes || []).filter(h => !h.enPause && !estNomExpress(h.nom)).map(h => { try { return degatsContre(b, s, h); } catch (e) { return 0; } }).filter(d => d > 0).sort((x, y) => x - y);
+  if (!D.length) return 0;
+  const n = Math.ceil(Number(b.pv) / D[Math.floor((D.length - 1) / 3)]);
+  return n <= 5 ? n : 0;
+}
+function compteurBoss(b, s, court) {
+  const n = court && court !== 'plus' ? quetesAvantChute(b, s) : 0;
+  if (n) { const t = `<b class="appel-armes">${n > 1 ? `Plus que ${n} quêtes` : 'Plus qu\'une quête'}&nbsp;!</b>`; return court === 'carte' ? `<span class="bf-proj">⚔️ ${t}</span>` : `<span class="bfm-proj">⚔️ ${t}</span>`; }
+  return tuSeul(compteurBoss0(b, s, court), b, s);
+}
 function compteurBoss0(b, s, court) {
   const P = b && b.projection; if (!P || b.statut !== 'En cours' || !s || !s.today) return '';
   if (horsDuCombat(s, b)) return ''; // apprentie : les annexes « à faire » ne la concernent pas (maître du jeu, 08/12)
