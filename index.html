@@ -5807,6 +5807,12 @@ function ligneVise(s) {
   const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s);
   return `<button class="vz" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
 }
+/** L'objet visé d'un compagnon, en haut de sa fiche (Théo, 01/01/2027) : rien s'il n'en vise pas. */
+function ligneViseAmi(c) {
+  const v = c.vise, x = v && cosmItem(v.id); if (!x || !(v.n > v.f)) return '';
+  const r = v.n - v.f, quoi = String(v.t || '').replace(/ \(.*\)$/, '');
+  return `<div class="vz ami"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>🎯 ${esc(NOM_COURT[v.id] || x.nom)}</b><em>encore ${r}${uniteSac(v, r)}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(v.f / v.n * 100)}%"></i></i></span></div>`;
+}
 function allerObjet(id) {
   const x = id && cosmItem(id); if (x) { slotGarde = x.slot; sacOuvert = 'c|' + id; } sacFamVue = true; onglet = 'heros'; sousHeros = 'aventure'; render(); window.scrollTo(0, 0);
   setTimeout(() => { const d = document.querySelector(x ? '.sac-detail' : '.sac-presque, .sac-puces'); if (d) d.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); }, 60);
@@ -9298,11 +9304,11 @@ function vitPlus(c, echec, moi) {
   const ep = EP.length ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
   return pv + sem + ep + car;
 }
-/** Les formes du héros (Théo, 01/01/2027 : « les évolutions… dans la fiche de héros, ça serait plus logique… et pour les autres aussi ») : un toucher joue l'animation ; formes à venir = aperçu. */
+/** Les formes du héros (Théo, 01/01/2027 : « les évolutions… dans la fiche de héros, ça serait plus logique… et pour les autres aussi ») : un toucher joue l'animation  ; une seule ligne, formes à venir en silhouette, fermées (« que je puisse pas regarder celles que j'ai pas débloquées »). */
 function blocEvolutions(s) {
   const cl = classeDe(s), n = Number(s.niveau) || 1, pal = palierDe(n, cl); if (!cl.paliers || cl.paliers.length < 2) return '';
-  return `<div class="section"><h2>Évolutions</h2><span>${pal + 1} / ${cl.paliers.length} · touche pour l'animation</span></div>
-    <div class="evo-rang evo-fiche">${cl.paliers.map((e, i) => `<button class="evo-t ${n >= e.n ? '' : 'lock'} ${i === pal ? 'ici' : ''}" data-evo="${i}" aria-label="${esc(e.titre)}, niveau ${e.n}${n >= e.n ? '' : ', pas encore atteint : voir l\'aperçu'}"><span>${cl.dessin(i, 'ef' + i, lookDe(s.look))}</span><b>Niv ${e.n}</b></button>`).join('')}</div>`;
+  return `<div class="section"><h2>Évolutions</h2></div>
+    <div class="evo-rang evo-fiche">${cl.paliers.map((e, i) => `<button class="evo-t ${n >= e.n ? '' : 'lock'} ${i === pal ? 'ici' : ''}" data-evo="${i}" aria-label="${esc(e.titre)}, niveau ${e.n}${n >= e.n ? '' : ', pas encore débloqué'}"><span>${cl.dessin(i, 'ef' + i, lookDe(s.look))}</span><b>${e.n}</b></button>`).join('')}</div>`;
 }
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
@@ -9386,8 +9392,9 @@ document.addEventListener('click', e => {
   if (ev) {
     const ami = vitrineCible || (ev.closest('.comp-detail') ? compVue : null), sv = ami || state, c = classeDe(sv), i = Number(ev.dataset.evo), P = c.paliers[i];
     if (!P) return;
-    if (i > 0) { fermerVitrine(); cinematiqueEvolution(i, true, null, ami); return; } // revoir la cinématique : n'importe quel palier, aussi celui d'un compagnon ou pas encore atteint (Théo, 19/12)
-    toast(`Niv ${P.n} · ${P.titre} : ${P.desc}${(Number(sv.niveau) || 1) >= P.n ? '' : ' (pas encore atteint)'}`); return;
+    if ((Number(sv.niveau) || 1) < P.n) { toast(`🔒 ${P.titre} : à débloquer au niveau ${P.n}`, 'info'); return; } // jamais d'aperçu avant (Théo, 01/01/2027)
+    if (i > 0) { fermerVitrine(); cinematiqueEvolution(i, true, null, ami); return; } // revoir la cinématique d'une forme débloquée, aussi celle d'un compagnon
+    toast(`Niv ${P.n} · ${P.titre} : ${P.desc}`); return;
   }
   const b = e.target.closest('[data-orn]');
   if (b && b.dataset.id) { objetVu(b.dataset.id); sacNeufsMontres = sacNeufsMontres.filter(x => x !== b.dataset.id); }
@@ -10307,7 +10314,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .no-box.un .no-l { grid-template-columns: 1fr; justify-items: center; text-align: center; border: 0; gap: 12px; } .no-box.un .no-l b { font: 600 20px var(--f-titre, inherit); } .no-box.un .no-img svg { width: 130px; height: 130px; } .no-box.un .no-l .btn { width: 100%; min-height: 50px; }
 .no-ov:not(.calme) .no-img { animation: noObj .7s cubic-bezier(.2, 1.5, .4, 1); } @keyframes noObj { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
 .no-bas { display: grid; gap: 4px; margin-top: 8px; } .no-bas .btn { min-height: 46px; } .no-ov .no-bas .lien { display: block; min-height: 42px; width: auto; margin: 0 auto; }
-.cv-t .btn.cv-enc { min-width: 42px; min-height: 42px; flex: none; }
+.cv-t .btn.cv-enc { min-width: 42px; min-height: 42px; flex: none; position: absolute; right: 0; top: -4px; margin: 0; } .cv-t { position: relative; } .cv-t > b { padding-right: 50px; } /* 📣 à droite du nom, plus dessous */
 .vb { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; margin: 10px 0 4px; padding: 6px 10px; border-radius: 14px; border: 1.5px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 18%, transparent), transparent 75%), var(--panel); } .vb > i { font-style: normal; color: var(--gold); }
 .vb-t { flex: 1; min-width: 0; } .vb-t b { display: block; font: 600 15px var(--f-titre, inherit); color: var(--gold); white-space: nowrap; } .vb-t small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .vb-r { display: flex; gap: 5px; flex: none; } .vb-s { position: relative; display: grid; place-items: center; width: 40px; height: 42px; border-radius: 9px 9px 3px 3px; background: color-mix(in srgb, var(--gold) 14%, transparent); border-bottom: 3px solid color-mix(in srgb, var(--gold) 70%, #3a2414); } .vb-s svg { width: 34px; height: 34px; }
@@ -10411,9 +10418,10 @@ body.calme .ar-lire i { transition: none; }
 .vz-b { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; } .vz-b > i { display: block; height: 100%; border-radius: 4px; background: var(--gold); } .vz.gagne { border-color: var(--gold); } .vz.gagne b { color: var(--gold); }
 .card .name .q-vise { display: inline; margin-left: 2px; }
 .vz-t small.vz-a { color: var(--text); }
+.vz.ami { cursor: default; }
 .btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
-.evo-fiche { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t b { font-size: 11.5px; }
-.mh-evo[data-evo] { cursor: pointer; } .mh-liste + .coach { margin-top: 12px; }
+.evo-fiche { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t { min-width: 0; padding: 3px 0 4px; gap: 0; border-radius: 10px; } .evo-fiche .evo-t span svg { width: 100%; max-width: 40px; margin: 0 auto; } .evo-fiche .evo-t b { font-size: 11.5px; } .evo-fiche .evo-t.lock b { color: var(--muted); font-weight: 600; }
+.mh-liste + .coach { margin-top: 12px; }
 .tn { margin-top: 7px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; height: 42px; padding: 2px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
 .tn-c span { flex: none; display: grid; place-items: center; color: var(--muted); font-size: 16px; } .tn-c span svg { height: 34px; width: auto; display: block; } .tn-c b { min-width: 0; font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .tn-c.vide b { white-space: nowrap; }
@@ -12674,7 +12682,7 @@ function renderBrut() {
         ${aTenue.t}
         <div class="mh-bonus"><span>★</span> ${esc(cl.fav1)} et ${esc(cl.fav2)} : +${pctBonus}&nbsp;% d'XP</div>
         <div class="mh-bonus"><span>✦</span> ${CL.passif(cl, s)}</div>
-        ${prochain ? `<div class="next-evo mh-evo" data-evo="${pal + 1}" role="button" aria-label="Voir l'évolution du niveau ${prochain.n}">${avatar(pal + 1, 'n', s)}<div>Niv. <b>${prochain.n}</b> · ${String(prochain.titre).replace(' ', ' ')}</div></div>`
+        ${prochain ? `<div class="next-evo mh-evo">${avatar(pal + 1, 'n', s)}<div>Niv. <b>${prochain.n}</b> · ${String(prochain.titre).replace(' ', ' ')}</div></div>`
           : CL === CLASSES.Apprentie ? '<div class="next-evo mh-evo">Ta vraie tenue arrive avec ta classe.</div>' : '<div class="next-evo mh-evo">Forme ultime atteinte</div>'}
       </div>
     </div>
@@ -12941,7 +12949,7 @@ function vueCompagnonDetail(c) {
       <div class="cv-t"><b>${esc(c.heros)}</b>${boutonEnc(c.heros, 'cv-enc', '📣')}${premierEveille(state, c.heros)}<span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
         <div class="mh-xp cv-pv"><i class="t"><i style="width:${pv}%;background:linear-gradient(90deg,#c9584b,#e07a5f)"></i></i><em><b>${c.pv}</b>/${pvM} PV${c.d20 ? ` · 🎲 ${c.d20.de}` : ''}</em></div></div></div>
     <div class="sous-onglets trois mh-sous">${[['quetes', '⚔️', 'Quêtes'], ['carac', '✦', 'Carac. & talents'], ['parcours', '🧭', 'Parcours']].map(([k, ic, tt]) => `<button class="${sousCV === k ? 'on' : ''}" data-sous-cv="${k}"><span class="ic">${ic} </span>${tt}</button>`).join('')}</div></div>`;
-  const quetes = `${ligneMajCompagnon(c)}<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
+  const quetes = `${ligneMajCompagnon(c)}${ligneViseAmi(c)}<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
     <div class="panel">${sem.length ? sem.map(h => ligne(h, `<span class="cv-d">${etat(h)}<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span></span>`)).join('') : '<div class="muted">Aucune quête du jour.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>déjà accomplies</span></div>
     <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : foisV(a) + ' fois'}</span>`)).join('')}</div>` : ''}
