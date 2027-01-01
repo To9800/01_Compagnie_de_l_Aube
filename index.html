@@ -5944,6 +5944,33 @@ function sceneObjet(x, s, monte) {
   return { c: RV_COUL[rar] || RV_COUL.commun, x, d: apercuCosm(x), sur: monte ? 'Ta relique gagne en éclat' : boss ? 'La bête a laissé quelque chose' : 'Une relique s\'éveille', rar: monte ? 'Éclat ' + (ROMAIN[x.niv] || x.niv) : boss ? 'Butin de boss' : RARETE_NOM[rar] || '', nom: x.nom,
     recit: monte ? 'La bête est revenue. Toi aussi. Sa dépouille brille plus fort.' : RV_RECIT[x.slot] || 'Il t\'attendait depuis longtemps.', note: h && h.t ? 'Ton exploit : ' + h.t.replace(/ \(.*\)$/, '') : '' };
 }
+const tresorRare = x => /^dp[opj]_/.test(x.id) || (x.slot !== 'depouille' && rareteCosm(x.id) !== 'commun');
+function annoncerHaut(type, cle, texte) { if ((distant || enLigne) && state && state.camp && !state.camp.solo) api('annoncerHautFait', type, String(cle).slice(0, 60), texte).catch(() => {}); }
+const rvSommet = '<svg class="rv-mont" viewBox="0 0 160 150" aria-hidden="true"><path d="M4 140 L52 62 L70 86 L96 34 L156 140 Z" fill="#4d4a63"/><path d="M96 34 L156 140 H92 L104 96 Z" fill="#37344b"/><path d="M96 34 L80 65 L90 60 L97 70 L105 59 L115 67 Z M52 62 L42 79 L50 76 L56 82 L63 76 Z" fill="#f4f1ff"/><path d="M14 140 C50 128 44 112 74 110 S92 88 84 78 S96 58 95 44" fill="none" stroke="#ffd98a" stroke-width="2.6" stroke-dasharray="2 6" stroke-linecap="round"/><g class="rv-drap"><path d="M96 36 V2" stroke="#f6e3b4" stroke-width="3" stroke-linecap="round"/><path d="M97 3 H128 L119 11 L128 20 H97 Z" fill="var(--rv)"/></g></svg>';
+/** 🏔️ Une quête épique accomplie mérite sa scène (Théo, 01/01/2027) : une fois par épique, annoncée à la Compagnie. */
+function sceneEpique(o) {
+  const d = x => x ? dateCourte(x).replace(/\.$/, '') : '', N = Number(o.faites) || Number(o.visees) || 0;
+  return { c: RV_COUL.legendaire, d: rvSommet, geste: 'Planter le drapeau', sur: 'Le sommet est là', rar: 'Quête épique accomplie', nom: o.sous || o.nom, recit: 'Tout en haut, le vent se tait. Ce chemin, c\'est toi qui l\'as tracé.',
+    note: [N > 1 ? N + ' séances' : '', o.debut ? 'commencée le ' + d(o.debut) : '', Number(o.recompense) ? '+' + nbFr(o.recompense) + ' XP' : ''].filter(Boolean).join(' · ') };
+}
+let epiquePrevue = false;
+const cleEpique = o => String(o.debut || '') + '|' + o.nom;
+function epiquesAFeter(s) {
+  const k = 'epiquesFetees|' + (herosActif || ''), F = (s.objectifs || []).filter(o => o && o.nom && /^Accompli/.test(o.statut || '')); let d = null; try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return []; }
+  if (!Array.isArray(d)) { try { localStorage.setItem(k, JSON.stringify(F.map(cleEpique))); } catch (e) {} return []; } // première fois sur ce téléphone : on note sans rejouer le passé
+  const g = d.filter(c => F.some(o => cleEpique(o) === c)); if (g.length !== d.length) try { localStorage.setItem(k, JSON.stringify(g)); } catch (e) {} // séance annulée : elle sera fêtée à nouveau
+  return F.filter(o => g.indexOf(cleEpique(o)) < 0);
+}
+function epiquesAFaire() {
+  if (epiquePrevue || !state || !(distant || enLigne) || !epiquesAFeter(state).length) return; epiquePrevue = true;
+  const essayer = () => {
+    const s = state, L = s ? epiquesAFeter(s) : []; if (!L.length) { epiquePrevue = false; return; }
+    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 1200); return; }
+    epiquePrevue = false; const k = 'epiquesFetees|' + (herosActif || ''); try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k) || '[]') || []).concat(L.map(cleEpique)))); } catch (e) {}
+    L.forEach(o => annoncerHaut('epique', cleEpique(o), o.sous || o.nom)); revelation(L.slice(0, 4).map(sceneEpique));
+  };
+  setTimeout(essayer, 900);
+}
 /** L : scènes { c couleur, d dessin, sur, rar, nom, recit, note, avant ?, x objet à porter ?, talent ? }. Une seule révélation à la fois. */
 function revelation(L, opts) {
   const O = opts || {}, calme = !confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches, ov = document.createElement('div'); let i = -1, minuteur = 0;
@@ -5956,7 +5983,7 @@ function revelation(L, opts) {
     ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
-        <button class="rv-touche" data-rv="ouvre">${S.talent ? 'Éveiller' : 'Révéler'}</button>
+        <button class="rv-touche" data-rv="ouvre">${S.geste || (S.talent ? 'Éveiller' : 'Révéler')}</button>
         <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom)}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
         <div class="rv-bas">${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${S.x && !O.essai ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
     if (!calme) minuteur = setTimeout(ouvre, 7000); };
@@ -5971,6 +5998,7 @@ function revelation(L, opts) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-rv-essai]'); if (!b || !state) return; const s = state; // essai du maître : rien n'est enregistré
   if (b.dataset.rvEssai === 'talent') return revelation([sceneTalent(s, { carac: 'Force', nom: (((s.talents || {}).liste || []).find(t => t.carac === 'Force' && !t.defaut) || {}).nom || 'Talent de Force', niveau: 2 })], { essai: true });
+  if (b.dataset.rvEssai === 'epique') return revelation([sceneEpique((s.objectifs || [])[0] || { nom: 'Ton grand objectif', faites: 24, recompense: 750 })], { essai: true });
   const P = ((s.armurerie || {}).possede || []).map(id => cosmItem(id)).filter(x => x && x.slot), x = P.find(y => y.slot === 'tete') || P[0]; if (x) revelation([sceneObjet(x, s)], { essai: true }); });
 /** Niveau d'éclat de chaque butin déjà annoncé : une hausse (boss revaincu) a sa scène ; la toute première fois, on note sans rien dire. */
 function butinsMontes(s, noter) {
@@ -5983,6 +6011,8 @@ function ouvrirNouvelObjet(N, M) {
   try { const D = JSON.parse(localStorage.getItem(cleObjDits()) || '[]'); localStorage.setItem(cleObjDits(), JSON.stringify(D.concat(N))); } catch (e) {}
   const S = X.map(x => sceneObjet(x, s)).concat((M || []).map(id => cosmItem(id)).filter(Boolean).map(x => sceneObjet(x, s, true))), plus = S.length - 4;
   if (plus > 0) S[3].note = `Et ${plus} autre${plus > 1 ? 's' : ''} dans ton Sac.`;
+  const R = X.filter(tresorRare); // un seul message, même pour plusieurs trésors : pas de pollution du chat
+  if (R.length) annoncerHaut('tresor', R[0].id, R[0].nom + (R.length > 1 ? ` et ${R.length - 1} autre${R.length > 2 ? 's' : ''}` : ''));
   if (S.length) revelation(S.slice(0, 4));
 }
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
@@ -8040,7 +8070,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, annoncerHautFait: 3, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -10475,7 +10505,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-scene { position: relative; width: 250px; height: 250px; margin: 10px 0 4px; display: grid; place-items: center; } .rv-scene > * { position: absolute; }
 .rv-cercle { inset: 0; width: 100%; height: 100%; color: var(--rv); opacity: .75; } .rv-halo { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rv) 55%, transparent), transparent 68%); }
 .rv-rayons { width: 360px; height: 360px; border-radius: 50%; opacity: .34; background: repeating-conic-gradient(from 0deg, var(--rv) 0 5deg, transparent 5deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); }
-.rv-obj { z-index: 2; display: grid; place-items: center; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
+.rv-obj { z-index: 2; display: grid; place-items: center; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .7s cubic-bezier(.2, 1.5, .4, 1) .75s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
 .rv-med { position: relative; width: 138px; } .rv-med svg { display: block; width: 100%; } .rv-med svg path[transform] { fill: #3a3546; } .rv-med svg path.al { fill: #ffe08a; } .rv-med span { position: absolute; left: 0; right: 0; top: 30px; font-size: 48px; line-height: 1; }
 .rv-ch { position: relative; width: 210px; height: 110px; display: grid; place-items: center; } .rv-ch span { font-size: 54px; } .rv-ch svg { position: absolute; width: 104px; top: 34px; } .rv-ch .g { left: -14px; transform: translateY(20px) rotate(24deg); } .rv-ch .d { right: -14px; transform: translateY(20px) scaleX(-1) rotate(24deg); }
 .rv-eclats { width: 0; height: 0; z-index: 3; } .rv-eclats i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 8px var(--rv); opacity: 0; }
@@ -10492,8 +10522,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-ov.attend .rv-ch .g { transform: translate(28px, 0); } .rv-ov.attend .rv-ch .d { transform: translate(-28px, 0) scaleX(-1); } .rv-ov:not(.calme) .rv-ch svg { transition: transform .7s cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes rvFlotte { from { transform: translateY(5px); } to { transform: translateY(-7px); } } @keyframes rvPouls { from { opacity: .35; transform: scale(.9); } to { opacity: .9; transform: scale(1.06); } } @keyframes rvTourne { to { transform: rotate(360deg); } } @keyframes rvFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes rvNait { from { transform: scale(.35); } to { transform: none; } } @keyframes rvEclat { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1.5); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } } @keyframes rvEtoile { from { fill: #fff; opacity: 0; } } @keyframes rvMonte { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-touche { top: 250px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
-.rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; }
+@media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj > svg.rv-mont { width: 150px; height: 140px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-touche { top: 250px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
+.rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; } .rv-essais .btn:last-child { grid-column: 1 / -1; }
+.ch-l:has(.ch-bravo) { position: relative; padding-right: 66px; min-height: 52px; box-sizing: border-box; } .ch-l .ch-bravo { all: unset; box-sizing: border-box; position: absolute; right: 8px; top: calc(50% - 21px); width: 46px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 99px; font-size: 18px; cursor: pointer; } .ch-l .ch-bravo.fait { border: 0; font-size: 14px; color: var(--muted); cursor: default; }
 .wr-sem { display: grid; grid-template-columns: 44px 1fr 44px auto; align-items: center; gap: 4px; padding: 6px; margin: -6px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .wr-sem > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font-size: 22px; color: var(--gold); cursor: pointer; } .wr-sem > button:disabled { opacity: .3; cursor: default; }
 .wr-sem > .wr-rev { padding: 0 12px; font: 600 14px var(--f-texte); border-radius: 11px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); min-width: 88px; } .wr-sem label { display: grid; justify-items: center; min-width: 0; } .wr-sem small { font-size: 12px; color: var(--muted); } .wr-sem select { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; text-align-last: center; width: 100%; min-height: 26px; font: 600 15px var(--f-texte); color: var(--text); } .wr-sem option, .wr-sem optgroup { background: var(--bg); color: var(--text); }
 .chs { border-radius: 12px; padding: 14px; color: #3b2a17; background: radial-gradient(120% 90% at 50% 0, #f7ebcd, #e6d2a6 78%, #cfb47f); box-shadow: inset 0 0 0 1px #a98a55, inset 0 0 26px #a9814480; } .chs-t { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; text-align: left; } .chs-b { height: 112px; display: grid; place-items: center; border-radius: 10px; background: radial-gradient(circle, #5d4a33, #2b2118); font-size: 48px; } .chs-b svg { width: 100px; height: 100px; }
@@ -10532,6 +10563,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 #sheetPal .ch-fil { display: grid; gap: 6px; margin: 4px 0 8px; }
 .ch-l { padding: 8px 10px; border-radius: 12px; background: var(--card-2, rgba(255,255,255,.05)); line-height: 1.3; font-size: 14px; overflow-wrap: anywhere; }
 .ch-l.moi { margin-left: 18px; background: rgba(212,175,55,.12); }
+.ch-l.ev { padding: 4px 10px; background: transparent; font-size: 13px; color: var(--muted); } .ch-l.ev.moi { margin-left: 0; } .ch-l.ev:has(.ch-bravo) { padding-right: 66px; } .ch-l.ev small { display: inline; margin-left: 6px; }
+#sheetPal .ch-l.mot { padding: 10px 13px; font-size: 16px; line-height: 1.35; border-radius: 4px 16px 16px 16px; border: 1px solid color-mix(in srgb, var(--hc) 45%, transparent); background: color-mix(in srgb, var(--hc) 16%, var(--card-2, #17202a)); margin-right: 18px; } #sheetPal .ch-l.mot.moi { margin-right: 0; border-radius: 16px 4px 16px 16px; } .ch-l.mot > b { display: block; font-size: 12.5px; margin-bottom: 2px; }
+.ch-ligne:has(.ch-bas) { flex-wrap: wrap; } .ch-ligne .ch-bas { all: unset; box-sizing: border-box; flex: 1 0 100%; min-height: 44px; cursor: pointer; } .ch-une { display: block; padding: 2px 0 2px 10px; border-left: 3px solid var(--hc); color: var(--text); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; } .ch-une b { color: var(--hc); } .ch-ev { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .ens-st.ch-neuf { background: #c9302c; border-color: #c9302c; color: #fff; font: 700 12px var(--f-texte); letter-spacing: 0; font-variant: normal; text-transform: none; }
 .ch-l.enc { border: 1px solid rgba(212,175,55,.35); }
 .ch-l small { display: block; opacity: .55; font-size: 11px; margin-top: 2px; }
 #sheetPal .ch-l .ch-mot { display: inline-flex; align-items: center; width: auto; min-height: 40px; margin: 6px 0 0; padding: 0 12px; }
@@ -12707,7 +12741,7 @@ function renderBrut() {
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
-  bilanRodageAFaire(); defiFeteAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
+  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
   // récap animé : plus jamais tout seul, seulement au toucher de « ▶ Récap » (Théo, 14/12 : « garde le récap au toucher »)
@@ -13579,25 +13613,37 @@ let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false,
 const chatPrenom = (n, s) => String(nomAmbiance(n, s) || n).split(' ')[0];
 const chatJour = (d, s) => d === s.today ? '' : d === isoPlus(s.today, -1) ? 'hier ' : dateCourte(d) + ' ';
 /** Message automatique « tombé dans le piège » (Théo, 19/12) : texte du message tel qu'on le lit, avec le bon prénom. */
-const chatTexte = (m, s) => m.sys === 'evolution' ? (m.de === s.heros ? '✨ Tu as évolué : ' + m.texte + '.' : `✨ ${chatPrenom(m.de, s)} vient d'évoluer : ${m.texte} !`) : m.sys === 'piege' ? (m.de === s.heros ? '🪤 Tu as fait une chute dans ton piège.' : `🪤 ${chatPrenom(m.de, s)} a fait une chute dans son piège. Un petit mot ?`) : m.texte;
+const chatTexte = (m, s) => m.sys === 'evolution' ? (m.de === s.heros ? '✨ Tu as évolué : ' + m.texte + '.' : `✨ ${chatPrenom(m.de, s)} vient d'évoluer : ${m.texte} !`) : m.sys === 'tresor' ? (m.de === s.heros ? `🎁 Tu as trouvé : ${m.texte}.` : `🎁 ${chatPrenom(m.de, s)} a trouvé un trésor : ${m.texte} !`) : m.sys === 'epique' ? (m.de === s.heros ? `🏔️ Tu as accompli ta quête épique : ${m.texte}.` : `🏔️ ${chatPrenom(m.de, s)} a accompli sa quête épique : ${m.texte} !`) : m.sys === 'piege' ? (m.de === s.heros ? '🪤 Tu as fait une chute dans ton piège.' : `🪤 ${chatPrenom(m.de, s)} a fait une chute dans son piège. Un petit mot ?`) : m.texte;
 /** Le dernier piège d'un compagnon, d'aujourd'hui, tant que tu ne l'as pas encore encouragé (sert au bouton « petit mot »). */
 const piegeCompagnon = s => { const C = s.camp; if (!C || !C.chat || C.encourage) return null; return (C.chat.messages || []).filter(m => m.sys === 'piege' && m.date === s.today && m.de !== s.heros).slice(-1)[0] || null; };
+/** 👏 sous un trésor, une épique ou une évolution d'un compagnon (Théo, 01/01/2027) : part comme un message normal, une fois par annonce. */
+function bravoChat(s, m) {
+  if (!/^(tresor|epique|evolution)$/.test(m.sys || '') || m.de === s.heros) return '';
+  const t = ('👏 Bravo ' + chatPrenom(m.de, s) + ' : ' + m.texte).slice(0, 120).trim();
+  return (s.camp.chat.messages || []).some(x => x.de === s.heros && x.texte === t) ? ' <span class="ch-bravo fait" role="img" aria-label="Bravo envoyé">👏 ✓</span>' : ` <button class="ch-bravo" data-bravo="${esc(t)}" aria-label="Dire bravo">👏</button>`;
+}
+/** « ? » et « ! » ne passent jamais seuls à la ligne. */
+const motColle = t => esc(t).replace(/ ([?!:;])/g, ' $1');
+/** Un vrai mot, tapé au clavier (Théo, 01/01/2027 : « mettre en avant les messages personnels ») : ni annonce, ni 📣, ni 👏, ni réponse toute prête. */
+const motEcrit = m => !m.sys && !m.enc && !/^👏 /.test(m.texte) && CHAT_RAPIDES.indexOf(m.texte) < 0;
 /** Lignes du chat (feuille) : tous les compagnons, soi compris, chacun à la couleur de sa classe. */
 function chatLignes(s, M) {
-  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini doux ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
+  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}${m.sys ? ' ev' : motEcrit(m) ? ' mot' : ''}"${motEcrit(m) ? ` style="--hc:${couleurClasseDe(m.de, s)}"` : ''}>${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${motColle(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini doux ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}${bravoChat(s, m)}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
 /** Première ligne du panneau de la semaine (Théo, 01/01/2027 : chat, pacte et chapitre en un seul bloc) : le dernier mot, 📣 à droite ; toucher = la feuille du chat. */
 function ligneChat(s) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
-  const ch = C.chat, m = (ch.messages || []).slice(-1)[0];
+  const ch = C.chat, M = ch.messages || [], m = M.slice(-1)[0], e = M.filter(x => motEcrit(x) && x.date >= isoPlus(s.today, -1)).slice(-1)[0];
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
   if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
   const pgC = piegeCompagnon(s);
   const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : pgC ? `<button class="btn mini doux ens-btn" data-enc-cible="${esc(pgC.de)}">📣 Un petit mot</button>` : `<button class="btn mini doux ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
-  const mot = m ? `${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}` : 'Lance la conversation';
-  return `<div class="ar-l ch-ligne" id="ancre-chat"><button class="ar-lb" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><span class="ar-ic" aria-hidden="true">💬</span><span class="ar-lt"><b>Chat${ch.nonLus ? ` <span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</b><small>${mot}</small></span></button>${btnEnc}</div>`;
+  const neufs = M.filter(x => x.de !== s.heros).slice(-(ch.nonLus || 0) || M.length), ecrits = ch.nonLus ? neufs.filter(motEcrit).length : 0;
+  const badge = !ch.nonLus ? '' : ecrits ? `<span class="ens-st ch-neuf">${ecrits} mot${ecrits > 1 ? 's' : ''}</span>` : `<span class="ens-st a-faire">${ch.nonLus} nouveau${ch.nonLus > 1 ? 'x' : ''}</span>`;
+  const mot = e ? `<span class="ch-une" style="--hc:${couleurClasseDe(e.de, s)}"><b>${e.de === s.heros ? 'Toi' : esc(chatPrenom(e.de, s))}</b> « ${motColle(e.texte)} »</span>${m !== e ? `<span class="ch-ev">${esc(chatTexte(m, s))}</span>` : ''}` : m ? `${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}` : 'Lance la conversation';
+  return `<div class="ar-l ch-ligne" id="ancre-chat"><button class="ar-lb" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><span class="ar-ic" aria-hidden="true">💬</span><span class="ar-lt"><b>Chat ${badge}</b>${e ? '' : `<small>${mot}</small>`}</span></button>${btnEnc}${e ? `<button class="ch-bas" data-chat-toggle="1" aria-label="Lire le chat">${mot}</button>` : ''}</div>`;
 }
 /** Réponses en un toucher (Théo, 01/01/2027 : « il y a personne qui parle ») : partent comme un message normal, sans XP. */
 const CHAT_RAPIDES = ['👏 Bien joué !', '🔥 On continue !', '😂 Trop fort', '👀 Et toi ?', '⚔️ Qui s\'y met ?', '😴 Journée dure']; // 2 lignes de 3, tout visible (Théo, 01/01/2027 : « plus compact et pas en file défilante »)
@@ -13846,7 +13892,7 @@ function vueProfil(s) {
   const regRetro = !SV || s.today >= '2027-06-30' ? '' : `<div class="mt-carte"><h3>Essai de la rétrospective</h3>
       <p class="mt-aide">Celle de fin de saison, avec tes chiffres jusqu'à aujourd'hui. Personne d'autre ne voit ce bouton.</p>
       <button class="btn plein" data-retro-saison="essai">▶ Essayer la rétrospective</button>
-      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button></div>
+      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
       <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
@@ -14090,7 +14136,7 @@ async function chargerProfil(force) {
 /** Ajoute un message au chat de l'état copié (affichage immédiat ; le serveur renvoie ensuite la vraie liste). */
 function chatLocal(n, texte, enc, a) {
   const ch = (n.camp.chat = n.camp.chat || { messages: [], nonLus: 0, max: 120 }), id = (ch.messages.reduce((m, x) => Math.max(m, x.id || 0), 0)) + 1, d = new Date();
-  ch.messages.push({ id, date: n.today, h: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), de: n.heros, texte, enc: !!enc, a: a || '' }); ch.nonLus = 0;
+  ch.messages.push({ id, date: n.today, h: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), de: n.heros, texte, enc: !!enc, a: a || '' }); if (!/^👏 /.test(texte)) ch.nonLus = 0;
 }
 const EFFETS_REGLAGE = {
   piegesRegler: (n, L) => { if (n.pieges && Array.isArray(L)) n.pieges.liste = L.map(p => Object.assign({}, p)); }, // bascule actif / pause tout de suite (16/12)
@@ -15176,11 +15222,11 @@ async function rafraichirChat() {
     const t0 = envoisEnCours, r = await api('lireChatApp');
     if (envoisEnCours !== t0 || state !== s || !r || !Array.isArray(r.messages)) return;
     const ch = s.camp.chat, avant = JSON.stringify(ch.messages) + '|' + ch.nonLus, ids = new Set((ch.messages || []).map(m => m.id));
-    const neufs = r.messages.filter(m => !ids.has(m.id) && m.de !== s.heros && (!m.sys || m.sys === 'evolution'));
+    const neufs = r.messages.filter(m => !ids.has(m.id) && m.de !== s.heros && (!m.sys || m.sys !== 'piege'));
     state.camp.chat = Object.assign({}, ch, { messages: r.messages, anciens: !!r.anciens, nonLus: chatFeuille ? 0 : r.nonLus, max: r.max || ch.max });
     if (chatFeuille) { majFeuilleChat(); const d = r.messages.length ? r.messages[r.messages.length - 1].id : 0; if (r.nonLus > 0 && d > chatLuJusqua) { chatLuJusqua = d; regler('ecrireChat', '').catch(() => {}); } }
     if (avant !== JSON.stringify(state.camp.chat.messages) + '|' + state.camp.chat.nonLus) {
-      if (!chatFeuille) { render(); if (neufs.length) toast('💬 ' + chatPrenom(neufs[neufs.length - 1].de, s) + ' t\'a écrit', 'info'); }
+      if (!chatFeuille) { render(); if (neufs.length) { const d = neufs[neufs.length - 1]; toast(d.sys ? chatTexte(d, s) : '💬 ' + chatPrenom(d.de, s) + ' t\'a écrit', 'info'); } }
     }
   } catch (e) { /* silencieux : le prochain tour réessaiera */ }
   finally { chatPollEn = false; }
