@@ -5810,6 +5810,12 @@ function marqueVise(q, annexe) {
   const V = state && !compVue && viseCompte(state); if (!V || !V.marque || !q || (q.jour && q.jour.fait) || !V.marque(q, annexe)) return '';
   const x = cosmItem(state.reglages.vise); return ` <span class="q-cons q-vise" data-more="${esc(q.nom)}" role="button" aria-label="Compte pour ton objet visé : ${esc(x.nom)}">🎯</span>`;
 }
+/** La petite ⚔️ (Théo, 01/01/2027) : boss à une ou deux quêtes de tomber, elle marque la quête du jour encore à faire qui le frappe le plus fort. Même boss que le bandeau de Quêtes. */
+function coupDeGrace(s) {
+  if (!s || s.vacances || compVue) return null; const B = s.boss || {}, b = B.semaine && B.semaine.statut === 'En cours' ? B.semaine : B.mois, n = quetesAvantChute(b, s); if (n < 1 || n > 2) return null;
+  return (s.habitudes || []).filter(h => h.aFaire && !h.enPause && !h.jour.fait && !h.jour.rate && !h.jour.repos && !estNomExpress(h.nom)).map(h => ({ nom: h.nom, d: degatsContre(b, s, h), b })).filter(x => x.d > 0).sort((x, y) => y.d - x.d)[0] || null;
+}
+const marqueGrace = h => { const g = coupDeGrace(state); return g && g.nom === h.nom ? ` <span class="q-cons q-vise" data-more="${esc(h.nom)}" role="button" aria-label="Ton coup le plus fort contre le boss">⚔️</span>` : ''; };
 function ligneVise(s) {
   const id = (s.reglages || {}).vise, x = id && cosmItem(id, s); if (!x) return '';
   if (cosmPossede(id, s)) return `<button class="vz gagne" data-vise-suite="1"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><b>${esc(x.nom)} : gagné !</b><small>Choisis le prochain à viser</small></span><i aria-hidden="true">›</i></button>`;
@@ -8792,6 +8798,7 @@ function quetesAvantChute(b, s) {
   const n = Math.ceil(Number(b.pv) / D[Math.floor((D.length - 1) / 3)]);
   return n <= 5 ? n : 0;
 }
+window.quetesAvantChute = quetesAvantChute; // aussi pour la petite ⚔️ des cartes
 function compteurBoss(b, s, court) {
   const n = court && court !== 'plus' ? quetesAvantChute(b, s) : 0;
   if (n) { const t = `<b class="appel-armes">${n > 1 ? `Plus que ${n} quêtes` : 'Plus qu\'une quête'}&nbsp;!</b>`; return court === 'carte' ? `<span class="bf-proj">⚔️ ${t}</span>` : `<span class="bfm-proj">⚔️ ${t}</span>`; }
@@ -10951,6 +10958,7 @@ function ficheQuete(s, h, r) {
   if (s.capacites && (s.capacites.sortPrepare === h.nom || s.capacites.oeil === h.nom)) P.push(`<span class="fq-puce faib">${sortSur(h.nom).replace(/^ · /, '').replace(/ : XP [^<]*/, '')}</span>`);
   // Maquette A choisie par Théo (31/12/2026) : ce qu'elle rapporte aujourd'hui, ce qu'elle fait progresser, où tu en es ; le calcul dans « ? »
   if (marqueVise(h, false)) P.push(puceVise(s));
+  const cg = coupDeGrace(s); if (cg && cg.nom === h.nom) P.push(`<span class="fq-puce faib">⚔️ Ton coup le plus fort contre le boss</span>`);
   const N = Number(h.objectif) || 0, T = Number(h.tousLes) || 0, x = r ? Number(r.xp) || 0 : Number(h.xp) || 0, nbS = Number(h.semaine) || 0, jo = h.type === 'Routine' ? joursOrdre(h.jours) : '';
   const etat = h.jour.fait ? '✓ Faite aujourd\'hui' : h.jour.rate ? 'Notée ratée aujourd\'hui' : h.jour.repos ? 'En repos aujourd\'hui' : '';
   let H = etat ? `<div class="ux-t" style="margin-top:0">${etat}</div>` : casesGain(s, h, x, Number((s.regles || {}).soinHab) || 4, '');
@@ -12458,7 +12466,7 @@ function carteHabitude(h, petite) {
   return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} ${marcheVise && Date.now() < marcheVise.jusqua && (h.carac === marcheVise.c || h.carac2 === marcheVise.c) ? 'marche-vise' : ''}" data-q="${esc(h.nom)}">
     <div class="icon">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
-      <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${petite ? '' : marqueVise(h, false)}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
+      <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${petite ? '' : marqueVise(h, false) + marqueGrace(h)}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; // carte compacte : une seule ligne sous le nom ; jours, rythme, rang, caracs et sort dans ⋯ (ficheQuete)
         const enCours = h.type === 'Semaine' && !petite && h.hebdo && h.hebdo.reste > 0 && !h.jour.fait; // « encore 2 en 3 j » dit déjà l'avancement
         const ligne = `${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : ''}<span class="week ${okSem ? 'ok' : ''}">${enCours ? rythme : `<b>${h.semaine}/${h.objectif}</b> sem.`}</span>${h.categorie === 'Pro' ? '<span class="pro">Pro</span>' : ''}${sortIcone(h.nom)}`;
