@@ -5698,6 +5698,10 @@ let marchandOuvert = false;
 /* Garde-robe : on choisit un emplacement, puis on ne voit que ses objets (cosmétiques de la saison + petits ornements) */
 const GARDE_ROBE = [['cape', '🧥', 'Cape'], ['tete', '👑', 'Couronne'], ['aura', '✨', 'Aura'], ['familier', '🐉', 'Familier'], ['poche', '🦉', 'De poche'], ['monture', '🐎', 'Monture'],
   ['repaire', '🏰', 'Repaire'], ['trainee', '💫', 'Traînée'], ['victoire', '⚡', 'Coup final'], ['sceau', '🏵️', 'Sceau'], ['depouille', '🦴', 'Butin'], ['embleme', '⭐', 'Emblème'], ['sol', '🌸', 'Sol'], ['lueur', '🌟', 'Lueur']];
+/* Le Sac en 4 familles (Théo, 01/01/2027 : « range-le de façon intelligente ») : ce que tu portes, tes bêtes, ce qui brille ou s'anime, ce qui t'entoure. */
+const FAMILLES_SAC = [['tenue', '🧥', 'Tenue', ['cape', 'tete', 'embleme']], ['betes', '🐉', 'Animaux', ['familier', 'poche', 'monture']], ['effets', '✨', 'Effets', ['aura', 'trainee', 'victoire', 'lueur', 'sceau']], ['decor', '🏰', 'Décor', ['repaire', 'sol']]];
+const familleDe = slot => (FAMILLES_SAC.find(f => f[3].indexOf(slot) >= 0) || FAMILLES_SAC[0])[0];
+let sacFamVue = false; // à la 1re ouverture du Sac, la famille qui a un nouvel objet passe devant
 let slotGarde = 'cape', grTout = false; // grTout : toutes les catégories (Théo 25/11 / ergonome : n'afficher d'abord que celles où l'on a un objet)
 /* Nouveaux objets (Théo, 25/11 : « une petite coche rouge sur l'armurerie quand j'ai de nouveaux objets ») : ce que tu possèdes et n'as pas encore vu dans la garde-robe.
  * Première fois : tout ce que tu as déjà compte comme vu (pas de pastille pour l'existant). Vus à l'ouverture de l'armurerie ; « Nouveau » reste affiché jusqu'à sa fermeture. */
@@ -5736,16 +5740,17 @@ function sacGarde(s) {
   const slots = GARDE_ROBE.filter(([id]) => id !== 'depouille' && (compte(id)[1] || id === 'sceau')); // le butin des boss a sa propre vitrine, sous les objets (Théo, 01/01/2027 : « c'est prestigieux… une rubrique à part, en haut »)
   if (!slots.some(g => g[0] === slotGarde)) slotGarde = (slots.find(g => compte(g[0])[0]) || slots[0] || ['cape'])[0];
   const tot = slots.reduce((a, g) => { const [x, y] = compte(g[0]); return [a[0] + x, a[1] + y]; }, [0, 0]);
-  const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = brut(id).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0).map(x => x.id);
-    return `<button class="sac-p ${slotGarde === id ? 'on' : ''}" data-sac-slot="${id}"${nf.length ? ` data-neufs="${nf.join(',')}"` : ''} aria-pressed="${slotGarde === id}" aria-label="${nom}, ${a} sur ${b}${nf.length ? ', nouveau' : ''}"><span><i aria-hidden="true">${ic}</i> ${nom}</span><small>${a}/${b}</small>${nf.length ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>`; }).join('');
-  const E = slotGarde;
+  if (!sacFamVue) { sacFamVue = true; const x0 = liste.find(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0 && slots.some(g => g[0] === x.slot)); if (x0) slotGarde = x0.slot; }
+  const fam = familleDe(slotGarde), dansFam = f => f[3].map(id => slots.find(g => g[0] === id)).filter(Boolean);
+  const puces = FAMILLES_SAC.filter(f => dansFam(f).length).map(f => { const [id, ic, nom] = f, G = dansFam(f), n = G.reduce((t, g) => { const c = compte(g[0]); return [t[0] + c[0], t[1] + c[1]]; }, [0, 0]), nf = G.flatMap(g => brut(g[0])).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0);
+    return `<button class="sac-p ${fam === id ? 'on' : ''}" data-sac-slot="${nf.length ? nf[0].slot : G[0][0]}"${nf.length ? ` data-neufs="${nf.map(x => x.id).join(',')}"` : ''} aria-pressed="${fam === id}" aria-label="${nom}, ${n[0]} sur ${n[1]}${nf.length ? ', nouveau' : ''}"><span><i aria-hidden="true">${ic}</i> ${nom}</span><small>${n[0]}/${n[1]}</small>${nf.length ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>`; }).join('');
   /* Sac v2 (Théo, 14/12 : « des récompenses plus compactes… le point d'interrogation juste en dessous de la tuile ») : 5 petites tuiles par ligne, pas de rareté,
    * objet pas gagné flouté avec un petit cadenas et son avancement dans le coin ; toucher-le (ou « ? ») ouvre comment l'avoir juste sous sa ligne. */
-  const tuile = (o) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${!o.ok && o.hf && o.hf.perdu ? 'perdu' : ''} ${sacOuvert === o.cle ? 'sel' : ''}">
+  const tuile = (o, E) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${!o.ok && o.hf && o.hf.perdu ? 'perdu' : ''} ${sacOuvert === o.cle ? 'sel' : ''}">
       <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : comment l\'avoir'}${o.neuf ? ', nouveau' : ''}">
         <span class="sac-ic">${o.img}</span><b>${esc(o.court)}</b>${o.ok || (o.hf && o.hf.perdu) ? '' : '<span class="sac-cad" aria-hidden="true">🔒</span>'}${!o.ok && o.hf && o.hf.perdu ? '<span class="sac-av" aria-hidden="true">✗</span>' : !o.ok && o.av ? `<span class="sac-av" aria-hidden="true">${o.av[0]}/${o.av[1]}</span>` : !o.ok && o.hf && o.hf.s ? '<span class="sac-av sac-sec" aria-hidden="true">secret</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>
       <button class="sac-q" data-sac-ouvre="${o.cle}" aria-label="${o.ok ? 'À propos de' : 'Comment avoir'} ${esc(o.nom)} ?">?</button>${o.duo ? choixOr(o, E, 'sac-duo') : ''}</div>`;
-  const L = [];
+  const objetsDe = E => { const L = [];
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
     eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
@@ -5753,9 +5758,13 @@ function sacGarde(s) {
   if (E === 'depouille') L.forEach(o => { const v = o.id.slice(3), X = ['dpj_', 'dpo_', 'dpp_'].map(z => brut(E).find(y => y.id === z + v)).filter(Boolean), x = X.find(y => y.id === orn[E]) || X[0]; if (!x) return; const id = x.id; o.duo = X.map(y => y.id).concat(o.id); const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
     if (!n) { o.id = id; o.eq = orn[E] === id; o.img = apercuCosm(x); o.comment = x.comment; } o.neuf = o.neuf || neufs.indexOf(id) >= 0; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
-  L.sort((a, b) => (b.ok - a.ok));
-  const grille = L.map((o, k) => { const fin = k % 5 === 4 || k === L.length - 1, deb = k - k % 5, pos = L.findIndex(y => y.cle === sacOuvert);
-    return tuile(o) + (fin && pos >= deb && pos <= k ? detailSac(s, L[pos], pos % 5, E) : ''); }).join('');
+  return L.sort((a, b) => (b.ok - a.ok)); };
+  // 5 tuiles par ligne ; les petites catégories partagent une ligne (Aura 2 + Traînée 2 + Coup final 1), chacune sous son nom
+  const rangs = []; dansFam(FAMILLES_SAC.find(f => f[0] === fam)).forEach(([id, , nom]) => { const L = objetsDe(id); if (!L.length) return;
+    const R = rangs.find(x => x.n + L.length <= 5); if (R) { R.n += L.length; R.g.push({ id, nom, L }); } else rangs.push({ n: L.length, g: [{ id, nom, L }] }); });
+  const grille = rangs.map(R => { const T = R.g.flatMap(g => g.L.map(o => ({ o, E: g.id }))), pos = T.findIndex(x => x.o.cle === sacOuvert);
+    return R.g.map(g => { const c = compte(g.id); return `<h4 class="sac-h" id="sac-s-${g.id}" style="grid-column: span ${Math.min(5, g.L.length)}">${g.nom}${g.L.length > 1 ? ` <small>${c[0]}/${c[1]}</small>` : ''}</h4>`; }).join('') + (R.n < 5 ? `<i style="grid-column: span ${5 - R.n}"></i>` : '')
+      + T.map((x, k) => { const fin = k % 5 === 4 || k === T.length - 1, deb = k - k % 5; return tuile(x.o, x.E) + (fin && k % 5 < 4 ? `<i style="grid-column: span ${4 - k % 5}"></i>` : '') + (fin && pos >= deb && pos <= k ? detailSac(s, T[pos].o, pos % 5, T[pos].E) : ''); }).join(''); }).join('');
   const nomH = String(s.heros || '').split(' ')[0];
   return `<div class="sac">
     <div class="sac-scene" data-vitrine="1" role="button" tabindex="0" aria-label="Voir ${esc(nomH)} en grand">
@@ -5825,7 +5834,7 @@ function ouvrirNouvelObjet(N) {
   const fermer = () => { ov.remove(); document.body.classList.remove('bloque'); render(); };
   ov.onclick = e => { const q = e.target.closest('[data-no-eq]');
     if (q) { const [slot, id] = q.dataset.noEq.split('|'); objetVu(id); regler('equiperOrnement', slot, id).catch(() => {}); q.textContent = '✓ Porté'; q.disabled = true; if (!ov.querySelector('[data-no-eq]:not(:disabled)')) setTimeout(fermer, 700); return; }
-    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); if (v.dataset.noSac === 'depouille') setTimeout(ouvrirButin, 60); return; }
+    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); sacFamVue = true; setTimeout(v.dataset.noSac === 'depouille' ? ouvrirButin : () => { const h = document.getElementById('sac-s-' + v.dataset.noSac); if (h) h.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); }, 60); return; }
     if (e.target.closest('[data-no-x]') || e.target === ov) fermer(); };
 }
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
@@ -10321,9 +10330,10 @@ body.calme .ar-lire i { transition: none; }
 .sac-nom { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0,0,0,.6); } .sac-nom b { font: 700 20px var(--f-titre); color: #fff; } .sac-nom small { font-size: 12.5px; color: rgba(255,255,255,.8); }
 .sac-cpt { position: absolute; right: 10px; top: 10px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
 .sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
-.sac-puces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; } /* Théo, 15/12 : « à la ligne, pas en liste qui déroule, comme au début » */
-.sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 3px 5px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 4px; }
-.sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } .sac-p span i { display: none; } }
+.sac-h { margin: 6px 0 -1px; font: 700 12.5px var(--f-texte); color: var(--gold); white-space: nowrap; min-width: 0; } .sac-h small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.sac-puces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; } /* Théo, 15/12 : « à la ligne, pas en liste qui déroule, comme au début » */
+.sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 5px 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } }
 .sac-p small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
 .sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; }
@@ -10610,7 +10620,7 @@ function ficheQuete(s, h, r) {
   // « ? » : une idée par ligne, la valeur à droite (Théo, 31/12 : « plus concis et mieux structuré et clair ») ; jamais ce que la fiche dit déjà au-dessus
   const fx = r ? (m => m.autres * m.epuise * m.piege)(multsXp(s, h)) : 1;
   H += aideMenu((etat ? '' : calculGain(s, h, x, Math.round(x / (fx || 1)), r && r.det)) + '<div class="ux-t">Comment la valeur est fixée</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
-    + (h.type === 'Semaine' ? ligneCalc('🎯', `Objectif tenu : ta ${N}<sup>e</sup> de la semaine<small>récompense de la semaine complète</small>`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Objectif tenu : la dernière de la semaine, si tu as fait tous les jours prévus<small>récompense de la semaine complète</small>', pcObjectif(s)) : '')
+    + (h.type === 'Semaine' ? ligneCalc('🎯', `Objectif tenu : ta ${N}<sup>e</sup> de la semaine<small>déjà dans le prix : le maximum de +20 % ne la coupe pas</small>`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Objectif tenu : la dernière de la semaine, si tu as fait tous les jours prévus<small>déjà dans le prix : le maximum de +20 % ne la coupe pas</small>', pcObjectif(s)) : '')
     + ligneCalc('➕', (h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours` : 'Au-delà du prévu') + (enPlus2(s) ? '<small>2 par semaine, puis PV seuls</small>' : ''), "un quart de l'XP")
     + ligneCalc('🌟', 'Fait monter ses caractéristiques, donc tes talents'));
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
@@ -10893,7 +10903,7 @@ function resumeEnveloppe(s) {
 function ligneQuete(s, q) {
   const m = s.pv < s.seuilEpuise || s.arc ? Number(s.malus) || 1 : 1;
   const fav = favQ(s, q.carac), xp = q.xpParReussite != null && !q.aVenir && !q.enPause && !q.horsEnveloppe ? `+${xpFr(q.xpParReussite)} XP` : q.horsEnveloppe && !q.enPause && !q.aVenir ? 'pas d\'XP avant lundi (PV et série comptent)' : '';
-  const infos = [objectifQ(q), rythmeQ(q), q.partagee ? '' : ddTxt(ddQ(q)), xp, fav ? '★ favorite' : ''].filter(Boolean).map(esc).join(' · ');
+  const infos = [objectifQ(q), rythmeQ(q), q.partagee ? '' : ddTxt(ddQ(q)), xp, fav ? '★ ' + pc((s.classe || {}).bonus || 1.1) + ' de ta classe' : ''].filter(Boolean).map(esc).join(' · ');
   const prev = (q.prevus || []).map(p => `<div class="ge-prevu"><span>⏳ ${p.effet ? 'Lundi ' + esc(jourMois(p.effet)) : 'Bientôt'} : ${esc(texteChangement(p, q))}</span><button class="btn mini" data-grim-annul="${esc(p.id)}">Annuler</button></div>`).join('');
   // pause d'une quête trop longue (ergonome, 10/12) : « Pause » / « Reprendre » sur la ligne, sans passer par la fiche
   const enP = q.enPause || q.pause, bP = q.aVenir ? '' : `<button class="ge-p${enP ? ' rep' : ''}" data-grim-pause="${esc(q.nom)}" aria-label="${enP ? 'Reprendre' : 'Mettre en pause'} : ${esc(q.sous || q.nom)}">${enP ? '▶ Reprendre' : '⏸ Pause'}</button>`;
@@ -11273,7 +11283,7 @@ function majCalcQuete() {
     prix = den > 0 ? Math.min(prix, RP.pot * f.dd / den) : prix; }
   if (RP && !grimForm.nom) { const j0 = indexJour(s.today), act = 7 - j0, reste = f.type === 'Routine' ? JOURS.filter((j, k) => k >= j0 && f.jours.split(', ').includes(j)).length : f.type === 'Semaine' ? Math.max(1, Math.round(fq * act / 7)) : fq * act / 7, // ajoutée aujourd'hui : ce qui reste jouable cette semaine (foisAjout_ du moteur)
     den = Object.keys(RP.q || {}).reduce((t, k) => t + (RP.q[k].reste || 0) * (RP.q[k].dd || 0), 0) + reste * f.dd; prix = den > 0 ? Math.min(prix, RP.pot * f.dd / den) : prix; }
-  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lundi) ? `→ ${imm ? 'Dès aujourd\'hui, chaque' : 'Avec ce niveau, chaque'} réussite vaut ≈ <b>${xpFr(prix * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ favorite compris)' : ''}.` : '';
+  if (cn2) cn2.innerHTML = A.poids > 0 && !enPauseLe(moi, lundi) ? `→ ${imm ? 'Dès aujourd\'hui, chaque' : 'Avec ce niveau, chaque'} réussite vaut ≈ <b>${xpFr(prix * (fav ? b : 1))} XP</b>${fav ? ' (bonus ★ de ta classe compris)' : ''}.` : '';
   const C = A;
   if (!(C.n > 0)) { c.textContent = ''; return; }
   c.innerHTML = `${fq > 0 ? '→ Celle-ci : ' + foisTxt(fq) + '. ' : ''}Ta semaine parfaite compte ${nbReussites(C.n)} réussites, toutes tes quêtes du jour.${lundi >= dep ? phrasePlancher(1500 * C.poids / diviseurQ(C.poids, C.n, pl)) : ''}`;
