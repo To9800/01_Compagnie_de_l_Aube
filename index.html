@@ -4602,7 +4602,7 @@ function blocBilanGarde(s) {
  */
 
 /* ===== Les Premiers Pas : défi d'ouverture (01/01 → 10/01), carte compacte dans Quêtes =====
- * Dans render(), vueQuetes, juste après ${bandeauCoffresRodage(s)} :   ${carteDefi(s)}
+ * Une ligne du panneau de la semaine, onglet Compagnie (Théo, 01/01/2027 : « déplace Les Premiers Pas dans Compagnie » ; avant : en haut de Quêtes).
  * Visible du début à la fin du défi ; réussi, encore 2 jours après (la récompense reste lisible). Toucher = l'objectif en clair. */
 /** Récompense du défi envoyée par le moteur (D.recompense, D.xp) : « Le Défi de l'Avent » (Rodage) ou « Les Premiers Pas » (Saison 1) */
 /** Gain du défi : objet surprise + XP, ou (Saison 1 aux défis, moteur 6.90) +XP et le Trophée seulement */
@@ -4659,7 +4659,7 @@ document.addEventListener('click', e => {
     : state.today > D.fin ? `👣 Défi terminé le ${dateCourte(D.fin)} : une quête oubliée de cette période compte encore si tu la saisis d'ici le ${dateCourte(isoPlus(D.fin, 6))}`
     : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : ${defiGain(D)}.`);
 });
-/** Petite fête, une fois par téléphone, la première fois que la carte apparaît réussie (sur Quêtes, sans écran par-dessus) */
+/** Petite fête, une fois par téléphone, la première fois que la ligne apparaît réussie (onglet Compagnie, sans écran par-dessus) */
 let defiFetePrevue = false;
 function defiFeteAFaire() {
   const D = state && state.defi; if (!D || !D.reussi || defiFetePrevue) return;
@@ -4791,7 +4791,7 @@ function empreinteAFaire() {
   empreintePrevue = true;
   const essayer = () => {
     const c = document.querySelector('.defi'), barre = c && c.querySelector('.dp-bar'), seg = barre && barre.querySelectorAll('i')[1];
-    if (!seg || document.body.classList.contains('bloque')) { empreintePrevue = false; return; } // pas visible : on rejouera à la prochaine ouverture de Quêtes
+    if (!seg || document.body.classList.contains('bloque')) { empreintePrevue = false; return; } // pas visible : on rejouera à la prochaine ouverture de l'onglet Compagnie
     try { localStorage.setItem(k, String(n)); } catch (e) {}
     if (!confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches) { empreintePrevue = false; return; }
     const plus = n - Number(avant), txt = c.querySelector('.dp-txt'), rt = txt.getBoundingClientRect(), rb = barre.getBoundingClientRect(), rs = seg.getBoundingClientRect();
@@ -10144,6 +10144,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ch-x { all: unset; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted, #9aa3ad); background: rgba(255,255,255,.06); }
 #sheetPal .ch-x { flex: 0 0 40px; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); }
 .ch-x:active { background: rgba(255,255,255,.14); }
+.ar-defi .defi, .ar-defi .defi.reussi { margin: 0; padding: 8px 0; gap: 9px; min-height: 54px; border: 0; border-radius: 0; background: none; box-shadow: none; } .ar-defi .defi::before, .ar-defi .defi::after { display: none; }
+.ar-defi .dp-pas { width: 26px; height: 26px; flex: none; border: 0; background: none; box-shadow: none; padding: 0; } .ar-defi .dp-pas svg { width: 26px; height: 26px; } .ar-defi .dp-l1 b { font: 700 14.5px/1.25 var(--f-titre); color: var(--xp2); }
 .ch-ligne { display: flex; align-items: center; gap: 10px; } .ch-ligne .ar-lb { flex: 1; min-width: 0; width: auto; } .ch-ligne small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } .ch-ligne .ar-lt small b { font: inherit; font-weight: 700; } .ch-ligne .ens-btn small { display: inline; }
 #sheetPal .ch-rap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 0 16px; } #sheetPal .ch-rap::-webkit-scrollbar { display: none; }
 #sheetPal .ch-rap button, #sheetPal .enc-mots button, #sheetPal .enc-cibles button { width: auto; margin: 0; padding: 0 13px; min-height: 42px; border-radius: 99px; font-size: 13.5px; text-align: center; } #sheetPal .ch-rap button { flex: none; white-space: nowrap; }
@@ -12355,7 +12357,6 @@ function renderBrut() {
     ${bandeauCoffresRodage(s)}
     ${bandeauRappels(s)}
     ${carteApprentie(s, 'quetes')}
-    ${carteDefi(s)}
     ${carteBossMini(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `${bandeauPiege(s)}
@@ -13090,6 +13091,7 @@ function areneEnsemble(s) {
     semaine.push(ligne(ic, titre, sousT, T.pct ? `<span class="ens-st ${moins ? 'ko' : 'ok'}">XP ${T.pct}</span>` : '', cle, avant + (T.carac ? T.html : '') + `<p class="ar-note">${note}</p>`, id)); };
   if (Bn) effet('☀️', 'Bénédiction', m.choix[m.decision].effet, Bn.texte, 'bene', '', (m.numero ? `Bénédiction du chapitre ${m.numero}` : 'Bénédiction de la semaine') + ', jusqu\'à dimanche.' + (/^(tout|carac_)/.test(m.choix[m.decision].effet) ? ' Elle compte sur les quêtes validées <b>après le vote</b>, déjà dans l\'XP affichée.' : ''), 'ancre-effets');
   if (m && m.pret && m.rebond) effet('⚡', 'Rebondissement', m.rebond.effet, m.rebond.effetTexte, 'rebond', m.rebond.texte ? `<p class="ar-note">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p>` : '', 'Jusqu\'à dimanche.', Bn ? '' : 'ancre-effets');
+  const defi = carteDefi(s); if (defi) semaine.unshift(`<div class="ar-l ar-defi">${defi}</div>`); // Les Premiers Pas : ici et plus dans Quêtes (Théo, 01/01/2027)
   const lChat = ligneChat(s); if (lChat) semaine.unshift(lChat);
   const panneau = semaine.length ? `<div class="ar-c ar-groupe">${semaine.join('')}</div>` : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
