@@ -3096,7 +3096,8 @@ html.th-olympe .a3 .dl-niche.res { background: radial-gradient(80% 60% at 50% 95
 @media (prefers-reduced-motion: reduce) { .a3 *, .a3 *::before { animation: none !important; } }  .a3 .cfa-col.res .dl-noms { color: var(--troisieme); }
 .a3-choix { margin: 2px 12px 8px; text-align: left; } .a3-choix p { margin: 4px 0; }
 .a3-act { flex-wrap: wrap; gap: 6px; } .a3-act .cfu-voir { font-size: 12.5px; }
-.a3-v { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 2px 0 3px; } .a3-v span:nth-child(2) { text-align: center; } .a3-v span:nth-child(3) { text-align: right; }
+.a3-v { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 3px; } .a3-v > span { text-align: center; min-width: 0; } .a3 .dl-bar.seul .a3-v { grid-template-columns: minmax(0, 1fr); }
+.a3-j { display: block; height: 7px; margin-top: 2px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--c) 16%, transparent); } .a3-j > i { display: block; height: 100%; border-radius: 4px; background: var(--c); transform-origin: 0 50%; animation: cfuRemplir .6s cubic-bezier(.25,1,.35,1) both; } body.calme .a3-j > i { animation: none; }
 .a3-v b { font: italic 900 16px var(--f-titre); color: var(--c); }
 .a3 .dl-l i + i { transform-origin: 0 50%; }
 html .a3.podium .cfa-col.centre .dl-niche { box-shadow: inset 0 0 0 2.5px var(--c), 0 0 30px color-mix(in srgb, var(--c) 50%, transparent), 0 0 60px rgba(255,224,138,.18) !important; }
@@ -9095,13 +9096,12 @@ function ouvrirEncouragement() {
   const s = state, C = state.camp; if (!C) return;
   const comp = (C.aujourdhui || []).filter(x => !x.moi).map(x => x.nom); if (comp.indexOf(encCible) < 0) encCible = 'tous';
   const el = document.getElementById('sheetPal');
-  el.innerHTML = `<h3>📣 Encourager l'équipe</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">Une fois par jour, à tous ou à un seul compagnon. Il le verra à sa prochaine ouverture (+${encouragementApp(s).autre} XP de moral${`, et +${encouragementApp(s).soi || C.encouragementSoi || 5} XP pour toi${encouragementApp(s).soi ? ' : Meneur' : ''}`}).</p>
+  const X = encouragementApp(s), libre = (document.getElementById('encLibre') || {}).value || ''; // mot déjà tapé : gardé quand on change de destinataire
+  el.innerHTML = `<div class="ch-haut"><h3>📣 Encourager</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
+    <p class="enc-xp">+${encouragementApp(s).autre} XP pour ${encCible === 'tous' && comp.length > 1 ? 'chacun' : esc(String(nomAmbiance(encCible === 'tous' ? comp[0] : encCible, s) || '').split(' ')[0])}, +${X.soi || C.encouragementSoi || 5} pour toi · 1 fois par jour</p>
     ${comp.length > 1 ? `<div class="enc-cibles"><button class="${encCible === 'tous' ? 'on' : ''}" data-enccible="tous">À tous</button>${comp.map(n => `<button class="${encCible === n ? 'on' : ''}" data-enccible="${esc(n)}">${esc(String(nomAmbiance(n, s) || n).split(' ')[0])}</button>`).join('')}</div>` : ''}
-    ${C.messages.map(m => `<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}
-    <input id="encLibre" maxlength="120" placeholder="Ou ton propre mot…" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit">
-    <button data-msg="_">Envoyer mon mot</button>
-    <button class="cancel" data-pal-close="1">Fermer</button>`;
+    <div class="enc-mots">${C.messages.map(m => `<button data-msg="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <div class="enc-libre"><input id="encLibre" maxlength="120" placeholder="Ou ton propre mot…" value="${esc(libre)}"><button data-msg="_" aria-label="Envoyer mon mot">➤</button></div>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
 
@@ -10144,25 +10144,21 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ch-x { all: unset; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted, #9aa3ad); background: rgba(255,255,255,.06); }
 #sheetPal .ch-x { flex: 0 0 40px; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); }
 .ch-x:active { background: rgba(255,255,255,.14); }
-.ch-tuile { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; }
-.ch-mini { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.5; opacity: .9; }
-.ch-faux { display: block; margin-top: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted, #8a8f98); font-size: 13px; }
-.ch-feuille { align-content: start; min-height: 36vh; max-height: 52vh; overflow-y: auto; }
-.ch-carte .ar-h { margin-bottom: 4px; }
-.ch-tog { all: unset; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; width: 100%; cursor: pointer; min-height: 44px; }
-.ch-tog b { font-weight: 700; }
-.ch-tog .ch-ap { flex-basis: 100%; opacity: .6; font-size: 12px; font-weight: 400; }
-.ch-tog i { margin-left: auto; opacity: .6; font-style: normal; }
+.ch-ligne { display: flex; align-items: center; gap: 10px; } .ch-ligne .ar-lb { flex: 1; min-width: 0; width: auto; } .ch-ligne small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } .ch-ligne .ar-lt small b { font: inherit; font-weight: 700; } .ch-ligne .ens-btn small { display: inline; }
+#sheetPal .ch-rap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 0 16px; } #sheetPal .ch-rap::-webkit-scrollbar { display: none; }
+#sheetPal .ch-rap button, #sheetPal .enc-mots button, #sheetPal .enc-cibles button { width: auto; margin: 0; padding: 0 13px; min-height: 42px; border-radius: 99px; font-size: 13.5px; text-align: center; } #sheetPal .ch-rap button { flex: none; white-space: nowrap; }
+#sheetPal .enc-cibles { display: flex; gap: 6px; margin: 10px 0; } #sheetPal .enc-cibles button { flex: 1 1 0; min-width: 0; padding: 0 6px; } #sheetPal .enc-cibles button.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+#sheetPal .enc-mots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #sheetPal .enc-mots button { border-radius: 12px; padding: 7px 8px; line-height: 1.25; text-wrap: balance; }
+#sheetPal .enc-libre { display: flex; gap: 6px; margin-top: 8px; } #sheetPal .enc-libre input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; } #sheetPal .enc-libre button { width: 48px; flex: none; margin: 0; padding: 0; text-align: center; color: var(--gold); }
+.enc-xp { margin: 0; font-size: 13px; color: var(--muted); }
+.ch-feuille { align-content: start; min-height: 30vh; max-height: 46vh; overflow-y: auto; }
 .ch-a { opacity: .7; font-size: 12px; }
-.enc-cibles { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
-.enc-cibles button { flex: 0 1 auto; }
-.enc-cibles button.on { outline: 2px solid var(--or, #d4af37); }
-.ch-fil { display: grid; gap: 6px; margin: 4px 0 8px; }
+#sheetPal .ch-fil { display: grid; gap: 6px; margin: 4px 0 8px; }
 .ch-l { padding: 8px 10px; border-radius: 12px; background: var(--card-2, rgba(255,255,255,.05)); line-height: 1.3; font-size: 14px; overflow-wrap: anywhere; }
 .ch-l.moi { margin-left: 18px; background: rgba(212,175,55,.12); }
 .ch-l.enc { border: 1px solid rgba(212,175,55,.35); }
 .ch-l small { display: block; opacity: .55; font-size: 11px; margin-top: 2px; }
-#sheetPal .ch-l .ch-mot { display: inline-flex; width: auto; min-height: 40px; margin: 6px 0 0; padding: 0 12px; }
+#sheetPal .ch-l .ch-mot { display: inline-flex; align-items: center; width: auto; min-height: 40px; margin: 6px 0 0; padding: 0 12px; }
 .ch-saisie { display: flex; gap: 8px; }
 .ch-saisie input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
 .ar-sem { padding: 0; margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } /* Arène : pacte, chapitre, effets en 3 cartes (Théo, 17/12 : mélange A + B, « plus clair ») */
@@ -12873,9 +12869,9 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
       <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>${boutonEncourager(s, c)}
     </div>`; };
   const couronne = podium ? K.couronne.replace('class="dl-couronne', 'class="dl-couronne a3') : '';
-  const barre3 = (titre, val) => { const v = joueurs.map(val), t = v.reduce((a, b) => a + b, 0);
-    return `<div class="dl-bar a3${seulC ? ' seul' : ''}"><div class="dl-t">${titre}</div><div class="a3-v">${joueurs.map((c, i) => `<span style="--c:${coul(c)}"><b class="${c.reserve ? 'vide' : v[i] ? '' : 'zero'}">${c.reserve ? '—' : nbFr(v[i])}</b></span>`).join('')}</div>
-      <div class="dl-l">${t ? joueurs.map((c, i) => v[i] ? `<i style="width:${v[i] / t * 100}%;background:${coul(c)}"></i>` : '').join('') : '<i class="vide"></i>'}</div></div>`; };
+  // une barre par héros, sous sa carte et à sa couleur, comme sa barre de vie (Théo, 01/01/2027) ; pleine = le plus haut des trois
+  const barre3 = (titre, val) => { const v = joueurs.map(val), max = Math.max(0, ...v);
+    return `<div class="dl-bar a3${seulC ? ' seul' : ''}"><div class="dl-t">${titre}</div><div class="a3-v">${joueurs.map((c, i) => `<span style="--c:${coul(c)}"><b class="${c.reserve ? 'vide' : v[i] ? '' : 'zero'}">${c.reserve ? '—' : nbFr(v[i])}</b><i class="a3-j">${v[i] > 0 ? `<i style="width:${Math.max(4, v[i] / max * 100)}%"></i>` : ''}</i></span>`).join('')}</div></div>`; };
   // phrase de la couronne : du point de vue de celui qui regarde
   const devant = actifs.filter(o => xp(o) > xp(moi)).sort((x, y) => xp(x) - xp(y))[0];
   const second = tri.filter(c => !c.reserve)[1];
@@ -12883,7 +12879,7 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
     : devant ? (rang(devant) === 1 ? `Plus que <b>${nbFr(xp(devant) - xp(moi))} XP</b> pour prendre la couronne` : `Plus que <b>${nbFr(xp(devant) - xp(moi) + 1)} XP</b> pour passer ${esc(nomCompagnon(devant))}`) : '';
   return `<div class="duel cfu cfa a3 ${podium || seulC ? 'podium' : 'plat'}${seulC ? ' solo' : ''}" data-meneur-a3="${podium ? esc(tri[0].nom) : ''}">
     <div class="dl-face a3-face">${ordre.map(col).join('')}${couronne}</div>
-    <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve && !c.conge).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes de ${K.prenom(c)} ›</button>`).join('')}</div>
+    <div class="cfa-act a3-act">${ordre.filter(c => !c.moi && !c.reserve && !c.conge).map(c => `<button class="cfu-voir" data-voir="${esc(c.nom)}">Quêtes ${/^[aeiouyéèêàâîôûh]/i.test(K.prenom(c)) ? 'd\'' : 'de '}${K.prenom(c)} ›</button>`).join('')}</div>
     ${res.filter(r => !r.apercu && r.creation && r.creation.etat === 'pret').map(r => `<details class="rc-det a3-choix"><summary>Voir les choix de ${esc(String(r.nom).split(' ')[0])}</summary>${choixReserve(r)}</details>${boutonEntree(r)}`).join('')}
     ${barre3('XP de cette semaine', c => xp(c))}
     ${ecart ? `<div class="dl-ecart">${ecart}</div>` : ''}
@@ -13094,13 +13090,14 @@ function areneEnsemble(s) {
     semaine.push(ligne(ic, titre, sousT, T.pct ? `<span class="ens-st ${moins ? 'ko' : 'ok'}">XP ${T.pct}</span>` : '', cle, avant + (T.carac ? T.html : '') + `<p class="ar-note">${note}</p>`, id)); };
   if (Bn) effet('☀️', 'Bénédiction', m.choix[m.decision].effet, Bn.texte, 'bene', '', (m.numero ? `Bénédiction du chapitre ${m.numero}` : 'Bénédiction de la semaine') + ', jusqu\'à dimanche.' + (/^(tout|carac_)/.test(m.choix[m.decision].effet) ? ' Elle compte sur les quêtes validées <b>après le vote</b>, déjà dans l\'XP affichée.' : ''), 'ancre-effets');
   if (m && m.pret && m.rebond) effet('⚡', 'Rebondissement', m.rebond.effet, m.rebond.effetTexte, 'rebond', m.rebond.texte ? `<p class="ar-note">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p>` : '', 'Jusqu\'à dimanche.', Bn ? '' : 'ancre-effets');
+  const lChat = ligneChat(s); if (lChat) semaine.unshift(lChat);
   const panneau = semaine.length ? `<div class="ar-c ar-groupe">${semaine.join('')}</div>` : '';
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
   const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
-  return `${vueRetro(s)}<div class="ens ar-sem">${pacteAct ? pacte : ''}${sagaAct ? saga : ''}${carteChat(s, carte)}${pacteAct ? '' : pacte}${sagaAct ? '' : saga}${panneau}</div>${fil}`;
+  return `${vueRetro(s)}<div class="ens ar-sem">${pacteAct ? pacte : ''}${sagaAct ? saga : ''}${panneau}${pacteAct ? '' : pacte}${sagaAct ? '' : saga}</div>${fil}`;
 }
 /** Chat de l'Arène (Théo, 18/12) : messages courts entre les héros + bouton « Encourager » (XP pour les deux). Le moteur garde les 24 derniers messages. */
 let chatBrouillon = '', chatLuJusqua = 0, chatLuHeros = '', chatFeuille = false, dernierChat = { t: '', le: 0 };
@@ -13115,28 +13112,29 @@ function chatLignes(s, M) {
   return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini or ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
-/** Tuile compacte sous le duel, après ce qui reste à choisir ou à voter (Théo, 29/12) : les 2 derniers mots, « Écrire un mot… » comme invitation, Encourager à droite ; toucher = demi-feuille pour écrire. */
-function carteChat(s, carte) {
+/** Première ligne du panneau de la semaine (Théo, 01/01/2027 : chat, pacte et chapitre en un seul bloc) : le dernier mot, 📣 à droite ; toucher = la feuille du chat. */
+function ligneChat(s) {
   const C = s.camp; if (!C || !C.chat) return '';
   const autres = autresVotants(s).concat(s.reserveHeros || []); if (!autres.length) return '';
-  const ch = C.chat, M = (ch.messages || []).slice(-2);
+  const ch = C.chat, m = (ch.messages || []).slice(-1)[0];
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
   if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
   const pgC = piegeCompagnon(s);
   const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : pgC ? `<button class="btn mini or ens-btn" data-enc-cible="${esc(pgC.de)}">📣 Un petit mot</button>` : `<button class="btn mini or ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
-  const mini = M.map(m => `<div class="ch-mini">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}</div>`).join('');
-  const tete = `<button class="ch-tog" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><b>Chat de la Compagnie</b>${ch.nonLus ? `<span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</button>`;
-  const corps = `<button class="ch-tuile" data-chat-toggle="1" aria-label="Écrire dans le chat">${mini}<span class="ch-faux">Écrire un mot…</span></button>`;
-  return carte('💬', tete, btnEnc, null, corps, 'ch-carte', 'ancre-chat');
+  const mot = m ? `${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}` : 'Lance la conversation';
+  return `<div class="ar-l ch-ligne" id="ancre-chat"><button class="ar-lb" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><span class="ar-ic" aria-hidden="true">💬</span><span class="ar-lt"><b>Chat${ch.nonLus ? ` <span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</b><small>${mot}</small></span></button>${btnEnc}</div>`;
 }
+/** Réponses en un toucher (Théo, 01/01/2027 : « il y a personne qui parle ») : partent comme un message normal, sans XP. */
+const CHAT_RAPIDES = ['👏 Bien joué !', '🔥 On continue !', '😂', '👀 Et toi, ta journée ?', '⚔️ Qui s\'y met ?', '😴 Dur aujourd\'hui'];
 /** Demi-feuille du chat : messages + saisie. */
 function ouvrirChat() {
   const s = state, C = s && s.camp; if (!C || !C.chat) return;
   const el = document.getElementById('sheetPal'); chatFeuille = true;
-  const ch = C.chat, M = (ch.messages || []).slice(-12), xp = encouragementApp(s);
+  const ch = C.chat, M = (ch.messages || []).slice(-12);
   el.innerHTML = `<div class="ch-haut"><h3>💬 Chat de la Compagnie</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
+    <div class="ch-rap">${CHAT_RAPIDES.map(t => `<button data-chat-rapide="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="ch-saisie"><textarea id="chatTxt" rows="2" maxlength="${ch.max || 120}" placeholder="Écris à ta Compagnie…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1" aria-label="Envoyer">Envoyer ➤</button></div>
-    <p class="ar-note">Les simples mots ne rapportent pas d'XP et s'effacent après 7 jours. Encourager (+${xp.autre || 10} XP pour ton compagnon, +${xp.soi || C.encouragementSoi || 5} XP pour toi, 1 fois par jour) se fait avec le bouton 📣.</p>`;
+    <p class="ar-note">Les messages s'effacent après 7 jours.</p>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
   const fil = document.getElementById('chatFil'); if (fil) fil.scrollTop = fil.scrollHeight;
   const dernier = M.length ? M[M.length - 1].id : 0;
@@ -13161,6 +13159,9 @@ function majFeuilleChat() {
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
 document.addEventListener('click', e => { if (e.target.closest('[data-chat-envoi]')) envoyerChat(); const g = e.target.closest('[data-chat-toggle]'); if (g) { ouvrirChat(); setTimeout(() => { const i = document.getElementById('chatTxt'); if (i) i.focus({ preventScroll: true }); ajusterChatClavier(); }, 80); setTimeout(ajusterChatClavier, 400); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-chat-rapide]'); if (!b) return; const t = b.dataset.chatRapide;
+  if (t === dernierChat.t && Date.now() - dernierChat.le < 20000) return; // même mot touché deux fois : une seule fois ; ce qui est en train d'être écrit reste
+  dernierChat = { t, le: Date.now() }; regler('ecrireChat', t); majFeuilleChat(); });
 function envoyerChat() {
   const t = (document.getElementById('chatTxt') || {}).value || chatBrouillon; const txt = String(t).trim(); if (!txt) return;
   if (txt === dernierChat.t && Date.now() - dernierChat.le < 20000) { chatBrouillon = ''; const i = document.getElementById('chatTxt'); if (i) i.value = ''; return; } // même mot touché deux fois : une seule fois (Théo, 19/12)
