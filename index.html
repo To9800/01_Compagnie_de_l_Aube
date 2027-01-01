@@ -12123,10 +12123,10 @@ function vueCombat(s) {
     ${revancheEnHaut(s) ? carteRevanche(s) : ''}
     ${B.semaine || B.mois ? carteBoss(B.semaine, s) + carteBoss(B.mois, s)
       : '<div class="empty">Aucun boss en ce moment : le prochain arrive bientôt.</div>'}
+    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? journal : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
-    ${salleTrophees(s)}
-    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? journal : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}`;
+    ${salleTrophees(s)}`;
 }
 let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
 document.addEventListener('click', e => { if (e.target.closest('nav.tabs button, [data-sous-comp]')) { salleDe = null; sallePlus = false; } });
