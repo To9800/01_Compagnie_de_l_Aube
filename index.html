@@ -3264,6 +3264,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .cap-s i { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #4a4d5c, #24262f 72%); box-shadow: inset 0 0 0 3px #1b1d25, inset 0 0 0 4.5px #565a6b, 0 2px 6px #0007; } .cap-s svg { width: 25px; height: 25px; fill: none; stroke: #8b8fa0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .cap-s b { font: 600 12px/1.2 var(--f-texte); text-wrap: balance; } .cap-s small { font-size: 11.5px; } .cap-s.ok { color: var(--text); } .cap-s.ok small { color: var(--gold); }
 .cap-s.ok i { background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--gold) 80%, #fff), color-mix(in srgb, var(--gold) 62%, #2a1a08) 75%); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, #2a1a08), inset 0 0 0 4.5px color-mix(in srgb, var(--gold) 70%, #fff), 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent); } .cap-s.ok svg { stroke: #2b1b08; } .cap-s.dispo i { animation: capAppel 1.8s ease-in-out infinite alternate; } @keyframes capAppel { to { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, #2a1a08), inset 0 0 0 4.5px #fff6d8, 0 0 24px color-mix(in srgb, var(--gold) 75%, transparent); } } .calme .cap-s.dispo i { animation: none; } @media (prefers-reduced-motion: reduce) { .cap-s.dispo i { animation: none; } }
+.tal-rang { display: flex; flex-wrap: wrap; justify-content: center; } .tal-rang .cap-s { width: calc((100% - 18px) / 4); min-height: 88px; } .cap-s.def i { box-shadow: inset 0 0 0 3px #1b1d25, inset 0 0 0 4.5px #a8594a, 0 2px 6px #0007; } .cap-s.def svg { overflow: visible; } .cap-s.def .fl { stroke: #e08a74; stroke-width: 1.3; } .cap-s.def small { color: #e08a74; } .tal-p { display: flex; gap: 8px; } .cap-d p + .tal-p { margin-top: 5px; color: var(--muted); } .tal-p small { flex: none; min-width: 34px; font-weight: 600; font-size: 12.5px; line-height: 1.55; color: var(--gold); }
 .cap-s.on b { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } .cap-d { margin-top: 6px; padding: 9px 12px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 7%, transparent); border-radius: 0 10px 10px 0; font-size: 13.5px; line-height: 1.45; } .cap-d p { margin: 0; } .cap-d em { display: inline-block; margin-bottom: 4px; font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--gold); }
 /* Le mot du mentor : une lettre pliée */
 .panel.coach { position: relative; margin-top: 16px; padding: 12px 16px 10px; border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent); border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 1px), color-mix(in srgb, var(--gold) 12%, transparent) 50%, transparent calc(50% + 1px)), color-mix(in srgb, var(--gold) 1%, var(--card)); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); } .panel.coach::before { content: ''; position: absolute; right: -1px; top: -1px; width: 17px; height: 17px; background: linear-gradient(45deg, color-mix(in srgb, var(--gold) 38%, var(--card)) 48%, transparent 50%); }
@@ -6008,13 +6009,13 @@ function revelation(L, opts) {
   ov._fermer = fermer;
   const ouvre = () => { if (!ov.classList.contains('attend')) return; clearTimeout(minuteur); ov.classList.remove('attend'); ov.classList.add('eclate'); vib(calme ? 0 : [30, 50, 30, 50, 110]); };
   const poser = k => { i = k; const S = L[i], fin = i === L.length - 1;
-    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
+    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : '') + (S.sceau ? ' sc' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
     ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj${S.x ? ' o-' + S.x.slot : ''}">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
         <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom).replace(/ ([:;!?])/g, '&nbsp;$1')}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
         <div class="rv-bas">${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${S.x && !O.essai ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
-    if (!calme) minuteur = setTimeout(ouvre, 220); }; // Théo, 01/01/2027 : « presque 10 sec à s'afficher, ce n'est pas normal » : plus rien à toucher, l'ombre passe et l'objet apparaît
+    if (!calme) minuteur = setTimeout(ouvre, S.sceau ? 900 : 220); }; // Théo, 01/01/2027 : « presque 10 sec à s'afficher, ce n'est pas normal » : plus rien à toucher, l'ombre passe et l'objet apparaît
   ov.onclick = e => {
     if (ov.classList.contains('attend')) { if (e.target.closest('[data-rv="x"]')) return fermer(); return ouvre(); }
     const b = e.target.closest('[data-rv]'); if (!b) return; const S = L[i], q = b.dataset.rv;
@@ -6026,6 +6027,7 @@ function revelation(L, opts) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-rv-essai]'); if (!b || !state) return; const s = state; // essai du maître : rien n'est enregistré
   if (b.dataset.rvEssai === 'talent') return revelation([sceneTalent(s, { carac: 'Force', nom: (((s.talents || {}).liste || []).find(t => t.carac === 'Force' && !t.defaut) || {}).nom || 'Talent de Force', niveau: 2 })], { essai: true });
+  if (b.dataset.rvEssai === 'sceau') return revelation([sceneCapacite((classeDe(s).capacites || [])[0] || CLASSES.Magicien.capacites[0])], { essai: true });
   if (b.dataset.rvEssai === 'epique') return revelation([sceneEpique((s.objectifs || [])[0] || { nom: 'Ton grand objectif', faites: 24, recompense: 750 })], { essai: true });
   const P = ((s.armurerie || {}).possede || []).map(id => cosmItem(id)).filter(x => x && x.slot), x = P.find(y => y.slot === 'tete') || P[0]; if (x) revelation([sceneObjet(x, s)], { essai: true }); });
 /** Niveau d'éclat de chaque butin déjà annoncé : une hausse (boss revaincu) a sa scène ; la toute première fois, on note sans rien dire. */
@@ -7311,7 +7313,7 @@ function talentsHtml(s, autre) {
 const effetSimple = t => { t = String(t).replace(/ \((?:hors plafond|dans la limite|bonus total)[^)]*\)/g, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 function sceneTalent(s, t) {
   const n = Number(t.niveau) || 1;
-  return { talent: true, c: RV_COUL[t.carac] || RV_COUL.legendaire, d: rvMedaille(ICONES[t.carac] || '✦', n), t: 'Talent éveillé : ' + t.nom + ' ' + ROMAIN[n], sur: n > 1 ? 'Ton talent grandit' : 'Un talent s\'éveille', rar: t.carac + ' ' + ([0, 12, 15, 18][n] || ''), nom: t.nom + ' ' + ROMAIN[n],
+  return { talent: true, c: RV_COUL[t.carac] || RV_COUL.legendaire, sceau: n === 1, d: n === 1 ? rvSceau(GLYPHES_TAL[t.carac] || GLYPHES_CAP['Sort préparé']) : rvMedaille(ICONES[t.carac] || '✦', n), t: 'Talent éveillé : ' + t.nom + ' ' + ROMAIN[n], sur: n > 1 ? 'Ton talent grandit' : 'Un talent s\'éveille', rar: t.carac + ' ' + ([0, 12, 15, 18][n] || ''), nom: t.nom + ' ' + ROMAIN[n],
     recit: RV_TALENT[t.carac] || '', avant: n > 1 ? 'Avant : ' + effetTalent(s, Object.assign({}, t, { niveau: n - 1 })).replace(/ \((?:hors plafond|dans la limite|bonus total)[^)]*\)/g, '') : '', note: effetSimple(effetTalent(s, t)) };
 }
 /** Petit moment, une fois : « Talent éveillé : … » / « Défaut surmonté : … » (rien la toute première fois, sauf ce qui vient d'arriver). */
@@ -9544,6 +9546,33 @@ function donsHTML(CL, cl, pct, s) {
 const GLYPHES_CAP = { 'Sort préparé': 'M12 3l2.2 6 6.3.3-5 4 1.7 6.2L12 16l-5.2 3.5 1.7-6.2-5-4 6.3-.3z', 'Restauration arcanique': 'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9', 'Maîtrise des sorts': 'M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13', 'Archimage': 'M4 19h16M4.5 15.5L3 7l5 4 4-7 4 7 5-4-1.5 8.5z',
   'Attaque sournoise': 'M12 2l2.5 10h-5zM7 12h10M12 12v6.5M10.5 21h3', 'Esquive': 'M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7', 'Pas de l\'ombre': 'M19 14A8 8 0 1 1 10 4a7 7 0 0 0 9 10z', 'Assassinat': 'M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 2v6M12 16v6M2 12h6M16 12h6',
   'Œil du corbeau': 'M2 12c4-7 16-7 20 0-4 7-16 7-20 0zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6', 'Le corbeau rapporte': 'M5 20C6 10 11 4 20 3c0 9-5 14-13 14M5 20l8-9', 'Pluie de flèches': 'M6 3v13M3.5 13L6 16l2.5-3M12 6v14M9.5 17l2.5 3 2.5-3M18 3v13M15.5 13l2.5 3 2.5-3', 'Envol': 'M12 19C9 12 6 9 2 8c1 5 4 8 10 11zM12 19c3-7 6-10 10-11-1 5-4 8-10 11z' };
+const GLYPHES_TAL = { Force: 'M20 4l-9.5 9.5M20 4h-4l-7.5 7.5M20 4v4l-7.5 7.5M6.5 11.5l6 6M9 15l-5 5', Endurance: 'M12 20C5 15 3.5 11.5 3.5 8.7A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8.5 1.7C20.5 11.5 19 15 12 20z', 'Agilité': 'M13 3L5 14h6l-1 7 8-11h-6z', Intelligence: 'M9.5 18h5M10.5 21h3M8.5 14.5a6 6 0 1 1 7 0c-.7.6-1 1.5-1 3.5h-5c0-2-.3-2.9-1-3.5z',
+  Sagesse: 'M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z', 'Volonté': 'M12 3l7.5 3v5.5c0 4.5-3.2 7.7-7.5 9.5-4.3-1.8-7.5-5-7.5-9.5V6z', Charisme: 'M6 21V3M6 4h13l-3.5 4 3.5 4H6' };
+/** Sceau de pierre qui se fend puis tombe en morceaux, et laisse voir l'or dessous (Théo, 01/01/2027 : « le sceau se fissure et devient doré sous tes yeux »). */
+function rvSceau(g) {
+  const A = [8, 77, 139, 212, 287], p = (r, d) => (80 + r * Math.cos(d * Math.PI / 180)).toFixed(1) + ' ' + (80 + r * Math.sin(d * Math.PI / 180)).toFixed(1), K = A.map((d, i) => p(34, d + (i % 2 ? 13 : -13))), E = A.map(d => p(70, d)), C = '84 76';
+  const gl = c => `<g class="${c}" transform="translate(44 44) scale(3)" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${g}"/></g>`;
+  return `<svg class="rv-sceau" viewBox="0 0 160 160" aria-hidden="true"><circle class="or" cx="80" cy="80" r="69"/><circle class="or2" cx="80" cy="80" r="60"/>${gl('g-or')}<g class="pierre">${A.map((d, i) => { const j = (i + 1) % 5, m = (d + (j ? A[j] : 368)) / 2; return `<path style="--x:${Math.round(62 * Math.cos(m * Math.PI / 180))}px;--y:${Math.round(62 * Math.sin(m * Math.PI / 180))}px;--t:${i % 2 ? 24 : -24}deg" d="M${C} L${K[i]} L${E[i]} A70 70 0 0 1 ${E[j]} L${K[j]} Z"/>`; }).join('')}</g><g class="grav"><circle cx="80" cy="80" r="60"/>${gl('g-p')}</g><g class="fend">${A.map((d, i) => `<path pathLength="1" style="--d:${i * .07}s" d="M${C} L${K[i]} L${E[i]}"/>`).join('')}</g></svg>`;
+}
+const RV_CAPA = { 'Sort préparé': 'Les mots te viennent avant même d\'ouvrir le livre.', 'Restauration arcanique': 'Le sable remonte. Rien n\'est tout à fait perdu.', 'Maîtrise des sorts': 'Tu ne lis plus les sorts. Tu les parles.', Archimage: 'La pierre ne t\'a jamais retenu. Elle attendait que tu sois prêt.' };
+function sceneCapacite(c) { return { talent: true, sceau: true, c: RV_COUL.legendaire, d: rvSceau(GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']), sur: 'Un sceau se brise', rar: 'Capacité · niveau ' + c.n, nom: c.nom, recit: RV_CAPA[c.nom] || 'La pierre cède. Ce pouvoir est à toi, désormais.', note: String(c.d).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '\u00a0') }; }
+/** Sceaux de capacité brisés depuis la dernière fois, une scène chacun ; rien la toute première fois sur ce téléphone ; un niveau repris (annulation) remet le sceau : il se brisera à nouveau. */
+let capasPrevues = false;
+function capasABriser(s, noter) {
+  const k = 'sceauxBrises|' + (herosActif || ''), L = ((s.capacites || {}).liste || []), O = (classeDe(s).capacites || []).filter(c => { const st = L.find(x => x.n === c.n); return st ? st.debloquee : Number(s.niveau) >= c.n; }), N = O.map(c => c.nom); let d = null;
+  try { d = JSON.parse(localStorage.getItem(k) || 'null'); if (!Array.isArray(d) || noter || d.some(x => !N.includes(x))) localStorage.setItem(k, JSON.stringify(!Array.isArray(d) || noter ? N : d.filter(x => N.includes(x)))); } catch (e) { return []; }
+  return Array.isArray(d) ? O.filter(c => !d.includes(c.nom)) : [];
+}
+function capasAFaire() {
+  if (capasPrevues || !state || !state.capacites || !capasABriser(state).length) return; capasPrevues = true;
+  const essayer = () => {
+    const L = state ? capasABriser(state) : []; if (!L.length) { capasPrevues = false; return; }
+    if (document.body.classList.contains('bloque') || annulPossible() || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; }
+    capasPrevues = false; capasABriser(state, true); revelation(L.slice(0, 4).map(sceneCapacite)); };
+  setTimeout(essayer, 700); // après l'écran du niveau
+}
+let talOuv = null; // talent ouvert : null = le défaut à lever s'il y en a un, '' = aucun
+document.addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b) return; talOuv = b.classList.contains('on') ? '' : b.dataset.tal; render(); });
 let capOuv = null; // sceau ouvert : null = celui à préparer s'il y en a un, 0 = aucun
 document.addEventListener('click', e => { const b = e.target.closest('[data-cap]'); if (!b) return; capOuv = b.classList.contains('on') ? 0 : Number(b.dataset.cap); render(); });
 function blocEvolutions(s) {
@@ -10562,6 +10591,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-ov:not(.attend) .rv-cercle g:first-child path { opacity: .1; transition: opacity .4s; }
 .rv-obj[class*=" o-"]:not(.o-repaire):not(.o-aura)::before { content: ''; position: absolute; left: 27%; right: 27%; top: 74%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, #000b, transparent); }
 .rv-ov.porte .rv-obj::before { display: none; } .rv-obj.o-tete > svg { margin-bottom: 34px; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .5s cubic-bezier(.2, 1.5, .4, 1) .15s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .ap-sc { width: 132px; height: 132px; } .rv-obj .ap-rep { width: 73.5%; height: 73.5%; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--rv), 0 0 24px color-mix(in srgb, var(--rv) 45%, transparent); position: relative; } .rv-obj .ap-rep::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 26px 6px #0c0a16; } .rv-obj .ap-ef { font-size: 92px; line-height: 1; } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
+.rv-obj > svg.rv-sceau { width: 166px; height: 166px; } .rv-sceau .or { fill: color-mix(in srgb, var(--rv) 72%, #7a4a12); stroke: color-mix(in srgb, var(--rv) 60%, #fff); stroke-width: 3; } .rv-sceau .or2 { fill: color-mix(in srgb, var(--rv) 88%, #fff3cf); stroke: color-mix(in srgb, var(--rv) 60%, #5a3a10); stroke-width: 1.5; } .g-or { stroke: #2b1b08; } .g-p { stroke: #a3a7b8; }
+.pierre path { fill: #3b3e4b; stroke: #3b3e4b; stroke-width: 1; transform-box: fill-box; transform-origin: center; } .grav circle { fill: none; stroke: #6a6e80; stroke-width: 2; } .fend path { fill: none; stroke: #ffe7a0; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--rv)); }
+.rv-ov.sc:not(.attend) :is(.pierre, .grav, .fend) { opacity: 0; } .rv-ov.sc.attend .rv-obj { filter: none; animation: rvTremble .11s linear .3s 6; } .rv-ov.sc.attend .fend path { animation: rvFend .5s ease-in calc(.15s + var(--d)) forwards; }
+.rv-ov.sc.eclate .rv-obj { animation: none; } .rv-ov.sc.eclate .pierre { opacity: 1; } .rv-ov.sc.eclate .pierre path { animation: rvTombe .75s cubic-bezier(.2, .6, .5, 1) forwards; } @keyframes rvFend { to { stroke-dashoffset: 0; } } @keyframes rvTremble { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } } @keyframes rvTombe { 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 26px)) rotate(var(--t)) scale(.8); } }
 .rv-med { position: relative; width: 138px; } .rv-med svg { display: block; width: 100%; } .rv-med svg path[transform] { fill: #3a3546; } .rv-med svg path.al { fill: #ffe08a; } .rv-med span { position: absolute; left: 0; right: 0; top: 30px; font-size: 48px; line-height: 1; }
 .rv-ch { position: relative; width: 210px; height: 110px; display: grid; place-items: center; } .rv-ch span { font-size: 54px; } .rv-ch svg { position: absolute; width: 104px; top: 34px; } .rv-ch .g { left: -14px; transform: translateY(20px) rotate(24deg); } .rv-ch .d { right: -14px; transform: translateY(20px) scaleX(-1) rotate(24deg); }
 .rv-eclats { width: 0; height: 0; z-index: 3; } .rv-eclats i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 8px var(--rv); opacity: 0; }
@@ -10578,7 +10611,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 @keyframes rvFlotte { from { transform: translateY(5px); } to { transform: translateY(-7px); } } @keyframes rvPouls { from { opacity: .35; transform: scale(.9); } to { opacity: .9; transform: scale(1.06); } } @keyframes rvTourne { to { transform: rotate(360deg); } } @keyframes rvFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes rvNait { from { transform: scale(.35); } to { transform: none; } } @keyframes rvEclat { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1.5); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } } @keyframes rvEtoile { from { fill: #fff; opacity: 0; } } @keyframes rvMonte { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj > svg.rv-mont { width: 150px; height: 140px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
-.rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; } .rv-essais .btn:last-child { grid-column: 1 / -1; }
+.rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; }
 .ch-l:has(.ch-bravo) { position: relative; padding-right: 66px; min-height: 42px; align-content: center; box-sizing: border-box; } .ch-l .ch-bravo { all: unset; box-sizing: border-box; position: absolute; right: 8px; top: calc(50% - 21px); width: 46px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 99px; font-size: 18px; cursor: pointer; } .ch-l .ch-bravo.fait { border: 0; font-size: 14px; color: var(--muted); cursor: default; }
 .wr-sem { display: grid; grid-template-columns: 44px 1fr 44px auto; align-items: center; gap: 4px; padding: 6px; margin: -6px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .wr-sem > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font-size: 22px; color: var(--gold); cursor: pointer; } .wr-sem > button:disabled { opacity: .3; cursor: default; }
 .wr-sem > .wr-rev { padding: 0 12px; font: 600 14px var(--f-texte); border-radius: 11px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); min-width: 88px; } .wr-sem label { display: grid; justify-items: center; min-width: 0; } .wr-sem small { font-size: 12px; color: var(--muted); } .wr-sem select { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; text-align-last: center; width: 100%; min-height: 26px; font: 600 15px var(--f-texte); color: var(--text); } .wr-sem option, .wr-sem optgroup { background: var(--bg); color: var(--text); }
@@ -12811,7 +12844,7 @@ function renderBrut() {
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
-  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire();
+  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire(); capasAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
   // récap animé : plus jamais tout seul, seulement au toucher de « ▶ Récap » (Théo, 14/12 : « garde le récap au toucher »)
@@ -13153,13 +13186,17 @@ function statsCompact(s) {
       <div class="bar"><i style="width:${pct}%"></i></div><small>${max ? 'maximum' : `${xpFr(pg.reste)} XP → ${st.score + 1}`}</small></div>`;
   }).join('');
 }
-/** Talents en lignes : nom et niveau ; l'effet en touchant (le défaut reste ouvert : il dit quoi entraîner). */
+/** Les sept talents en sceaux, comme les capacités (Théo, 01/01/2027) : pierre = endormi, or = éveillé, fendu = défaut ; toucher ouvre sa page (le défaut à lever s'ouvre tout seul). */
 function talentsCompact(s) {
-  const L = ((s && s.talents) || {}).liste || []; if (!L.length) return '';
-  const a = stAide('mh-tal', `Un talent s'éveille à 12 dans une caractéristique, et grandit à 15 et 18. ${L.some(t => t.defaut) ? 'Un défaut (sous 8) disparaît au premier point gagné : ton entraînement de la semaine le vise. ' : ''}Un talent compte à partir du jour où il s'éveille, et il reste ensuite (seule exception : le 1er janvier 2027, tout repart du départ).`);
-  return `<div class="section"><h2>Talents${a.q}</h2><span>${L.filter(t => !t.defaut).length} éveillé${L.filter(t => !t.defaut).length > 1 ? 's' : ''}${L.some(t => t.defaut) ? ' · 1 défaut' : ''} · toucher</span></div>${a.t}
-    <div class="panel mh-liste">${L.map(t => `<details class="mh-l ${t.defaut ? 'def' : ''}" ${t.defaut ? 'open' : ''}><summary><span class="lv">${ICONES[t.carac] || ''}</span><b>${esc(t.nom)}</b><em>${t.defaut ? 'défaut' : esc(String(t.carac).slice(0, 3)) + ' ' + ROMAIN[t.niveau]}</em></summary>
-      <div class="mh-d">${esc(effetTalent(s, t) + (t.defaut ? resteDefaut(s, t.carac) : ''))}</div></details>`).join('')}</div>`;
+  const L = ((s && s.talents) || {}).liste || [], S = (s && s.stats) || []; if (!s || !s.talents || !S.length) return '';
+  const X = S.filter(st => TALENTS_APP[st.nom]).map(st => { const t = L.find(x => x.carac === st.nom), n = Number(st.score) || 0; return { c: st.nom, n, t, def: !!(t && t.defaut), ok: !!(t && !t.defaut), nom: t ? t.nom : TALENTS_APP[st.nom].nom }; });
+  const vue = X.find(x => x.c === talOuv) || (talOuv === null ? X.find(x => x.def) : null), nb = X.filter(x => x.ok).length, maj = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const eff = (x, k) => maj(effetTalent(Object.assign({}, s, { regles: {} }), { carac: x.c, niveau: k })), ligne = (x, k) => `<p class="tal-p"><small>à ${[0, 12, 15, 18][k]}</small>${esc(eff(x, k))}</p>`;
+  const page = x => x.def ? `<em>${esc(x.c)} ${x.n} · défaut</em><p>${esc(maj(effetTalent(s, x.t)))}</p><p class="tal-p"><small>à lever</small>${esc(resteDefaut(s, x.c).replace(/^ · /, ''))}</p>`
+    : x.ok ? `<em>${esc(x.c)} ${x.n} · niveau ${ROMAIN[x.t.niveau]}</em><p>${esc(maj(effetTalent(s, x.t)))}</p>${x.t.niveau < 3 ? ligne(x, Number(x.t.niveau) + 1) : ''}`
+    : `<em>${esc(x.c)} ${x.n}${x.n >= 12 ? ' · s\'éveille bientôt' : ''}</em>${ligne(x, 1)}`;
+  return `<div class="section"><h2>Talents</h2><span>${nb} / ${X.length}</span></div>
+    <div class="mh-capas"><div class="cap-rang tal-rang">${X.map(x => `<button class="cap-s ${x.ok ? 'ok' : ''} ${x.def ? 'def' : ''} ${vue === x ? 'on' : ''}" data-tal="${esc(x.c)}" aria-expanded="${vue === x}" aria-label="${esc(x.nom)}, ${esc(x.c)} ${x.n}${x.def ? ', défaut' : x.ok ? ', éveillé' : ', endormi'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_TAL[x.c]}"/>${x.def ? '<path class="fl" d="M15 -3l-3 7 3.5 4-5 6 3 5-3 8"/>' : ''}</svg></i><small>${x.ok ? '✦ ' : ''}${esc(x.c.slice(0, 3).toUpperCase())} ${x.ok ? ROMAIN[x.t.niveau] : x.def ? x.n : x.n + '/12'}</small><b>${esc(x.nom)}</b></button>`).join('')}</div>${vue ? `<div class="cap-d">${page(vue)}</div>` : ''}</div>`;
 }
 function statsDe(s) {
   return (s.stats || []).map(st => {
@@ -13997,7 +14034,7 @@ function vueProfil(s) {
   const regRetro = !SV || s.today >= '2027-06-30' ? '' : `<div class="mt-carte"><h3>Essai de la rétrospective</h3>
       <p class="mt-aide">Celle de fin de saison, avec tes chiffres jusqu'à aujourd'hui. Personne d'autre ne voit ce bouton.</p>
       <button class="btn plein" data-retro-saison="essai">▶ Essayer la rétrospective</button>
-      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
+      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
       <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
@@ -14409,7 +14446,6 @@ function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
   document.querySelectorAll('.lvl-ov').forEach(x => x.remove());
   const s = state, CL = classeDe(s), pal = palierDe(n, CL);
   const prochain = CL.paliers[pal + 1];
-  const capa = CL.capacites.find(c => c.n === n);
   const orn = avant ? ORNEMENTS.filter(o => ornementDebloque(s, o) && !ornementDebloque(avant, o)) : [];
   const stats = avant && avant.stats && s.stats ? s.stats.map(x => { const a = avant.stats.find(y => y.nom === x.nom); return a && Number(x.score) > Number(a.score) ? { nom: x.nom, de: a.score, a: x.score } : null; }).filter(Boolean) : [];
   const ligne = (ic, html) => `<li><i>${ic}</i><span>${html}</span></li>`;
@@ -14421,7 +14457,6 @@ function niveauSup(n, titre, nouveauTitre, avant, apres, evolue) {
     premierPas ? ligne('🌅', `<b>Premier pas de la Saison 1</b><small>tu étais niveau ${premierPas} au Rodage : la légende reprend</small>`) : '',
     nouveauTitre ? ligne('👑', `Nouveau titre : <b>${esc(titre)}</b>`) : '',
     ligne('⚡', `<b>${Math.round(Number(s.xpTotale) || 0).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</b> au total`),
-    capa ? ligne('🔓', `Capacité débloquée : <b>${esc(capa.nom)}</b><small>${esc(capa.d)}</small>`) : '',
     ...orn.map(o => ligne('✨', `Ornement gagné : <b>${esc(o.nom)}</b><small>à porter depuis la vitrine</small>`)),
     stats.length ? ligne('🧬', `<span class="lvl-stats">${stats.map(x => `<span title="${esc(x.nom)}">${ICONES[x.nom] || ''} ${esc(COURT[x.nom] || x.nom)} <b>${x.a}</b></span>`).join('')}</span><small>caractéristique${stats.length > 1 ? 's' : ''} en hausse</small>`) : '',
     prochain ? ligne('🌟', `Prochaine évolution : <b>${esc(prochain.titre)}</b><small>au niveau ${prochain.n}, encore ${prochain.n - n} niveau${prochain.n - n > 1 ? 'x' : ''}</small>`)
