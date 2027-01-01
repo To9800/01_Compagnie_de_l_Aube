@@ -10293,6 +10293,7 @@ body.calme .ar-lire i { transition: none; }
 .sac-route .ph-grille > .ph-c:nth-of-type(n+4) { display: none; } /* Sac (13/12 soir) : la route en plus court, les 3 prochaines ; « Tout le chemin » pour le reste */
 .da-pied { display: flex; align-items: center; } .da-pied .ens-tout { border-top: 0; flex: 1; } .da-pied .st-qm { margin-left: auto; }
 .ens-fil { padding: 4px 12px 0; margin-top: 12px; } .ens-ft { font: 700 13px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); padding: 10px 0 2px; } .ens-fil .fil-l { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.fil-b { all: unset; box-sizing: border-box; flex: none; align-self: center; display: grid; place-items: center; min-width: 44px; height: 40px; margin: -6px 0; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); font-size: 16px; cursor: pointer; } .fil-b:active { transform: scale(.92); } .fil-b:focus-visible { outline: 2px solid var(--gold); } .fil-b.fait { border-color: transparent; font-size: 12px; color: var(--muted); cursor: default; }
 .ens-fil .fil-l:last-of-type { border-bottom: 0; } .ens-fil .fil-l span { min-width: 0; } .ens-fil .fil-l small { flex: none; font-size: 12px; color: var(--muted); }
 .ens-tout { all: unset; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gold); border-top: 1px solid var(--line); }
 .st-page { padding-bottom: 8px; }
@@ -13033,6 +13034,18 @@ function phraseGain(s) {
   const moi = Number((G.heros || {})[s.heros]) || 0;
   return `<p class="ar-gain">${G.total > 0 ? `<b>+${nbF(G.total)} XP</b> grâce à ${(s.camp || {}).solo ? 'ton' : 'votre'} choix${(s.camp || {}).solo ? '' : moi ? `, dont <b>+${nbF(moi)}</b> pour toi` : ', mais rien pour toi cette fois'}` : 'Ce choix n\'a rien rapporté : aucune quête concernée après le vote'}.</p>`;
 }
+/** 👏 sur une réussite d'un compagnon dans le fil (Théo, 01/01/2027 : « un 👏 à toucher sur chaque ligne du fil… elle voit ton bravo dans le chat ») : part comme un
+ *  message normal, sans XP, une fois par ligne. Seulement ses réussites (série, retour, lexique, titre, rang, talent) des 7 derniers jours (durée du chat). */
+function texteBravo(s, f) {
+  const m = /^(🔥|💪|📖|🏅|🎖️?)\s*(\S+)/u.exec(String(f.texte || '')); if (!m || !s.camp || !s.camp.chat || f.date < isoPlus(s.today, -6)) return '';
+  if (!(s.compagnons || []).some(c => String(c.nom).split(' ')[0] === m[2])) return '';
+  return ('👏 ' + f.texte.slice(m[1].length).trim()).slice(0, 120).trim();
+}
+function boutonBravo(s, f) {
+  const t = texteBravo(s, f); if (!t) return '';
+  return (s.camp.chat.messages || []).some(m => m.de === s.heros && m.texte === t) ? '<span class="fil-b fait" role="img" aria-label="Bravo envoyé">👏 ✓</span>' : `<button class="fil-b" data-bravo="${esc(t)}" aria-label="Dire bravo">👏</button>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bravo]'); if (!b || b.disabled) return; b.disabled = true; regler('ecrireChat', b.dataset.bravo).then(ok => { if (ok) toast('👏 Bravo envoyé dans le chat'); else b.disabled = false; }); });
 function areneEnsemble(s) {
   const C = s.camp; if (!C) return '';
   const P = C.pacte, nV = autresVotants(s).length, hc = horsPacte(s), m = s.mj;
@@ -13097,7 +13110,7 @@ function areneEnsemble(s) {
   // --- Fil de la Compagnie : ouvert, une ligne par événement
   const jour = d => d === s.today ? 'auj.' : d === isoPlus(s.today, -1) ? 'hier' : dateCourte(d);
   const F = C.fil || [], vus = filTout ? F : F.slice(0, 4);
-  const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small></div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
+  const fil = F.length || nouvellesHTML ? `<div class="panel ens-fil" id="ancre-fil"><div class="ens-ft">Le fil de la Compagnie</div>${vus.map(f => `<div class="fil-l"><span>${esc(f.texte)}</span><small>${jour(f.date)}</small>${boutonBravo(s, f)}</div>`).join('') || '<p class="muted" style="font-size:13px;margin:4px 0">Rien de neuf pour l\'instant.</p>'}
     ${F.length > 4 || nouvellesHTML ? `<button class="ens-tout" data-fil-tout="1">${filTout ? 'Moins' : `Voir tout${F.length > 4 ? ' (' + F.length + ')' : ''}`}</button>` : ''}</div>${filTout ? nouvellesHTML || '' : ''}` : '';
   return `${vueRetro(s)}<div class="ens ar-sem">${pacteAct ? pacte : ''}${sagaAct ? saga : ''}${panneau}${pacteAct ? '' : pacte}${sagaAct ? '' : saga}</div>${fil}`;
 }
