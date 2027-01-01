@@ -33,6 +33,7 @@ window.demo = (() => {
       livres: { estime: 2, minutes: 820, minParLivre: 360, corrige: '' } } // livres estimés (14/12/2026)
   ];
   const stats = { Force: 520, Endurance: 6300, 'Agilité': 1400, Intelligence: 2900, Sagesse: 1650, 'Volonté': 980, Charisme: 270 };
+  window.tenDemo = { cur: 1, l: [{ nom: 'De voyage', o: { poche: 'luciole', sol: 'petales' } }, null, null] }; // tenues enregistrées (aperçu)
   const regDemo = { vacances: [], pauses: [], decalages: [], rappel: { actif: true, heure: 20, dimanche: true, quotidien: true },
     confort: { animations: true, vibrations: true }, devise: '', sauvegarde: { derniere: '', dossier: '', gardees: 8 },
     difficulte: { niveau: 'Normal', depuis: '', prochainChangement: '', modes: [], unique: true, uniqueDepuis: '2026-12-14' } }; // mode de jeu supprimé (01/12, 23 h)
@@ -153,7 +154,7 @@ window.demo = (() => {
       annexes: JSON.parse(JSON.stringify(annexes.filter(x => x.repetable || x.fois === 0 || x.jour.fait))),
       objectifs: JSON.parse(JSON.stringify(objectifs)),
       vacances: vacDemo || regDemo.vacances.some(v => v.enCours) ? { depuis: today } : null,
-      reglages: JSON.parse(JSON.stringify(regDemo)), sheetUrl: 'https://docs.google.com/spreadsheets/',
+      reglages: Object.assign(JSON.parse(JSON.stringify(regDemo)), { tenues: JSON.parse(JSON.stringify(tenDemo)) }), sheetUrl: 'https://docs.google.com/spreadsheets/',
       suivi: !duo() || moiDemo() === 'Theron Corvane' ? suiviDemo() : null, // suivi du maître de la Compagnie (1er héros seulement)
       regles: { courbe: { a: 10, k: 2.3 }, rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
       classe: classeD,
@@ -341,6 +342,9 @@ window.demo = (() => {
   };
   Object.keys(demo).forEach(k => { const f = demo[k]; if (typeof f !== 'function' || k === 'getHeros') return;
     demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !r.boss) r.boss = bossDemo(r); return r; }; });
+  demo.enregistrerTenue = (i, nom, seul) => { const x = tenDemo.l[i - 1]; tenDemo.l[i - 1] = { nom: nom || (x && x.nom) || 'Tenue ' + i, o: seul && x ? x.o : Object.assign({}, ornDemo) }; if (!seul) tenDemo.cur = i; return demo.getState(); };
+  demo.porterTenue = (i, o) => { Object.keys(ornDemo).forEach(k => delete ornDemo[k]); Object.assign(ornDemo, o); tenDemo.cur = i; return demo.getState(); };
+  demo.viderTenue = i => { tenDemo.l[i - 1] = null; if (tenDemo.cur === i) tenDemo.cur = 0; return demo.getState(); };
   demo.equiperOrnement = (slot, id) => { ornDemo[slot] = id || ''; return demo.getState(); };
   demo.ouvrirCoffre = src => { const c = arm.coffres.shift(); const item = ['tr_petales', 'cape_procrastination', 'fa_loup'][arm.ouverts++ % 3];
     if (!arm.possede.includes(item)) arm.possede.push(item); const e = demo.getState(); e.coffreOuvert = { source: src, type: c ? c.type : 'rare', origine: c ? c.origine : '', item, eclats: 0 }; return e; };

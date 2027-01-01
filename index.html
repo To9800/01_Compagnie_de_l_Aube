@@ -5699,7 +5699,7 @@ let marchandOuvert = false;
 const GARDE_ROBE = [['cape', '🧥', 'Cape'], ['tete', '👑', 'Couronne'], ['aura', '✨', 'Aura'], ['familier', '🐉', 'Familier'], ['poche', '🦉', 'De poche'], ['monture', '🐎', 'Monture'],
   ['repaire', '🏰', 'Repaire'], ['trainee', '💫', 'Traînée'], ['victoire', '⚡', 'Coup final'], ['sceau', '🏵️', 'Sceau'], ['depouille', '🦴', 'Butin'], ['embleme', '⭐', 'Emblème'], ['sol', '🌸', 'Sol'], ['lueur', '🌟', 'Lueur']];
 /* Le Sac en 4 familles (Théo, 01/01/2027 : « range-le de façon intelligente ») : ce que tu portes, tes bêtes, ce qui brille ou s'anime, ce qui t'entoure. */
-const FAMILLES_SAC = [['tenue', '🧥', 'Tenue', ['cape', 'tete', 'embleme']], ['betes', '🐉', 'Animaux', ['familier', 'poche', 'monture']], ['effets', '✨', 'Effets', ['aura', 'trainee', 'victoire', 'lueur', 'sceau']], ['decor', '🏰', 'Décor', ['repaire', 'sol']]];
+const FAMILLES_SAC = [['habits', '🧥', 'Habits', ['cape', 'tete', 'embleme']], ['betes', '🐉', 'Animaux', ['familier', 'poche', 'monture']], ['effets', '✨', 'Effets', ['aura', 'trainee', 'victoire', 'lueur', 'sceau']], ['decor', '🏰', 'Décor', ['repaire', 'sol']]];
 const familleDe = slot => (FAMILLES_SAC.find(f => f[3].indexOf(slot) >= 0) || FAMILLES_SAC[0])[0];
 let sacFamVue = false; // à la 1re ouverture du Sac, la famille qui a un nouvel objet passe devant
 let slotGarde = 'cape', grTout = false; // grTout : toutes les catégories (Théo 25/11 / ergonome : n'afficher d'abord que celles où l'on a un objet)
@@ -5758,7 +5758,8 @@ function sacGarde(s) {
   if (E === 'depouille') L.forEach(o => { const v = o.id.slice(3), X = ['dpj_', 'dpo_', 'dpp_'].map(z => brut(E).find(y => y.id === z + v)).filter(Boolean), x = X.find(y => y.id === orn[E]) || X[0]; if (!x) return; const id = x.id; o.duo = X.map(y => y.id).concat(o.id); const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
     if (!n) { o.id = id; o.eq = orn[E] === id; o.img = apercuCosm(x); o.comment = x.comment; } o.neuf = o.neuf || neufs.indexOf(id) >= 0; });
   petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
-  return L.sort((a, b) => (b.ok - a.ok)); };
+  const pr = o => { const v = !o.ok && !(o.hf && (o.hf.perdu || o.hf.s)) && o.av; return v && v[1] ? v[0] / v[1] - v[1] / 1e5 : o.hf && o.hf.perdu ? -2 : -1; }; // pas encore gagnés : le plus proche d'abord, à égalité le défi le plus court (Théo, 01/01/2027 : « Bientôt à toi »)
+  return L.map((o, k) => [o, k]).sort((x, y) => (y[0].ok - x[0].ok) || (x[0].ok ? 0 : pr(y[0]) - pr(x[0])) || x[1] - y[1]).map(x => x[0]); };
   // 5 tuiles par ligne ; les petites catégories partagent une ligne (Aura 2 + Traînée 2 + Coup final 1), chacune sous son nom
   const rangs = []; dansFam(FAMILLES_SAC.find(f => f[0] === fam)).forEach(([id, , nom]) => { const L = objetsDe(id); if (!L.length) return;
     const R = rangs.find(x => x.n + L.length <= 5); if (R) { R.n += L.length; R.g.push({ id, nom, L }); } else rangs.push({ n: L.length, g: [{ id, nom, L }] }); });
@@ -5772,6 +5773,7 @@ function sacGarde(s) {
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
     ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
+    ${rangTenues(s)}
     ${vide ? '' : presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
@@ -5781,6 +5783,37 @@ function sacGarde(s) {
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
+/* ---------- Tenues enregistrées (Théo, 01/01/2027 : « une par défaut… 3 tenues à enregistrer… les modifier facilement ») ---------- */
+const tenuesDe = s => ((s || {}).reglages || {}).tenues || null; // absent : moteur d'avant la 7.53
+/** Ce qu'on peut vraiment remettre d'une tenue : les objets encore à toi (une saison finie ou une quête annulée en reprend). */
+const tenueMettable = (s, o) => { const r = {}; Object.keys(o || {}).forEach(k => { const id = o[k], p = id && ORNEMENTS.find(x => x.id === id); if (id && (cosmPossede(id, s) || (p && ornementDebloque(s, p)))) r[k] = id; }); return r; };
+const memeTenue = (a, b) => { const f = o => Object.keys(o || {}).filter(k => o[k]).sort().map(k => k + o[k]).join('|'); return f(a) === f(b); };
+const miniTenue = (s, o, id) => avatar(palierDe(s.niveau, classeDe(s)), id, Object.assign({}, s, { ornements: o }));
+function rangTenues(s) {
+  const T = tenuesDe(s); if (!T || compVue) return '';
+  const orn = tenueMettable(s, ornementsDe(s)), base = memeTenue(orn, {}), x = T.cur && T.l[T.cur - 1], change = x && !base && !memeTenue(orn, tenueMettable(s, x.o));
+  const pos = base ? 0 : x && !change ? T.cur : T.l.findIndex(t => t && memeTenue(orn, tenueMettable(s, t.o))) + 1 || -1;
+  const case_ = (i, nom, o) => `<button class="tn-c${pos === i ? ' on' : ''}" data-tn="${i}" aria-pressed="${pos === i}" aria-label="${esc(nom)}${pos === i ? ', portée' : ' : la porter'}"><span aria-hidden="true">${miniTenue(s, o, 'tn' + i)}</span><b>${esc(nom)}</b></button>`;
+  return `<div class="tn"><div class="tn-r">${case_(0, 'De base', {})}${T.l.map((t, i) => t ? case_(i + 1, t.nom, tenueMettable(s, t.o)) : `<button class="tn-c vide" data-tn-garde="${i + 1}" aria-label="Garder ce que tu portes dans la tenue ${i + 1}"><span aria-hidden="true">＋</span><b>Tenue ${i + 1}</b></button>`).join('')}</div>${T.l.some(Boolean) ? `<div class="tn-m">${change && pos < 0 ? `<button class="lien tn-g" data-tn-garde="${T.cur}">💾 Mettre à jour « ${esc(x.nom)} »</button>` : ''}<button class="lien tn-g" data-tn-gerer="1" style="margin-left:auto">✏️ Modifier ›</button></div>` : ''}</div>`;
+}
+function ouvrirTenues() {
+  const s = state, T = tenuesDe(s), el = document.getElementById('sheetPal'); if (!T) return;
+  el.innerHTML = `<div class="ch-haut"><h3>👘 Mes tenues</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>${T.l.map((t, i) => t ? `<div class="tn-l"><span class="tn-v" aria-hidden="true">${miniTenue(s, tenueMettable(s, t.o), 'tv' + i)}</span><div><b>${esc(t.nom)}</b><div class="tn-b"><button class="btn doux" data-tn-garde="${i + 1}">Mettre à jour</button><button class="btn doux" data-tn-nom="${i + 1}">Renommer</button><button class="btn doux" data-tn-vide="${i + 1}">Effacer</button></div></div></div>`
+    : `<div class="tn-l"><span class="tn-v vide" aria-hidden="true">＋</span><div><b>Tenue ${i + 1}</b><div class="tn-b"><button class="btn doux" data-tn-garde="${i + 1}">Y mettre ce que je porte</button></div></div></div>`).join('')}`;
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s), fin = (fn, ...a) => { const f = !!q('#sheetPal'); const p = regler(fn, ...a); if (f) { ouvrirTenues(); p.then(() => { if (document.querySelector('#sheetPal.on .tn-l')) ouvrirTenues(); }); } return p; };
+  let b = q('[data-tn]'); if (b) { const i = Number(b.dataset.tn), T = tenuesDe(state); if (b.classList.contains('on')) return;
+    // des objets portés qu'aucune tenue ne garde : on prévient avant de les enlever
+    const orn = tenueMettable(state, ornementsDe(state)), sue = memeTenue(orn, {}) || T.l.some(t => t && memeTenue(orn, tenueMettable(state, t.o)));
+    if (!sue && !confirm('Ce que tu portes n\'est gardé dans aucune tenue. Changer quand même ?')) return;
+    regler('porterTenue', i, i ? tenueMettable(state, T.l[i - 1].o) : {}); return; }
+  if ((b = q('[data-tn-garde]'))) { const i = Number(b.dataset.tnGarde), t = tenuesDe(state).l[i - 1]; fin('enregistrerTenue', i, t ? t.nom : 'Tenue ' + i, false).then(ok => { if (ok) toast(`« ${(tenuesDe(state).l[i - 1] || {}).nom || 'Tenue ' + i} » enregistrée`); }); return; }
+  if ((b = q('[data-tn-nom]'))) { const i = Number(b.dataset.tnNom), t = tenuesDe(state).l[i - 1], n = prompt('Nom de la tenue (14 lettres au plus) :', t.nom); if (n && n.trim()) fin('enregistrerTenue', i, n.trim().slice(0, 14), true); return; }
+  if ((b = q('[data-tn-vide]'))) { const i = Number(b.dataset.tnVide), t = tenuesDe(state).l[i - 1]; if (confirm(`Effacer « ${t.nom} » ? Tes objets restent dans le Sac.`)) fin('viderTenue', i); return; }
+  if (q('[data-tn-gerer]')) ouvrirTenues();
+});
 /** Vitrine du butin, sous les objets du Sac, sur une seule ligne (Théo, 01/01/2027 : « en dessous, mais en plus compact ») : les 4 plus belles prises ; en gris, ce que gardent encore les boss en cours. Toucher = tout le butin. */
 function vitrineButin(s) {
   const B = (s.armurerie || {}).butins || [], porte = (ornementsDe(s) || {}).depouille || '', neufs = nouveauxCosm(s), G = {}, rang = id => ['dp_', 'dpo_', 'dpp_', 'dpj_'].findIndex(z => id.startsWith(z));
@@ -5862,13 +5895,13 @@ function presqueSac(s, tout) {
   const P = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && (H ? o.a[0] > 0 && o.a[0] < o.a[1] : o.a[1] > S.palier && o.a[1] - S.palier <= atteignable))
     .sort((a, b) => H ? b.a[0] / b.a[1] - a.a[0] / a.a[1] : a.a[1] - b.a[1]).slice(0, 3);
   // début de saison à défis (Théo, 15/12 : « carte Tes 3 premiers défis ») : rien d'entamé ou 1re semaine → les 3 défis les plus courts à relever
-  let titre = '🎯 Presque !';
+  let titre = '🎯 Bientôt à toi';
   const sem1 = !!(s.today && S.debut && ecartJours(S.debut, s.today) < 7); // « premiers » seulement la 1re semaine (avocat, 15/12)
   if (H && (!P.length || sem1)) {
     const dep = x => { const h = hautFait(s, x.id); return h && h.d ? 0 : h && h.mois ? 1 : 2; }; // puis la panoplie du boss du mois (avocat, 2e passage : sinon une épique revenait 3e) // défis de départ d'abord (moteur, `d`), jamais une épique de 3 mois en tête (avocat, 15/12)
     const Q = tout.filter(x => !cosmPossede(x.id) && x.saison !== 'reserve').map(x => ({ x, a: avanceSac(s, x.id) })).filter(o => o.a && o.a[0] < o.a[1] && !(hautFait(s, o.x.id) || {}).s)
       .sort((a, b) => dep(a.x) - dep(b.x) || (a.a[1] - a.a[0]) - (b.a[1] - b.a[0]) || a.a[1] - b.a[1]).slice(0, 3);
-    if (Q.length) { P.splice(0, P.length, ...Q); titre = sem1 ? '🏅 Tes 3 premiers défis' : '🎯 Les plus proches'; }
+    if (Q.length) { P.splice(0, P.length, ...Q); titre = sem1 ? '🏅 Tes 3 premiers défis' : '🎯 Bientôt à toi'; }
   }
   if (!P.length) return '';
   return `<div class="sac-presque${titre.includes('premiers') ? ' debut' : ''}"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const u = H ? uniteSac(hautFait(s, x.id), a[1] - a[0]) : '', reste = H ? (a[1] - a[0] === 1 && !u ? 'à relever' : a[1] - a[0] + u) : (a[1] - S.palier) + (a[1] - S.palier > 1 ? ' paliers' : ' palier'), enc = reste === 'à relever' ? '' : '<span class="sac-pq-enc">encore </span>'; /* « encore 3 jours » : avec l'unité (relecture du 15/12), le nom tient */
@@ -7811,7 +7844,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -10216,8 +10249,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 #sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 46px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
 #sheetPal .ch-saisie button { flex: 0 0 auto; width: 54px; min-width: 54px; margin: 0; padding: 0; text-align: center; font-size: 18px; }
 #sheetPal .ch-plus { width: auto; min-height: 36px; margin: 0 auto 4px; padding: 0 12px; border: 0; background: none; font-size: 13px; text-align: center; }
-.vp-acts { display: flex; gap: 8px; margin: 12px 0 4px; } .vp-acts .btn { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 14px; white-space: nowrap; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: color-mix(in srgb, var(--gold) 6%, var(--panel)); color: var(--gold); text-shadow: none; box-shadow: none; } /* dans le ton des cartes autour (Théo, 01/01/2027 : « là, ça ressort trop ») */
-.vp-acts .btn:active { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); } .vp-acts .btn:disabled { border-color: var(--line); background: var(--panel); color: var(--muted); opacity: 1; }
+.vp-acts { display: flex; gap: 8px; margin: 12px 0 4px; } .vp-acts .btn { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 14px; white-space: nowrap; border-radius: 14px; }
+/* Bouton doux (Théo, 01/01/2027 : « là, ça ressort trop… dans le thème ») : le doré plein est gardé pour LA grande action de l'écran (valider, équiper, voter) ; le reste prend le ton des cartes. */
+.btn.doux, .vp-acts .btn { border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: color-mix(in srgb, var(--gold) 6%, var(--panel)); color: var(--gold); text-shadow: none; box-shadow: none; }
+.btn.doux:active, .vp-acts .btn:active { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); } .btn.doux:disabled, .vp-acts .btn:disabled { border-color: var(--line); background: var(--panel); color: var(--muted); opacity: 1; }
 .cv-enc { display: inline-grid; place-items: center; width: 40px; min-height: 36px; padding: 0; margin: -6px 0 -6px 8px; border-radius: 99px; font-size: 16px; vertical-align: middle; }
 .et-puces { display: flex; align-items: center; gap: 8px; margin: 0 48px 4px 0; flex-wrap: wrap; } .et-puces small { color: var(--muted); font-size: 12.5px; }
 .et-puces button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 13px var(--f-texte); } .et-puces button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--c); } .et-puces button.on { border-color: var(--c); } .et-puces button.on i { background: var(--c); }
@@ -10331,6 +10366,13 @@ body.calme .ar-lire i { transition: none; }
 .sac-nom { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0,0,0,.6); } .sac-nom b { font: 700 20px var(--f-titre); color: #fff; } .sac-nom small { font-size: 12.5px; color: rgba(255,255,255,.8); }
 .sac-cpt { position: absolute; right: 10px; top: 10px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
 .sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
+.tn { margin-top: 8px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 74px; padding: 3px 4px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.tn-c span { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--muted); font-size: 20px; } .tn-c span svg { height: 50px; width: auto; display: block; } .tn-c b { max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-c.on { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); } .tn-c.vide { border-style: dashed; background: none; } .tn-c.vide b { color: var(--muted); } .tn-c :is(.orn-corvol, .orn-bat), .tn-v :is(.orn-corvol, .orn-bat) { animation: none; }
+.tn-m { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 -8px; } .tn-g { display: block; min-height: 40px; margin: 0; padding: 0 4px; white-space: nowrap; font-size: 13px; color: var(--gold); }
+.tn-l { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .tn-l > div { flex: 1; min-width: 0; } .tn-v { flex: none; width: 58px; height: 84px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; } .tn-v svg { height: 76px; width: auto; } .tn-v.vide { border-style: dashed; color: var(--muted); font-size: 22px; }
+.tn-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .tn-b .btn { width: auto; min-height: 42px; margin: 0; padding: 0 12px; font-size: 13px; text-align: center; }
 .sac-h { margin: 6px 0 -1px; font: 700 12.5px var(--f-texte); color: var(--gold); white-space: nowrap; min-width: 0; } .sac-h small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
 .sac-puces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; } /* Théo, 15/12 : « à la ligne, pas en liste qui déroule, comme au début » */
 .sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 5px 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
@@ -10855,12 +10897,12 @@ function propositionsHTML(s) {
     // quête devenue facile (ton compagnon d'armes : « plus on fait la quête, plus le degré baisse » ; Théo 01/12, 23 h) : on PROPOSE le niveau du dessous, jamais imposé
     const nb = d => esc(ddTxt(Number(d) || 10)).replace(/ · /g, '&nbsp;·&nbsp;'), N = p.niveau, nivTxt = N ? `${nb(N.de)} à ${nb(N.vers)}` : ''; // « Normal · 12/25 à Normal · 10/25 »
     if (p.sens === 'niveau' && N) return `<div class="grim-prop"><p>🪶 « ${nom} » est devenue facile pour toi : on la passe de ${nivTxt} ? Elle pèsera un peu moins dans tes 1&nbsp;500&nbsp;XP de la semaine, tes autres quêtes un peu plus.</p>
-        <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je la garde</button></div></div>`;
+        <div class="grim-bt"><button class="btn doux" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je la garde</button></div></div>`;
     return p.sens === 'monter'
       ? `<div class="grim-prop"><p>🎯 Trois semaines solides sur « ${nom} » ! On passe de ${decFr(p.de)} à <b>${decFr(p.vers)} ${u}</b> ?${rang} Ton XP ne change pas.${N ? ` Ou, si elle est devenue facile pour toi, on la passe de ${nivTxt} (ton objectif reste).` : ''}</p>
-        <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">${N ? 'Monter l\'objectif' : 'Oui, dès ' + l1}</button>${N ? `<button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Baisser le niveau</button>` : ''}<button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Pas encore</button></div></div>`
+        <div class="grim-bt"><button class="btn doux" data-grim-prop="${esc(p.quete)}" data-oui="1">${N ? 'Monter l\'objectif' : 'Oui, dès ' + l1}</button>${N ? `<button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="niveau">Baisser le niveau</button>` : ''}<button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Pas encore</button></div></div>`
       : `<div class="grim-prop bas"><p>🌱 « ${nom} » coince ces temps-ci. On redescend à <b>${decFr(p.vers)} ${u}</b> pour repartir du bon pied ? Une quête faite vaut mieux qu'une quête parfaite.</p>
-        <div class="grim-bt"><button class="btn or" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je m'accroche</button></div></div>`;
+        <div class="grim-bt"><button class="btn doux" data-grim-prop="${esc(p.quete)}" data-oui="1">Oui, dès ${l1}</button><button class="btn" data-grim-prop="${esc(p.quete)}" data-oui="0">Non, je m'accroche</button></div></div>`;
   }).join('');
 }
 /* ----- Le Grimoire ----- */
@@ -10938,7 +10980,7 @@ function vueEditeurQuetes(s) {
     <button class="btn or plein" data-grim-ajout="1" ${plein ? 'disabled' : ''}>+ Ajouter une quête</button>
     ${plein ? `<p class="muted ge-note">La Compagnie a atteint ${M.limite.max} quêtes du jour : plus de place pour une nouvelle. Une quête supprimée libère la sienne au bout de 60 jours.</p>` : ''}
     ${blocSupprimees(M)}
-    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? (maintEnCours.has(h.quete) ? `<button class="btn mini ge-maint en-cours" disabled>⏳ En cours… (le registre recalcule ta semaine)</button>` : `<button class="btn mini or ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>`) : ''}</li>`).join('')}</ul></details>` : ''}`
+    ${H.length ? `<details class="ge-hist"><summary>📜 Ce qui a changé</summary><ul>${H.map(h => `<li><b>${esc(dateCourte(h.le || s.today))}</b> · ${esc(nomQ(s, h.quete))} · ${esc(texteChangement(h, mqDe(s, h.quete)))}<small>${ST[h.statut] || esc(h.statut)}${h.effet && h.statut === 'prévu' ? ' · ' + esc(lundiTxt(h.effet)) : ''}</small>${aMaint(h) ? (maintEnCours.has(h.quete) ? `<button class="btn mini ge-maint en-cours" disabled>⏳ En cours… (le registre recalcule ta semaine)</button>` : `<button class="btn mini doux ge-maint" data-appliquer-maint="${esc(h.quete)}">⚡ Appliquer maintenant</button>`) : ''}</li>`).join('')}</ul></details>` : ''}`
     : sousMq === 'annexes' ? blocAnnexesEpiques(s, 'an') + blocAnnexesArchivees(s) : sousMq === 'epiques' ? blocAnnexesEpiques(s, 'ep') : (blocPieges(s) || '<div class="empty">Les pièges arrivent bientôt.</div>')}
   </div>`;
 }
@@ -11504,7 +11546,7 @@ const DEFS_STELE = `<svg width="0" height="0" style="position:absolute" aria-hid
   <symbol id="st-gemme" viewBox="0 0 36 36"><path d="M18 3L31 18L18 33L5 18Z" fill="url(#st-gem)" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><path d="M18 3L24 18L18 33M5 18H31" stroke="#fff" stroke-opacity=".35" fill="none"/></symbol>
 </defs></svg>`;
 function vueJournal(s) {
-  if (!journalQ) return `<div class="empty">${journalErreur && !journalEnCours ? 'Journal indisponible : ' + esc(journalErreur) + '<br><button class="btn mini or" data-tab="profil" data-mode="journal" style="margin-top:8px">Réessayer</button>' : 'Ouverture du journal…'}</div>`;
+  if (!journalQ) return `<div class="empty">${journalErreur && !journalEnCours ? 'Journal indisponible : ' + esc(journalErreur) + '<br><button class="btn mini doux" data-tab="profil" data-mode="journal" style="margin-top:8px">Réessayer</button>' : 'Ouverture du journal…'}</div>`;
   const J = journalQ, aujourd = s.today, hier = isoPlusLocal(aujourd, -1), runeDe = runesDuJournal(J);
   const occ = journalOccupe ? 'disabled' : '';
   const ouverte = steleOuverte === undefined ? hier : steleOuverte;
@@ -11538,13 +11580,13 @@ function vueJournal(s) {
           : ici ? '<span class="muted">…</span>'
           : estNomExpress(x.quete) ? (x.statut === 'Fait' ? `<button class="btn mini" data-jstat="Raté" data-jq="${q}" data-jdate="${d}" data-jretirer="1" ${occ}>Retirer</button>` : '') // express : « Retirer » (le moteur fait un retrait), jamais Ratée ni Joker
           : x.statut === 'Fait' ? `<button class="btn mini" data-jstat="Raté" data-jq="${q}" data-jdate="${d}" ${occ}>✗ Ratée</button>`
-          : `<button class="btn mini or" data-jstat="Fait" data-jq="${q}" data-jdate="${d}" ${occ}>✓ Faite</button>`;
+          : `<button class="btn mini doux" data-jstat="Fait" data-jq="${q}" data-jdate="${d}" ${occ}>✓ Faite</button>`;
         const detail = x.statut === 'Repos' ? 'Joker' + (x.auto ? ' automatique' : '') : x.statut === 'Raté' && x.auto ? 'Raté automatique' : x.statut === 'Bonus' ? (x.note || 'Bonus') : (x.note || x.statut);
         return `<div class="jl ${ic[1]}"><span class="ji">${sceauJour(runeDe, x, false, true)}</span><div class="jt"><b>${esc(nomJournal(x.quete))}</b><small>${esc(detail)}${x.xp ? ' · +' + x.xp + ' XP' : ''}</small></div>${action}</div>`;
       }).join('');
       const restantes = modifiable ? J.quotidiennes.concat(J.annexes, j.express && j.express.nom ? [j.express.nom] : []).filter((q, i, a) => a.indexOf(q) === i && !vues.has(q)) : []; // express : seulement celle de CE jour-là
       const ajout = restantes.length ? `<div class="joubli"><select id="jsel-${j.date}" aria-label="Quête à corriger"><option value="">Autre quête…</option>${restantes.map(q => `<option value="${esc(q)}">${esc(nomJournal(q))}</option>`).join('')}</select>
-        <button class="btn mini or" data-jajout="Fait" data-jdate="${j.date}" ${occ}>✓</button><button class="btn mini" data-jajout="Raté" data-jdate="${j.date}" ${occ}>✗</button></div>` : '';
+        <button class="btn mini doux" data-jajout="Fait" data-jdate="${j.date}" ${occ}>✓</button><button class="btn mini" data-jajout="Raté" data-jdate="${j.date}" ${occ}>✗</button></div>` : '';
       socle = `<div class="st-socle" id="socle-${j.date}">${lignes || '<div class="muted" style="font-size:13px;padding:2px 0 4px">Rien de saisi.</div>'}${ajout}</div>`;
     }
     const lueur = estMeilleur && !steleLueurVue ? ' lueur' : '';
@@ -12358,7 +12400,7 @@ function ligneBilan(s) {
   const faits = J.filter(j => j.f > 0).length, vac = J.filter(j => j.v).length;
   const m = s.habitudes.reduce((a, h) => (h.serieNb > 0 && h.serie > a.serie ? h : a), { serie: 0 });
   const jours = J.length ? `<b>${faits} jour${faits > 1 ? 's' : ''} sur ${7 - vac}</b>` : `<b>${s.bilan.semaine.faits || 0} quête${(s.bilan.semaine.faits || 0) > 1 ? 's' : ''}</b> cette semaine`;
-  return `<div class="bilan-1"><span>📅 ${jours}${m.serie ? ` · ta meilleure série : <b>${esc(nomVu(m))}</b> (${m.serie}\u00a0réussites d'affilée)` : ''}</span><button class="btn mini or" data-recap="sem" aria-label="Revoir le récap animé de la semaine">▶ Récap</button></div>`;
+  return `<div class="bilan-1"><span>📅 ${jours}${m.serie ? ` · ta meilleure série : <b>${esc(nomVu(m))}</b> (${m.serie}\u00a0réussites d'affilée)` : ''}</span><button class="btn mini doux" data-recap="sem" aria-label="Revoir le récap animé de la semaine">▶ Récap</button></div>`;
 }
 
 let renduEnAttente = false, dernierHtml = '';
@@ -12536,10 +12578,10 @@ function renderBrut() {
     if (ok && st && st.action === 'preparer') {
       const choix = [...s.habitudes.filter(h => !h.enPause), ...s.annexes].filter(q => !estNomExpress(q.nom)); // jamais sur l'express du jour (le moteur refuse)
       actions = `<div class="cact"><select id="sortQ">${choix.map(q => `<option value="${esc(q.nom)}" ${q.nom === CAP.sortPrepare ? 'selected' : ''}>${esc(nomVu(q))}</option>`).join('')}</select>
-        <button class="btn mini or" data-pr="sort">${CAP.sortPrepare ? 'Changer' : '✨ Préparer'}</button></div>`;
+        <button class="btn mini doux" data-pr="sort">${CAP.sortPrepare ? 'Changer' : '✨ Préparer'}</button></div>`;
     }
     if (ok && st && st.action === 'restaurer') {
-      actions = `<div class="cact">${CAP.restaurables.map(r => `<button class="btn mini or" data-pr="restaurer" data-q="${esc(r.quete)}">✨ ${esc(r.quete)} · ${dateCourte(r.date)}</button>`).join('')}</div>`;
+      actions = `<div class="cact">${CAP.restaurables.map(r => `<button class="btn mini doux" data-pr="restaurer" data-q="${esc(r.quete)}">✨ ${esc(r.quete)} · ${dateCourte(r.date)}</button>`).join('')}</div>`;
     }
     const dispo = ok && st && ((st.action === 'preparer' && !CAP.sortPrepare) || (st.action === 'restaurer' && (CAP.restaurables || []).length)); // à utiliser aujourd'hui : ligne dorée (Théo, 13/12)
     return { ok, n: c.n, html: `<details class="mh-l ${ok ? '' : 'lock'} ${dispo ? 'dispo' : ''}" ${dispo ? 'open' : ''}><summary><span class="lv${ok ? ' med' : ''}">${ok ? c.n : '🔒 ' + c.n}</span><span class="mh-t"><b>${c.nom}</b>${ok && st && st.statut ? `<em>${esc(statutCourt(st.statut))}</em>` : ''}</span></summary>
@@ -12984,7 +13026,7 @@ function cfuDonnees(s, moi, lui) {
 /** « 📣 Encourager » sous un ami épuisé (Théo, 31/12) : tant que tu n'as encouragé personne aujourd'hui ; ensuite « ✓ encouragé » s'il l'a reçu. */
 function boutonEncourager(s, c) {
   const C = s.camp; if (c.moi || !C || !C.messages || !(Number(c.pv) < (Number(s.seuilEpuise) || 40))) return '';
-  if (!C.encourage) return `<button class="btn mini or enc-ami" data-enc-cible="${esc(c.nom)}" aria-label="Encourager ${esc(nomCompagnon(c))}">📣 Encourager</button>`;
+  if (!C.encourage) return `<button class="btn mini doux enc-ami" data-enc-cible="${esc(c.nom)}" aria-label="Encourager ${esc(nomCompagnon(c))}">📣 Encourager</button>`;
   return ((C.chat || {}).messages || []).some(m => m.enc && m.de === s.heros && m.date === s.today && (!m.a || m.a === c.nom)) ? '<span class="enc-ok">✓ encouragé</span>' : '';
 }
 function compagnieFusion(s, moi, lui, total, xpComp, mot) {
@@ -13290,7 +13332,7 @@ const chatTexte = (m, s) => m.sys === 'evolution' ? (m.de === s.heros ? '✨ Tu 
 const piegeCompagnon = s => { const C = s.camp; if (!C || !C.chat || C.encourage) return null; return (C.chat.messages || []).filter(m => m.sys === 'piege' && m.date === s.today && m.de !== s.heros).slice(-1)[0] || null; };
 /** Lignes du chat (feuille) : tous les compagnons, soi compris, chacun à la couleur de sa classe. */
 function chatLignes(s, M) {
-  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini or ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
+  return M.length ? M.map(m => `<div class="ch-l${m.de === s.heros ? ' moi' : ''}${m.enc ? ' enc' : ''}">${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b>`}${m.a ? ` <span class="ch-a">→ ${m.a === s.heros ? 'toi' : esc(chatPrenom(m.a, s))}</span>` : ''} ${esc(chatTexte(m, s))}${m.sys === 'piege' && piegeCompagnon(s) === m ? ` <button class="btn mini doux ch-mot" data-enc-cible="${esc(m.de)}">📣 Un petit mot</button>` : ''}<small>${chatJour(m.date, s)}${esc(m.h || '')}</small></div>`).join('')
     : '<p class="ar-note">Personne n\'a encore parlé. Un petit mot pour lancer la journée ?</p>';
 }
 /** Première ligne du panneau de la semaine (Théo, 01/01/2027 : chat, pacte et chapitre en un seul bloc) : le dernier mot, 📣 à droite ; toucher = la feuille du chat. */
@@ -13301,7 +13343,7 @@ function ligneChat(s) {
   if (chatLuHeros !== s.heros) { chatLuHeros = s.heros; chatLuJusqua = 0; } // un autre héros sur le même téléphone
   if (chatFeuille) setTimeout(majFeuilleChat, 0); // la feuille ouverte suit les nouveaux messages
   const pgC = piegeCompagnon(s);
-  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : pgC ? `<button class="btn mini or ens-btn" data-enc-cible="${esc(pgC.de)}">📣 Un petit mot</button>` : `<button class="btn mini or ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
+  const btnEnc = C.encourage ? '<span class="ens-st">✓ encouragé</span>' : pgC ? `<button class="btn mini doux ens-btn" data-enc-cible="${esc(pgC.de)}">📣 Un petit mot</button>` : `<button class="btn mini doux ens-btn" data-enc="1">📣 Équipe <small>+${encouragementApp(s).soi || C.encouragementSoi || 5} XP</small></button>`;
   const mot = m ? `${m.sys ? '' : `<b style="color:${couleurClasseDe(m.de, s)}">${m.de === s.heros ? 'Toi' : esc(chatPrenom(m.de, s))}</b> `}${esc(chatTexte(m, s))}` : 'Lance la conversation';
   return `<div class="ar-l ch-ligne" id="ancre-chat"><button class="ar-lb" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><span class="ar-ic" aria-hidden="true">💬</span><span class="ar-lt"><b>Chat${ch.nonLus ? ` <span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</b><small>${mot}</small></span></button>${btnEnc}</div>`;
 }
@@ -13430,7 +13472,7 @@ function vueProfil(s) {
   const CL = classeDe(s), pal = palierDe(s.niveau, CL);
   const p = profil;
   const rec = p && p.records;
-  const grille = !p ? (profilErreur ? `<div class="grid-wrap"><div class="muted" style="font-size:13px">Grille de vie indisponible : ${esc(profilErreur)}</div><button class="btn mini or" data-pr="profil-retry" style="margin-top:8px">Réessayer</button></div>`
+  const grille = !p ? (profilErreur ? `<div class="grid-wrap"><div class="muted" style="font-size:13px">Grille de vie indisponible : ${esc(profilErreur)}</div><button class="btn mini doux" data-pr="profil-retry" style="margin-top:8px">Réessayer</button></div>`
       : '<div class="grid-wrap"><div class="muted" style="font-size:13px">Chargement de ta Grille de vie…</div></div>')
     : !p.grille ? '<div class="grid-wrap"><div class="muted" style="font-size:13px">Renseigne ta date de naissance dans le tableau (onglet Paramètres) pour afficher ta vie en semaines.</div></div>'
     : `<div class="grid-wrap">
@@ -13886,6 +13928,9 @@ const EFFETS_REGLAGE = {
   planifierVoyage: (n, debut, fin, noms) => { const v = (n.reglages.voyages = n.reglages.voyages || []); v.push({ debut, fin, quetes: noms }); },
   annulerVoyage: (n, debut, fin) => { n.reglages.voyages = (n.reglages.voyages || []).filter(v => !(v.debut === debut && v.fin === fin)); },
   equiperOrnement: (n, slot, id) => { n.reglages.ornements = Object.assign({}, n.reglages.ornements, { [slot]: id || '' }); },
+  enregistrerTenue: (n, i, nom, seul) => { const T = n.reglages.tenues; if (!T) return; const x = T.l[i - 1]; T.l[i - 1] = { nom: nom || (x && x.nom) || 'Tenue ' + i, o: seul && x ? x.o : Object.assign({}, n.reglages.ornements) }; if (!seul) T.cur = i; },
+  porterTenue: (n, i, o) => { const T = n.reglages.tenues; if (!T) return; n.reglages.ornements = Object.assign({}, o); T.cur = i; },
+  viderTenue: (n, i) => { const T = n.reglages.tenues; if (!T) return; T.l[i - 1] = null; if (T.cur === i) T.cur = 0; },
   sauvegarderMaintenant: n => { if (n.reglages.sauvegarde) n.reglages.sauvegarde.derniere = n.today; },
   proposerPacte: (n, id) => { if (n.camp) { const m = n.camp.modeles.find(x => x.id === id); if (m) n.camp.pacte = { id, texte: m.texte, par: n.heros, accepte: false }; } },
   // Mes quêtes (moteur 6.41) : effet immédiat à l'écran, le moteur confirme
@@ -14138,7 +14183,7 @@ function regCongeHTML(s) {
     const p = esc(nomCompagnon(c)), k = esc(c.nom);
     const etat = c.etat === 'part' ? `En congé à partir du ${esc(lundiLong(c.du))}` : c.etat === 'conge' ? `En congé depuis le ${esc(lundiLong(c.du))}` : c.etat === 'revient' ? `En congé · revient le ${esc(lundiLong(c.au))}` : 'Dans la Compagnie';
     const bouton = c.etat === 'present' ? `<button class="btn mini" data-conge="${k}" data-conge-actif="1">Mettre en congé</button>`
-      : c.etat === 'conge' ? `<button class="btn mini or" data-conge="${k}" data-conge-actif="0">Faire revenir</button>`
+      : c.etat === 'conge' ? `<button class="btn mini doux" data-conge="${k}" data-conge-actif="0">Faire revenir</button>`
       : c.etat === 'part' ? `<button class="btn mini" data-conge="${k}" data-conge-actif="0" data-conge-direct="1">Annuler le congé</button>`
       : `<button class="btn mini" data-conge="${k}" data-conge-actif="1" data-conge-direct="1">Annuler le retour</button>`;
     const conf = congeConfirme === c.nom + '|1' ? `<div class="cg-conf" role="alertdialog" aria-label="Confirmer le congé de ${p}">
