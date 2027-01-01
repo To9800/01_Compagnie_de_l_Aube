@@ -4605,7 +4605,7 @@ function blocBilanGarde(s) {
  * Visible du début à la fin du défi ; réussi, encore 2 jours après (la récompense reste lisible). Toucher = l'objectif en clair. */
 /** Récompense du défi envoyée par le moteur (D.recompense, D.xp) : « Le Défi de l'Avent » (Rodage) ou « Les Premiers Pas » (Saison 1) */
 /** Gain du défi : objet surprise + XP, ou (Saison 1 aux défis, moteur 6.90) +XP et le Trophée seulement */
-const defiGain = (D, court) => D && D.recompense === '' ? `+${defiXp(D)} XP chacun et le Trophée` : court ? `Objet surprise ${defiCoffre(D)} + ${defiXp(D)} XP chacun` : `un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP`;
+const defiGain = (D, court) => D && D.commun ? `+${defiXp(D)} XP chacun` : D && D.recompense === '' ? `+${defiXp(D)} XP chacun et le Trophée` : court ? `Objet surprise ${defiCoffre(D)} + ${defiXp(D)} XP chacun` : `un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP`;
 const defiCoffre = D => /Rodage/.test(String((D && D.recompense) || '')) ? 'du Rodage' : 'de Saison 1';
 const defiXp = D => Number(D && D.xp) || 150;
 function carteDefi(s) {
@@ -4613,8 +4613,8 @@ function carteDefi(s) {
   // réussi : encore 2 jours ; pas réussi : visible jusqu'au 17/01 (les oublis se rattrapent jusqu'au 16)
   if (s.today > (D.montreA || isoPlus(D.fin, 7)) || (!D.montreA && s.today > isoPlus(D.fin, 2) && D.reussi)) return '';
   const P = D.parHeros || {}, a = Math.max(0, Number(P.moi) || 0), b = Math.max(0, Number(P.compagnon) || 0);
-  const obj = Math.max(1, Number(D.objectif) || 1), fait = Math.max(Number(D.fait) || 0, a + b);
-  const wa = Math.min(100, a / obj * 100), wb = Math.min(100 - wa, b / obj * 100);
+  const obj = Math.max(1, Number(D.objectif) || 1), fait = D.commun ? Number(D.fait) || 0 : Math.max(Number(D.fait) || 0, a + b), jus = D.montreA || isoPlus(D.fin, 6);
+  const base = D.commun ? Math.max(obj, obj * (a + b) / Math.max(1, fait)) : obj, wa = Math.min(100, a / base * 100), wb = Math.min(100 - wa, b / base * 100); // défi surprise : la barre suit le total, chacun sa part
   const lui = (s.compagnons || [])[0], cM = couleurClasse((s.classe || {}).nom), cL = couleurClasse(lui && (lui.classe && lui.classe.nom ? lui.classe.nom : lui.classe));
   const j = joursRestants(D.fin), ok = !!D.reussi, retard = !ok && s.today > D.fin, dernier = !ok && !retard && j === 0;
   const pas = (x, y, r, c, cls) => `<g class="${cls}" transform="translate(${x} ${y}) rotate(${r})" fill="${c}"><ellipse cx="0" cy="0" rx="3.3" ry="5.2"/><ellipse cx=".3" cy="8" rx="2.5" ry="2.9"/>
@@ -4639,13 +4639,13 @@ function carteDefi(s) {
     </span></button>`;
   }
   return `<button class="defi ${ok ? 'reussi' : ''} ${dernier ? 'dernier' : ''}" data-defi="1" aria-label="${esc(D.nom || 'Les Premiers Pas')} : ${fait} sur ${obj} ${unite}${ok ? ', réussi' : ''}">
-    <span class="dp-pas">${pieds}</span>
+    <span class="dp-pas">${D.commun ? `<span class="dp-ic">${esc(D.ic || '⚔️')}</span>` : pieds}</span>
     <span class="dp-txt">
       <span class="dp-l1"><b>${esc(D.nom || 'Les Premiers Pas')}</b><span class="dp-n">${Math.min(fait, obj)}<small>/${obj}</small></span>
-        ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>
+        ${retard ? '' : `<em class="dp-j">${ok ? '✓ Réussi' : dernier ? 'dernier jour' : 'J-' + j}</em>`}</span>${D.commun && !ok ? `<span class="dp-c">${esc(D.consigne)}</span>` : ''}
       <span class="dp-bar"><i style="width:${wa}%;background:${cM}"></i>${lui ? `<i style="width:${wb}%;background:${cL}"></i>` : ''}</span>
       <span class="dp-l3">${ok ? `🎁 <b>${defiGain(D, 1)}</b>${D.dateReussite ? `<span class="dp-date"> · le ${dateCourte(D.dateReussite)}</span>` : ''}`
-        : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(isoPlus(D.fin, 6))}</b>`
+        : retard ? `<b class="dp-retard">⏳ Saisies en retard jusqu'au ${dateCourte(jus)}</b>`
         : `<i style="background:${cM}"></i>Toi ${a}${lui ? ` · <i style="background:${cL}"></i>${autresAvent(s).length > 1 ? 'Tes compagnons' : 'Ton compagnon'} ${b}` : ''} · 🎁 +${defiXp(D)} XP`}</span>
     </span></button>`;
 }
@@ -4654,6 +4654,7 @@ document.addEventListener('click', e => {
   const D = state && state.defi; if (!D) return;
   if (Array.isArray(D.cases)) return toast(D.reussi ? `🎄 Calendrier réussi : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP sont à vous.`
     : `🎄 Une case s'ouvre chaque jour où vous faites tous les deux au moins une quête. ${D.objectif} cases sur 24 d'ici le ${dateCourte(D.fin)} : un objet surprise ${defiCoffre(D)} chacun et +${defiXp(D)} XP.`);
+  if (D.commun) return toast(D.reussi ? `${D.ic} Défi réussi : ${defiGain(D)}, à vous.` : `${D.ic} ${D.consigne} Ensemble, ${nbF(D.objectif)} ${D.unite} d'ici le ${dateCourte(state.today > D.fin ? D.montreA : D.fin)} : ${defiGain(D)}. Raté, vous ne perdez rien.`);
   toast(D.reussi ? `👣 Défi réussi : ${defiGain(D)}, à vous.`
     : state.today > D.fin ? `👣 Défi terminé le ${dateCourte(D.fin)} : une quête oubliée de cette période compte encore si tu la saisis d'ici le ${dateCourte(isoPlus(D.fin, 6))}`
     : `👣 Ensemble, ${D.objectif} ${D.unite || 'quêtes'} d'ici le ${dateCourte(D.fin)} inclus : ${defiGain(D)}.`);
@@ -4668,7 +4669,7 @@ function defiFeteAFaire() {
     const c = document.querySelector('.defi.reussi');
     if (!c || document.body.classList.contains('bloque')) { if (state.today <= isoPlus(D.fin, 2)) setTimeout(essayer, 2000); return; }
     try { localStorage.setItem(k, '1'); } catch (e) {}
-    vib([30, 50, 30, 50, 90]); toast(`👣 ${D.nom || 'Les Premiers Pas'} : défi réussi ! ${defiGain(D)}.`);
+    vib([30, 50, 30, 50, 90]); toast(`${D.ic || '👣'} ${D.nom || 'Les Premiers Pas'} : défi réussi ! ${defiGain(D)}.`);
     if (!confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     c.classList.add('fete'); setTimeout(() => c.classList.remove('fete'), 1800);
     const r = c.querySelector('.dp-pas').getBoundingClientRect(), lui = (state.compagnons || [])[0];
@@ -5705,6 +5706,7 @@ function cosmVus() { try { const v = localStorage.getItem(cleCosmVus()); return 
 function nouveauxCosm(s) {
   const A = (s || state || {}).armurerie; if (!A) return [];
   const pos = (A.possede || []).filter(Boolean), vus = cosmVus();
+  if (vus && pos.length && vus.some(id => pos.indexOf(id) < 0)) { const g = vus.filter(id => pos.indexOf(id) >= 0); try { localStorage.setItem(cleCosmVus(), JSON.stringify(g)); } catch (e) {} } // objet repris (quête annulée) : regagné, il sera fêté à nouveau
   if (vus === null) { try { localStorage.setItem(cleCosmVus(), JSON.stringify(pos)); } catch (e) {} return []; }
   return pos.filter(id => vus.indexOf(id) < 0);
 }
@@ -5713,8 +5715,10 @@ let nouveauxVitrine = null; // instantané pendant que l'armurerie est ouverte
 let sacNeufsMontres = [];
 function cosmVu(ids) { if (!ids.length) return; const v = cosmVus() || []; ids.forEach(id => { if (v.indexOf(id) < 0) v.push(id); });
   try { localStorage.setItem(cleCosmVus(), JSON.stringify(v)); } catch (e) {} }
-function marquerCosmVus() { const n = nouveauxCosm(state); if (nouveauxVitrine === null) nouveauxVitrine = n; if (!n.length) return;
-  try { localStorage.setItem(cleCosmVus(), JSON.stringify(((state.armurerie || {}).possede || []).filter(Boolean))); } catch (e) {} }
+/** Toucher un objet (ou son « ? ») = vu ; les versions d'un même butin partagent leur tuile. */
+function objetVu(id) { if (!id) return; const v = /^dp[opj]?_(.+)$/.exec(id); cosmVu(v ? ['dp_', 'dpo_', 'dpp_', 'dpj_'].map(x => x + v[1]).filter(cosmPossede) : [id]); }
+const nbNeufs = s => new Set(nouveauxCosm(s).filter(id => cosmItem(id)).map(id => id.replace(/^dp[opj]?_/, 'dp_'))).size;
+
 /* blocArmurerie (garde-robe de la vitrine) retirée le 16/12 (Théo : « garde seulement le Sac, enlève la garde-robe ») */
 /** Onglet 🎒 Sac (Théo, 13/12 soir : « avoir directement notre garde-robe… plus compacte et plus facile pour changer notre attirail ») :
  *  ton héros habillé en haut, puis une rangée par emplacement où tu as quelque chose ; toucher un objet = le porter (le retoucher = le retirer). La route vient dessous. */
@@ -5763,10 +5767,56 @@ function sacGarde(s) {
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + ' victoire' + ((s.trophees || []).length > 1 ? 's' : '') : ''} ›</button>` : ''}
+    <div class="sac-2"><button class="lien sac-livret" data-butin-feuille="1">🦴 Butin des boss${(A.butins || []).length ? ' · ' + (A.butins || []).length : ''} ›</button>
+    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + '' : ''} ›</button>` : ''}</div>
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
+/** 🦴 Butin des boss (Théo, 01/01/2027 : « un endroit avec ce qu'on a récolté par rapport au boss tué ») : ce qui est gagné, boss par boss (toucher = porter), puis ce que laissent les boss en cours. */
+function ouvrirButin() {
+  const s = state, el = document.getElementById('sheetPal'), B = (s.armurerie || {}).butins || [], porte = (ornementsDe(s) || {}).depouille || '', G = {}; B.forEach(x => { const v = x.id.replace(/^dp[opj]?_/, ''); (G[v] = G[v] || []).push(x); });
+  const sorte = id => /^dpj_/.test(id) ? 'Rubis' : /^dpp_/.test(id) ? 'Platine' : /^dpo_/.test(id) ? 'Or' : 'Pour tous', img = id => `<svg viewBox="0 0 40 40" width="52" height="52" aria-hidden="true">${butinSvg(id)}</svg>`;
+  const gagnes = Object.keys(G).map(v => `<div class="bt-l"><b>${esc((cosmItem('dp_' + v) || G[v][0]).nom || '')}</b><div>${G[v].map(x => `<button class="bt-o${porte === x.id ? ' on' : ''}" data-butin-porte="${x.id}" aria-pressed="${porte === x.id}">${img(x.id)}<small>${porte === x.id ? '✓ porté' : sorte(x.id)}</small></button>`).join('')}</div></div>`).join('');
+  const avenir = ['semaine', 'mois'].map(t => s.boss && s.boss[t]).filter(b => b && b.statut === 'En cours' && b.visuel && String(b.debut || '') >= '2027-01-01').map(b => `<div class="bt-l"><b>${nomDuBoss(b)}</b>${butinDuBoss(b, s)}</div>`).join('');
+  el.innerHTML = `<div class="ch-haut"><h3>🦴 Butin des boss</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
+    ${gagnes ? '<div class="ux-t" style="margin-top:0">Gagné · touche pour porter</div>' + gagnes : '<p class="ux-n">Rien encore cette saison. Chaque boss abattu laisse un morceau de lui à chacun ; le meilleur reçoit en plus une version spéciale.</p>'}
+    ${avenir ? '<div class="ux-t">À gagner en ce moment</div>' + avenir : ''}`;
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-butin-feuille]')) { ouvrirButin(); return; }
+  const b = e.target.closest('[data-butin-porte]'); if (!b) return; const id = b.dataset.butinPorte; objetVu(id);
+  const p = regler('equiperOrnement', 'depouille', b.classList.contains('on') ? '' : id); ouvrirButin(); p.then(() => { if (document.querySelector('#sheetPal.on [data-butin-porte]')) ouvrirButin(); }).catch(() => {});
+});
+/** 🎁 Nouvel objet (Théo, 01/01/2027 : « un écran où on peut équiper directement, ou afficher dans le Sac ») : une fois par objet, quand rien d'autre n'est ouvert. */
+const cleObjDits = () => 'objetsDits|' + (herosActif || '');
+let objetPrevu = false;
+function nouveauxADire(s) { let D = []; try { D = JSON.parse(localStorage.getItem(cleObjDits()) || '[]'); } catch (e) {} const pos = ((s.armurerie || {}).possede || []), g = D.filter(id => pos.indexOf(id) >= 0);
+  if (g.length !== D.length) try { localStorage.setItem(cleObjDits(), JSON.stringify(g)); } catch (e) {} // objet repris : il sera annoncé à nouveau s'il revient
+  return nouveauxCosm(s).filter(id => g.indexOf(id) < 0 && cosmItem(id) && cosmItem(id).slot); }
+function nouvelObjetAFaire(s) {
+  if (objetPrevu || !(distant || enLigne) || !nouveauxADire(s).length) return; objetPrevu = true;
+  const essayer = () => {
+    const s = state, N = s ? nouveauxADire(s) : []; if (!N.length) { objetPrevu = false; return; }
+    if (document.body.classList.contains('bloque') || joueurOccupe() || document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov, .bonus-pop') || [...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv, #vitrine, .rc-ov')].some(x => x.classList.contains('on'))) { setTimeout(essayer, 1500); return; }
+    objetPrevu = false; ouvrirNouvelObjet(N);
+  };
+  setTimeout(essayer, 1200);
+}
+function ouvrirNouvelObjet(N) {
+  const s = state, X = N.map(id => cosmItem(id)).filter(Boolean).sort((a, b) => /^dp[opj]_/.test(b.id) - /^dp[opj]_/.test(a.id)).slice(0, 4), un = X.length === 1;
+  try { const D = JSON.parse(localStorage.getItem(cleObjDits()) || '[]'); localStorage.setItem(cleObjDits(), JSON.stringify(D.concat(N))); } catch (e) {}
+  const ov = document.createElement('div'); ov.className = 'no-ov' + (confort().animations ? '' : ' calme'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Nouvel objet');
+  const pq = x => { const h = hautFait(s, x.id); return (h && h.t) || (x.slot === 'depouille' ? 'Arraché au boss' : ''); };
+  ov.innerHTML = `<div class="no-box${un ? ' un' : ''}"><small>${un ? 'Nouvel objet' : N.length + ' nouveaux objets'}</small>${X.map(x => `<div class="no-l"><span class="no-img">${apercuCosm(x)}</span><div><b>${esc(x.nom)}</b>${pq(x) ? `<em>${esc(pq(x))}</em>` : ''}</div><button class="btn or" data-no-eq="${x.slot}|${x.id}">Équiper</button></div>`).join('')}
+    <div class="no-bas"><button class="btn" data-no-sac="${X[0].slot}">🎒 Voir dans le Sac</button><button class="lien" data-no-x="1">Plus tard</button></div></div>`;
+  document.body.appendChild(ov); document.body.classList.add('bloque'); vib([30, 50, 30, 50, 90]);
+  const fermer = () => { ov.remove(); document.body.classList.remove('bloque'); render(); };
+  ov.onclick = e => { const q = e.target.closest('[data-no-eq]');
+    if (q) { const [slot, id] = q.dataset.noEq.split('|'); objetVu(id); regler('equiperOrnement', slot, id).catch(() => {}); q.textContent = '✓ Porté'; q.disabled = true; if (!ov.querySelector('[data-no-eq]:not(:disabled)')) setTimeout(fermer, 700); return; }
+    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); return; }
+    if (e.target.closest('[data-no-x]') || e.target === ov) fermer(); };
+}
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
 function hautFait(s, id) { const H = s.armurerie && s.armurerie.hautsFaits; return H && H.objets ? H.objets[id] || null : null; }
 function avanceSac(s, id) {
@@ -5826,12 +5876,11 @@ function detailSac(s, o, col, slot) {
   return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${o.hf && o.hf.mystere ? '???' : esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; sacOuvert = ''; const nf = b.dataset.neufs ? b.dataset.neufs.split(',') : [];
-    sacNeufsMontres = nf; cosmVu(nf); render(); // ouvrir l'emplacement = ses nouveautés sont vues (le point reste jusqu'au prochain écran)
+  const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; sacOuvert = ''; render(); // le point s'en va quand on touche l'objet (Théo, 01/01/2027)
     const g = document.getElementById('sac-grille'); if (g && g.getBoundingClientRect().top > innerHeight - 150) g.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); return; }
   const q = e.target.closest('[data-sac-pq]'); if (q) { slotGarde = q.dataset.slot; sacOuvert = 'c|' + q.dataset.sacPq; render();
     const d = document.querySelector('.sac-detail'); if (d) d.scrollIntoView({ block: 'nearest', behavior: confort().animations ? 'smooth' : 'auto' }); return; }
-  const o = e.target.closest('[data-sac-ouvre]'); if (o) { const c = o.dataset.sacOuvre; sacOuvert = c && sacOuvert !== c ? c : ''; render(); return; }
+  const o = e.target.closest('[data-sac-ouvre]'); if (o) { const c = o.dataset.sacOuvre; if (/^c\|/.test(c || '') && cosmPossede(c.slice(2))) objetVu(c.slice(2)); sacOuvert = c && sacOuvert !== c ? c : ''; render(); return; }
 });
 /** Petite image d'un objet pour les tuiles */
 /* 🦴 Butins de boss (idée du compagnon d'armes, 31/12) : un morceau du boss vaincu, porté à la ceinture. Cadre 40 × 40 ; c = [clair, moyen, sombre] ;
@@ -7516,7 +7565,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['lireChatApp', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'retroSaison', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
+const LECTURES = new Set(['lireChatApp', 'lireChatAncien', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'retroSaison', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -7742,7 +7791,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -8212,7 +8261,7 @@ function barreCoups(c, s) {
   return `<div class="bk-split" aria-hidden="true"><i style="width:${c.pMoi}%;background:${cM}"></i><i style="width:${100 - c.pMoi}%;background:${cA}"></i></div>
     <div class="bk-leg"><span><i style="background:${cM}"></i>Toi <b>${nbF(c.dMoi)}</b></span><span><b>${nbF(c.dLui)}</b> ${esc(nomCompagnon(c.autres[0].nom || ((s || state || {}).compagnons || [])[0], true))}${cg(c.autres[0].nom)}<i style="background:${cA}"></i></span></div>`;
 }
-const bkEtats = (b, vaincu) => `${b.statut === 'En cours' && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}${b.enhardi && !vaincu ? (b.regulateur ? (b.enhardi === 'fuite' ? '<span class="bk-et">😈 rancunier</span>' : '') : `<span class="bk-et">🩹 Blessé −5 %${b.enhardi === 'fuite' ? ' · 😈 rancunier' : ''}</span>`) : ''}`; // nouvelles règles (01/12) : l'effet est dit par regulateur.raison, jamais un chiffre inventé
+const bkEtats = (b, vaincu) => `${b.statut === 'En cours' && PHASES_BOSS[b.phase] ? `<span class="bk-et">${PHASES_BOSS[b.phase]}</span>` : ''}${b.enhardi && !vaincu ? (b.regulateur ? '' : `<span class="bk-et">🩹 Blessé −5 %${b.enhardi === 'fuite' ? ' · 😈 rancunier' : ''}</span>`) : ''}`; // nouvelles règles (01/12) : l'effet est dit par regulateur.raison, jamais un chiffre inventé
 /** Fuite : le boss garde des PV à la fin de sa période */
 const bkFuite = (c, b) => b && (b.regulateur || b.renforce) ? 'Le boss apprend de vos combats : le prochain ne se renforce pas.' : c.max && c.pv / c.max > 0.1 ? 'Le prochain arrive blessé (−5 %), mais rancunier&nbsp;: maudit 2 jours.' : 'De justesse : le prochain arrive blessé (−5 %).';
 /** Nom du boss : guillemets insécables (jamais un « » orphelin en bout de ligne) */
@@ -8501,7 +8550,7 @@ function compteurBoss0(b, s, court) {
   if (court) return `<span class="bfm-proj">🎯 ${l1}${l2}</span>`;
   return net(`<div class="bf-compteur"><span class="ic" aria-hidden="true">🎯</span><p>${l1}${l2 ? '<br>' + l2 : ''}</p></div>`);
 }
-const ligneAppris = b => { const R = b && b.regulateur; return R && R.raison && b.statut !== 'Vaincu' ? `<div class="bf-appris">🎓 Il a appris : ${esc(R.raison)}</div>` : ''; };
+const ligneAppris = b => { const R = b && b.regulateur; return R && R.raison && b.statut !== 'Vaincu' ? `<div class="bf-appris">🎓 ${/^deux défaites/i.test(R.raison) ? esc(R.raison.charAt(0).toUpperCase() + R.raison.slice(1)) : 'Il a appris : ' + esc(R.raison)}</div>` : ''; };
 /** Boss renforcé le 02/12 (b.renforce = { le, pvAvant }) : une ligne tant que son combat dure */
 function ligneRenforce(b, s) {
   const R = b && b.renforce; if (!R || !R.le || b.statut !== 'En cours' || (s && s.today && b.fin && s.today > b.fin)) return '';
@@ -8567,6 +8616,7 @@ function butinIcones(b, s) {
 document.addEventListener('click', e => { const x = e.target.closest('[data-bf-dit]'); if (x) toast('🎁 ' + x.dataset.bfDit, 'info'); });
 /** PV que retirerait la quête q (du jour, express ou annexe) au boss b si elle était validée maintenant : le calcul de la saisie (degatsQuete). */
 window.degatsContre = degatsContre; // aussi pour le menu ⋯
+window.butinDuBoss = butinDuBoss; window.nomDuBoss = nomBoss; // aussi pour la feuille « Butin des boss »
 function degatsContre(b, s, q) {
   const jour = (s.habitudes || []).some(h => h.nom === q.nom), sort = s.capacites && s.capacites.sortPrepare === q.nom && !q.express ? multSort(s) : 1;
   const xp = jour ? xpReussite(q).xp : Math.round(xpExpress(s, q) * sort), m = jour ? multsXp(s, q) : null;
@@ -8589,7 +8639,6 @@ function reglesCourtes(b, s, c) {
     + (bossSimple(b) || mois || !b.armure ? '' : r('🛡', `Lundi et mardi, son armure : vos coups ${pc(b.armure.mult || 0.5)}`))
     + (L && L.actif && (s.compagnons || []).length ? r('🔗', `Lien d'armes aujourd'hui : vos coups ${pc(lienBonus(L))}`) : '')
     + (c.rip ? r('↺', `Vos ratés lui ont rendu ${nbF(c.rip)} PV`) : '')
-    + (b.regulateur && b.enhardi === 'fuite' ? r('😈', 'Rancunier : il vous a déjà échappé') : '')
     + r('🎓', nu(ligneAppris(b)).replace(/ %/g, '\u00a0%')) + r('📜', nu(ligneRenforce(b, s)))
     + r('⭐', ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit) + (mois && b.inedit ? ' Jamais affronté au Rodage' : ''))
     + (mois ? r('🏆', 'La victoire donne aussi une relique, et 1 joker le mois prochain') : '')
@@ -8763,15 +8812,15 @@ function demandesClaude(s) {
     const k = b.debut + (b.statut === 'Vaincu' ? '|fin' : '');
     if (paroleDemandee !== k) { paroleDemandee = k; apiFond('paroleBoss', b.statut === 'Vaincu').then(t => { if (t) { textesClaude['boss|' + k] = t; if (onglet === 'compagnie') render(); } }).catch(() => {}); }
   }
-  const pr = s.bilan && s.bilan.precedente;
+  const pr = s.bilan && s.bilan.precedente, kC = cleCoach(s);
   const vueMentor = onglet === 'heros' || (onglet === 'profil' && modeProfil === 'profil'); // aussi sur le profil (Théo, 14/12)
-  if (vueMentor && pr && pr.total && coachDemande !== pr.lundi) {
-    coachDemande = pr.lundi; apiFond('motDuCoach').then(t => { if (t) { textesClaude['coach|' + pr.lundi] = t; if (onglet === 'heros' || (onglet === 'profil' && modeProfil === 'profil')) render(); } }).catch(() => {});
+  if (vueMentor && ((pr && pr.total) || mentorNeuf(s)) && coachDemande !== kC) {
+    coachDemande = kC; apiFond('motDuCoach').then(t => { if (t) { textesClaude[kC] = t; if (onglet === 'heros' || (onglet === 'profil' && modeProfil === 'profil')) render(); } }).catch(() => {});
   }
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-enc]')) { ouvrirEncouragement(); return; }
-  const ecb = e.target.closest('[data-enc-cible]'); if (ecb) { chatFeuille = false; encCible = ecb.dataset.encCible; ouvrirEncouragement(); return; } // « un petit mot » à celui qui est tombé dans son piège
+  const ecb = e.target.closest('[data-enc-cible]'); if (ecb) { if (document.querySelector('#vitrine.on')) fermerVitrine(); chatFeuille = false; encCible = ecb.dataset.encCible; ouvrirEncouragement(); return; } // « un petit mot » à celui qui est tombé dans son piège
   const m = e.target.closest('[data-msg]');
   if (m) { fermerMenu(); const txt = m.dataset.msg === '_' ? (document.getElementById('encLibre').value || '').trim() : m.dataset.msg;
     if (!txt) { toast('Écris un mot, ou choisis un des messages proposés'); return; }
@@ -9104,13 +9153,17 @@ function ouvrirEncouragement() {
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
 }
 
+/** Mot du mentor : du 1er au 3 janvier, un mot par jour sur ce qui a été fait depuis le 1er (Théo, 01/01/2027) ; ensuite, celui de la semaine passée. */
+const mentorNeuf = s => !!(s && s.debutAffichage) && s.today >= s.debutAffichage && isoPlus(s.today, -indexJour(s.today) - 1) < s.debutAffichage;
+const cleCoach = s => mentorNeuf(s) ? 'coach|depuis|' + s.today : 'coach|' + (((s && s.bilan && s.bilan.precedente) || {}).lundi || '');
+
 /* ---------- Vitrine : le personnage en grand, animé, qu'on fait tourner du doigt ---------- */
 let vitrineCible = null; // null = moi ; sinon la fiche du compagnon (lecture seule)
 let vitrineVaAuNeuf = false;
 function ouvrirVitrine(comp) {
   vitrineCible = comp || null;
-  if (!comp) { nouveauxVitrine = null; marquerCosmVus();
-    const n0 = (nouveauxVitrine || [])[0], x0 = n0 && cosmItem(n0); if (x0 && x0.slot) { slotGarde = x0.slot; vitrineVaAuNeuf = true; } } // Théo 25/11 : « je ne sais pas où cliquer quand il y a une nouveauté »
+  if (!comp) { nouveauxVitrine = null;
+    const n0 = nouveauxCosm(state)[0], x0 = n0 && cosmItem(n0); if (x0 && x0.slot) { slotGarde = x0.slot; vitrineVaAuNeuf = true; } } // Théo 25/11 : « je ne sais pas où cliquer quand il y a une nouveauté »
   let ov = document.getElementById('vitrine');
   if (!ov) { ov = document.createElement('div'); ov.id = 'vitrine'; document.body.appendChild(ov); }
   dessinerVitrine();
@@ -9157,7 +9210,7 @@ function vitPlus(c, echec, moi) {
   const car = st.length >= 4 ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} caractéristiques</h2></div><div class="panel vp-c"><p>${moi ? 'Tes' : 'Ses'} points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
   const EP = (c.objectifs || []).filter(o => o && Number(o.visees) > 0 && !/Accompli|Échoué|Abandonnée/.test(o.statut || ''));
   const ep = EP.length ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
-  return pv + sem + ep + car + (moi ? '<button class="btn vp-b" data-tab="quetes" data-vit-close="1">Voir toutes tes quêtes ›</button>' : `<button class="btn vp-b" data-voir="${esc(c.heros)}" data-vit-close="1">Voir toutes ses quêtes ›</button>`);
+  return pv + sem + ep + car;
 }
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
@@ -9191,6 +9244,7 @@ function dessinerVitrine() {
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
+    <div class="vp-acts">${moi ? '<button class="btn" data-tab="quetes" data-vit-close="1">⚔️ Voir toutes tes quêtes ›</button>' : `<button class="btn or" data-voir="${esc(s.heros || s.nom)}" data-vit-close="1">📖 Sa fiche de héros ›</button>${boutonEnc(s.heros || s.nom, 'vp-enc', '📣 Encourager')}`}</div>
     <div id="vitPlus">${moi ? vitPlus(maFiche(state), false, true) : vitPlus(vitrineCible)}</div>
     ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
 
@@ -9244,7 +9298,7 @@ document.addEventListener('click', e => {
     toast(`Niv ${P.n} · ${P.titre} : ${P.desc}${(Number(sv.niveau) || 1) >= P.n ? '' : ' (pas encore atteint)'}`); return;
   }
   const b = e.target.closest('[data-orn]');
-  if (b && b.dataset.id) { cosmVu([b.dataset.id]); sacNeufsMontres = sacNeufsMontres.filter(x => x !== b.dataset.id); }
+  if (b && b.dataset.id) { objetVu(b.dataset.id); sacNeufsMontres = sacNeufsMontres.filter(x => x !== b.dataset.id); }
   if (b && nouveauxVitrine && b.dataset.id) { const k = nouveauxVitrine.indexOf(b.dataset.id); if (k >= 0) nouveauxVitrine.splice(k, 1); const t = b.querySelector('i.neuf'); if (t) t.remove(); } // vu : « Nouveau » s'en va tout de suite
   if (b) {
     if (b.dataset.lock) { const q = b.parentNode.querySelector('[data-orn-info], [data-cosm-info]'); if (q) q.click(); return; }
@@ -9330,9 +9384,11 @@ document.addEventListener('click', e => {
 
 /* ---------- Le Maître du Jeu : la Saga de l'Aube ---------- */
 let mjDemande = '';
-const BENED = { tout: { type: 'tout', mult: 1.1 }, joker: { type: 'joker' }, avantage: { type: 'avantage' } };
+const BENED = { tout: { type: 'tout', mult: 1.1 }, joker: { type: 'joker' }, avantage: { type: 'avantage' }, annexes: { type: 'annexes', mult: 1.2 } };
 ['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'].forEach(c => { BENED['carac_' + c] = { type: 'carac', carac: c, mult: 1.2 }; });
-function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; if (!c) return null; const B = Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}); if (plafActif(s) && B.mult > 1.1 && !(B.type === 'carac' && String(m.lundi || '') >= '2027-01-04')) B.mult = 1.1; return B; } /* voies du 04/01/2027 : +20 % (Théo, 31/12) */ // 07/12 : bénédictions +10 % (Théo, 05/12)
+function beneditionActive(s) { const m = s.mj; if (!m || !m.pret || m.decision == null) return null; const c = m.choix[m.decision]; if (!c) return null;
+  if (Array.isArray(m.jours)) return Object.assign({ texte: c.effetTexte }, m.jours[indexJour(s.today)] || { type: 'attente' }); // effet qui change selon le jour : calculé par le moteur (01/01/2027)
+  const B = Object.assign({ texte: c.effetTexte }, BENED[c.effet] || {}); if (plafActif(s) && B.mult > 1.1 && !(/^(carac|annexes)$/.test(B.type) && String(m.lundi || '') >= '2027-01-04')) B.mult = 1.1; return B; } /* voies du 04/01/2027 : +20 % (Théo, 31/12) */ // 07/12 : bénédictions +10 % (Théo, 05/12)
 let rebondDemande = '';
 function demanderMJ(s) {
   if (!(enLigne || distant) || !s.mj) return;
@@ -9402,6 +9458,7 @@ function nouvellesDe(s, dimanche) {
   if (s.defi && Array.isArray(s.defi.cases) && s.today <= '2026-12-07') L.push({ id: 'annonceAvent1', g: 'info', ic: '🎄', t: 'Le Défi de l\'Avent commence', d: 'Une case par jour où vous jouez tous les deux : 18 sur 24 = un coffre chacun', act: 'data-tab="quetes"' });
   if (s.armurerie && s.today <= AVENTURE_NOUVELLE_JUSQUA) L.push({ id: 'annonceAventure1', g: 'info', ic: '🗺', t: 'Nouveau : l\'Aventure', d: 'Chemin et garde-robe, dans l\'onglet Sac', act: 'data-annonce-aventure="1"' });
   if (s.today <= '2026-12-07') L.push({ id: 'annonceBoss2026', g: 'info', ic: '⚔', t: s.today >= '2026-11-23' ? 'Les boss ont changé' : 'Les boss changent le <span class="nf-nw">23 novembre</span>', d: 'PV à votre mesure' + (reglesSimples(s) ? '' : ', coups spéciaux à contrer, 3 stades d\'évolution'), act: 'data-annonce-boss="1"' });
+  if (s.defi && s.defi.commun && s.defi.debut === s.today && !s.defi.reussi) L.push({ id: 'defi|' + s.defi.id, g: 'info', ic: s.defi.ic, t: 'Défi surprise : ' + esc(s.defi.nom), d: `${nbF(s.defi.objectif)} ${esc(s.defi.unite)} ensemble avant le ${dateCourte(s.defi.fin)} : ${defiGain(s.defi)}`, act: 'data-tab="compagnie"' });
   const X = expressQ(s); // express du jour accomplie (moteur 6.42) : « le boss l'a sentie passer » seulement s'il y a un boss à frapper
   if (X && X.jour.fait) L.push({ id: 'express|' + s.today, g: 'info', ic: '⏱️', t: ['semaine', 'mois'].some(k => s.boss && s.boss[k] && s.boss[k].statut === 'En cours') ? 'L\'express du jour est accomplie : le boss l\'a sentie passer.' : 'L\'express du jour est accomplie.',
     d: '« ' + esc(X.sous) + ' » · ' + (ICONES[X.carac] || '') + ' ' + esc(X.carac) });
@@ -10136,8 +10193,27 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-flamme { text-align: right; font-size: 13px; color: var(--muted); margin: 2px 4px 6px; } .ar-flamme b { color: var(--text); }
 .ar-sem > * { min-width: 0; }
 #sheetPal .ch-saisie { display: flex; gap: 8px; align-items: stretch; }
-#sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 64px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
-#sheetPal .ch-saisie button { flex: 0 0 auto; width: auto; min-width: 92px; margin: 0; }
+#sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 46px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
+#sheetPal .ch-saisie button { flex: 0 0 auto; width: 54px; min-width: 54px; margin: 0; padding: 0; text-align: center; font-size: 18px; }
+#sheetPal .ch-plus { width: auto; min-height: 36px; margin: 0 auto 4px; padding: 0 12px; border: 0; background: none; font-size: 13px; text-align: center; }
+.vp-acts { display: flex; gap: 8px; margin: 12px 0 4px; } .vp-acts .btn { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+.cv-enc { display: inline-grid; place-items: center; width: 40px; min-height: 36px; padding: 0; margin: -6px 0 -6px 8px; border-radius: 99px; font-size: 16px; vertical-align: middle; }
+.et-puces { display: flex; align-items: center; gap: 8px; margin: 0 48px 4px 0; flex-wrap: wrap; } .et-puces small { color: var(--muted); font-size: 12.5px; }
+.et-puces button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 13px var(--f-texte); } .et-puces button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--c); } .et-puces button.on { border-color: var(--c); } .et-puces button.on i { background: var(--c); }
+.et-autre { fill-opacity: .1; stroke-width: 1.6; stroke-dasharray: 4 3; } .et-o { font-weight: 700; font-size: 10px; }
+.bt-l { padding: 8px 0; border-top: 1px solid var(--line); } .bt-l > b { display: block; font-size: 14px; margin-bottom: 6px; } .bt-l > div:not(.bf-butin) { display: flex; gap: 8px; flex-wrap: wrap; }
+#sheetPal .bt-o { width: 84px; margin: 0; padding: 8px 4px; display: grid; justify-items: center; gap: 2px; text-align: center; border-radius: 12px; } #sheetPal .bt-o.on { border-color: var(--gold); } .bt-o small { color: var(--muted); font-size: 12px; }
+.ep-bar { height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; margin: 4px 0 6px; } .ep-bar i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
+.bn-j { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0; } .bn-j span { display: grid; justify-items: center; padding: 4px 0; border: 1px solid var(--line); border-radius: 8px; } .bn-j .auj { border-color: var(--gold); } .bn-j small { color: var(--muted); font-size: 11px; } .bn-j b { font-size: 11.5px; white-space: nowrap; }
+.dp-ic { font-size: 24px; line-height: 1; }
+.no-ov { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; padding: 20px; background: rgba(8, 9, 16, .82); animation: amFond .25s ease-out; }
+.no-box { width: min(380px, 100%); max-height: 88vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 20px; padding: 18px 16px 12px; text-align: center; } .no-box > small { display: block; color: var(--gold); font: 700 12px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+.no-l { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; text-align: left; border-top: 1px solid var(--line); } .no-l b { display: block; font-size: 15.5px; } .no-l em { display: block; font-style: normal; color: var(--muted); font-size: 12.5px; line-height: 1.3; } .no-l .btn { min-height: 42px; padding: 0 14px; } .no-img { display: grid; place-items: center; } .no-img svg { width: 50px; height: 50px; }
+.no-box.un .no-l { grid-template-columns: 1fr; justify-items: center; text-align: center; border: 0; gap: 12px; } .no-box.un .no-l b { font: 600 20px var(--f-titre, inherit); } .no-box.un .no-img svg { width: 130px; height: 130px; } .no-box.un .no-l .btn { width: 100%; min-height: 50px; }
+.no-ov:not(.calme) .no-img { animation: noObj .7s cubic-bezier(.2, 1.5, .4, 1); } @keyframes noObj { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+.no-bas { display: grid; gap: 4px; margin-top: 8px; } .no-bas .btn { min-height: 46px; } .no-ov .no-bas .lien { display: block; min-height: 42px; width: auto; margin: 0 auto; }
+.sac-2 { display: flex; justify-content: space-between; gap: 8px; } .sac-2 .sac-livret { margin-left: 0; margin-right: 0; width: auto; white-space: nowrap; }
+.dp-c { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); margin: 1px 0 3px; text-align: left; }
 .ch-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ch-haut h3 { margin: 0; flex: 1 1 auto; text-align: left; }
 .ch-x { all: unset; box-sizing: border-box; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted, #9aa3ad); background: rgba(255,255,255,.06); }
@@ -10146,8 +10222,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ar-defi .defi, .ar-defi .defi.reussi { margin: 0; padding: 8px 0; gap: 9px; min-height: 54px; border: 0; border-radius: 0; background: none; box-shadow: none; } .ar-defi .defi::before, .ar-defi .defi::after { display: none; }
 .ar-defi .dp-pas { width: 26px; height: 26px; flex: none; border: 0; background: none; box-shadow: none; padding: 0; } .ar-defi .dp-pas svg { width: 26px; height: 26px; } .ar-defi .dp-l1 b { font: 700 14.5px/1.25 var(--f-titre); color: var(--xp2); }
 .ch-ligne { display: flex; align-items: center; gap: 10px; } .ch-ligne .ar-lb { flex: 1; min-width: 0; width: auto; } .ch-ligne small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } .ch-ligne .ar-lt small b { font: inherit; font-weight: 700; } .ch-ligne .ens-btn small { display: inline; }
-#sheetPal .ch-rap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 0 16px; } #sheetPal .ch-rap::-webkit-scrollbar { display: none; }
-#sheetPal .ch-rap button, #sheetPal .enc-mots button, #sheetPal .enc-cibles button { width: auto; margin: 0; padding: 0 13px; min-height: 42px; border-radius: 99px; font-size: 13.5px; text-align: center; } #sheetPal .ch-rap button { flex: none; white-space: nowrap; }
+#sheetPal .ch-rap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
+#sheetPal .ch-rap button, #sheetPal .enc-mots button, #sheetPal .enc-cibles button { width: auto; margin: 0; padding: 0 13px; min-height: 42px; border-radius: 99px; font-size: 13.5px; text-align: center; } #sheetPal .ch-rap button { min-height: 38px; padding: 0 2px; font-size: 12.5px; white-space: nowrap; letter-spacing: -.01em; }
 #sheetPal .enc-cibles { display: flex; gap: 6px; margin: 10px 0; } #sheetPal .enc-cibles button { flex: 1 1 0; min-width: 0; padding: 0 6px; } #sheetPal .enc-cibles button.on { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
 #sheetPal .enc-mots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } #sheetPal .enc-mots button { border-radius: 12px; padding: 7px 8px; line-height: 1.25; text-wrap: balance; }
 #sheetPal .enc-libre { display: flex; gap: 6px; margin-top: 8px; } #sheetPal .enc-libre input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; } #sheetPal .enc-libre button { width: 48px; flex: none; margin: 0; padding: 0; text-align: center; color: var(--gold); }
@@ -10516,17 +10592,41 @@ function ficheQuete(s, h, r) {
   const g = h.galon; if (g && Number(g.niveau) > 0) H += ld(badgeGalon(h, true), `Rang <b>${esc(g.nom || GALONS[Math.min(3, Number(g.niveau))])}</b>${g.record ? ` · record ${esc(String(g.record))}${g.unite ? ' ' + esc(g.unite) : ''}` : ''}`);
   if (!h.jour.fait) H += ld('💔', `Si tu la rates : <b class="perte">−${penaliteDuJour(s, h)} PV</b>${serie > 0 ? ', et ta série repart à zéro' : ''}`);
   // « ? » : une idée par ligne, la valeur à droite (Théo, 31/12 : « plus concis et mieux structuré et clair ») ; jamais ce que la fiche dit déjà au-dessus
-  H += aideMenu('<div class="ux-t">Son XP de base</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
-    + (h.type === 'Semaine' ? ligneCalc('🎯', `La ${N}<sup>e</sup> de la semaine`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Le dernier jour, si tous sont faits', pcObjectif(s)) : '')
+  const fx = r ? (m => m.autres * m.epuise * m.piege)(multsXp(s, h)) : 1;
+  H += aideMenu((etat ? '' : calculGain(s, h, x, Math.round(x / (fx || 1)), r && r.det)) + '<div class="ux-t">Comment la valeur est fixée</div>' + (q.dd != null ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(ddQ(q)))) : '') + ligneCalc('🗓', 'Toutes tes quêtes, sur la semaine', '1 500 XP')
+    + (h.type === 'Semaine' ? ligneCalc('🎯', `Objectif tenu : ta ${N}<sup>e</sup> de la semaine<small>récompense de la semaine complète</small>`, pcObjectif(s)) : h.type !== 'Rythme' && objectif25(s) ? ligneCalc('🎯', 'Objectif tenu : la dernière de la semaine, si tu as fait tous les jours prévus<small>récompense de la semaine complète</small>', pcObjectif(s)) : '')
     + ligneCalc('➕', (h.type === 'Rythme' ? `Plus souvent que tous les ${T} jours` : 'Au-delà du prévu') + (enPlus2(s) ? '<small>2 par semaine, puis PV seuls</small>' : ''), "un quart de l'XP")
-    + leBossRegarde(h) + ligneCalc('🌟', 'Fait monter ses caractéristiques, donc tes talents'));
+    + ligneCalc('🌟', 'Fait monter ses caractéristiques, donc tes talents'));
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
 }
+/** Le boss que cette quête frapperait maintenant, et de combien : { b, d, annexe, k } (k : ce que le combat ajoute ou enlève, annexe à part). */
+function coupPrevu(s, q, x) {
+  const B = s.boss || {}, b = B.regles && x > 0 && !s.vacances ? ['semaine', 'mois'].map(t => B[t]).find(y => y && y.statut === 'En cours' && !horsDuCombat(s, y)) : null; if (!b) return null;
+  const d = degatsContre(b, s, q), annexe = !(s.habitudes || []).some(h => h.nom === q.nom) ? kCoupsAnnexe(s) : 1; return { b, d, annexe, k: d / (x * annexe), R: B.regles || {} };
+}
+const pcR = k => pc(Math.round(k * 100) / 100); // pourcentage entier : l'arrondi des PV ne fait pas « +15,4 % »
+const petitEcart = (k, x) => Math.abs(k - 1) < Math.max(0.006, 1.2 / Math.max(1, x)); // un écart d'arrondi n'est pas un bonus
 /** Les cases « Si tu la fais aujourd'hui » du menu ⋯ : XP pour toi, PV retirés au boss en cours, PV pour toi. */
-function casesGain(s, q, x, soin, note) {
-  const B = s.boss || {}, b = B.regles && x > 0 && !s.vacances ? ['semaine', 'mois'].map(t => B[t]).find(y => y && y.statut === 'En cours' && !horsDuCombat(s, y)) : null, d = b ? degatsContre(b, s, q) : 0, R = B.regles || {};
-  const f = b && q.carac === b.faible ? `<small>⚡ faiblesse ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}</small>` : b && q.carac === b.resiste ? `<small>🧱 résiste ${pc(R.resiste || 0.8)}</small>` : '';
-  return `<div class="ux-t" style="margin-top:0">Si tu la fais aujourd'hui</div><div class="ux-g"><div><b>+${xpFr(x)}</b><small>XP pour toi</small></div>${b ? `<div><b>−${nbF(d)}</b><small>PV pour le boss${b.type === 'mois' ? ' du mois' : ''}</small>${f}</div>` : ''}<div><b>+${soin}</b><small>PV pour toi</small></div></div>${note ? `<p class="ux-n">${note}</p>` : ''}`;
+function casesGain(s, q, x, soin, note, titre) {
+  const C = coupPrevu(s, q, x), b = C && C.b, rien = C && petitEcart(C.k, x);
+  const f = b && q.carac === b.faible ? `<small>⚡ faiblesse${rien ? '' : ' ' + pcR(C.k)}</small>` : b && q.carac === b.resiste ? `<small>🧱 résiste ${pc(C.R.resiste || 0.8)}</small>` : '';
+  return `<div class="ux-t" style="margin-top:0">${titre || 'Si tu la fais aujourd\'hui'}</div><div class="ux-g"><div><b>+${xpFr(x)}</b><small>XP pour toi</small></div>${b ? `<div><b>−${nbF(C.d)}</b><small>PV pour le boss${b.type === 'mois' ? ' du mois' : ''}</small>${f}</div>` : ''}<div><b>+${soin}</b><small>PV pour toi</small></div></div>${note ? `<p class="ux-n">${note}</p>` : ''}`;
+}
+/** Le calcul pas à pas (Théo, 01/01/2027 : « j'aimerais savoir d'où viennent ces 15 % en plus ») : XP de base, chaque bonus, le total ; puis le coup au boss. */
+function calculGain(s, q, x, base, det) {
+  if (!(x > 0)) return '';
+  const cl = s.classe || {}, fav = Number(cl.bonus) > 1 && q.carac && (q.carac === cl.fav1 || q.carac === cl.fav2), C = coupPrevu(s, q, x);
+  const L = (det || []).map(t => /^(.*?) ([+−-][\d,.\s\u00a0]+%)$/.exec(t)).filter(Boolean);
+  let H = '<div class="ux-t">Ton XP</div>' + ligneCalc('✦', `Ce que vaut la quête${fav ? `<small>dont ${pc(cl.bonus)} de ta classe (${esc(q.carac)})</small>` : ''}`, xpFr(base) + ' XP')
+    + L.map(m => /^bonus plafonnés/.test(m[1]) ? ligneCalc('⛔', 'Le total des bonus s\'arrête à', esc(m[2])) : ligneCalc(/^[−-]/.test(m[2]) ? '➖' : '➕', esc(m[1].charAt(0).toUpperCase() + m[1].slice(1)), esc(m[2]))).join('')
+    + (L.length ? ligneCalc('🟰', 'Tu gagnes', `+${xpFr(x)} XP`) : '');
+  if (!C) return H;
+  const b = C.b, rien = petitEcart(C.k, x), faible = q.carac === b.faible, dur = q.carac === b.resiste;
+  H += `<div class="ux-t">Le coup au boss</div>` + ligneCalc('⚔', `Ton XP devient des dégâts${q.carac2 ? `<small>seule ${esc(q.carac)} compte face au boss</small>` : ''}`, xpFr(x))
+    + (C.annexe > 1 ? ligneCalc('🗡', 'Hors quêtes du jour, le coup est plus fort', pcR(C.annexe)) : '')
+    + (faible && rien ? ligneCalc('⚡', `Sa faiblesse (${esc(q.carac)})<small>tes bonus sont déjà au maximum, ${pc(PLAFOND_MAX)}</small>`, '+0\u00a0%') : !rien ? ligneCalc(faible ? '⚡' : dur ? '🧱' : '✨', faible ? `Sa faiblesse (${esc(q.carac)})` : dur ? `Il résiste (${esc(q.carac)})` : 'Tes autres effets de combat', pcR(C.k)) : '')
+    + ligneCalc('🟰', 'Il perd', `${nbF(C.d)} PV`);
+  return H;
 }
 const lignesCarac = (q, x, part) => q.carac ? `<div class="ux-t">Ce qu'elle fait progresser</div>` + [[q.carac, x], q.carac2 ? [q.carac2, Math.round(x * part)] : null].filter(Boolean).map(([c, v]) => `<div class="ux-l"><i>${ICONES[c] || '⭐'}</i><span>${esc(c)}</span>${v > 0 ? `<b>+${xpFr(v)} XP</b>` : ''}</div>`).join('') : '';
 const aideMenu = html => `<details class="ux-d"><summary><span class="ux-q">?</span> D'où viennent ces chiffres</summary><div>${html}</div></details>`;
@@ -10555,9 +10655,20 @@ function ficheAnnexe(s, a) {
   H += '<div class="ux-t">Où tu en es</div>' + ld('📅', quand + (a.echeance ? ` · avant le ${dateCourte(a.echeance)}` : '')) + (Q ? ld('📜', `<b>${Q.n} sur ${Q.max}</b> annexes qui rapportent aujourd'hui`) : '')
     + (defE ? ld('🩹', `Soigne ton défaut ${esc(defE.nom)}`) : '') + ld('💚', 'Jamais de raté : tu ne perds rien à la laisser');
   const pct = annexes30(s) ? '30' : '50';
-  if (!ent) H += aideMenu((dd ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(dd))) : '') + ligneCalc('📜', 'Par rapport à une quête du jour<small>en plus de tes 1 500 XP de la semaine</small>', `+${pct}\u00a0% d'XP`)
-    + (annexes30(s) ? ligneCalc('🗡', 'Ses coups au boss, en plus de son XP', '+15\u00a0%') : '') + leBossRegarde(a) + ligneCalc('✋', `Après ${Q ? Q.max : 3} annexes dans la journée`, 'PV seulement'));
+  const now = finie || plein ? [] : effetAnnexe(s, a, xr);
+  if (now.length) H = H.replace('<div class="ux-t">Ce qu\'elle fait progresser', `<p class="ux-n">En ce moment : ${now.join(' · ')}</p><div class="ux-t">Ce qu'elle fait progresser`);
+  H += aideMenu((finie || plein ? '' : calculGain(s, a, xr, Number(a.xp) || 0, detailXp(s, a, '', true))) + '<div class="ux-t">Comment la valeur est fixée</div>' + (dd ? ligneCalc('🎚', 'Son niveau', esc(ddTxt(dd))) : '')
+    + ligneCalc('📜', `${ent ? 'Comme une annexe, par' : 'Par'} rapport à une quête du jour<small>en plus de tes 1 500 XP de la semaine</small>`, `+${pct}\u00a0% d'XP`) + (ent ? '' : ligneCalc('✋', `Après ${Q ? Q.max : 3} annexes dans la journée`, 'PV seulement')));
   return (P.length ? `<div class="fq-puces">${P.join('')}</div>` : '') + H;
+}
+/** Annexe, entraînement, express : le pourcentage final du moment (bonus et malus réunis). */
+function effetAnnexe(s, q, x) { const b = Number(q.xp) || 0, k = b > 0 ? x / b : 1; return b > 0 && !petitEcart(k, b) ? [`<b>${pcR(k)} d'XP</b> (${k > 1 ? 'bonus' : 'malus'})`] : []; }
+/** Fiche de l'express (Théo, 01/01/2027 : « plus de détails concernant l'XP gagné et les dégâts faits au boss ») : même boîte que les autres quêtes. */
+function ficheExpress(s, q) {
+  const R = s.regles || {}, soin = Number(R.soinExpress ?? R.soinHab) || 4, x = xpExpress(s, q), fait = q.jour.fait > 0, ld = (i, t) => `<div class="ux-l"><i>${i}</i><span>${t}</span></div>`, now = fait ? [] : effetAnnexe(s, q, x);
+  return (fait ? '<div class="ux-t" style="margin-top:0">✓ Faite aujourd\'hui</div>' : casesGain(s, q, x, soin, now.length ? 'En ce moment : ' + now.join(' · ') : '')) + lignesCarac(q, fait ? 0 : x, 0)
+    + '<div class="ux-t">Comment ça marche</div>' + ld('⏱️', 'Une idée de 5 minutes par jour, valable aujourd\'hui') + ld('🎯', s.today >= '2027-01-04' ? 'Elle vise surtout tes 2 caractéristiques les plus faibles ; tes 2 plus fortes se reposent' : 'Dès le 4 janvier, elle visera tes 2 caractéristiques les plus faibles') + ld('💚', 'Ignorée, elle ne coûte rien : ni raté, ni joker')
+    + aideMenu((fait ? '' : calculGain(s, q, x, Number(q.xp) || 0, detailXp(s, q, '', true))) + '<div class="ux-t">Comment la valeur est fixée</div>' + ligneCalc('🎚', 'Son niveau', esc(ddTxt(Number(q.dd) || 3))) + ligneCalc('📜', 'Comme une petite annexe<small>mais elle ne compte pas dans tes 3 annexes du jour</small>'));
 }
 /** Ce qui s'applique maintenant à l'XP : LE pourcentage final, puis entre parenthèses d'où il vient (Théo, 31/12 : « il faut que le pourcentage final soit affiché »).
  *  Un seul effet : son nom suffit. Bonus et malus se multiplient (+20 % puis −15 % = +2 %). */
@@ -10569,18 +10680,18 @@ function effetXp(s, h, r) {
   return L;
 }
 /** Pourquoi la prochaine réussite vaut ce qu'elle vaut : une ligne par bonus ou malus (mêmes facteurs que multsXp, dans le même ordre) */
-function detailXp(s, h, raison) {
+function detailXp(s, h, raison, estAnnexe) {
   const capa = s.capacites || {}, R = s.regles || {}, L = [], ajoute = (m, t) => { if (Math.abs(m - 1) > 0.001) L.push(t + ' ' + pc(m)); };
   ajoute(R.xpMult || 1, 'XP de la Compagnie');
   ajoute((s.d20 && s.d20.mult) || 1, s.d20 && s.d20.de ? `ton dé du jour (${s.d20.de})` : 'ton dé du jour');
   if (capa.sortPrepare === h.nom) ajoute(multSort(s), 'sort préparé');
   const B = beneditionActive(s);
-  if (B && (B.type === 'tout' || (B.type === 'carac' && (h.carac === B.carac || h.carac2 === B.carac)))) ajoute(B.mult, 'bénédiction de la semaine');
+  if (B && (B.type === 'tout' || (B.type === 'annexes' && estAnnexe) || (B.type === 'carac' && (h.carac === B.carac || h.carac2 === B.carac)))) ajoute(B.mult, 'bonus du chapitre');
   const RB = s.mj && s.mj.rebond && s.mj.rebond.effet;
   if (RB && (RB.type === 'tout' || (RB.type === 'carac' && (h.carac === RB.carac || h.carac2 === RB.carac)))) ajoute(plafActif(s) ? Math.min(RB.mult, RB.type === 'tout' ? 1.1 : 1.2) : RB.mult, 'rebondissement');
-  const e = s.evenement && s.evenement.actuel; if (e) ajoute(multEvt0(s, h, false), 'événement « ' + e.nom + ' »');
+  const e = s.evenement && s.evenement.actuel; if (e) ajoute(multEvt0(s, h, !!estAnnexe), 'événement « ' + e.nom + ' »');
   if (maudite(s, h)) ajoute(0.85, 'malédiction du boss');
-  const m = multsXp(s, h), brut = [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, false)].reduce((a, x) => a * x, 1);
+  const m = multsXp(s, h), brut = [R.xpMult || 1, (s.d20 && s.d20.mult) || 1, capa.sortPrepare === h.nom ? multSort(s) : 1, multEvt(s, h, !!estAnnexe)].reduce((a, x) => a * x, 1);
   if (plafActif(s) && brut > PLAFOND_MAX + 0.001) L.push('bonus plafonnés à ' + pc(PLAFOND_MAX));
   if (m.epuise !== 1) ajoute(m.epuise, s.arc ? 'à terre' : 'épuisé (PV bas)');
   if (m.piege !== 1) ajoute(m.piege, 'pris au piège');
@@ -10822,7 +10933,7 @@ function xpEpiqueQ(debut, echeance, visees, dd, plafond, fois) {
 const seancesPleine = (deb, jours, n, fois) => {
   const mois = Math.min(12, Math.max(1, jours / 30.44)), f = String(deb || '') >= EPIQUE_REG_DEPUIS ? Number(fois) || 0 : 0;
   const min = Math.ceil(Math.max(mois, f > 0 ? 0.5 * f * Math.max(1, jours) / 7 : 0) - 1e-9);
-  return n >= min ? ' <b>✓ Prime pleine.</b>' : ` Vise au moins <b>${min} séances</b> pour la prime pleine.`;
+  return n >= min ? ' <b>✓ Prime pleine</b>' : ` Vise au moins <b>${min} séances</b> pour la prime pleine.`;
 };
 const foisLieeQ = (s, nom) => { const q = ((s.mesQuetes || {}).quetes || []).find(x => x.nom === nom); return !q ? 0 : q.type === 'Rythme' && Number(q.tousLes) > 0 ? Math.min(7, Math.round(7 / Number(q.tousLes))) : Math.min(7, foisQ(q)); }; // comme rythmeHebdo_ du moteur
 const ddLieeQ = (s, nom) => { const M = s.mesQuetes || {}, q = (M.quetes || []).find(x => x.nom === nom), a = ((M.edition || {}).annexes || []).find(x => x.nom === nom); return q ? ddQ(q) : a ? Number(a.dd) || 10 : 10; };
@@ -10969,9 +11080,9 @@ function ouvrirFormEpique(nom, titre) { // titre : grand objectif choisi à la c
   if (e && (!e.modifiable || fini)) corps = `<h3>🏔️ ${esc(e.sous || e.nom)}</h3>
       <p class="mq-aide">${fini ? `Quête épique terminée (${esc(e.statut)}) : elle ne se modifie plus.` : 'Quête épique commune : elle se règle à deux, par celui qui tient le Sheet de la Compagnie.'}</p>
       <button class="cancel" data-pal-close="1">Fermer</button>`;
-  else corps = `<h3>${e ? '🏔️ ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>
+  else corps = `<h3>${e ? '🏔️ ' + esc(e.sous || e.nom) : '+ Nouvelle quête épique'}</h3>${e ? ficheEpique(s, e) + `<details class="ux-d ep-mod"${gele ? ' open' : ''}><summary>✏️ Modifier cette quête épique</summary><div>` : ''}
       ${commencee && !gele ? '<p class="mq-aide">Elle a commencé : son début et sa quête ne changent plus.</p>' : ''}
-      <p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l'épique avance. Au bout, une grosse prime d'XP.</p>
+      ${e ? '' : '<p class="mq-aide">Un grand objectif sur plusieurs mois, porté par une de tes quêtes : chaque fois que tu la fais, l\'épique avance. Au bout, une grosse prime d\'XP.</p>'}
       ${gele ? `<p class="mq-carnet">🔒 Les ${B.gelFin} derniers jours, une quête épique ne se modifie plus : tu peux seulement l'abandonner.</p>` : ''}
       <label class="mq-l">Nom affiché<input type="text" id="epNom" maxlength="80" value="${esc(e ? e.sous || e.nom : titre || '')}" placeholder="Ex. Course : 50 sorties avant l'été" ${gele ? 'disabled' : ''}></label>
       <label class="mq-l">Quelle quête la fait avancer ?<select id="epHab" ${gele || commencee ? 'disabled' : ''}>${e ? '' : opt('', '', 'Choisis…')}${(E.liables || []).map(n => opt(n, x.habitude, nomLieeQ(s, n))).join('')}</select></label>
@@ -10980,11 +11091,22 @@ function ouvrirFormEpique(nom, titre) { // titre : grand objectif choisi à la c
       <label class="mq-l">Nombre de séances visées<input type="number" id="epVis" min="${e ? Math.max(B.seancesMin, (e.faites || 0) + 1) : B.seancesMin}" inputmode="numeric" value="${Number(x.visees) || ''}" ${gele ? 'disabled' : ''}></label>
       <p class="mq-calc" id="epCalc"></p>
       ${gele ? '' : `<button class="btn or mq-ok" data-ep-ok="1">${e ? 'Enregistrer' : 'Lancer la quête épique'}</button>`}
-      ${e ? '<button class="btn mq-ok ed-suppr" data-ep-abandon="1">Abandonner cette quête épique</button>' : ''}
+      ${e ? '<button class="btn mq-ok ed-suppr" data-ep-abandon="1">Abandonner cette quête épique</button></div></details>' : ''}
       <button class="cancel" data-pal-close="1">Fermer</button>`;
   el.innerHTML = corps; el.scrollTop = 0; el.classList.add('mq'); el.dataset.q = nom || '';
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
   majFormEpique();
+}
+/** Fiche d'une quête épique (Théo, 01/01/2027 : « voir ce que ça nous rapporte à la fin, les dégâts que ça fait, comment ça fonctionne ») : la prime, ce que donne chaque séance, où tu en es. */
+function ficheEpique(s, e) {
+  const o = (s.objectifs || []).find(x => x.nom === e.nom) || {}, h = (s.habitudes || []).find(x => x.nom === e.habitude), a = h ? null : (s.annexes || []).find(x => x.nom === e.habitude), q = h || a;
+  const x = h ? Number(xpReussite(h).xp) || 0 : a ? xpExpress(s, a) : 0, C = q ? coupPrevu(s, q, x) : null, soin = h ? Number((s.regles || {}).soinHab) || 4 : (s.regles || {}).soinAnnexe ?? 6, ld = (i, t) => `<div class="ux-l"><i>${i}</i><span>${t}</span></div>`;
+  const faites = Number(o.faites != null ? o.faites : e.faites) || 0, vis = Number(e.visees) || 0, reste = Math.max(0, vis - faites), avenir = e.debut > s.today, de = avenir ? e.debut : s.today, sem = Math.max(1, Math.round((versDate(e.echeance) - versDate(de)) / 864e5) + 1) / 7;
+  const ryt = reste / sem, rt = ryt <= 0 ? '' : ryt < 1 ? `une séance tous les ${Math.max(2, Math.floor(7 / ryt))} jours suffit` : `${String(Math.ceil(ryt * 10) / 10).replace('.', ',')} séances par semaine`, pas = Number((s.classe || {}).epiques) || 1;
+  return `<div class="ux-t" style="margin-top:0">Ce qu'elle rapporte</div><div class="ux-g"><div><b>+${xpFr(Number(e.recompense) || 0)}</b><small>XP d'un coup, à la fin</small></div>${x > 0 ? `<div><b>+${xpFr(x)}</b><small>XP à chaque séance</small></div>` : ''}${C ? `<div><b>−${nbF(C.d)}</b><small>PV pour le boss, à chaque séance</small></div>` : ''}</div>
+    <div class="ux-t">Où tu en es</div><div class="ep-bar"><i style="width:${Math.min(100, vis ? faites / vis * 100 : 0)}%"></i></div>${ld('📈', `<b>${faites} sur ${vis}</b> séances${avenir ? ` · commence le ${dateCourte(e.debut)}` : ''}`)}${ld('📅', `Jusqu'au ${dateCourte(e.echeance)}${rt ? ' · ' + rt : ''}`)}${ld(ICONES[(q || {}).carac] || '⚔️', `Avance quand tu fais « ${esc(nomLieeQ(s, e.habitude))} »`)}
+    ${aideMenu(ligneCalc('🏆', `La prime tombe à la ${vis}<sup>e</sup> séance, si tu y arrives avant la fin`) + (pas > 1.001 ? ligneCalc('🧙', 'Ta classe ajoute à la prime', pc(pas)) : '') + ligneCalc('🌟', 'Elle compte pour ton niveau') + ligneCalc('⚔', 'Le boss sent chaque séance (+' + soin + ' PV pour toi aussi), pas la prime')
+      + ligneCalc('⌛', 'Pas finie à temps : pas de prime<small>mais l\'XP de tes séances reste à toi</small>') + ligneCalc('🎚', 'Calcul de la prime<small>la durée, le niveau de la quête et le nombre de séances</small>'))}`;
 }
 function majFormEpique() {
   const c = document.getElementById('epCalc'), s = state, E = s && (s.mesQuetes || {}).edition; if (!c || !E || !edForm) return;
@@ -11499,6 +11621,7 @@ function multEvt(s, q, estAnnexe) {
   let mb = 1;
   if (B && B.type === 'tout') mb = B.mult;
   else if (B && B.type === 'carac' && (q.carac === B.carac || q.carac2 === B.carac)) mb = B.mult;
+  else if (B && B.type === 'annexes' && estAnnexe) mb = B.mult;
   const RB = s.mj && s.mj.rebond && s.mj.rebond.effet;
   if (RB && (RB.type === 'tout' || (RB.type === 'carac' && (q.carac === RB.carac || q.carac2 === RB.carac)))) mb *= plafActif(s) ? Math.min(RB.mult, RB.type === 'tout' ? 1.1 : 1.2) : RB.mult; // 07/12 : même plafond que le moteur
   return mb * multEvt0(s, q, estAnnexe);
@@ -12437,7 +12560,7 @@ function renderBrut() {
     </div>
     <div class="section"><h2>Capacités</h2><span>${!(CL.capacites || []).length ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${!(CL.capacites || []).length ? (CL === CLASSES.Apprentie ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : '<p class="muted" style="margin:0;font-size:13.5px">🏹 Les pouvoirs de la Rôdeuse arrivent bientôt : l\'Œil du corbeau t\'attend au niveau 5.</p>') : capas}</div>
-    ${s.bilan.precedente && textesClaude['coach|' + s.bilan.precedente.lundi] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude['coach|' + s.bilan.precedente.lundi])}</div>` : ''}
+    ${textesClaude[cleCoach(s)] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude[cleCoach(s)])}</div>` : ''}
     <div class="mh-liens-bas">${lifeGridVisible() ? '<button data-tab="profil" data-mode="grille">🗓 Ma life grid ›</button>' : ''}<button data-grimoire="1">📜 Journal de l'XP ›</button></div>
     ${blocBilanGarde(s)}`}
     `);
@@ -12455,7 +12578,7 @@ function renderBrut() {
       <button data-tab="quetes" class="${onglet === 'quetes' ? 'on' : ''}"><span>⚔️</span>Quêtes${nJour - faits > 0 && !s.vacances ? `<i>${nJour - faits}</i>` : ''}</button>
       <button data-tab="heros" class="${onglet === 'heros' && sousHeros !== 'aventure' ? 'on' : ''}"><span>🛡️</span>Mon héros</button>
       ${coop || aBoss ? `<button data-tab="compagnie" class="${onglet === 'compagnie' ? 'on' : ''}"><span>🤝</span>Compagnie${onglet !== 'compagnie' && (actionsEnsemble(s).length || (s.camp && s.camp.chat && s.camp.chat.nonLus > 0)) ? '<i class="pastille" aria-label="Une action ou un mot de ta Compagnie attend"></i>' : ''}</button>` : ''}
-      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎒</span>Sac${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : ''}</button>
+      <button data-tab="tresor" class="${onglet === 'heros' && sousHeros === 'aventure' ? 'on' : ''}"><span>🎒</span>Sac${s.armurerie && !sansCoffres(s) && (s.armurerie.coffres || []).length ? `<i class="pvb" aria-label="Récompenses à ramasser">${s.armurerie.coffres.length}</i>` : nbNeufs(s) ? `<i class="pvb" aria-label="Nouveaux objets">${nbNeufs(s)}</i>` : ''}</button>
       <button data-tab="stats" class="${onglet === 'stats' ? 'on' : ''}"><span>📊</span>Stats${onglet !== 'stats' && bilanAVoir(s) ? '<i class="pastille" aria-label="Bilan de la semaine à voir"></i>' : ''}</button>
     </nav>`;
   if (onglet === 'compagnie' && compVue) {
@@ -12471,7 +12594,7 @@ ${nav}`);
   if (onglet === 'compagnie' && !compVue) prechargerFiches(s);
   if (onglet === 'compagnie') placerCouronne();
   { const comps = s.compagnons || []; document.body.classList.toggle('aurore-forte', comps.length > 0 && faits > 0 && comps.every(c => Number(c.faitsAujourdhui) > 0)); }
-  try { avantMatchAFaire(s); finSemaineAFaire(s); } catch (e) {}
+  try { avantMatchAFaire(s); finSemaineAFaire(s); nouvelObjetAFaire(s); } catch (e) {}
   demandesClaude(s);
   demanderMJ(s);
   if (change) requestAnimationFrame(boutonsPlies);
@@ -12545,20 +12668,21 @@ function joursRestantsSemaine() {
 
 /* Fiche en étoile (25/11, piste D validée par Théo) : les 7 caractéristiques d'un coup d'œil.
    Cercles : 8 (défaut en dessous), 12 / 15 / 18 (talents I / II / III) ; la plus faible est marquée (c'est elle qu'on entraîne). */
-function etoileStats(s, coul) {
+function etoileStats(s, coul, autres) { // autres : [{ nom, coul, stats }] superposés (Théo, 01/01/2027 : « celle de mes compagnons, qui peut se confondre avec la mienne »)
   const L = (s && s.stats) || []; if (L.length < 3) return '';
-  const N = L.length, C = 120, R = 82, min = 6, max = Math.max(20, ...L.map(x => Number(x.score) || 0)), r = v => R * Math.max(0, Math.min(1, (v - min) / (max - min)));
+  const N = L.length, C = 120, R = 82, min = 6, O = (autres || []).filter(o => (o.stats || []).length), sc = (o, n) => Number(((o.stats || []).find(x => x.nom === n) || {}).score) || 0, max = Math.max(20, ...L.map(x => Number(x.score) || 0), ...O.flatMap(o => o.stats.map(x => Number(x.score) || 0))), r = v => R * Math.max(0, Math.min(1, (v - min) / (max - min)));
   const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [C + Math.cos(a) * r(v), C + Math.sin(a) * r(v)]; };
   const poly = v => L.map((st, i) => pt(i, v === undefined ? Number(st.score) : v).map(x => x.toFixed(1)).join(',')).join(' ');
   const bas = Math.min(...L.map(x => Number(x.score))), basses = new Set(L.filter(x => Number(x.score) === bas).map(x => x.nom)), faible = { has: n => basses.has(n) }, c = coul || 'var(--gold)'; // Théo 16/12 : toutes les plus basses en orange (avant : la première seulement, pas forcément celle de l'entraînement)
   const anneau = (v, cls) => `<polygon points="${poly(v)}" class="et-a ${cls}"/>`;
   const labels = L.map((st, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N, x = C + Math.cos(a) * (R + 22), y = C + Math.sin(a) * (R + 18) + 4;
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="et-l${faible.has(st.nom) ? ' faible' : ''}">${esc(COURT[st.nom] || st.nom)} <tspan class="et-s">${st.score}</tspan></text>`; }).join('');
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="et-l${faible.has(st.nom) ? ' faible' : ''}">${esc(COURT[st.nom] || st.nom)} <tspan class="et-s">${st.score}</tspan>${O.length ? `<tspan x="${x.toFixed(1)}" dy="12">${O.map(o => `<tspan class="et-o" style="fill:${o.coul}">${sc(o, st.nom)}</tspan>`).join(' ')}</tspan>` : ''}</text>`; }).join('');
   return `<div class="etoile"><svg viewBox="0 0 240 240" role="img" aria-label="Caractéristiques : ${L.map(x => x.nom + ' ' + x.score).join(', ')}">
     ${anneau(18, 'iii')}${anneau(15, 'ii')}${anneau(12, 'i')}${anneau(8, 'def')}
     ${L.map((st, i) => { const [x, y] = pt(i, max); return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="et-axe"/>`; }).join('')}
     <polygon points="${poly()}" class="et-p" style="fill:${c};stroke:${c};filter:drop-shadow(0 0 5px ${c})"/>
     ${L.map((st, i) => { const [x, y] = pt(i, Number(st.score)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${faible.has(st.nom) ? 4.5 : 3.2}" style="fill:${faible.has(st.nom) ? '#ff9f43' : c}" class="et-pt"/>`; }).join('')}
+    ${O.map(o => `<polygon points="${L.map((st, i) => pt(i, sc(o, st.nom)).map(x => x.toFixed(1)).join(',')).join(' ')}" class="et-p et-autre" style="fill:${o.coul};stroke:${o.coul}"/>`).join('')}
     ${labels}</svg>
     <p class="et-leg"><span><i class="et-k i"></i>talents 12 · 15 · 18</span><span><i class="et-k def"></i>défaut à 8 ou moins</span><span class="faible">● la plus basse : à entraîner</span></p></div>`;
 }
@@ -12581,11 +12705,23 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-ap27]')) 
 /** Mon héros en 3 sous-onglets Héros · Carac. & talents · Exploits (Théo, 13/12 : « une seule page, on va jamais jusqu'au bout… des sous-onglets… et en slide passer d'un onglet à l'autre ») */
 let sousMH = 'heros';
 document.addEventListener('click', e => { const b = e.target.closest('[data-sous-mh]'); if (!b) return; sousMH = b.dataset.sousMh; render(); window.scrollTo(0, 0); });
+/** L'étoile en grand, avec un petit bouton par autre héros : touché, son étoile se pose sur celle affichée, à sa couleur. */
+let etoileDe = null; const etoileAvec = new Set();
+function dessinerEtoile() {
+  const ov = document.getElementById('mhEtoileOv'); if (!ov) return;
+  const S = etoileDe || state, nomS = S.heros, prenom = n => String(nomAmbiance(n, state) || n).split(' ')[0], A = [state.heros].concat((state.compagnons || []).map(c => c.nom)).filter(n => n !== nomS);
+  const st = n => n === state.heros ? state.stats : ((fichesComp[n] || {}).data || {}).stats;
+  const L = A.filter(n => etoileAvec.has(n)).map(n => ({ nom: n, coul: couleurClasseDe(n, state), stats: st(n) }));
+  ov.innerHTML = `<div class="mh-et-box" role="dialog" aria-label="Étoile des caractéristiques"><button class="vit-x" data-mh-etoile-x="1" aria-label="Fermer">✕</button><h3>Caractéristiques${etoileDe ? ' de ' + esc(prenom(nomS)) : ''}</h3>
+    ${A.length ? `<div class="et-puces"><small>Comparer</small>${A.map(n => `<button data-et-avec="${esc(n)}" class="${etoileAvec.has(n) ? 'on' : ''}" aria-pressed="${etoileAvec.has(n)}" style="--c:${couleurClasseDe(n, state)}"><i></i>${n === state.heros ? 'Toi' : esc(prenom(n))}</button>`).join('')}</div>` : ''}${etoileStats(S, couleurClasse(S.classe && S.classe.nom ? S.classe.nom : S.classe), L)}</div>`;
+}
 /** L'étoile des caractéristiques : petite à côté du titre, en grand au toucher (Théo, 13/12) */
 document.addEventListener('click', e => {
   if (e.target.closest('[data-mh-etoile]')) { let ov = document.getElementById('mhEtoileOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'mhEtoileOv'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="mh-et-box" role="dialog" aria-label="Étoile des caractéristiques"><button class="vit-x" data-mh-etoile-x="1" aria-label="Fermer">✕</button><h3>Caractéristiques${typeof compVue !== 'undefined' && compVue && e.target.closest('.cv') ? ' de ' + esc(String(compVue.heros || '').split(' ')[0]) : ''}</h3>${(S => etoileStats(S, couleurClasse(S.classe && S.classe.nom ? S.classe.nom : S.classe)))(typeof compVue !== 'undefined' && compVue && e.target.closest('.cv') ? compVue : state)}</div>`; // fiche du compagnon : son étoile
-    ov.classList.add('on'); document.body.classList.add('bloque'); return; }
+    etoileDe = typeof compVue !== 'undefined' && compVue && e.target.closest('.cv') ? compVue : null; dessinerEtoile(); ov.classList.add('on'); document.body.classList.add('bloque'); return; }
+  const pu = e.target.closest('[data-et-avec]');
+  if (pu) { const n = pu.dataset.etAvec, f = n !== state.heros && !fichesComp[n]; if (etoileAvec.has(n)) etoileAvec.delete(n); else etoileAvec.add(n); dessinerEtoile();
+    if (etoileAvec.has(n) && (f || n !== state.heros)) chargerFiche(n).then(dessinerEtoile).catch(() => { if (f) { etoileAvec.delete(n); dessinerEtoile(); toast('Sa fiche n\'a pas pu être chargée : réessaie dans un instant.', 'info'); } }); return; }
   const ov = document.getElementById('mhEtoileOv');
   if (ov && ov.classList.contains('on') && (e.target.closest('[data-mh-etoile-x]') || e.target === ov)) { ov.classList.remove('on'); document.body.classList.remove('bloque'); }
 });
@@ -12665,30 +12801,35 @@ function piegesAmi(G) {
     const c = (G.recents || []).filter(x => x.nom === p.nom && x.fin && !(x.fin < (state.debutAffichage || ''))).pop(); return c ? '<span class="chip f">🔓 sorti</span>' : '<span class="wk">libre</span>'; };
   return `<div class="section"><h2>Pièges</h2><span></span></div><div class="panel">${L.map(p => `<div class="cl cv-l"><div><b>🪤 ${esc(p.nom)}</b><span>🔧 ${esc(p.rep || '')}</span></div><span class="cv-d">${etat(p)}</span></div>`).join('')}</div>`;
 }
+/** « 📣 Encourager » en raccourci (Théo, 01/01/2027) : sur la fiche d'un compagnon et sous son héros ; une fois par jour, comme partout. */
+function boutonEnc(nom, cls, texte) {
+  const C = state && state.camp; if (!C || !(C.aujourdhui || []).some(x => x.nom === nom && !x.moi)) return '';
+  return C.encourage ? (cls === 'cv-enc' ? '' : `<button class="btn ${cls}" disabled>✓ Déjà encouragé</button>`) : `<button class="btn ${cls}" data-enc-cible="${esc(nom)}" data-vit-close="1" aria-label="Encourager ${esc(nom)}">${texte}</button>`;
+}
 function vueCompagnonDetail(c) {
   const cl = classeDe(c), pal = palierDe(Number(c.niveau) || 1, cl);
   const etat = h => h.jour.fait ? '<span class="chip f">✓</span>' : h.jour.rate ? '<span class="chip r">raté</span>' : h.jour.repos ? '<span class="chip p">repos</span>' : h.aFaire ? '<span class="chip n">à faire</span>' : '';
   const ico = h => `${ICONES[h.carac] || '⭐'}${h.carac2 ? ICONES[h.carac2] || '' : ''}`;
   const ligne = (h, droite) => `<div class="cl cv-l"><div><b>${esc(nomVu(h))}${badgeGalon(h, true)}</b><span>${ico(h)}${h.serieNb > 0 && h.serie > 0 ? ` · ${flammeQ(h)}` : ''}</span></div>${droite}</div>`;
   const sem = c.habitudes.filter(h => !h.enPause), auj = sem.filter(h => h.aFaire || h.jour.fait || h.jour.rate || h.jour.repos);
-  const ann = c.annexes.filter(a => a.jour.fait || a.fois);
+  const foisV = a => Number(a.foisVu != null ? a.foisVu : a.fois) || 0, ann = c.annexes.filter(a => a.jour.fait || foisV(a)); // depuis le 1er janvier (Théo, 01/01/2027)
   const pvM = Number(c.pvMax) || Number(state.pvMax) || 100, pv = Math.max(0, Math.min(100, c.pv / pvM * 100));
   if (!['quetes', 'carac', 'parcours'].includes(sousCV)) sousCV = 'quetes';
   const tete = `<div class="mh-fixe cv-fixe"><button class="lien retour" data-retour="1">‹ La Compagnie</button>
     <div class="cv-id"><div class="comp-av cv-av" data-vitrine-comp="1" role="button" aria-label="Voir en grand">${orner(cl.dessin(pal, 'cd', lookDe(c.look)), ornCompagnon(c), 'cd')}</div>
-      <div class="cv-t"><b>${esc(c.heros)}</b>${premierEveille(state, c.heros)}<span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
+      <div class="cv-t"><b>${esc(c.heros)}</b>${boutonEnc(c.heros, 'cv-enc', '📣')}${premierEveille(state, c.heros)}<span>niv. ${esc(c.niveau)} · ${esc((c.classe || {}).nom || '')}${c.titre ? ' · ' + esc(c.titre) : ''}</span>
         <div class="mh-xp cv-pv"><i class="t"><i style="width:${pv}%;background:linear-gradient(90deg,#c9584b,#e07a5f)"></i></i><em><b>${c.pv}</b>/${pvM} PV${c.d20 ? ` · 🎲 ${c.d20.de}` : ''}</em></div></div></div>
     <div class="sous-onglets trois mh-sous">${[['quetes', '⚔️', 'Quêtes'], ['carac', '✦', 'Carac. & talents'], ['parcours', '🧭', 'Parcours']].map(([k, ic, tt]) => `<button class="${sousCV === k ? 'on' : ''}" data-sous-cv="${k}"><span class="ic">${ic} </span>${tt}</button>`).join('')}</div></div>`;
   const quetes = `${ligneMajCompagnon(c)}<div class="section"><h2>Quêtes du jour</h2><span>aujourd'hui ${auj.filter(h => h.jour.fait).length}/${auj.length} · semaine</span></div>
     <div class="panel">${sem.length ? sem.map(h => ligne(h, `<span class="cv-d">${etat(h)}<span class="${h.semaine >= h.objectif ? 'ok' : ''} wk">${h.semaine}/${h.objectif}</span></span>`)).join('') : '<div class="muted">Aucune quête du jour.</div>'}</div>
     ${ann.length ? `<div class="section"><h2>Quêtes annexes</h2><span>déjà accomplies</span></div>
-    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : a.fois + ' fois'}</span>`)).join('')}</div>` : ''}
+    <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : foisV(a) + ' fois'}</span>`)).join('')}</div>` : ''}
     ${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}${piegesAmi(c.piege)}`;
   const carac = (c.stats || []).length ? `<div class="section mh-sec-carac"><h2>Caractéristiques</h2>${(c.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(c, couleurClasse(c.classe && c.classe.nom ? c.classe.nom : c.classe))}</button>` : ''}</div>
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsHtml(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
   const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
     <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
-  const parcours = `${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
+  const parcours = `${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
     <div class="aide-coop">${Math.round(Number(c.xpTotale) || 0).toLocaleString('fr-FR').replace(/ /g, ' ')} XP au total.</div>`;
   return `<div class="comp-detail cv">${tete}${sousCV === 'carac' ? carac : sousCV === 'parcours' ? parcours : quetes}
     <div class="aide-coop">Lecture seule : chacun valide ses propres quêtes avec sa clé.</div></div>`;
@@ -13097,7 +13238,10 @@ function areneEnsemble(s) {
     const miennes = T.carac ? (s.habitudes || []).filter(q => !q.enPause && (q.carac === T.carac || q.carac2 === T.carac)).map(q => nomVu(q)) : [];
     const tout = /toutes les quêtes/.test(String(texte || '')), sousT = T.carac ? (miennes.length ? 'Toi : ' + esc(miennes.join(', ')) : 'Aucune de tes quêtes') : tout ? 'Sur toutes les quêtes' : esc(String(texte || '').replace(/ jusqu'à dimanche/, ''));
     semaine.push(ligne(ic, titre, sousT, T.pct ? `<span class="ens-st ${moins ? 'ko' : 'ok'}">XP ${T.pct}</span>` : '', cle, avant + (T.carac ? T.html : '') + `<p class="ar-note">${note}</p>`, id)); };
-  if (Bn) effet('☀️', 'Bénédiction', m.choix[m.decision].effet, Bn.texte, 'bene', '', (m.numero ? `Bénédiction du chapitre ${m.numero}` : 'Bénédiction de la semaine') + ', jusqu\'à dimanche.' + (/^(tout|carac_)/.test(m.choix[m.decision].effet) ? ' Elle compte sur les quêtes validées <b>après le vote</b>, déjà dans l\'XP affichée.' : ''), 'ancre-effets');
+  const Jb = m && m.jours, xb = Jb && Jb[indexJour(s.today)], efB = Bn && (xb && xb.type === 'carac' ? 'carac_' + xb.carac : m.choix[m.decision].effet);
+  const txB = !Bn ? '' : !xb ? Bn.texte : xb.type === 'carac' ? `aujourd'hui : XP ×${String(xb.mult).replace('.', ',')} sur les quêtes de ${xb.carac}` : xb.type === 'tout' ? `XP ×${String(xb.mult).replace('.', ',')} sur toutes les quêtes` : 'Arrive samedi, sur toutes les quêtes';
+  const semB = Jb ? `<div class="bn-j">${Jb.map((x, i) => `<span class="${i === indexJour(s.today) ? 'auj' : ''}"><small>${'LMMJVSD'[i]}</small><b>${x && x.type === 'carac' ? ICONES[x.carac] || '⭐' : x && x.mult ? pc(x.mult) : '·'}</b></span>`).join('')}</div>` : '';
+  if (Bn) effet('☀️', 'Bénédiction', efB, txB, 'bene', semB, (m.numero ? `Bénédiction du chapitre ${m.numero}` : 'Bénédiction de la semaine') + ', jusqu\'à dimanche.' + (/^(tout|carac_|annexes|weekend|ronde|montee)/.test(m.choix[m.decision].effet) ? ' Elle compte sur les quêtes validées <b>après le vote</b>, déjà dans l\'XP affichée.' : ''), 'ancre-effets');
   if (m && m.pret && m.rebond) effet('⚡', 'Rebondissement', m.rebond.effet, m.rebond.effetTexte, 'rebond', m.rebond.texte ? `<p class="ar-note">${esc(recitCourt(m.rebond.texte, m.rebond.effetTexte))}</p>` : '', 'Jusqu\'à dimanche.', Bn ? '' : 'ancre-effets');
   const defi = carteDefi(s); if (defi) semaine.unshift(`<div class="ar-l ar-defi">${defi}</div>`); // Les Premiers Pas : ici et plus dans Quêtes (Théo, 01/01/2027)
   const lChat = ligneChat(s); if (lChat) semaine.unshift(lChat);
@@ -13135,16 +13279,15 @@ function ligneChat(s) {
   return `<div class="ar-l ch-ligne" id="ancre-chat"><button class="ar-lb" data-chat-toggle="1" aria-label="Ouvrir le chat de la Compagnie"><span class="ar-ic" aria-hidden="true">💬</span><span class="ar-lt"><b>Chat${ch.nonLus ? ` <span class="ens-st a-faire">${ch.nonLus}</span>` : ''}</b><small>${mot}</small></span></button>${btnEnc}</div>`;
 }
 /** Réponses en un toucher (Théo, 01/01/2027 : « il y a personne qui parle ») : partent comme un message normal, sans XP. */
-const CHAT_RAPIDES = ['👏 Bien joué !', '🔥 On continue !', '😂', '👀 Et toi, ta journée ?', '⚔️ Qui s\'y met ?', '😴 Dur aujourd\'hui'];
+const CHAT_RAPIDES = ['👏 Bien joué !', '🔥 On continue !', '😂 Trop fort', '👀 Et toi ?', '⚔️ Qui s\'y met ?', '😴 Journée dure']; // 2 lignes de 3, tout visible (Théo, 01/01/2027 : « plus compact et pas en file défilante »)
 /** Demi-feuille du chat : messages + saisie. */
 function ouvrirChat() {
   const s = state, C = s && s.camp; if (!C || !C.chat) return;
   const el = document.getElementById('sheetPal'); chatFeuille = true;
-  const ch = C.chat, M = (ch.messages || []).slice(-12);
-  el.innerHTML = `<div class="ch-haut"><h3>💬 Chat de la Compagnie</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div><div class="ch-fil ch-feuille" id="chatFil">${chatLignes(s, M)}</div>
+  const ch = C.chat, M = ch.messages || [];
+  el.innerHTML = `<div class="ch-haut"><h3>💬 Chat de la Compagnie</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div><div class="ch-fil ch-feuille" id="chatFil">${filChat(s)}</div>
     <div class="ch-rap">${CHAT_RAPIDES.map(t => `<button data-chat-rapide="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-    <div class="ch-saisie"><textarea id="chatTxt" rows="2" maxlength="${ch.max || 120}" placeholder="Écris à ta Compagnie…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1" aria-label="Envoyer">Envoyer ➤</button></div>
-    <p class="ar-note">Les messages s'effacent après 7 jours.</p>`;
+    <div class="ch-saisie"><textarea id="chatTxt" rows="1" maxlength="${ch.max || 120}" placeholder="Écris à ta Compagnie…" autocomplete="off">${esc(chatBrouillon)}</textarea><button class="btn or" data-chat-envoi="1" aria-label="Envoyer">➤</button></div>`;
   el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
   const fil = document.getElementById('chatFil'); if (fil) fil.scrollTop = fil.scrollHeight;
   const dernier = M.length ? M[M.length - 1].id : 0;
@@ -13160,11 +13303,22 @@ function ajusterChatClavier() {
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', ajusterChatClavier); visualViewport.addEventListener('scroll', ajusterChatClavier); }
 /** Rafraîchit la liste de la feuille sans toucher à la saisie (le clavier reste ouvert). */
+/** Tous les messages (Théo, 01/01/2027 : « j'aimerais bien qu'ils restent ») : ceux du moteur, précédés des plus anciens déjà demandés. */
+let chatVieux = { h: '', L: [], reste: null };
+function filChat(s) {
+  const ch = s.camp.chat, M = ch.messages || []; if (chatVieux.h !== s.heros) chatVieux = { h: s.heros, L: [], reste: null };
+  const d = M.length ? M[0].id : 0, V = chatVieux.L.filter(m => !d || m.id < d), plus = chatVieux.reste === null ? !!ch.anciens : chatVieux.reste;
+  return (plus ? '<button class="lien ch-plus" data-chat-plus="1">↑ Messages plus anciens</button>' : '') + chatLignes(s, V.concat(M));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-chat-plus]'); if (!b || !state) return; const s = state, M = chatVieux.L.concat(s.camp.chat.messages || []); b.disabled = true; b.textContent = '⏳ Chargement…';
+  api('lireChatAncien', M.length ? M[0].id : 0).then(r => { const fil = document.getElementById('chatFil'); if (!r || !fil || chatVieux.h !== s.heros) return; const av = fil.scrollHeight - fil.scrollTop;
+    chatVieux.L = (r.messages || []).concat(chatVieux.L); chatVieux.reste = !!r.reste; const h = filChat(state); fil.dataset.h = h; fil.innerHTML = h; fil.scrollTop = fil.scrollHeight - av; })
+    .catch(() => { b.disabled = false; b.textContent = '↑ Messages plus anciens'; toast('Pas de réseau : réessaie dans un instant.', 'info'); }); });
 function majFeuilleChat() {
   const el = document.getElementById('sheetPal'), fil = document.getElementById('chatFil');
   if (!chatFeuille || !fil || !state || !state.camp || !state.camp.chat) return;
-  const M = (state.camp.chat.messages || []).slice(-12), h = chatLignes(state, M);
-  if (fil.innerHTML !== h) { fil.innerHTML = h; fil.scrollTop = fil.scrollHeight; }
+  const h = filChat(state), bas = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60; // en train de relire plus haut : on ne redescend pas
+  if (fil.dataset.h !== h) { fil.dataset.h = h; fil.innerHTML = h; if (bas) fil.scrollTop = fil.scrollHeight; }
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chatTxt') chatBrouillon = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'chatTxt') { e.preventDefault(); envoyerChat(); } });
@@ -13566,7 +13720,7 @@ function vueProfil(s) {
         <button class="lien" data-pr="devise">✎ ${R.devise ? 'Modifier ma devise' : 'Écrire ma devise'}</button>
       </div>
     </div>
-    ${(pr => { const t = pr && textesClaude['coach|' + pr.lundi]; // le mot du mentor aussi sur le profil (Théo, 14/12) ; avant une 1re semaine complète, il l'annonce
+    ${(pr => { const t = textesClaude[cleCoach(s)]; // le mot du mentor aussi sur le profil (Théo, 14/12) ; avant une 1re semaine complète, il l'annonce
       return t ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(t)}</div>`
         : !(pr && pr.total) ? '<div class="panel coach"><b>🧙 Le mot du mentor</b><p class="muted" style="margin:4px 0 0;font-size:13.5px">Ton mentor te parlera lundi, après ta première semaine complète.</p></div>' : ''; })(s.bilan && s.bilan.precedente)}
     ${records ? `<div class="section"><h2>Records</h2><span>depuis le début de l'aventure</span></div>${records}` : ''}
@@ -13826,6 +13980,7 @@ function celebrer(liste) {
   (liste || []).filter(b => !(b && (b.type === 'jet' || /^🎲 (Jet de sauvegarde|Ton jet de sauvegarde)/.test(String(b.titre || ''))))) // plus d'éclair du jet (Théo, 03/12) : le résultat est sur la quête (rubrique « Ratées »)
     .slice().sort((x, y) => (x.type === 'boss' && !!x.mois) - (y.type === 'boss' && !!y.mois)).filter(b => {
     if (b.type === 'souvenir') { souvenirAFaire(b); return false; }
+    if (b.type === 'hautFait' && b.id && cosmItem(b.id)) return false; // l'écran « Nouvel objet » prend le relais
     if (b.type !== 'boss') return true;
     const nom = String(b.titre).replace(/^⚔️ /, '').replace(/ est vaincue?s? !$/, '');
     const vrai = state && state.boss && [state.boss.semaine, state.boss.mois].find(x => x && x.nom === nom);
@@ -14367,7 +14522,7 @@ function ouvrirMenuExpress() {
   const q = expressQ(state); if (!q) return;
   const e = state.express, fait = q.jour.fait > 0, idees = Number(e.idees) || 0, el = document.getElementById('sheetPal');
   el.innerHTML = `<h3>⏱️ ${esc(q.sous)}</h3>
-    <p class="muted" style="font-size:13px;margin:0 0 4px">Express du jour · ${ICONES[q.carac] || ''} ${esc(q.carac)} · 5&nbsp;min. Ignorée, elle ne coûte rien&nbsp;: ni raté, ni joker.${state.today >= '2027-01-04' ? ' Elle vise surtout tes 2 caractéristiques les plus faibles (2 fois par semaine chacune, avec 2 idées différentes) ; tes 2 plus fortes se reposent.' : ' Dès le 4 janvier, elle visera surtout tes 2 caractéristiques les plus faibles.'}</p>
+    ${ficheExpress(state, q)}
     ${fait ? '' : '<button data-express="fait">✅ Fait</button>'}
     ${!fait && idees > 1 ? '<button data-express="autre">🔄 Une autre idée</button>' : ''}
     ${idees > 1 ? `<button data-express="ecarter">✖️ Ne plus me proposer « ${esc(q.sous)} »</button>` : ''}
@@ -14702,7 +14857,7 @@ async function rafraichirChat() {
     if (envoisEnCours !== t0 || state !== s || !r || !Array.isArray(r.messages)) return;
     const ch = s.camp.chat, avant = JSON.stringify(ch.messages) + '|' + ch.nonLus, ids = new Set((ch.messages || []).map(m => m.id));
     const neufs = r.messages.filter(m => !ids.has(m.id) && m.de !== s.heros && (!m.sys || m.sys === 'evolution'));
-    state.camp.chat = Object.assign({}, ch, { messages: r.messages, nonLus: chatFeuille ? 0 : r.nonLus, max: r.max || ch.max });
+    state.camp.chat = Object.assign({}, ch, { messages: r.messages, anciens: !!r.anciens, nonLus: chatFeuille ? 0 : r.nonLus, max: r.max || ch.max });
     if (chatFeuille) { majFeuilleChat(); const d = r.messages.length ? r.messages[r.messages.length - 1].id : 0; if (r.nonLus > 0 && d > chatLuJusqua) { chatLuJusqua = d; regler('ecrireChat', '').catch(() => {}); } }
     if (avant !== JSON.stringify(state.camp.chat.messages) + '|' + state.camp.chat.nonLus) {
       if (!chatFeuille) { render(); if (neufs.length) toast('💬 ' + chatPrenom(neufs[neufs.length - 1].de, s) + ' t\'a écrit', 'info'); }
