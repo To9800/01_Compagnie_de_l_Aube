@@ -1916,7 +1916,12 @@
   .mh-serie { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 12.5px; min-width: 0; }
   .mh-serie .n { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; } .mh-serie .v { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
   .mh-serie small { color: var(--muted); font-size: 11px; } .mh-serie.zero .v { color: var(--muted); }
-  .mh-liens-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 6px; }
+  .mh-liens-bas { display: grid; gap: 10px; margin: 18px 0 6px; }
+  /* Registre des exploits (Théo, 01/01/2027 : « plus rôle play comme affichage ») : un parchemin roulé, scellé de cire */
+  .mh-liens-bas button.rex { position: relative; display: flex; align-items: center; gap: 12px; width: calc(100% - 12px); margin: 0 6px; min-height: 54px; padding: 6px 20px; border: 0; border-radius: 3px; text-align: left; color: #3b2a17; background: linear-gradient(180deg, #cdb07c, #f1e1ba 16%, #ecd9ac 84%, #bf9f69); box-shadow: 0 3px 10px rgba(0,0,0,.35); cursor: pointer; }
+  .rex::before, .rex::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 13px; border-radius: 7px; background: linear-gradient(90deg, #8d6b3c, #f0dcae 45%, #94713f); box-shadow: 0 2px 5px rgba(0,0,0,.4); } .rex::before { left: -6px; } .rex::after { right: -6px; }
+  .rex-s { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; background: radial-gradient(circle at 35% 30%, #cf4a35, #8c1f16 70%); box-shadow: inset 0 0 0 3px #a52c1f, 0 1px 3px rgba(0,0,0,.45); color: #f6d9b8; font-style: normal; font-size: 15px; }
+  .rex span { flex: 1; min-width: 0; display: grid; } .rex b { font: 600 17px/1.2 var(--f-titre); color: #3b2210; } .rex small { font: 500 12.5px/1.3 var(--f-texte); color: #6d5433; } .rex em { font-style: normal; font-size: 20px; color: #8c2f1b; }
   .mh-liens-bas button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--gold); font-weight: 600; font-size: 13px; }
   .mh-tete { display: flex; align-items: center; gap: 10px; margin: 12px 0 8px; }
   .mh-tete > div { flex: 1; display: flex; flex-direction: column; }
@@ -3251,13 +3256,14 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 
 /* Grimoire (sous-onglet de Quêtes, Théo 01/12/2026) : Journal de l'XP, Mes quêtes, règles en 4 lignes ; aucune animation */
 .grim-doux { margin-top: 8px; }
-.jx { padding: 12px 14px; } .jx-att { margin: 4px 0; font-size: 13px; }
+.jx { padding: 14px 16px; } .panel.jx { --muted: #6d5433; --text: #3b2a17; --gold: #8c2f1b; --xp2: #c4572f; --line: #a98a5577; --card: #f3e5c2; color: #3b2a17; border: 0; border-radius: 4px; background: linear-gradient(180deg, #cdb07c, #f1e1ba 14px, #ecd9ac calc(100% - 14px), #bf9f69); box-shadow: inset 0 0 26px #a9814455, 0 3px 12px rgba(0,0,0,.35); }
+.jx-fil li.jx-d { border: 0; padding: 10px 0 2px; font: 600 16px/1.2 var(--f-titre); color: #8c2f1b; } .jx-fil li.jx-d + li { border-top-color: #a98a55; } .jx .jx-q { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14.5px; } .jx-att { margin: 4px 0; font-size: 13px; }
 .jx-t { font-size: 14px; } .jx-t b { color: var(--gold); white-space: nowrap; }
 .jx-bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, transparent); margin: 7px 0 4px; overflow: hidden; }
 .jx-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), var(--xp2)); }
 .jx-plus { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 2px; font-size: 12px; }
 .jx-pl { color: var(--muted); } .jx-x { padding: 3px 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; } .jx-x b { color: var(--gold); } .jx-x.moins b { color: var(--muted); }
-.jx-fil { list-style: none; margin: 10px 0 0; padding: 0; } .jx-fil li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.jx-fil { list-style: none; margin: 10px 0 0; padding: 0; } .jx-fil li { padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
 .jx-fil .jx-q strong { color: var(--gold); white-space: nowrap; } .jx-fil small { display: block; color: var(--muted); font-size: 12px; }
 .jx-voir { min-height: 40px; padding: 8px 0; font-size: 13px; }
 .jx-sem { margin-top: 10px; } .jx-cols { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 92px; padding-bottom: 16px; }
@@ -11165,22 +11171,27 @@ const nomQ = (s, nom) => { const q = mqDe(s, nom); const x = q ? null : ((s.mesQ
 const EXTRAS_XP = [['annexes', '⚔ Annexes'], ['express', '⏱️ Express'], ['boss', '🐉 Boss'], ['series', '🔥 Séries'], ['pacte', '🤝 Pacte'], ['defis', '🎄 Défis'], ['encouragements', '👏 Encouragements'],
   ['d20', '🎲 d20'], ['heroique', '⚡ Héroïque (avant le 14/12)'], ['classe', '★ Favorites'], ['effets', '✨ Effets (Épuisé, bénédictions…)'], ['autres', '· Autres']];
 function filXp(s, f) {
-  const mage = estMage(s), R = (s.boss && s.boss.regles) || {}, j = indexJour(f.date), lun = isoPlus(s.today, -indexJour(s.today));
-  const quand = JOURS[j] + '.' + (f.date < lun ? ' ' + versDate(f.date).getDate() : '');
+  const mage = estMage(s), R = (s.boss && s.boss.regles) || {};
   const C = f.coups || [], t = [], lien = (Math.round(((s.lienArmes && s.lienArmes.bonus) || 0.05) * 1000) / 10).toLocaleString('fr-FR');
   const coups = C.map((c, k) => `${k ? '' : '⚔ '}−${xpFr(c.degats)}${k ? '' : ' PV'} au boss${c.type === 'mois' ? ' du mois' : ''}`).join(' · ');
   const un = p => C.some(p);
   if (un(c => c.armure)) t.push('armure : ' + (C.find(c => c.armure).armure === 0.5 ? 'moitié' : pc(C.find(c => c.armure).armure)));
   if (un(c => c.faible)) t.push('sa faiblesse : ' + pc(mage ? (R.faibleMage || 2) : (R.faible || 1.5)));
   if (un(c => c.resiste)) t.push('sa résistance : ' + pc(R.resiste || 0.5));
-  if (un(c => c.lien)) t.push('Lien +' + lien + '&nbsp;%');
+  if (un(c => c.lien)) t.push('Lien&nbsp;+' + lien + '&nbsp;%');
   C.forEach(c => { if (c.talent && !t.includes(esc(c.talent))) t.push(esc(c.talent)); });
   const bonus = (String(f.note || '').match(/(Sort préparé|Attaque sournoise) ×[\d,]+/g) || []).map(esc); // la note du Journal dit le multiplicateur gagné
-  return `<li><span class="jx-q"><b>${quand}</b> · ${esc(nomQ(s, f.quete))} · <strong>+${xpFr(f.xp)} XP</strong>${bonus.length ? ` <em class="jx-b">${bonus.join(' · ')}</em>` : ''}</span>${coups ? `<small>${coups}</small>` : ''}${t.length ? `<small>${t.join(' · ')}</small>` : ''}</li>`;
+  const plus = bonus.concat(coups ? [coups] : [], t).join(' · ');
+  return `<li><span class="jx-q"><span>${esc(nomQ(s, f.quete))}</span><strong>+${xpFr(f.xp)} XP</strong></span>${plus ? `<small>${plus}</small>` : ''}</li>`;
+}
+/** Le registre, page de parchemin : un titre par jour, une ligne par exploit (Théo, 01/01/2027). */
+function joursXp(s, L) {
+  const jour = d => d === s.today ? 'Aujourd\'hui' : d === isoPlus(s.today, -1) ? 'Hier' : (t => t[0].toUpperCase() + t.slice(1))(JOURS_LONGS[indexJour(d)]) + (d < isoPlus(s.today, -6) ? ' ' + jourMois(d) : '');
+  let q = ''; return L.map(f => { const h = f.date === q ? '' : `<li class="jx-d">${jour(f.date)}</li>`; q = f.date; return h + filXp(s, f); }).join('');
 }
 function blocJournal(s) {
   const D = jxp.heros === cleJxp() ? jxp.data : null;
-  if (!D) return jxp.etat === 'ko' ? '' : `<div class="section"><h2>Journal de l'XP</h2><span>cette semaine</span></div><div class="panel jx"><p class="muted jx-att">Le Grimoire ouvre ton journal…</p></div>`;
+  if (!D) return jxp.etat === 'ko' ? '' : `<div class="section"><h2>Registre des exploits</h2><span>cette semaine</span></div><div class="panel jx"><p class="muted jx-att">Le scribe déroule ton registre…</p></div>`;
   const S = D.semaine, prevu = Number(S.prevu) || 1500, pct = Math.max(0, Math.min(100, S.quotidien / prevu * 100));
   const ex = EXTRAS_XP.filter(([k]) => Math.round(Number((S.extras || {})[k]) || 0) !== 0).sort((a, b) => S.extras[b[0]] - S.extras[a[0]])
     .map(([k, n]) => { const v = Math.round(S.extras[k]); return `<span class="jx-x ${v < 0 ? 'moins' : ''}">${n} <b>${v > 0 ? '+' : '−'}${xpFr(Math.abs(v))}</b></span>`; }).join('');
@@ -11188,13 +11199,13 @@ function blocJournal(s) {
   const W = (D.semaines || []).slice(0, 8).reverse(), max = Math.max(prevu * 1.2, ...W.map(w => Number(w.total) || 0));
   const barres = W.map(w => { const hq = Math.max(0, w.quotidien) / max * 100, he = Math.max(0, w.extras) / max * 100;
     return `<div class="jx-c" title="Semaine du ${jourMois(w.lundi)} : ${xpFr(w.total)} XP"><div class="jx-col"><i class="e" style="height:${he.toFixed(1)}%"></i><i class="q" style="height:${hq.toFixed(1)}%"></i></div><small>${versDate(w.lundi).getDate()}/${versDate(w.lundi).getMonth() + 1}</small></div>`; }).join('');
-  return `<div class="section"><h2>Journal de l'XP</h2><span>${jxp.etat === 'copie' ? 'copie du ' + dateCourte(jxp.le || s.today) : 'cette semaine'}</span></div>
+  return `<div class="section"><h2>Registre des exploits</h2><span>${jxp.etat === 'copie' ? 'copie du ' + dateCourte(jxp.le || s.today) : 'cette semaine'}</span></div>
     <div class="panel jx">
       <div class="jx-t">Quêtes du jour : <b>${xpFr(S.quotidien)} / ${xpFr(prevu)} XP</b></div>
       <div class="jx-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prevu}" aria-valuenow="${Math.round(S.quotidien)}"><i style="width:${pct.toFixed(1)}%"></i></div>
       ${ex ? `<div class="jx-plus"><span class="jx-pl">En plus :</span>${ex}</div>` : ''}
-      ${fil.length ? `<h3 class="jx-h">Tes derniers gains</h3><ul class="jx-fil">${vus.map(f => filXp(s, f)).join('')}</ul>
-        ${fil.length > 5 ? `<button class="lien jx-voir" data-jx-plus="1">${jxpPlus ? '▴ voir moins' : '▾ voir plus'}</button>` : ''}` : '<p class="muted jx-att">Rien encore cette semaine : ta première quête ouvre le journal.</p>'}
+      ${fil.length ? `<ul class="jx-fil">${joursXp(s, vus)}</ul>
+        ${fil.length > 5 ? `<button class="lien jx-voir" data-jx-plus="1">${jxpPlus ? '▴ voir moins' : '▾ voir plus'}</button>` : ''}` : '<p class="muted jx-att">Rien encore cette semaine : ta première quête ouvrira le registre.</p>'}
       ${W.length ? `<div class="jx-sem" aria-label="XP des ${W.length} dernières semaines"><div class="jx-cols">${barres}<span class="jx-ligne" style="bottom:${(prevu / max * 100).toFixed(1)}%"><em>${xpFr(prevu)}</em></span></div>
         <div class="jx-leg"><span><i class="q"></i>quêtes du jour</span><span><i class="e"></i>le reste</span></div></div>` : ''}
     </div>`;
@@ -11283,7 +11294,7 @@ function vueEditeurQuetes(s) {
     if (h.statut !== 'prévu' || !h.effet || h.effet <= s.today || ['suppression', 'restauration', 'pause', 'reprise', 'ajout', 'rang', 'état'].includes(h.champ) || vusM.has(h.quete)) return false; vusM.add(h.quete); return true; };
   const H = M.historique || [], ST = { 'prévu': '⏳ prévu', 'appliqué': '✓ appliqué', 'annulé': '✕ annulé', 'conflit': '⚠ non appliqué' };
   return `<div class="grim-ed">
-    <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Journal de l\'XP' : 'Quêtes du jour'}</button>
+    <button class="lien retour" data-grim-retour="1">‹ ${grimEdit && grimEdit.de === 'grimoire' ? 'Registre des exploits' : 'Quêtes du jour'}</button>
     <div class="sous-onglets trois ge-onglets">${[['jour', '⚔️', 'Du jour'], ['annexes', '📜', 'Annexes'], ['epiques', '🏔️', 'Épiques'], ['pieges', '🪤', 'Pièges']].map(([k, ic, t]) => `<button class="${sousMq === k ? 'on' : ''}" data-sous-mq="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div>
     ${sousMq === 'jour' ? `${(pr => pr ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${pr}` : '')(propositionsHTML(s))}<p class="ge-chap">${modifImm(s) ? 'Un changement compte dès aujourd\'hui, l\'XP déjà gagnée reste.' + (ajoutImm(s) ? ' Une nouvelle quête aussi.' : ' Une nouvelle quête démarre au lundi choisi.') : 'Nom, objectif, 2e caractéristique et jours : tout de suite ; niveau, 1re caractéristique et nombre de fois : au lundi choisi.'}</p>
     ${grimEdit && grimEdit.pause ? '<p class="ge-aide-pause">⏸ Pour mettre une quête en pause, touche <b>Pause</b> sur sa ligne : dès maintenant ou à partir d\'un lundi, avec une date de reprise si tu veux. Pas de raté, ta série est gelée.</p>' : ''}
@@ -12945,7 +12956,7 @@ function renderBrut() {
     <div class="section"><h2>Capacités</h2><span>${!(CL.capacites || []).length ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${!(CL.capacites || []).length ? (CL === CLASSES.Apprentie ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : '<p class="muted" style="margin:0;font-size:13.5px">🏹 Les pouvoirs de la Rôdeuse arrivent bientôt : l\'Œil du corbeau t\'attend au niveau 5.</p>') : capas}</div>
     ${textesClaude[cleCoach(s)] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude[cleCoach(s)])}</div>` : ''}
-    <div class="mh-liens-bas">${lifeGridVisible() ? '<button data-tab="profil" data-mode="grille">🗓 Ma life grid ›</button>' : ''}<button data-grimoire="1">📜 Journal de l'XP ›</button></div>
+    <div class="mh-liens-bas">${lifeGridVisible() ? '<button data-tab="profil" data-mode="grille">🗓 Ma life grid ›</button>' : ''}<button class="rex" data-grimoire="1"><i class="rex-s" aria-hidden="true">⚔</i><span><b>Registre des exploits</b><small>${(x => x > 0 ? `+${nbFr(x)} XP cette semaine` : 'Une page blanche t\'attend')(Number(((s.bilan || {}).semaine || {}).xp) || 0)}</small></span><em aria-hidden="true">›</em></button></div>
     ${blocBilanGarde(s)}`}
     `);
 
