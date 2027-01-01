@@ -5733,7 +5733,7 @@ function sacGarde(s) {
   const compte = slot => { const b = slot === 'sceau' ? 1 : 0; return [b + objets(slot).filter(x => cosmPossede(x.id)).length + petits(slot).filter(o => ornementDebloque(s, o)).length, b + objets(slot).length + petits(slot).length]; }; // sceau de base compté (« Sceau 0/0 » alors qu'il est là)
   const pocheActuel = orn.poche || (/^fa_/.test(orn.familier || '') ? '' : orn.familier);
   const vus = cosmVus() || [], neufs = nouveauxCosm(s).concat(sacNeufsMontres, (A.ramasse || (!distant && !ramasseVuApercu ? (etapesParcours(s) || []).filter(e => e.it).slice(0, 2).map(e => ({ item: e.r.item })) : [])).map(r => r.item).filter(id => vus.indexOf(id) < 0));
-  const slots = GARDE_ROBE.filter(([id]) => compte(id)[1] || id === 'sceau');
+  const slots = GARDE_ROBE.filter(([id]) => id !== 'depouille' && (compte(id)[1] || id === 'sceau')); // le butin des boss a sa propre vitrine, au-dessus (Théo, 01/01/2027 : « c'est prestigieux… une rubrique à part, en haut »)
   if (!slots.some(g => g[0] === slotGarde)) slotGarde = (slots.find(g => compte(g[0])[0]) || slots[0] || ['cape'])[0];
   const tot = slots.reduce((a, g) => { const [x, y] = compte(g[0]); return [a[0] + x, a[1] + y]; }, [0, 0]);
   const puces = slots.map(([id, ic, nom]) => { const [a, b] = compte(id), nf = brut(id).filter(x => cosmPossede(x.id) && neufs.indexOf(x.id) >= 0).map(x => x.id);
@@ -5763,15 +5763,26 @@ function sacGarde(s) {
       <div class="sac-nom"><b>${esc(nomH)}</b><small>${esc(surnomDe(s) || s.titre || '')}</small></div>
       <div class="sac-cpt"><b>${tot[0]}</b> / ${tot[1]}<small>objets</small></div><span class="sac-loupe" aria-hidden="true">⤢</span></div>
     ${sansCoffres(s) ? ramasseHTML(s, []) : ''}
+    ${vitrineButin(s)}
     ${vide ? '' : presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    <div class="sac-2"><button class="lien sac-livret" data-butin-feuille="1">🦴 Butin des boss${(A.butins || []).length ? ' · ' + (A.butins || []).length : ''} ›</button>
-    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + '' : ''} ›</button>` : ''}</div>
+    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + ' victoire' + ((s.trophees || []).length > 1 ? 's' : '') : ''} ›</button>` : ''}
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
+/** Vitrine du butin, en haut du Sac : les 4 plus belles prises sur leur socle ; en gris, ce que gardent encore les boss en cours. Toucher = tout le butin. */
+function vitrineButin(s) {
+  const B = (s.armurerie || {}).butins || [], porte = (ornementsDe(s) || {}).depouille || '', neufs = nouveauxCosm(s), G = {}, rang = id => ['dp_', 'dpo_', 'dpp_', 'dpj_'].findIndex(z => id.startsWith(z));
+  B.forEach(x => { const v = x.id.replace(/^dp[opj]?_/, ''); (G[v] = G[v] || []).push(x); });
+  const P = Object.keys(G).map(v => { const L = G[v].slice().sort((a, b) => rang(b.id) - rang(a.id)), x = L.find(y => y.id === porte) || L[0]; return { x, p: x.id === porte, n: L.some(y => neufs.indexOf(y.id) >= 0), r: rang(L[0].id) }; }).sort((a, b) => b.p - a.p || b.n - a.n || b.r - a.r);
+  const att = ['semaine', 'mois'].map(t => s.boss && s.boss[t]).filter(b => b && b.statut === 'En cours' && b.visuel && String(b.debut || '') >= '2027-01-01' && !G[b.visuel]);
+  if (!P.length && !att.length) return '';
+  const nbA = Math.min(att.length, Math.max(0, 4 - Math.min(P.length, 4)) || (P.length > 3 ? 0 : 1)), socle = (cls, id, t, n) => `<span class="${cls}"><span class="vb-s"><svg viewBox="0 0 40 40" aria-hidden="true">${butinSvg(id)}</svg></span><small>${t}</small>${n ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</span>`;
+  return `<button class="vb" data-butin-feuille="1" aria-label="Butin des boss : ${P.length} sur les boss vaincus. Tout voir"><span class="vb-t"><b>🦴 Butin des boss</b><small>${P.length ? `${P.length} boss · ${B.length} prise${B.length > 1 ? 's' : ''}` : 'À conquérir'} ›</small></span>
+    <span class="vb-r">${P.slice(0, 4).map(o => socle(o.p ? 'p' : '', o.x.id, o.p ? '✓ porté' : esc(String(o.x.nom || '').replace(/ \((or|platine|rubis)\)$/, '')), o.n)).join('')}${att.slice(0, nbA).map(b => socle('a', 'dp_' + b.visuel, b.type === 'mois' ? 'Boss du mois' : 'Boss de la semaine')).join('')}</span></button>`;
+}
 /** 🦴 Butin des boss (Théo, 01/01/2027 : « un endroit avec ce qu'on a récolté par rapport au boss tué ») : ce qui est gagné, boss par boss (toucher = porter), puis ce que laissent les boss en cours. */
 function ouvrirButin() {
   const s = state, el = document.getElementById('sheetPal'), B = (s.armurerie || {}).butins || [], porte = (ornementsDe(s) || {}).depouille || '', G = {}; B.forEach(x => { const v = x.id.replace(/^dp[opj]?_/, ''); (G[v] = G[v] || []).push(x); });
@@ -5814,7 +5825,7 @@ function ouvrirNouvelObjet(N) {
   const fermer = () => { ov.remove(); document.body.classList.remove('bloque'); render(); };
   ov.onclick = e => { const q = e.target.closest('[data-no-eq]');
     if (q) { const [slot, id] = q.dataset.noEq.split('|'); objetVu(id); regler('equiperOrnement', slot, id).catch(() => {}); q.textContent = '✓ Porté'; q.disabled = true; if (!ov.querySelector('[data-no-eq]:not(:disabled)')) setTimeout(fermer, 700); return; }
-    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); return; }
+    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); if (v.dataset.noSac === 'depouille') setTimeout(ouvrirButin, 60); return; }
     if (e.target.closest('[data-no-x]') || e.target === ov) fermer(); };
 }
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
@@ -10212,7 +10223,12 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .no-box.un .no-l { grid-template-columns: 1fr; justify-items: center; text-align: center; border: 0; gap: 12px; } .no-box.un .no-l b { font: 600 20px var(--f-titre, inherit); } .no-box.un .no-img svg { width: 130px; height: 130px; } .no-box.un .no-l .btn { width: 100%; min-height: 50px; }
 .no-ov:not(.calme) .no-img { animation: noObj .7s cubic-bezier(.2, 1.5, .4, 1); } @keyframes noObj { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
 .no-bas { display: grid; gap: 4px; margin-top: 8px; } .no-bas .btn { min-height: 46px; } .no-ov .no-bas .lien { display: block; min-height: 42px; width: auto; margin: 0 auto; }
-.sac-2 { display: flex; justify-content: space-between; gap: 8px; } .sac-2 .sac-livret { margin-left: 0; margin-right: 0; width: auto; white-space: nowrap; }
+.vb { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; margin: 12px 0 4px; padding: 12px 12px 10px; border-radius: 18px; border: 1.5px solid var(--gold); background: radial-gradient(90% 120% at 50% 0, color-mix(in srgb, var(--gold) 22%, transparent), transparent 70%), var(--panel); box-shadow: 0 0 18px -8px var(--gold); }
+.vb-t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .vb-t b { font: 600 17px var(--f-titre, inherit); color: var(--gold); } .vb-t small { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.vb-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .vb-r > span { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; }
+.vb-s { display: grid; place-items: center; width: 100%; height: 66px; border-radius: 12px 12px 4px 4px; background: radial-gradient(60% 70% at 50% 60%, color-mix(in srgb, var(--gold) 26%, transparent), transparent), color-mix(in srgb, var(--text) 4%, transparent); border-bottom: 4px solid color-mix(in srgb, var(--gold) 70%, #3a2414); } .vb-s svg { width: 52px; height: 52px; }
+.vb-r small { max-width: 100%; text-align: center; font-size: 11.5px; line-height: 1.25; color: var(--text); overflow-wrap: break-word; } .vb-r .a .vb-s { border-bottom-color: var(--line); background: color-mix(in srgb, var(--text) 4%, transparent); } .vb-r .a svg { filter: grayscale(1) brightness(.55); opacity: .7; } .vb-r .a small { color: var(--muted); } .vb-r .p .vb-s { box-shadow: 0 0 0 1.5px var(--gold); }
+.vb-r .sac-neuf { left: auto; right: 5px; width: 9px; height: 9px; }
 .dp-c { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); margin: 1px 0 3px; text-align: left; }
 .ch-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ch-haut h3 { margin: 0; flex: 1 1 auto; text-align: left; }
