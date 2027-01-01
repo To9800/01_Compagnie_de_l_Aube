@@ -6631,7 +6631,7 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => { /
  * « une course entre compagnons d'armes : qui éveille son premier talent de l'essai en premier »). Le moteur envoie state.essai { depuis, fin, actif,
  * premier } et compagnons[].premierTalent ; le bilan est gardé sur le téléphone chaque jour de l'essai (essaiBilan|héros) pour être revu jusqu'au 07/01. */
 function courseEssai(s) {
-  const E = s && s.essai; if (!E) return null;
+  const E = s && (s.course || s.essai); if (!E) return null; // course : Saison 1, repartie à zéro le 01/01/2027 (Théo)
   const L = [{ nom: s.heros, moi: true, p: E.premier || null }].concat((s.compagnons || []).filter(c => c.premierTalent !== undefined).map(c => ({ nom: c.nom, p: c.premierTalent || null })));
   if (L.length < 2) return null;
   const dates = L.filter(x => x.p).map(x => x.p.le).sort(), d1 = dates[0] || '';
@@ -6644,9 +6644,9 @@ function premierEveille(s, nom) {
   return ` <span class="titre-eveille" title="Premier talent de l'essai éveillé dans la Compagnie">🏁 Premier éveillé</span>`;
 }
 function ligneCourse(s) {
-  const C = courseEssai(s); if (!C) return '';
+  const C = courseEssai(s); if (!C || (C.d1 && s.today > isoPlus(C.d1, 7))) return ''; // gagnée : affichée 7 jours, puis elle s'en va
   const qui = x => x.moi ? 'toi' : esc(String(nomAmbiance(x.nom, s) || x.nom).split(" ")[0]);
-  const tete = !C.d1 ? 'personne n\'a encore éveillé de talent : le premier gagne la gloire'
+  const tete = !C.d1 ? 'personne encore'
     : `${C.gagnants.map(x => `🥇 ${qui(x)} (${esc(x.p.nom)} ${ROMAIN[x.p.niveau] || 'I'}, le\u00a0${dateCourte(x.p.le).replace(' ', '\u00a0')})`).join(' · ')}${C.gagnants.length > 1 ? ' · ex aequo' : ''}`;
   const reste = C.d1 ? C.L.filter(x => !C.gagnants.includes(x)).map(x => x.p ? `${qui(x)} le\u00a0${dateCourte(x.p.le).replace(' ', '\u00a0')}` : `${qui(x)} : pas encore`).join(' · ') : '';
   return `<div class="mh-course">🏁 <b>Course au 1er talent</b> : ${tete}${reste ? `<small>${reste}</small>` : ''}</div>`;
