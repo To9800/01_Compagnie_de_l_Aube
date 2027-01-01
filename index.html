@@ -9298,6 +9298,12 @@ function vitPlus(c, echec, moi) {
   const ep = EP.length ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
   return pv + sem + ep + car;
 }
+/** Les formes du héros (Théo, 01/01/2027 : « les évolutions… dans la fiche de héros, ça serait plus logique… et pour les autres aussi ») : un toucher joue l'animation ; formes à venir = aperçu. */
+function blocEvolutions(s) {
+  const cl = classeDe(s), n = Number(s.niveau) || 1, pal = palierDe(n, cl); if (!cl.paliers || cl.paliers.length < 2) return '';
+  return `<div class="section"><h2>Évolutions</h2><span>${pal + 1} / ${cl.paliers.length} · touche pour l'animation</span></div>
+    <div class="evo-rang evo-fiche">${cl.paliers.map((e, i) => `<button class="evo-t ${n >= e.n ? '' : 'lock'} ${i === pal ? 'ici' : ''}" data-evo="${i}" aria-label="${esc(e.titre)}, niveau ${e.n}${n >= e.n ? '' : ', pas encore atteint : voir l\'aperçu'}"><span>${cl.dessin(i, 'ef' + i, lookDe(s.look))}</span><b>Niv ${e.n}</b></button>`).join('')}</div>`;
+}
 /* vitrine : la prochaine récompense du chemin en une ligne (« Coffre rare dans 320 XP › ») */
 function prochaineVitrine() {
   const S = state.armurerie.saison; if (S.palier >= S.paliers) return 'Chemin terminé ›';
@@ -9328,8 +9334,8 @@ function dessinerVitrine() {
     <p class="vit-aide">Incline-le du doigt · touche-le pour le saluer</p>
     ${moi && state.armurerie ? `<div class="vit-acts">${(state.armurerie.coffres || []).length ? `<button class="btn or vit-coffre" data-coffre="1">🎁 Ouvrir un coffre <b>${state.armurerie.coffres.length}</b></button>` : ''}<button class="btn vit-ancre" data-vit-garde="1">🎒 Mon Sac</button></div>` : ''}
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
-    <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
-    <div class="evo-rang">${evos}</div>
+    ${moi ? '' : `<div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
+    <div class="evo-rang">${evos}</div>`}
     <div class="vp-acts">${moi ? '<button class="btn" data-tab="quetes" data-vit-close="1">⚔️ Voir toutes tes quêtes ›</button>' : `<button class="btn" data-voir="${esc(s.heros || s.nom)}" data-vit-close="1">📖 Sa fiche de héros ›</button>${boutonEnc(s.heros || s.nom, 'vp-enc', '📣 Encourager')}`}</div>
     <div id="vitPlus">${moi ? vitPlus(maFiche(state), false, true) : vitPlus(vitrineCible)}</div>
     ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
@@ -9378,9 +9384,9 @@ document.addEventListener('click', e => {
   }
   const ev = e.target.closest('[data-evo]');
   if (ev) {
-    const sv = vitrineCible || state, c = classeDe(sv), i = Number(ev.dataset.evo), P = c.paliers[i];
+    const ami = vitrineCible || (ev.closest('.comp-detail') ? compVue : null), sv = ami || state, c = classeDe(sv), i = Number(ev.dataset.evo), P = c.paliers[i];
     if (!P) return;
-    if (i > 0) { const autre = vitrineCible ? sv : null; fermerVitrine(); cinematiqueEvolution(i, true, null, autre); return; } // revoir la cinématique : n'importe quel palier, aussi celui d'un compagnon ou pas encore atteint (Théo, 19/12)
+    if (i > 0) { fermerVitrine(); cinematiqueEvolution(i, true, null, ami); return; } // revoir la cinématique : n'importe quel palier, aussi celui d'un compagnon ou pas encore atteint (Théo, 19/12)
     toast(`Niv ${P.n} · ${P.titre} : ${P.desc}${(Number(sv.niveau) || 1) >= P.n ? '' : ' (pas encore atteint)'}`); return;
   }
   const b = e.target.closest('[data-orn]');
@@ -10390,9 +10396,9 @@ body.calme .ar-lire i { transition: none; }
 .ens .ens-texte { margin: -2px 0 10px 34px; font-size: 13px; line-height: 1.45; color: var(--text); opacity: .9; } .ens .st-aide-txt.st-note:not(.ens-texte) { margin: -4px 0 10px 34px; }
 .ens-sec { margin-top: 16px; }
 .sac { margin: 8px 0 12px; }
-.sac-scene { position: relative; height: 236px; border-radius: 20px; overflow: hidden; cursor: pointer; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%), var(--panel); }
+.sac-scene { position: relative; height: 200px; border-radius: 20px; overflow: hidden; cursor: pointer; border: 1px solid var(--line); background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%), var(--panel); }
 .sac-fond { position: absolute; inset: 0; opacity: .7; } .sac-fond svg { width: 100%; height: 100%; } .sac-fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,24,.78), rgba(8,10,24,.25) 26%, transparent 40%, transparent 70%, rgba(0,0,0,.45)); }
-.sac-perso { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); height: 214px; } .sac-perso > svg { height: 214px; width: auto; display: block; }
+.sac-perso { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); height: 182px; } .sac-perso > svg { height: 182px; width: auto; display: block; }
 .sac-nom, .sac-cpt { padding: 5px 10px; border-radius: 12px; background: rgba(8,10,24,.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); } /* masque les lanternes du décor derrière le texte (ergonome 13/12) */
 @media (max-height:700px){.rg-livre .rg-tl-t{padding:6px 4px;gap:2px}.rg-livre .rg-ti{width:30px;height:30px;font-size:17px}.rg-livre .rg-ti svg{width:20px;height:20px}.rg-cycle .rg-carte small{display:none}} /* livret à 640 px de haut : rien ne défile (ergonome 16/12) */
 @media (max-height: 700px) { .sac-scene { height: 184px; } .sac-perso, .sac-perso > svg { height: 168px; } }
@@ -10406,22 +10412,24 @@ body.calme .ar-lire i { transition: none; }
 .card .name .q-vise { display: inline; margin-left: 2px; }
 .vz-t small.vz-a { color: var(--text); }
 .btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
-.tn { margin-top: 8px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 74px; padding: 3px 4px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
-.tn-c span { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--muted); font-size: 20px; } .tn-c span svg { height: 50px; width: auto; display: block; } .tn-c b { max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evo-fiche { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t b { font-size: 11.5px; }
+.mh-evo[data-evo] { cursor: pointer; } .mh-liste + .coach { margin-top: 12px; }
+.tn { margin-top: 7px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; height: 42px; padding: 2px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
+.tn-c span { flex: none; display: grid; place-items: center; color: var(--muted); font-size: 16px; } .tn-c span svg { height: 34px; width: auto; display: block; } .tn-c b { min-width: 0; font-size: 11.5px; font-weight: 600; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .tn-c.vide b { white-space: nowrap; }
 .tn-c.on { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); } .tn-c.vide { border-style: dashed; background: none; } .tn-c.vide b { color: var(--muted); } .tn-c :is(.orn-corvol, .orn-bat), .tn-v :is(.orn-corvol, .orn-bat) { animation: none; }
 .tn-m { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 -8px; } .tn-g { display: block; min-height: 40px; margin: 0; padding: 0 4px; white-space: nowrap; font-size: 13px; color: var(--gold); }
 .tn-l { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .tn-l > div { flex: 1; min-width: 0; } .tn-v { flex: none; width: 58px; height: 84px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; } .tn-v svg { height: 76px; width: auto; } .tn-v.vide { border-style: dashed; color: var(--muted); font-size: 22px; }
 .tn-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .tn-b .btn { width: auto; min-height: 42px; margin: 0; padding: 0 12px; font-size: 13px; text-align: center; }
 .sac-h { margin: 6px 0 -1px; font: 700 12.5px var(--f-texte); color: var(--gold); white-space: nowrap; min-width: 0; } .sac-h small { font-size: 11.5px; font-weight: 400; color: var(--muted); }
-.sac-puces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px; } /* Théo, 15/12 : « à la ligne, pas en liste qui déroule, comme au début » */
+.sac-puces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; } /* Théo, 15/12 : « à la ligne, pas en liste qui déroule, comme au début » */
 .sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; min-height: 40px; padding: 5px 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .sac-p span { font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sac-p span i { font-style: normal; font-size: 12px; margin-right: -1px; } @media (max-width: 380px) { .sac-p span { font-size: 12px; } }
 .sac-p small { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .sac-p.on { background: var(--text); border-color: var(--text); } .sac-p.on span { color: var(--bg, #12141c); } .sac-p.on small { color: color-mix(in srgb, var(--bg, #12141c) 70%, transparent); }
-.sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 5px; }
+.sac-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .sac-t { position: relative; }
-.sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 76px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 10px 2px 3px; position: relative; transition: transform .12s; }
+.sac-tb { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 62px; border-radius: 11px; border: 1.5px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; padding: 7px 2px 2px; position: relative; transition: transform .12s; }
 .sac-tb:active { transform: scale(.96); }
 /* Écrans épurés (Théo, 31/12) : carte de quête = nom, XP, avancement ; les signes restent dans ⋯ (ficheQuete, legendeCarte) */
 .card.cmp .gains .gf, .card.cmp .gains .xp-fl, .card.cmp .name .galon:not(.neuf), .card.cmp .streak.fl1, .card.cmp .streak.fl2, .epic .epic-reward { display: none; }
@@ -10438,13 +10446,13 @@ body.calme .ar-lire i { transition: none; }
 .sac-duo { display: flex; margin-top: 4px; padding: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); } .sac-duo button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 28px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 99px; font: 600 13px var(--f-texte); color: var(--muted); }
 .sac-duo i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,.45); opacity: .55; } .sac-duo i.o { background: linear-gradient(135deg, #fff3b8, #e0a52a); } .sac-duo i.p { background: linear-gradient(135deg, #ffffff, #8fc3e8 60%, #d9c8ff); } .sac-duo i.j { background: linear-gradient(135deg, #ffd9e2, #e0284f 60%, #7a0f2c); } .sac-duo i.n { background: linear-gradient(135deg, #f3ead2, #9c9184); }
 .sac-duo button.on { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--text); } .sac-duo button.on i { opacity: 1; } .sac-duo button:focus-visible { outline: 2px solid var(--gold); } .sac-duo.grand { max-width: 290px; margin: 8px 0; } .sac-duo.grand button { min-height: 38px; }
-.sac-ic { flex: none; width: 36px; height: 32px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 36px; max-height: 32px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
-.sac-tb b { padding-top: 2px; overflow-wrap: anywhere; hyphens: auto; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sac-ic { flex: none; width: 34px; height: 28px; display: grid; place-items: center; overflow: hidden; font: 800 20px var(--f-texte); color: var(--muted); } .sac-ic svg { max-width: 34px; max-height: 28px; width: auto; height: auto; } .sac-ic .ap-sc svg, .sac-ic .ap-rep svg { width: 32px; height: 32px; }
+.sac-tb b { padding-top: 1px; overflow-wrap: anywhere; hyphens: auto; font-size: 9.8px; font-weight: 600; line-height: 1.12; text-align: center; color: var(--text); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sac-t.eq .sac-tb { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
 .sac-t.sel .sac-tb { border-color: var(--text); }
 .sac-t.lock .sac-ic { filter: saturate(.3) brightness(1.15) blur(.5px); opacity: .7; } .sac-t.lock .sac-ic .ap-rep { filter: brightness(1.5); } .sac-t.lock .sac-tb b { color: var(--muted); }
-.sac-cad { position: absolute; left: calc(50% + 11px); top: 28px; font-size: 10px; } /* DA 15/12 : sous l'image à droite, jamais sur le nom */
+.sac-cad { position: absolute; left: calc(50% + 10px); top: 22px; font-size: 9.5px; } /* DA 15/12 : sous l'image à droite, jamais sur le nom */
 .sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-tb { border-style: dashed; } .sac-t.perdu .sac-ic { opacity: .45; }
 .sac-livret { display: block; margin: 8px 0 0 auto; min-height: 40px; padding: 0 4px; font-size: 13px; color: var(--gold); } .sac-livret.nouveau::after { content: ' •'; color: var(--pv); } /* la route partie (Sac v2), le livret de la saison se rouvre ici (répétition générale, 15/12) */
 .sac-presque.debut .sac-pq { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); }
@@ -10461,7 +10469,7 @@ body.calme .ar-lire i { transition: none; }
 .sac-detail p { margin: 0 0 4px; font-size: 13.5px; } .sac-d-s { color: var(--muted); font-size: 12.5px !important; }
 .sac-d-x { all: unset; cursor: pointer; position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 .sac-d-b { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 4px 0; } .sac-d-b i { display: block; height: 100%; background: var(--gold); }
-.sac-presque { margin: 10px 0 0; } .sac-presque h4 { margin: 0 2px 5px; font-size: 12.5px; color: var(--gold); }
+.sac-presque { margin: 7px 0 0; } .sac-presque h4 { margin: 0 2px 4px; font-size: 12.5px; color: var(--gold); }
 .sac-pq-r { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .sac-pq { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; gap: 5px; align-items: center; padding: 4px 6px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--panel); min-width: 0; }
 .sac-pq-ic { flex: none; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--gold) 14%, transparent); display: grid; place-items: center; overflow: hidden; filter: saturate(.7); } /* DA, 15/12 : lisibles sur fond sombre */ .sac-pq-ic svg { max-width: 22px; max-height: 22px; width: auto; height: auto; } .sac-pq-ic .ap-sc svg, .sac-pq-ic .ap-rep svg { width: 22px; height: 22px; }
@@ -12666,10 +12674,11 @@ function renderBrut() {
         ${aTenue.t}
         <div class="mh-bonus"><span>★</span> ${esc(cl.fav1)} et ${esc(cl.fav2)} : +${pctBonus}&nbsp;% d'XP</div>
         <div class="mh-bonus"><span>✦</span> ${CL.passif(cl, s)}</div>
-        ${prochain ? `<div class="next-evo mh-evo">${avatar(pal + 1, 'n', s)}<div>Niv. <b>${prochain.n}</b> · ${String(prochain.titre).replace(' ', ' ')}</div></div>`
+        ${prochain ? `<div class="next-evo mh-evo" data-evo="${pal + 1}" role="button" aria-label="Voir l'évolution du niveau ${prochain.n}">${avatar(pal + 1, 'n', s)}<div>Niv. <b>${prochain.n}</b> · ${String(prochain.titre).replace(' ', ' ')}</div></div>`
           : CL === CLASSES.Apprentie ? '<div class="next-evo mh-evo">Ta vraie tenue arrive avec ta classe.</div>' : '<div class="next-evo mh-evo">Forme ultime atteinte</div>'}
       </div>
     </div>
+    ${blocEvolutions(s)}
     <div class="section"><h2>Capacités</h2><span>${!(CL.capacites || []).length ? 'à venir' : `${nbCapas} / ${CL.capacites.length} actives · toucher`}</span></div>
     <div class="panel mh-liste">${!(CL.capacites || []).length ? (CL === CLASSES.Apprentie ? '<p class="muted" style="margin:0;font-size:13.5px">🏮 Tes pouvoirs s\'éveilleront avec ta classe, que vous choisirez ensemble.</p>' : '<p class="muted" style="margin:0;font-size:13.5px">🏹 Les pouvoirs de la Rôdeuse arrivent bientôt : l\'Œil du corbeau t\'attend au niveau 5.</p>') : capas}</div>
     ${textesClaude[cleCoach(s)] ? `<div class="panel coach"><b>🧙 Le mot du mentor</b>${plie(textesClaude[cleCoach(s)])}</div>` : ''}
@@ -12941,7 +12950,7 @@ function vueCompagnonDetail(c) {
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsHtml(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
   const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
     <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
-  const parcours = `${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
+  const parcours = `${blocEvolutions(c)}${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
     <div class="aide-coop">${Math.round(Number(c.xpTotale) || 0).toLocaleString('fr-FR').replace(/ /g, ' ')} XP au total.</div>`;
   return `<div class="comp-detail cv">${tete}${sousCV === 'carac' ? carac : sousCV === 'parcours' ? parcours : quetes}
     <div class="aide-coop">Lecture seule : chacun valide ses propres quêtes avec sa clé.</div></div>`;
