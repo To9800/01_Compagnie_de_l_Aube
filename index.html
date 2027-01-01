@@ -1367,8 +1367,6 @@
   .coup { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
   .coup:last-child { border-bottom: 0; }
   .coup .qui { font-weight: 700; width: 64px; flex: none; overflow: hidden; text-overflow: ellipsis; }
-  .coups-leg-d > summary { text-transform: none !important; letter-spacing: 0 !important; font-family: var(--f-texte) !important; list-style: none; cursor: pointer; min-height: 40px; display: flex; align-items: center; margin: 4px 15px 0; font-size: 12.5px; color: var(--gold); } .coups-leg-d > summary::-webkit-details-marker { display: none; }
-  .coups-leg { margin: 10px 15px 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); } /* légende des signes du Journal des coups (10/12) */
   .coup .quoi { flex: 1; min-width: 0; } .coup .quoi small { display: block; color: var(--muted); font-size: 11.5px; }
   .coup .val { font-weight: 800; color: #ff8b7a; font-variant-numeric: tabular-nums; }
   .coup.riposte .val { color: #8fd6a0; } .coup.riposte .quoi { color: var(--muted); }
@@ -3264,7 +3262,7 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .cap-s i { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #4a4d5c, #24262f 72%); box-shadow: inset 0 0 0 3px #1b1d25, inset 0 0 0 4.5px #565a6b, 0 2px 6px #0007; } .cap-s svg { width: 25px; height: 25px; fill: none; stroke: #8b8fa0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .cap-s b { font: 600 12px/1.2 var(--f-texte); text-wrap: balance; } .cap-s small { font-size: 11.5px; } .cap-s.ok { color: var(--text); } .cap-s.ok small { color: var(--gold); }
 .cap-s.ok i { background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--gold) 80%, #fff), color-mix(in srgb, var(--gold) 62%, #2a1a08) 75%); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, #2a1a08), inset 0 0 0 4.5px color-mix(in srgb, var(--gold) 70%, #fff), 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent); } .cap-s.ok svg { stroke: #2b1b08; } .cap-s.dispo i { animation: capAppel 1.8s ease-in-out infinite alternate; } @keyframes capAppel { to { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, #2a1a08), inset 0 0 0 4.5px #fff6d8, 0 0 24px color-mix(in srgb, var(--gold) 75%, transparent); } } .calme .cap-s.dispo i { animation: none; } @media (prefers-reduced-motion: reduce) { .cap-s.dispo i { animation: none; } }
-.tal-rang { display: flex; flex-wrap: wrap; justify-content: center; } .tal-rang .cap-s { width: calc((100% - 18px) / 4); min-height: 88px; } .cap-s.def i { box-shadow: inset 0 0 0 3px #1b1d25, inset 0 0 0 4.5px #a8594a, 0 2px 6px #0007; } .cap-s.def svg { overflow: visible; } .cap-s.def .fl { stroke: #e08a74; stroke-width: 1.3; } .cap-s.def small { color: #e08a74; } .tal-p { display: flex; gap: 8px; } .cap-d p + .tal-p { margin-top: 5px; color: var(--muted); } .tal-p small { flex: none; min-width: 34px; font-weight: 600; font-size: 12.5px; line-height: 1.55; color: var(--gold); }
+.cap-s svg { overflow: visible; } .cap-s .fi { stroke: color-mix(in srgb, var(--gold) 85%, #fff); stroke-width: 1.2; filter: drop-shadow(0 0 3px var(--gold)); } .tal-rang { display: flex; flex-wrap: wrap; justify-content: center; } .tal-rang .cap-s { width: calc((100% - 18px) / 4); min-height: 88px; } .cap-s.def i { box-shadow: inset 0 0 0 3px #1b1d25, inset 0 0 0 4.5px #a8594a, 0 2px 6px #0007; } .cap-s.def .fl { stroke: #e08a74; stroke-width: 1.3; } .cap-s.def small { color: #e08a74; } .tal-p { display: flex; gap: 8px; } .cap-d p + .tal-p { margin-top: 5px; color: var(--muted); } .tal-p small { flex: none; min-width: 34px; font-weight: 600; font-size: 12.5px; line-height: 1.55; color: var(--gold); }
 .cap-s.on b { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } .cap-d { margin-top: 6px; padding: 9px 12px; border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 7%, transparent); border-radius: 0 10px 10px 0; font-size: 13.5px; line-height: 1.45; } .cap-d p { margin: 0; } .cap-d em { display: inline-block; margin-bottom: 4px; font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--gold); }
 /* Le mot du mentor : une lettre pliée */
 .panel.coach { position: relative; margin-top: 16px; padding: 12px 16px 10px; border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent); border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 1px), color-mix(in srgb, var(--gold) 12%, transparent) 50%, transparent calc(50% + 1px)), color-mix(in srgb, var(--gold) 1%, var(--card)); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); } .panel.coach::before { content: ''; position: absolute; right: -1px; top: -1px; width: 17px; height: 17px; background: linear-gradient(45deg, color-mix(in srgb, var(--gold) 38%, var(--card)) 48%, transparent 50%); }
@@ -6014,12 +6012,13 @@ function revelation(L, opts) {
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj${S.x ? ' o-' + S.x.slot : ''}">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
         <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom).replace(/ ([:;!?])/g, '&nbsp;$1')}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
-        <div class="rv-bas">${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${S.x && !O.essai ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
+        <div class="rv-bas">${S.prep && fin ? '<button class="btn or" data-rv="prep">✨ Préparer mon sort</button>' : ''}${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${(S.x && !O.essai) || (S.prep && fin) ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : S.prep ? 'Plus tard' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
     if (!calme) minuteur = setTimeout(ouvre, S.sceau ? 900 : 220); }; // Théo, 01/01/2027 : « presque 10 sec à s'afficher, ce n'est pas normal » : plus rien à toucher, l'ombre passe et l'objet apparaît
   ov.onclick = e => {
     if (ov.classList.contains('attend')) { if (e.target.closest('[data-rv="x"]')) return fermer(); return ouvre(); }
     const b = e.target.closest('[data-rv]'); if (!b) return; const S = L[i], q = b.dataset.rv;
     if (q === 'x') return fermer();
+    if (q === 'prep') { onglet = 'heros'; sousMH = 'heros'; capOuv = S.prep; fermer(); const c = document.getElementById('sortQ') || document.querySelector('.cap-rang'); if (c) c.scrollIntoView({ block: 'center' }); return; } // droit au choix de la quête (Théo, 01/01/2027)
     if (q === 'suite') return i < L.length - 1 ? poser(i + 1) : fermer();
     if (q === 'porte') { objetVu(S.x.id); regler('equiperOrnement', S.x.slot, S.x.id).catch(() => {}); const H = herosPortant(S.x), o = ov.querySelector('.rv-obj');
       if (H) { o.innerHTML = H; ov.classList.add('porte'); } ov.classList.remove('eclate'); void ov.offsetWidth; ov.classList.add('eclate', 'deja'); vib(40); b.remove(); const r = ov.querySelector('.rv-recit'); if (r) r.textContent = 'Il fait partie de toi, maintenant.'; const z = ov.querySelector('[data-rv="suite"]'); if (z && i === L.length - 1) { z.textContent = 'Continuer'; z.classList.add('or'); } } };
@@ -8961,7 +8960,7 @@ function reglesCourtes(b, s, c) {
     + r('⚡', `Sa faiblesse : ${pc((estMage(s) ? R.faibleMage : R.faible) || 1.2)}. Ce qui lui résiste : ${pc(R.resiste || 0.8)}`)
     + (bossSimple(b) || mois || !b.armure ? '' : r('🛡', `Lundi et mardi, son armure : vos coups ${pc(b.armure.mult || 0.5)}`))
     + (L && L.actif && (s.compagnons || []).length ? r('🔗', `Lien d'armes aujourd'hui : vos coups ${pc(lienBonus(L))}`) : '')
-    + (c.rip ? r('↺', `Vos ratés lui ont rendu ${nbF(c.rip)} PV`) : '')
+    + (bossSimple(b) && !c.rip && !Number(b.riposteParRate) ? '' : r('↺', `Un raté lui rend ${Number(b.riposteParRate) > 0 ? String(Math.round(b.riposteParRate * 10000) / 100).replace('.', ',') : ripPct(s)} % de ses PV${c.rip ? ` (${nbF(c.rip)} en tout)` : ''}`))
     + r('🎓', nu(ligneAppris(b)).replace(/ %/g, '\u00a0%')) + r('📜', nu(ligneRenforce(b, s)))
     + r('⭐', ligneEtoiles(mois ? b.etoiles : b.rang, mois && b.inedit) + (mois && b.inedit ? ' Jamais affronté au Rodage' : ''))
     + (mois ? r('🏆', 'La victoire donne aussi une relique, et 1 joker le mois prochain') : '')
@@ -9555,7 +9554,7 @@ function rvSceau(g) {
   return `<svg class="rv-sceau" viewBox="0 0 160 160" aria-hidden="true"><circle class="or" cx="80" cy="80" r="69"/><circle class="or2" cx="80" cy="80" r="60"/>${gl('g-or')}<g class="pierre">${A.map((d, i) => { const j = (i + 1) % 5, m = (d + (j ? A[j] : 368)) / 2; return `<path style="--x:${Math.round(62 * Math.cos(m * Math.PI / 180))}px;--y:${Math.round(62 * Math.sin(m * Math.PI / 180))}px;--t:${i % 2 ? 24 : -24}deg" d="M${C} L${K[i]} L${E[i]} A70 70 0 0 1 ${E[j]} L${K[j]} Z"/>`; }).join('')}</g><g class="grav"><circle cx="80" cy="80" r="60"/>${gl('g-p')}</g><g class="fend">${A.map((d, i) => `<path pathLength="1" style="--d:${i * .07}s" d="M${C} L${K[i]} L${E[i]}"/>`).join('')}</g></svg>`;
 }
 const RV_CAPA = { 'Sort préparé': 'Les mots te viennent avant même d\'ouvrir le livre.', 'Restauration arcanique': 'Le sable remonte. Rien n\'est tout à fait perdu.', 'Maîtrise des sorts': 'Tu ne lis plus les sorts. Tu les parles.', Archimage: 'La pierre ne t\'a jamais retenu. Elle attendait que tu sois prêt.' };
-function sceneCapacite(c) { return { talent: true, sceau: true, c: RV_COUL.legendaire, d: rvSceau(GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']), sur: 'Un sceau se brise', rar: 'Capacité · niveau ' + c.n, nom: c.nom, recit: RV_CAPA[c.nom] || 'La pierre cède. Ce pouvoir est à toi, désormais.', note: String(c.d).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '\u00a0') }; }
+function sceneCapacite(c) { return { talent: true, sceau: true, c: RV_COUL.legendaire, d: rvSceau(GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']), sur: 'Un sceau se brise', rar: 'Capacité · niveau ' + c.n, nom: c.nom, prep: c.nom === 'Sort préparé' && !((state || {}).capacites || {}).sortPrepare ? c.n : 0, recit: RV_CAPA[c.nom] || 'La pierre cède. Ce pouvoir est à toi, désormais.', note: String(c.d).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, '\u00a0') }; }
 /** Sceaux de capacité brisés depuis la dernière fois, une scène chacun ; rien la toute première fois sur ce téléphone ; un niveau repris (annulation) remet le sceau : il se brisera à nouveau. */
 let capasPrevues = false;
 function capasABriser(s, noter) {
@@ -9571,6 +9570,7 @@ function capasAFaire() {
     capasPrevues = false; capasABriser(state, true); revelation(L.slice(0, 4).map(sceneCapacite)); };
   setTimeout(essayer, 700); // après l'écran du niveau
 }
+const FISSURE = '<path class="fi" d="M19.5 -4.5l-3 5 3 3.5-5 3 1.5 4.5-3.5 2.5"/>'; // plus qu'un point ou qu'un niveau : la pierre se fend déjà (Théo, 01/01/2027)
 let talOuv = null; // talent ouvert : null = le défaut à lever s'il y en a un, '' = aucun
 document.addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b) return; talOuv = b.classList.contains('on') ? '' : b.dataset.tal; render(); });
 let capOuv = null; // sceau ouvert : null = celui à préparer s'il y en a un, 0 = aucun
@@ -12104,15 +12104,6 @@ function calendrierHTML(s) {
     <div class="cal-l"><i class="f1"></i>1 <i class="f2"></i>2 <i class="f3"></i>3 <i class="f4"></i>4+ quêtes · <i class="ra"></i>raté · <i class="va"></i>vacances</div></div>`;
 }
 
-/** Légende du Journal des coups (Théo, 10/12 : « pourquoi il y a des murs à côté de nos quêtes ? ») : seulement les signes présents cette semaine */
-function legendeCoups(coups, B, s) {
-  const R = (B && B.regles) || {}, x = v => String(v).replace('.', ','), L = [];
-  if (coups.some(c => c.faible && c.type !== 'riposte')) L.push(`⚡ quête de sa faiblesse${B.semaine && B.semaine.faible ? ` (${esc(B.semaine.faible)})` : ''}${R.faible && (!R.faibleMage || R.faibleMage === R.faible) ? ` : dégâts ${pc(R.faible)}` : ' : frappe plus fort'}`);
-  if (coups.some(c => c.resiste && !c.faible && c.type !== 'riposte')) L.push(`🧱 quête de sa résistance${B.semaine && B.semaine.resiste ? ` (${esc(B.semaine.resiste)})` : ''} : dégâts ${pc(R.resiste || 0.8)}`);
-  { const a = coups.find(c => c.armure && c.type !== 'riposte'); if (a) L.push(`🛡 armure du lundi-mardi : coup ${pc(a.armure)}`); }
-  if (coups.some(c => c.lien && c.type !== 'riposte')) L.push(`⚭ Lien d'armes : ${((s && s.compagnie) || []).filter(c => !c.apprenti).length > 2 ? 'vous avez tous agi' : 'vous avez agi tous les deux'} ce jour-là, coup ${pc(1 + ((s && s.lienArmes && s.lienArmes.bonus) || 0.05))}`);
-  return L.length ? `<details class="coups-leg-d"><summary>❔ Les signes à côté des coups</summary><p class="coups-leg">${L.join('<br>')}</p></details>` : ''; // replié (ergonome 16/12)
-}
 function vueCombat(s) {
   const B = s.boss || {};
   const coups = (B.semaine && B.semaine.coups) || [];
@@ -12132,8 +12123,7 @@ function vueCombat(s) {
     ${carteEcho(s)}
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${salleTrophees(s)}
-    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>${legendeCoups(coups, B, s)}` : ''}
-    ${B.regles ? regleBoss(s) : ''}`;
+    ${B.semaine && B.semaine.statut !== 'À venir' ? `<div class="section"><h2>Journal des coups</h2></div><div class="panel coups">${coups.length ? coups.map(ligne).join('') : '<div class="muted">Aucun coup porté pour l\'instant. À toi d\'ouvrir le combat !</div>'}</div>` : ''}`;
 }
 let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
 document.addEventListener('click', e => { if (e.target.closest('nav.tabs button, [data-sous-comp]')) { salleDe = null; sallePlus = false; } });
@@ -12222,11 +12212,6 @@ function effetCoup(type) {
 /** Soin du boss par raté, en % : boss.riposteParRate (moteur 6.40) en priorité, sinon l'ancien réglage du Sheet */
 function ripPct(s) { const B = (s && s.boss) || {}, b = B.semaine || B.mois || {}, R = B.regles || {};
   const v = Number(b.riposteParRate) > 0 ? Number(b.riposteParRate) : Number(R.ripSemaine) || 0; return String(Math.round(v * 10000) / 100).replace('.', ','); } // 0,5 % / 0,13 % dès le 07/12
-function regleBoss(s) {
-  const R = (s.boss && s.boss.regles) || {};
-  const f = x => String(x).replace('.', ',');
-  return `<div class="aide-coop">Chaque quête accomplie frappe le boss avec l'XP gagnée${annexes30(s) ? ' (tes annexes 15 % de plus)' : ''} : ${pc(estMage(s) ? R.faibleMage : R.faible)} sur sa faiblesse, ${pc(R.resiste)} sur sa résistance${estMage(s) ? `, ${pc(R.sort)} avec le sort préparé` : estRoublard(s) ? `, ${pc(R.annexeRoublard)} sur les quêtes annexes` : ''}. Chaque raté lui rend ${ripPct(s)} % de ses PV.</div>`;
-}
 /** Dégâts d'une quête sur un boss (même calcul que l'onglet Combats) */
 function degatsQuete(s, b, q, dXp, estAnnexe, kxp, premiere) {
   const R = s.boss.regles || {}, mage = estMage(s), capa = s.capacites || {};
@@ -12976,7 +12961,7 @@ function renderBrut() {
   });
   // Quatre sceaux sur une ligne, éteints puis allumés (Théo, 01/01/2027 : « rôle play ») ; toucher un sceau ouvre sa page dessous ; un pouvoir à préparer s'ouvre tout seul
   const capVue = capasL.find(c => c.n === capOuv) || (capOuv === null ? capasL.find(c => c.dispo) : null);
-  const capas = `<div class="cap-rang">${capasL.map(c => `<button class="cap-s ${c.ok ? 'ok' : ''} ${c.dispo ? 'dispo' : ''} ${capVue === c ? 'on' : ''}" data-cap="${c.n}" aria-expanded="${capVue === c}" aria-label="${esc(c.nom)}, niveau ${c.n}${c.ok ? '' : ', pas encore débloqué'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']}"/></svg></i><small>${c.ok ? '✦ ' : 'niv. '}${c.n}</small><b>${esc(c.nom)}</b></button>`).join('')}</div>${capVue ? `<div class="cap-d">${capVue.statut ? `<em>${esc(capVue.statut)}</em>` : ''}${capVue.corps}</div>` : ''}`;
+  const capas = `<div class="cap-rang">${capasL.map(c => `<button class="cap-s ${c.ok ? 'ok' : ''} ${c.dispo ? 'dispo' : ''} ${capVue === c ? 'on' : ''}" data-cap="${c.n}" aria-expanded="${capVue === c}" aria-label="${esc(c.nom)}, niveau ${c.n}${c.ok ? '' : ', pas encore débloqué'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']}"/>${!c.ok && Number(s.niveau) === c.n - 1 ? FISSURE : ''}</svg></i><small>${c.ok ? '✦ ' : 'niv. '}${c.n}</small><b>${esc(c.nom)}</b></button>`).join('')}</div>${capVue ? `<div class="cap-d">${capVue.statut ? `<em>${esc(capVue.statut)}</em>` : ''}${capVue.corps}</div>` : ''}`;
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
   const aCarac = stAide('mh-carac', `<b>Comment ça monte</b> : chaque réussite donne son XP à la <b>1re</b> caractéristique de la quête, et la <b>moitié en plus</b> à la 2e. ${(s.stats || []).some(x => x.bareme) ? `${s.today < '2027-01-01' ? '<b>À l\'essai jusqu\'au 31/12</b> (départ et barème du 1er janvier, XP comptée depuis le 16/12) : le 1er janvier, tout repart du départ. ' : ''}Un point coûte <b>2 000 XP jusqu'à 12</b>, puis de plus en plus cher (le 13e point coûte 2 500 XP, le 15e 4 500, le 18e 9 500, le 20e 16 500, le 25e 105 000), <b>jusqu'à 30</b>. La barre et « N XP → » disent ce qu'il te reste pour le prochain point.` : `Tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP dans une caractéristique : <b>+1 point</b> (jusqu'à 20). La barre montre où tu en es du prochain point.<br><b>Dès le 1er janvier</b> : tu repars à 11 sur tes 2 points forts, 8 sur tes 2 points faibles (des défauts à lever), 10 ailleurs ; un point coûte 2 000 XP jusqu'à 12 (tes points faibles remontent vite), puis de plus en plus cher, jusqu'à 30.`}<br><b>À quoi ça sert</b> : à <b>12, 15 et 18</b> points, tu gagnes un talent (I, II, III). Le petit chiffre (+1, +2…, jusqu'à +5) : celui de ta caractéristique favorite s'ajoute à ton d20 du jour, celui de la quête ratée à ton jet de sauvegarde. Ton départ de saison : 11 · 11 · 10 · 10 · 10 · 8 · 8, rangé d'après ta classe (15 · 14 · 13 · 12 · 10 · 10 · 8).<br><small>XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.</small>`);
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
@@ -13196,7 +13181,7 @@ function talentsCompact(s) {
     : x.ok ? `<em>${esc(x.c)} ${x.n} · niveau ${ROMAIN[x.t.niveau]}</em><p>${esc(maj(effetTalent(s, x.t)))}</p>${x.t.niveau < 3 ? ligne(x, Number(x.t.niveau) + 1) : ''}`
     : `<em>${esc(x.c)} ${x.n}${x.n >= 12 ? ' · s\'éveille bientôt' : ''}</em>${ligne(x, 1)}`;
   return `<div class="section"><h2>Talents</h2><span>${nb} / ${X.length}</span></div>
-    <div class="mh-capas"><div class="cap-rang tal-rang">${X.map(x => `<button class="cap-s ${x.ok ? 'ok' : ''} ${x.def ? 'def' : ''} ${vue === x ? 'on' : ''}" data-tal="${esc(x.c)}" aria-expanded="${vue === x}" aria-label="${esc(x.nom)}, ${esc(x.c)} ${x.n}${x.def ? ', défaut' : x.ok ? ', éveillé' : ', endormi'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_TAL[x.c]}"/>${x.def ? '<path class="fl" d="M15 -3l-3 7 3.5 4-5 6 3 5-3 8"/>' : ''}</svg></i><small>${x.ok ? '✦ ' : ''}${esc(x.c.slice(0, 3).toUpperCase())} ${x.ok ? ROMAIN[x.t.niveau] : x.def ? x.n : x.n + '/12'}</small><b>${esc(x.nom)}</b></button>`).join('')}</div>${vue ? `<div class="cap-d">${page(vue)}</div>` : ''}</div>`;
+    <div class="mh-capas"><div class="cap-rang tal-rang">${X.map(x => `<button class="cap-s ${x.ok ? 'ok' : ''} ${x.def ? 'def' : ''} ${vue === x ? 'on' : ''}" data-tal="${esc(x.c)}" aria-expanded="${vue === x}" aria-label="${esc(x.nom)}, ${esc(x.c)} ${x.n}${x.def ? ', défaut' : x.ok ? ', éveillé' : x.n === 11 ? ', endormi, plus qu\'un point' : ', endormi'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_TAL[x.c]}"/>${x.def ? '<path class="fl" d="M15 -3l-3 7 3.5 4-5 6 3 5-3 8"/>' : x.n === 11 && !x.ok ? FISSURE : ''}</svg></i><small>${x.ok ? '✦ ' : ''}${esc(x.c.slice(0, 3).toUpperCase())} ${x.ok ? ROMAIN[x.t.niveau] : x.def ? x.n : x.n + '/12'}</small><b>${esc(x.nom)}</b></button>`).join('')}</div>${vue ? `<div class="cap-d">${page(vue)}</div>` : ''}</div>`;
 }
 function statsDe(s) {
   return (s.stats || []).map(st => {
