@@ -5792,6 +5792,8 @@ function sacGarde(s) {
 let sacOuvert = '';
 /* ---------- Objet visé (Théo, 01/01/2027 : « construis l'objet à viser sur l'écran Quêtes ») : choisi dans le Sac, rappelé sur une ligne sous le boss ---------- */
 const resteObjet = (s, id, a) => { const n = a[1] - a[0]; return hautFait(s, id) ? 'encore ' + n + uniteSac(hautFait(s, id), n) : 'encore ' + n + (n > 1 ? ' paliers' : ' palier'); };
+/** « Plus qu'une ! » (Théo, 01/01/2027) : il ne manque qu'un pas avant l'objet visé. */
+function plusQuUne(h, r) { if (r !== 1) return ''; const u = h ? uniteSac(h, 1).trim() : 'palier'; return 'Plus qu\'' + (!u ? 'une étape' : (/^(jour|palier|pacte|titre|objet|boss|coup|jet|défi|piège|dimanche|lundi|mois|trophée)/.test(u) ? 'un ' : 'une ') + u) + '\u00a0!'; }
 const peutViser = (s, id) => { const a = !cosmPossede(id, s) && avanceSac(s, id); return a && a[0] < a[1] ? a : null; };
 /** Ce que compte le défi de l'objet visé (Théo, 01/01/2027 : « un petit 🎯 sur les quêtes du jour qui comptent pour lui ») : { marque(quête, annexe ?) } ou { aide } quand tout compte pareil. */
 function viseCompte(s) {
@@ -5811,14 +5813,15 @@ function ligneVise(s) {
   const id = (s.reglages || {}).vise, x = id && cosmItem(id, s); if (!x) return '';
   if (cosmPossede(id, s)) return `<button class="vz gagne" data-vise-suite="1"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><b>${esc(x.nom)} : gagné !</b><small>Choisis le prochain à viser</small></span><i aria-hidden="true">›</i></button>`;
   const a = peutViser(s, id); if (!a) return ''; // défi manqué ou objet d'une saison finie : la ligne s'efface
-  const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s);
-  return `<button class="vz" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
+  const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s), une = plusQuUne(h, a[1] - a[0]);
+  return `<button class="vz${une ? ' une' : ''}" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${une || resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
 }
 /** L'objet visé d'un compagnon, en haut de sa fiche (Théo, 01/01/2027) : rien s'il n'en vise pas. */
 function ligneViseAmi(c) {
   const v = c.vise, x = v && cosmItem(v.id); if (!x || !(v.n > v.f)) return '';
   const r = v.n - v.f, quoi = String(v.t || '').replace(/ \(.*\)$/, '');
-  return `<div class="vz ami"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>🎯 ${esc(NOM_COURT[v.id] || x.nom)}</b><em>encore ${r}${uniteSac(v, r)}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(v.f / v.n * 100)}%"></i></i></span></div>`;
+  const une = plusQuUne(v, r);
+  return `<div class="vz ami${une ? ' une' : ''}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>🎯 ${esc(NOM_COURT[v.id] || x.nom)}</b><em>${une || `encore ${r}${uniteSac(v, r)}`}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(v.f / v.n * 100)}%"></i></i></span></div>`;
 }
 function allerObjet(id) {
   const x = id && cosmItem(id); if (x) { slotGarde = x.slot; sacOuvert = 'c|' + id; } sacFamVue = true; onglet = 'heros'; sousHeros = 'aventure'; render(); window.scrollTo(0, 0);
@@ -5918,27 +5921,69 @@ function nouveauxADire(s) { let D = []; try { D = JSON.parse(localStorage.getIte
   if (g.length !== D.length) try { localStorage.setItem(cleObjDits(), JSON.stringify(g)); } catch (e) {} // objet repris : il sera annoncé à nouveau s'il revient
   return nouveauxCosm(s).filter(id => g.indexOf(id) < 0 && cosmItem(id) && cosmItem(id).slot); }
 function nouvelObjetAFaire(s) {
-  if (objetPrevu || !(distant || enLigne) || !nouveauxADire(s).length) return; objetPrevu = true;
+  if (objetPrevu || !(distant || enLigne) || !(nouveauxADire(s).length || butinsMontes(s).length)) return; objetPrevu = true;
   const essayer = () => {
-    const s = state, N = s ? nouveauxADire(s) : []; if (!N.length) { objetPrevu = false; return; }
+    const s = state, N = s ? nouveauxADire(s) : [], M = s ? butinsMontes(s) : []; if (!N.length && !M.length) { objetPrevu = false; return; }
     if (document.body.classList.contains('bloque') || joueurOccupe() || document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov, .bonus-pop') || [...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv, #vitrine, .rc-ov')].some(x => x.classList.contains('on'))) { setTimeout(essayer, 1500); return; }
-    objetPrevu = false; ouvrirNouvelObjet(N);
+    objetPrevu = false; butinsMontes(s, true); ouvrirNouvelObjet(N, M);
   };
   setTimeout(essayer, 1200);
 }
-function ouvrirNouvelObjet(N) {
-  const s = state, X = N.map(id => cosmItem(id)).filter(Boolean).sort((a, b) => /^dp[opj]_/.test(b.id) - /^dp[opj]_/.test(a.id)).slice(0, 4), un = X.length === 1;
+/* ---------- ✨ La Révélation (Théo, 01/01/2027 : « une interface beaucoup plus jolie… plus roleplay ») ----------
+ * Un objet gagné, un butin qui gagne en éclat, un talent qui s'éveille ou grandit, un défaut brisé : la même scène plein écran. L'ombre flotte dans un cercle de
+ * runes, on la touche, la lumière éclate, le récit s'écrit ; « Porter » montre l'objet sur le héros. Mode calme : tout est posé d'emblée, sans mouvement. */
+const RV_COUL = { commun: '#c9d6a0', rare: '#6cb8ff', epique: '#c39bff', legendaire: '#ffcf5c', Force: '#ff7a5c', Endurance: '#5fd08c', 'Agilité': '#5fd6d6', Intelligence: '#74acff', Sagesse: '#c09bff', 'Volonté': '#ffb04f', Charisme: '#ff8fc0' };
+const RV_RECIT = { cape: 'L\'étoffe se pose sur tes épaules, encore tiède de la lumière de l\'Aube.', tete: 'Elle attendait un front digne d\'elle. Elle l\'a trouvé.', aura: 'L\'air vibre autour de toi. Désormais, on te sent venir.', familier: 'Deux yeux s\'ouvrent dans l\'ombre, et te choisissent.',
+  poche: 'Il tient dans ta paume, et pourtant il pèse son poids de légende.', embleme: 'Le signe s\'allume. Tous sauront qui marche ici.', sol: 'Sous tes pas, la terre se souvient de ton passage.', lueur: 'Une lueur s\'attache à toi et refuse de s\'éteindre.', depouille: 'Arraché à la bête au dernier souffle. Il est à toi, désormais.' };
+const RV_TALENT = { Force: 'Tes coups portent plus loin que tes bras.', Endurance: 'Là où d\'autres s\'arrêtent, tu respires.', 'Agilité': 'Le monde ralentit d\'un battement. Pas toi.', Intelligence: 'Les signes épars s\'assemblent enfin.', Sagesse: 'Tu écoutes, et le chemin répond.', 'Volonté': 'Quelque chose en toi ne pliera plus.', Charisme: 'Ta voix relève ceux qui tombent.' };
+const rvCercle = `<svg class="rv-cercle" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="94" stroke-width="1.5"/><circle cx="100" cy="100" r="74" stroke-width="1"/><path stroke-width=".8" opacity=".6" d="M100 26 L164 137 L36 137 Z M100 174 L36 63 L164 63 Z"/></g><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => `<path transform="rotate(${i * 30} 100 100)" d="${['M97 10 V22 M97 12 L103 16', 'M100 10 V22 M96 14 L104 18', 'M97 22 V10 L103 14 L97 17', 'M96 10 L104 22 M104 10 L96 22'][i % 4]}"/>`).join('')}</g></svg>`;
+const rvMedaille = (ic, n) => `<div class="rv-med"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M60 4 L108 22 V66 C108 96 86 116 60 126 C34 116 12 96 12 66 V22 Z" fill="#14101f" stroke="var(--rv)" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 13 L100 28 V66 C100 91 82 108 60 117 C38 108 20 91 20 66 V28 Z" fill="var(--rv)" opacity=".16"/>${[0, 1, 2].map(i => `<path class="${i < n ? 'al' : ''}${i === n - 1 ? ' neuve' : ''}" transform="translate(${36 + i * 24} ${i === 1 ? 97 : 92})" d="M0 -9 L2.6 -2.8 L9 -2.4 L4 1.8 L5.6 8 L0 4.6 L-5.6 8 L-4 1.8 L-9 -2.4 L-2.6 -2.8 Z"/>`).join('')}</svg><span>${ic}</span></div>`;
+const rvChaine = ic => `<div class="rv-ch"><span>${ic}</span>${['g', 'd'].map(c => `<svg class="${c}" viewBox="0 0 90 40" aria-hidden="true"><g fill="none" stroke="#9aa3b5" stroke-width="6"><rect x="4" y="11" width="32" height="18" rx="9"/><rect x="28" y="11" width="32" height="18" rx="9" stroke="#c3cad8"/><path d="M${c === 'g' ? '62 11 H74 M62 29 H70' : '62 11 H70 M62 29 H76'}" stroke-linecap="round"/></g></svg>`).join('')}</div>`;
+function sceneObjet(x, s, monte) {
+  const h = hautFait(s, x.id), rar = /^dp[opj]_/.test(x.id) ? 'legendaire' : rareteCosm(x.id), boss = x.slot === 'depouille';
+  return { c: RV_COUL[rar] || RV_COUL.commun, x, d: apercuCosm(x), sur: monte ? 'Ta relique gagne en éclat' : boss ? 'La bête a laissé quelque chose' : 'Une relique s\'éveille', rar: monte ? 'Éclat ' + (ROMAIN[x.niv] || x.niv) : boss ? 'Butin de boss' : RARETE_NOM[rar] || '', nom: x.nom,
+    recit: monte ? 'La bête est revenue. Toi aussi. Sa dépouille brille plus fort.' : RV_RECIT[x.slot] || 'Il t\'attendait depuis longtemps.', note: h && h.t ? 'Ton exploit : ' + h.t.replace(/ \(.*\)$/, '') : '' };
+}
+/** L : scènes { c couleur, d dessin, sur, rar, nom, recit, note, avant ?, x objet à porter ?, talent ? }. Une seule révélation à la fois. */
+function revelation(L, opts) {
+  const O = opts || {}, calme = !confort().animations || matchMedia('(prefers-reduced-motion: reduce)').matches, ov = document.createElement('div'); let i = -1, minuteur = 0;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); document.body.classList.add('bloque');
+  const fermer = () => { if (!ov.isConnected) return; clearTimeout(minuteur); ov.remove(); document.body.classList.remove('bloque'); render(); };
+  ov._fermer = fermer;
+  const ouvre = () => { if (!ov.classList.contains('attend')) return; clearTimeout(minuteur); ov.classList.remove('attend'); ov.classList.add('eclate'); vib(calme ? 0 : [30, 50, 30, 50, 110]); };
+  const poser = k => { i = k; const S = L[i], fin = i === L.length - 1;
+    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
+    ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
+      <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
+        <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
+        <button class="rv-touche" data-rv="ouvre">${S.talent ? 'Éveiller' : 'Révéler'}</button>
+        <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom)}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
+        <div class="rv-bas">${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${S.x && !O.essai ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
+    if (!calme) minuteur = setTimeout(ouvre, 7000); };
+  ov.onclick = e => {
+    if (ov.classList.contains('attend')) { if (e.target.closest('[data-rv="x"]')) return fermer(); return ouvre(); }
+    const b = e.target.closest('[data-rv]'); if (!b) return; const S = L[i], q = b.dataset.rv;
+    if (q === 'x') return fermer();
+    if (q === 'suite') return i < L.length - 1 ? poser(i + 1) : fermer();
+    if (q === 'porte') { objetVu(S.x.id); regler('equiperOrnement', S.x.slot, S.x.id).catch(() => {}); const H = herosPortant(S.x), o = ov.querySelector('.rv-obj');
+      if (H) { o.innerHTML = H; ov.classList.add('porte'); } ov.classList.remove('eclate'); void ov.offsetWidth; ov.classList.add('eclate', 'deja'); vib(40); b.remove(); const r = ov.querySelector('.rv-recit'); if (r) r.textContent = 'Il fait partie de toi, maintenant.'; const z = ov.querySelector('[data-rv="suite"]'); if (z && i === L.length - 1) { z.textContent = 'Continuer'; z.classList.add('or'); } } };
+  poser(0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-rv-essai]'); if (!b || !state) return; const s = state; // essai du maître : rien n'est enregistré
+  if (b.dataset.rvEssai === 'talent') return revelation([sceneTalent(s, { carac: 'Force', nom: (((s.talents || {}).liste || []).find(t => t.carac === 'Force' && !t.defaut) || {}).nom || 'Talent de Force', niveau: 2 })], { essai: true });
+  const P = ((s.armurerie || {}).possede || []).map(id => cosmItem(id)).filter(x => x && x.slot), x = P.find(y => y.slot === 'tete') || P[0]; if (x) revelation([sceneObjet(x, s)], { essai: true }); });
+/** Niveau d'éclat de chaque butin déjà annoncé : une hausse (boss revaincu) a sa scène ; la toute première fois, on note sans rien dire. */
+function butinsMontes(s, noter) {
+  const k = 'butinsEclat|' + (herosActif || ''), B = ((s.armurerie || {}).butins || []), n = {}; let d = null; try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  B.forEach(b => { n[b.id] = Number((cosmItem(b.id, s) || b).niv) || 1; }); const M = d ? Object.keys(n).filter(id => d[id] && n[id] > d[id]) : [];
+  if (noter || !M.length) try { const t = JSON.stringify(n); if (t !== localStorage.getItem(k)) localStorage.setItem(k, t); } catch (e) {} return M;
+}
+function ouvrirNouvelObjet(N, M) {
+  const s = state, X = N.map(id => cosmItem(id)).filter(Boolean).sort((a, b) => /^dp[opj]_/.test(b.id) - /^dp[opj]_/.test(a.id));
   try { const D = JSON.parse(localStorage.getItem(cleObjDits()) || '[]'); localStorage.setItem(cleObjDits(), JSON.stringify(D.concat(N))); } catch (e) {}
-  const ov = document.createElement('div'); ov.className = 'no-ov' + (confort().animations ? '' : ' calme'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Nouvel objet');
-  const pq = x => { const h = hautFait(s, x.id); return (h && h.t) || (x.slot === 'depouille' ? 'Arraché au boss' : ''); };
-  ov.innerHTML = `<div class="no-box${un ? ' un' : ''}"><small>${un ? 'Nouvel objet' : N.length + ' nouveaux objets'}</small>${X.map(x => `<div class="no-l"><span class="no-img">${apercuCosm(x)}</span><div><b>${esc(x.nom)}</b>${pq(x) ? `<em>${esc(pq(x))}</em>` : ''}</div><button class="btn or" data-no-eq="${x.slot}|${x.id}">Équiper</button></div>`).join('')}
-    <div class="no-bas"><button class="btn" data-no-sac="${X[0].slot}">🎒 Voir dans le Sac</button><button class="lien" data-no-x="1">Plus tard</button></div></div>`;
-  document.body.appendChild(ov); document.body.classList.add('bloque'); vib([30, 50, 30, 50, 90]);
-  const fermer = () => { ov.remove(); document.body.classList.remove('bloque'); render(); };
-  ov.onclick = e => { const q = e.target.closest('[data-no-eq]');
-    if (q) { const [slot, id] = q.dataset.noEq.split('|'); objetVu(id); regler('equiperOrnement', slot, id).catch(() => {}); q.textContent = '✓ Porté'; q.disabled = true; if (!ov.querySelector('[data-no-eq]:not(:disabled)')) setTimeout(fermer, 700); return; }
-    const v = e.target.closest('[data-no-sac]'); if (v) { slotGarde = v.dataset.noSac; sacOuvert = ''; onglet = 'heros'; sousHeros = 'aventure'; if (typeof compVue !== 'undefined') compVue = null; fermer(); window.scrollTo(0, 0); sacFamVue = true; setTimeout(v.dataset.noSac === 'depouille' ? ouvrirButin : () => { const h = document.getElementById('sac-s-' + v.dataset.noSac); if (h) h.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); }, 60); return; }
-    if (e.target.closest('[data-no-x]') || e.target === ov) fermer(); };
+  const S = X.map(x => sceneObjet(x, s)).concat((M || []).map(id => cosmItem(id)).filter(Boolean).map(x => sceneObjet(x, s, true))), plus = S.length - 4;
+  if (plus > 0) S[3].note = `Et ${plus} autre${plus > 1 ? 's' : ''} dans ton Sac.`;
+  if (S.length) revelation(S.slice(0, 4));
 }
 /** Où en est un objet pas encore gagné : [fait, à atteindre] (palier du chemin de la saison), ou null. */
 function hautFait(s, id) { const H = s.armurerie && s.armurerie.hautsFaits; return H && H.objets ? H.objets[id] || null : null; }
@@ -6568,6 +6613,29 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-salle-plu
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-trophee]'); if (!t || !state) return;
   const x = tropheesGroupes(state.trophees)[Number(t.dataset.trophee)]; if (!x) return;
+  ouvrirChasse(x);
+});
+/** 📖 Carnet de chasse (Théo, 01/01/2027) : toucher un trophée ouvre sa page (date, durée, coup final, butin) ; ‹ › tournent les pages ; « Revoir le combat » rejoue la victoire. */
+let chasse = null;
+const nomHerosCourt = n => state && n === state.heros ? 'toi' : String((typeof nomAmbiance === 'function' && nomAmbiance(n, state)) || n || '').split(' ')[0];
+function ouvrirChasse(x) {
+  const s = state, L = tropheesGroupes(s.trophees).sort((a, b) => String(b.date).localeCompare(String(a.date))), k = Math.max(0, L.findIndex(t => t.nom === x.nom)), t = L[k]; if (!t) return;
+  const sig = s.heros + '|' + (s.trophees || []).length + '|' + s.today, C = chasse && chasse.sig === sig ? chasse : null, el = document.getElementById('sheetPal');
+  const V = (s.trophees || []).filter(y => (y.visuel || y.nom) === (t.visuel || t.nom)), f = C && C.L ? C.L.find(y => y.nom === t.nom && y.date === t.date) || {} : null;
+  const B = ((s.armurerie || {}).butins || []).filter(o => o.id.replace(/^dp[opj]?_/, '') === t.visuel), dt = d => esc(dateCourte(d)) + '\u00a0' + String(d).slice(0, 4);
+  const li = (n, v) => v ? `<div><dt>${n}</dt><dd>${v}</dd></div>` : '';
+  el.innerHTML = `<div class="ch-haut"><h3>📖 Carnet de chasse</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
+    <div class="chs"><div class="chs-t"><div class="chs-b">${t.visuel ? bossSvg(t.visuel, 'chs') : '🏆'}</div><div><h4>${esc(t.nom)}</h4><small>Boss ${t.type === 'mois' ? 'du mois' : 'de la semaine'}</small>${V.length > 1 ? `<span class="chs-n">Vaincu ${V.length} fois</span>` : ''}</div></div>
+      <dl>${li('Abattu', 'le ' + dt(t.date))}${f ? li('Tombé en', f.jours ? f.jours + ' jour' + (f.jours > 1 ? 's' : '') : '') : li('Tombé en', '…')}${f ? li('Coup final', f.final ? `<b>${esc(nomHerosCourt(f.final.heros))}</b>, ${esc(f.final.quete)}` : '') : li('Coup final', '…')}${V.length > 1 ? li('Avant cela', V.slice(1, 4).map(y => dt(y.date)).join(', ') + (V.length > 4 ? '…' : '')) : ''}
+      ${li('Butin', B.length ? `<span class="chs-bt">${B.map(o => `<svg viewBox="0 0 40 40" width="38" height="38" role="img" aria-label="${esc(o.nom || '')}">${butinSvg(o.id)}</svg>`).join('')}</span>` : t.trophee ? esc(t.trophee) : '')}</dl></div>
+    <div class="chs-nav"><button data-chs="${k - 1}" aria-label="Page précédente"${k ? '' : ' disabled'}>‹</button><button class="btn" data-chs-revoir="${k}">▶ Revoir le combat</button><button data-chs="${k + 1}" aria-label="Page suivante"${k < L.length - 1 ? '' : ' disabled'}>›</button></div>`;
+  el._chs = L; el._chsNom = t.nom; el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+  if (!C) { chasse = { sig, L: null }; const moi = chasse; api('carnetChasse').then(R => { moi.L = R || []; }).catch(() => { moi.L = []; setTimeout(() => { if (chasse === moi) chasse = null; }, 0); }).then(() => { if (document.querySelector('#sheetPal.on .chs')) ouvrirChasse({ nom: el._chsNom }); }); }
+}
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-chs]'), r = e.target.closest('[data-chs-revoir]'); if (!p && !r) return; const L = document.getElementById('sheetPal')._chs || [], x = L[Number(p ? p.dataset.chs : r.dataset.chsRevoir)]; if (!x) return;
+  if (p) return ouvrirChasse(x);
+  document.getElementById('sheetPal').classList.remove('on'); document.getElementById('sheetBg').classList.remove('on');
   bossVaincu({ nom: x.nom, visuel: x.visuel, type: x.type, xp: x.xp, trophee: x.trophee }, true);
 });
 /* ---------- Livret de règles de l'Aventure : des pages illustrées, simples, avec des schémas ---------- */
@@ -6877,7 +6945,37 @@ function retroVoile(nom) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'retroOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
   ov.setAttribute('aria-label', nom); ov.classList.remove('clair'); ov.classList.add('on'); document.body.classList.add('bloque'); return ov;
 }
-const recapDispo = s => s.bilan && s.bilan.precedente && s.bilan.precedente.faits ? 'prec' : s.bilan && s.bilan.semaine && s.bilan.semaine.faits ? 'sem' : ''; // « les bilans… comme ça on peut les revoir » (Théo, 01/01/2027)
+/** Toutes les semaines, dans UN seul bloc qui ne grandit jamais (Théo, 01/01/2027 : « il faut que ça soit en bloc, pas que ça prenne trop de place ») : ‹ › ou la date pour choisir, ▶ pour revivre. */
+let semVue = '';
+const semainesDe = s => { const L = [], fin = s.bilan && s.bilan.semaine && s.bilan.semaine.lundi; if (fin) for (let d = plusJours(fin, -7); d >= '2026-11-02'; d = plusJours(d, -7)) L.push(d); return L; }; // de la dernière finie à la première du Rodage
+function blocSemaines(s) {
+  const L = semainesDe(s); if (!L.length) return ''; if (L.indexOf(semVue) < 0) semVue = L[0];
+  const k = L.indexOf(semVue), an = {}; L.forEach(d => { const y = d.slice(0, 4); (an[y] = an[y] || []).push(d); });
+  return `<div class="wr-sem"><button data-sem-pas="1" aria-label="Semaine d'avant"${k >= L.length - 1 ? ' disabled' : ''}>‹</button><label><small>Semaine du</small><select id="semChoix" aria-label="Choisir une semaine">${Object.keys(an).sort().reverse().map(y => `<optgroup label="${y}">${an[y].map(d => `<option value="${d}"${d === semVue ? ' selected' : ''}>${esc(dateCourte(d))} ${y}</option>`).join('')}</optgroup>`).join('')}</select></label><button data-sem-pas="-1" aria-label="Semaine d'après"${k <= 0 ? ' disabled' : ''}>›</button><button class="wr-rev" data-sem-voir="1">▶ Revivre</button></div>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('change', e => { if (e.target.id === 'semChoix') { semVue = e.target.value; e.target.blur(); majSemaines(); } });
+function majSemaines() { const b = document.querySelector('.wr-sem'); if (b) b.outerHTML = blocSemaines(state); }
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const p = e.target.closest('[data-sem-pas]'); if (p) { const L = semainesDe(state), d = L[L.indexOf(semVue) + Number(p.dataset.semPas)]; if (d) { semVue = d; majSemaines(); } return; }
+  const v = e.target.closest('[data-sem-voir]'); if (v) revoirSemaine(semVue, v);
+});
+function revoirSemaine(lundi, b) {
+  const s = state, k = 'semRecap|' + s.heros + '|' + lundi; let g = null; try { g = JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) {}
+  const voir = R => { if (!R || R.archive) return toast('Le détail de cette semaine n\'est plus gardé', 'info'); if (!R.faits) return toast('Aucune quête notée cette semaine-là', 'info'); jouerRecap(ecransSemaine(s, R)); };
+  if (g) return voir(g); if (b) { b.disabled = true; b.textContent = '…'; }
+  api('recapSemaine', lundi).then(R => { if (R && !R.archive) try { sessionStorage.setItem(k, JSON.stringify(R)); } catch (e) {} if (state === s || (state && state.heros === s.heros)) voir(R); }).catch(() => toast('📴 Semaine indisponible pour l\'instant', 'info')).then(() => majSemaines());
+}
+function ecransSemaine(s, R) {
+  const E = [], n = nbFr, d = R.xpAvant > 0 ? Math.round((R.xp - R.xpAvant) / R.xpAvant * 100) : null;
+  E.push(`<div class="rc-perso">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'rc', s)}</div><h2>Ta semaine</h2><p>du ${dateCourte(R.debut)} au ${dateCourte(R.dimanche)} ${R.dimanche.slice(0, 4)}</p>`);
+  E.push(`<p class="rc-sur">XP gagnée</p><div class="rc-gros" data-compte="${R.xp}">0</div>${d !== null ? `<p class="${d >= 0 ? 'rc-up' : 'rc-down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} % par rapport à la semaine d'avant</p>` : ''}`);
+  E.push(`<p class="rc-sur">Sur le terrain</p><div class="rc-kpis"><div><b>${R.faits}</b><span>quête${R.faits > 1 ? 's' : ''} faite${R.faits > 1 ? 's' : ''}</span></div><div><b>${R.jours}/7</b><span>jours actifs</span></div><div><b>${R.rates}</b><span>raté${R.rates > 1 ? 's' : ''}</span></div><div><b>${R.bonus}</b><span>bonus</span></div></div>`);
+  if (R.top && R.top[1] > 1) E.push(`<div class="rc-flamme">👑</div><p class="rc-sur">Ta quête reine</p><h2>${esc(R.top[0])}</h2><div class="rc-gros" data-compte="${R.top[1]}">0</div><p>fois cette semaine-là</p>`);
+  (R.boss || []).slice(0, 2).forEach((b, i) => E.push(`<div class="rc-boss vaincu">${b.visuel ? bossSvg(b.visuel, 'rcs' + i) : '🏆'}</div><h2>${esc(b.nom)}</h2><p>⚔ Vaincu cette semaine-là</p>`));
+  if (R.heros > 1) E.push(`<p class="rc-sur">La Compagnie</p><div class="rc-gros" data-compte="${R.ensemble}">0</div><p>XP gagnés ensemble</p>`);
+  E.push(`<div class="rc-flamme">☀️</div><h2>${R.jours === 7 ? 'Sept jours sur sept.' : R.rates === 0 ? 'Aucun raté cette semaine-là.' : 'Une page de plus à ta légende.'}</h2><button class="btn or" data-recap-fin="1">Fermer</button>`);
+  return E;
+}
 const retroCarte = (s, nomT, C, pied, mot) => `<section class="rt-s rt-3"><div class="rt-carte"><div class="rt-img"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${RETRO_PAYSAGE.map(([c, p]) => `<path fill="${c}" d="${p}"/>`).join('')}</svg><div class="rt-heros" aria-hidden="true">${retroHeros(s)}</div></div>
     <div class="rt-txt"><h2>${esc(nomT)}</h2><dl>${C.map(([v, l]) => `<div><dd>${v}</dd><dt>${esc(l)}</dt></div>`).join('')}</dl>${mot ? `<p class="rt-mot">${esc(mot)}</p>` : ''}<small>La Compagnie de l'Aube · ${esc(pied)}</small></div></div><button class="rt-env" data-rt-env="1">Envoyer l'image</button></section>`;
 function ouvrirRetroSaison(id) {
@@ -7077,7 +7175,7 @@ function journalBord(s) {
   const W = L.filter(x => /^(jour|saison)\d+$/.test(x.id)), R = L.filter(x => W.indexOf(x) < 0), nu = t => String(t || '').replace(/^[^A-Za-zÀ-ÿ0-9]+/, ''), ic = t => (String(t || '').match(/^[^A-Za-zÀ-ÿ0-9\s]+/) || ['✨'])[0], A = (s.armurerie || {}).saison || {};
   const m = A.id === 's1' && MOMENTS_.find(M => M.debut > s.today), nS = (/^s(\d+)$/.exec(A.id || '') || [])[1], fin = nS && A.fin && !J['saison' + nS] && { ic: '🏁', titre: 'Ta saison ' + nS, debut: A.fin }, suite = m || fin; // la prochaine, pour donner envie
   return `<div class="section"><h2>Rétrospectives</h2></div><div class="wr-g">${suite ? `<div class="wr att"><i>${suite.ic}</i><b>${esc(suite.titre)}</b><small>🔒 le ${esc(dateCourte(suite.debut).replace(/\.$/, ''))}</small></div>` : ''}${W.map(x => { const n = (/^saison(\d+)$/.exec(x.id) || [])[1];
-    return `<button class="wr${n ? ' sais' : ''}" ${n ? `data-retro-saison="s${n}"` : `data-wrap="${esc(x.id)}"`}><i>${esc(ic(x.titre))}</i><b>${n ? 'Ta saison ' + n : esc(nu(x.titre))}</b><small>▶ ${esc(dateCourte(x.date).replace(/\.$/, ''))} ${esc(String(x.date).slice(0, 4))}</small></button>`; }).join('')}${recapDispo(s) ? `<button class="wr" data-recap="${recapDispo(s)}"><i>🎬</i><b>Ta semaine</b><small>▶ ${recapDispo(s) === 'prec' ? 'la dernière' : 'en cours'}</small></button>` : ''}<button class="wr rod" data-retro-saison="rodage"><i>🛠️</i><b>Le Rodage</b><small>▶ nov. - déc. 2026</small></button></div>
+    return `<button class="wr${n ? ' sais' : ''}" ${n ? `data-retro-saison="s${n}"` : `data-wrap="${esc(x.id)}"`}><i>${esc(ic(x.titre))}</i><b>${n ? 'Ta saison ' + n : esc(nu(x.titre))}</b><small>▶ ${esc(dateCourte(x.date).replace(/\.$/, ''))} ${esc(String(x.date).slice(0, 4))}</small></button>`; }).join('')}<button class="wr rod" data-retro-saison="rodage"><i>🛠️</i><b>Le Rodage</b><small>▶ nov. - déc. 2026</small></button></div>${blocSemaines(s)}
     ${R.length ? `<div class="jdb">${R.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>` : ''}`;
 }
 /** Un moment de la saison en images, comme la rétrospective (Théo, 01/01/2027 : « à la mode Spotify… plus sympa que juste un texte ») : tout vient de la carte gardée. */
@@ -7152,6 +7250,12 @@ function talentsHtml(s, autre) {
       <div class="tal-eff">${esc(T3(effetTalent(s, t)) + (t.defaut ? resteDefaut(s, t.carac) : ''))}</div></div>`).join('')}
     <div class="stat-note">${L.some(t => t.defaut) ? T3('Un défaut disparaît au premier point gagné : ton entraînement de la semaine le vise. ') : ''}Un talent compte à partir du jour où il s'éveille, et il reste ensuite (seule exception : le 1er janvier 2027, tout repart du départ).</div></div>`;
 }
+const effetSimple = t => { t = String(t).replace(/ \((?:hors plafond|dans la limite|bonus total)[^)]*\)/g, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+function sceneTalent(s, t) {
+  const n = Number(t.niveau) || 1;
+  return { talent: true, c: RV_COUL[t.carac] || RV_COUL.legendaire, d: rvMedaille(ICONES[t.carac] || '✦', n), t: 'Talent éveillé : ' + t.nom + ' ' + ROMAIN[n], sur: n > 1 ? 'Ton talent grandit' : 'Un talent s\'éveille', rar: t.carac + ' ' + ([0, 12, 15, 18][n] || ''), nom: t.nom + ' ' + ROMAIN[n],
+    recit: RV_TALENT[t.carac] || '', avant: n > 1 ? 'Avant : ' + effetTalent(s, Object.assign({}, t, { niveau: n - 1 })).replace(/ \((?:hors plafond|dans la limite|bonus total)[^)]*\)/g, '') : '', note: effetSimple(effetTalent(s, t)) };
+}
 /** Petit moment, une fois : « Talent éveillé : … » / « Défaut surmonté : … » (rien la toute première fois, sauf ce qui vient d'arriver). */
 let talentsVusLe = '';
 function talentsAFaire() {
@@ -7161,17 +7265,14 @@ function talentsAFaire() {
   const k = 'talentsVus|' + (herosActif || ''); let vus = null;
   try { vus = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return; }
   const recent = d => d && plusJours(d, 7) >= s.today, cles = [], neufs = [];
-  (s.talents.liste || []).forEach(t => { if (t.defaut) return; const c = t.carac + '|' + t.niveau; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.depuis)) neufs.push({ ic: '🎖️', t: 'Talent éveillé : ' + t.nom + ' ' + ROMAIN[t.niveau], d: (ICONES[t.carac] || '') + ' ' + t.carac + ' ' + ([0, 12, 15, 18][t.niveau] || '') + ' · ' + effetTalent(s, t) }); });
-  (s.talents.surmontes || []).forEach(t => { const c = t.carac + '|leve'; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.leve)) neufs.push({ ic: '⛓️‍💥', t: 'Défaut surmonté : ' + t.nom, d: (ICONES[t.carac] || '') + ' ' + t.carac + ' : il ne te freine plus' }); });
+  (s.talents.liste || []).forEach(t => { if (t.defaut) return; const c = t.carac + '|' + t.niveau; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.depuis)) neufs.push(sceneTalent(s, t)); });
+  (s.talents.surmontes || []).forEach(t => { const c = t.carac + '|leve'; cles.push(c); if ((!vus || !vus.includes(c)) && recent(t.leve)) neufs.push({ talent: true, c: RV_COUL[t.carac] || RV_COUL.legendaire, d: rvChaine(ICONES[t.carac] || '✦'), t: 'Défaut surmonté : ' + t.nom, sur: 'Une chaîne se brise', rar: 'Défaut surmonté', nom: t.nom, recit: 'Tu l\'as traînée longtemps. Écoute : elle vient de tomber.', note: t.carac + ' : ce défaut ne te freine plus' }); });
   talentsVusLe = sig;
   try { localStorage.setItem(k, JSON.stringify(Array.from(new Set((vus || []).concat(cles))))); } catch (e) {}
   if (!neufs.length) return;
-  vib([20, 40, 60, 40, 90]);
-  if (!confort().animations) { toast('✦ ' + neufs.map(n => n.t).join(' · ') + ' (Mon héros › Carac. & talents)', 'ok'); return; }
-  neufs.forEach((n, i) => setTimeout(() => { // fête du talent (Théo, 16/12 : « fais la fête talent débloqué ») : carte au centre, 4 s, rien en mode calme
-    const el = document.createElement('div'); el.className = 'bonus-pop tal-pop';
-    el.innerHTML = `<i>${n.ic}</i><b>${esc(n.t)}</b><span>${esc(n.d)}</span><small>Mon héros › Carac. &amp; talents</small>`;
-    document.body.appendChild(el); setTimeout(() => el.remove(), 4100); }, 600 + i * 4300));
+  const essayer = () => { // la scène attend la fin d'un niveau, d'une victoire ou d'une feuille ouverte
+    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 1200); return; } revelation(neufs); };
+  setTimeout(essayer, 900);
 }
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
@@ -7713,7 +7814,7 @@ const CONFIG = (typeof window !== 'undefined' && window.COMPAGNIE) || {}; // ré
 const VERSION_APP = CONFIG.VERSION_APP || '?';
 const NUMERO_APP = CONFIG.NUMERO_APP || '?';
 /* Lectures sans effet : on peut les renvoyer sans risque si le réseau a coupé */
-const LECTURES = new Set(['lireChatApp', 'lireChatAncien', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'retroSaison', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
+const LECTURES = new Set(['lireChatApp', 'lireChatAncien', 'chargerSaison', 'getState', 'getProfil', 'voirCompagnon', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'maitreDuJeu', 'rebondissement', 'retrospective', 'retroSaison', 'recapSemaine', 'carnetChasse', 'chapitreEvolution', 'verifierCle', 'journalRecent', 'journalXp', 'statsHeros']);
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
@@ -7939,7 +8040,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -9013,7 +9114,9 @@ function ecransRecap(s, d) {
 }
 function ouvrirRecap(precedente) {
   const s = state; if (!s || !s.bilan || !s.bilan.semaine) return;
-  const E = ecransRecap(s, donneesRecap(s, precedente));
+  jouerRecap(ecransRecap(s, donneesRecap(s, precedente)));
+}
+function jouerRecap(E) {
   let ov = document.getElementById('recapOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'recapOv'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="rc-barres">${E.map(() => '<i><b></b></i>').join('')}</div><button class="rc-x" data-recap-fin="1" aria-label="Fermer">✕</button><div class="rc-ecran"></div>`;
@@ -10364,12 +10467,39 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ep-bar { height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; margin: 4px 0 6px; } .ep-bar i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
 .bn-j { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 6px 0; } .bn-j span { display: grid; justify-items: center; padding: 4px 0; border: 1px solid var(--line); border-radius: 8px; } .bn-j .auj { border-color: var(--gold); } .bn-j small { color: var(--muted); font-size: 11px; } .bn-j b { font-size: 11.5px; white-space: nowrap; }
 .dp-ic { font-size: 24px; line-height: 1; }
-.no-ov { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; padding: 20px; background: rgba(8, 9, 16, .82); animation: amFond .25s ease-out; }
-.no-box { width: min(380px, 100%); max-height: 88vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 20px; padding: 18px 16px 12px; text-align: center; } .no-box > small { display: block; color: var(--gold); font: 700 12px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
-.no-l { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; text-align: left; border-top: 1px solid var(--line); } .no-l b { display: block; font-size: 15.5px; } .no-l em { display: block; font-style: normal; color: var(--muted); font-size: 12.5px; line-height: 1.3; } .no-l .btn { min-height: 42px; padding: 0 14px; } .no-img { display: grid; place-items: center; } .no-img svg { width: 50px; height: 50px; }
-.no-box.un .no-l { grid-template-columns: 1fr; justify-items: center; text-align: center; border: 0; gap: 12px; } .no-box.un .no-l b { font: 600 20px var(--f-titre, inherit); } .no-box.un .no-img svg { width: 130px; height: 130px; } .no-box.un .no-l .btn { width: 100%; min-height: 50px; }
-.no-ov:not(.calme) .no-img { animation: noObj .7s cubic-bezier(.2, 1.5, .4, 1); } @keyframes noObj { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
-.no-bas { display: grid; gap: 4px; margin-top: 8px; } .no-bas .btn { min-height: 46px; } .no-ov .no-bas .lien { display: block; min-height: 42px; width: auto; margin: 0 auto; }
+.rv-ov { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; overflow: hidden; overscroll-behavior: contain; color: #f6ecd8; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rv) 26%, #0c0a16) 0, #0c0a16 46%, #050409 100%); animation: amFond .5s ease-out; }
+.rv-ciel i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .5; } .rv-ov:not(.calme) .rv-ciel i { animation: rvScint 3s ease-in-out var(--d) infinite alternate; } @keyframes rvScint { from { opacity: .1; } to { opacity: .8; } }
+.rv-x { all: unset; position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; color: #d9d0c0; cursor: pointer; }
+.rv-box { position: relative; z-index: 2; width: min(380px, 100vw); max-height: 100dvh; overflow-y: auto; box-sizing: border-box; padding: 20px 22px calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; }
+.rv-sur { margin: 0; min-height: 24px; font: 600 17px var(--f-titre); color: var(--rv); letter-spacing: .03em; } .rv-sur span { font: 600 12px var(--f-texte); color: #b8ae9e; }
+.rv-scene { position: relative; width: 250px; height: 250px; margin: 10px 0 4px; display: grid; place-items: center; } .rv-scene > * { position: absolute; }
+.rv-cercle { inset: 0; width: 100%; height: 100%; color: var(--rv); opacity: .75; } .rv-halo { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rv) 55%, transparent), transparent 68%); }
+.rv-rayons { width: 360px; height: 360px; border-radius: 50%; opacity: .34; background: repeating-conic-gradient(from 0deg, var(--rv) 0 5deg, transparent 5deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); }
+.rv-obj { z-index: 2; display: grid; place-items: center; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
+.rv-med { position: relative; width: 138px; } .rv-med svg { display: block; width: 100%; } .rv-med svg path[transform] { fill: #3a3546; } .rv-med svg path.al { fill: #ffe08a; } .rv-med span { position: absolute; left: 0; right: 0; top: 30px; font-size: 48px; line-height: 1; }
+.rv-ch { position: relative; width: 210px; height: 110px; display: grid; place-items: center; } .rv-ch span { font-size: 54px; } .rv-ch svg { position: absolute; width: 104px; top: 34px; } .rv-ch .g { left: -14px; transform: translateY(20px) rotate(24deg); } .rv-ch .d { right: -14px; transform: translateY(20px) scaleX(-1) rotate(24deg); }
+.rv-eclats { width: 0; height: 0; z-index: 3; } .rv-eclats i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 8px var(--rv); opacity: 0; }
+.rv-txt small { display: block; font: 700 12.5px var(--f-texte); letter-spacing: .06em; color: var(--rv); } .rv-txt h2 { margin: 3px 0 8px; font: 600 27px/1.12 var(--f-titre); color: #fff8e8; text-wrap: balance; } .rv-txt p { margin: 0 0 8px; text-wrap: balance; } .rv-recit { font-size: 16px; line-height: 1.45; font-style: italic; color: #e9dcc4; }
+.rv-avant { font-size: 13.5px; color: #a79d8e; } .rv-note { font-size: 14.5px; line-height: 1.4; color: #fff3d6; padding: 8px 12px; border-top: 1px solid color-mix(in srgb, var(--rv) 45%, transparent); }
+.rv-bas { display: grid; gap: 8px; width: 100%; margin-top: 10px; } .rv-bas .btn { min-height: 48px; width: 100%; margin: 0; } .rv-bas .btn:not(.or) { background: transparent; border: 1px solid #ffffff3d; color: #f6ecd8; }
+.rv-touche { all: unset; position: absolute; top: 322px; min-height: 48px; padding: 0 30px; display: none; place-items: center; border-radius: 99px; border: 1px solid var(--rv); color: #fff8e8; font: 600 18px var(--f-titre); background: #0009; cursor: pointer; }
+.rv-ov.attend .rv-touche { display: grid; } .rv-ov.attend .rv-txt, .rv-ov.attend .rv-bas { visibility: hidden; } .rv-ov.attend .rv-rayons { opacity: 0; }
+.rv-ov.attend .rv-obj { filter: brightness(0) drop-shadow(0 0 10px var(--rv)); } .rv-ov.attend .rv-obj { animation: rvFlotte 2.6s ease-in-out infinite alternate; } .rv-ov.attend .rv-halo { animation: rvPouls 1.5s ease-in-out infinite alternate; }
+.rv-flash { position: absolute; inset: 0; z-index: 4; background: #fffdf2; opacity: 0; pointer-events: none; }
+.rv-ov:not(.calme) .rv-cercle { animation: rvTourne 26s linear infinite; } .rv-ov:not(.calme) .rv-rayons { animation: rvTourne 40s linear infinite reverse; }
+.rv-ov.eclate .rv-flash { animation: rvFlash .8s ease-out; } .rv-ov.eclate .rv-obj { animation: rvNait .9s cubic-bezier(.2, 1.5, .4, 1); } .rv-ov.eclate .rv-eclats i { animation: rvEclat 1.3s cubic-bezier(.15, .7, .3, 1) var(--d); } .rv-ov.eclate .neuve { transform-box: fill-box; animation: rvEtoile 1s ease-out .5s backwards; }
+.rv-ov.eclate:not(.deja) .rv-txt > *, .rv-ov.eclate:not(.deja) .rv-bas { animation: rvMonte .6s ease-out .45s backwards; } .rv-ov.eclate:not(.deja) .rv-recit { animation-delay: .9s; } .rv-ov.eclate:not(.deja) .rv-avant, .rv-ov.eclate:not(.deja) .rv-note { animation-delay: 1.3s; } .rv-ov.eclate:not(.deja) .rv-bas { animation-delay: 1.6s; }
+.rv-ov.attend .rv-ch .g { transform: translate(28px, 0); } .rv-ov.attend .rv-ch .d { transform: translate(-28px, 0) scaleX(-1); } .rv-ov:not(.calme) .rv-ch svg { transition: transform .7s cubic-bezier(.2, 1.3, .5, 1); }
+@keyframes rvFlotte { from { transform: translateY(5px); } to { transform: translateY(-7px); } } @keyframes rvPouls { from { opacity: .35; transform: scale(.9); } to { opacity: .9; transform: scale(1.06); } } @keyframes rvTourne { to { transform: rotate(360deg); } } @keyframes rvFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes rvNait { from { transform: scale(.35); } to { transform: none; } } @keyframes rvEclat { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1.5); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } } @keyframes rvEtoile { from { fill: #fff; opacity: 0; } } @keyframes rvMonte { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-touche { top: 250px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
+.rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; }
+.wr-sem { display: grid; grid-template-columns: 44px 1fr 44px auto; align-items: center; gap: 4px; padding: 6px; margin: -6px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .wr-sem > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font-size: 22px; color: var(--gold); cursor: pointer; } .wr-sem > button:disabled { opacity: .3; cursor: default; }
+.wr-sem > .wr-rev { padding: 0 12px; font: 600 14px var(--f-texte); border-radius: 11px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); min-width: 88px; } .wr-sem label { display: grid; justify-items: center; min-width: 0; } .wr-sem small { font-size: 12px; color: var(--muted); } .wr-sem select { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; text-align-last: center; width: 100%; min-height: 26px; font: 600 15px var(--f-texte); color: var(--text); } .wr-sem option, .wr-sem optgroup { background: var(--bg); color: var(--text); }
+.chs { border-radius: 12px; padding: 14px; color: #3b2a17; background: radial-gradient(120% 90% at 50% 0, #f7ebcd, #e6d2a6 78%, #cfb47f); box-shadow: inset 0 0 0 1px #a98a55, inset 0 0 26px #a9814480; } .chs-t { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; text-align: left; } .chs-b { height: 112px; display: grid; place-items: center; border-radius: 10px; background: radial-gradient(circle, #5d4a33, #2b2118); font-size: 48px; } .chs-b svg { width: 100px; height: 100px; }
+.chs h4 { margin: 0; font: 600 21px/1.15 var(--f-titre); color: #3b2210; text-wrap: balance; } .chs small { font-size: 13px; color: #6d5433; } .chs-n { display: block; margin-top: 4px; font-weight: 700; font-size: 14px; color: #8c2f1b; } .chs dl { margin: 12px 0 0; } .chs dl div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #a98a5566; text-align: left; } .chs dt { font-size: 13px; color: #6d5433; } .chs dd { margin: 0; font-size: 15px; line-height: 1.3; } .chs-bt { display: flex; gap: 6px; } .chs-bt svg { background: #2b2118; border-radius: 9px; padding: 2px; }
+.chs-nav { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; margin-top: 10px; } .chs-nav button { margin: 0; min-height: 46px; text-align: center; justify-content: center; } .chs-nav > button:not(.btn) { all: unset; box-sizing: border-box; min-height: 46px; display: grid; place-items: center; font-size: 26px; color: var(--gold); cursor: pointer; } .chs-nav > button:disabled { opacity: .25; }
+.vz.une { border-color: var(--gold); position: relative; } .vz.une em { color: var(--gold); font-weight: 700; } .vz.une::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 65%, transparent); opacity: .7; } body:not(.calme) .vz.une::after { animation: rvLueur 1.6s ease-in-out infinite alternate; } @keyframes rvLueur { from { opacity: .2; } to { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .vz.une::after { animation: none !important; } }
 .cv-t .btn.cv-enc { min-width: 42px; min-height: 42px; flex: none; position: absolute; right: 0; top: -4px; margin: 0; } .cv-t { position: relative; } .cv-t > b { padding-right: 50px; } /* 📣 à droite du nom, plus dessous */
 .vb { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; margin: 0; padding: 6px 10px; border-radius: 14px; border: 1.5px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 18%, transparent), transparent 75%), var(--panel); } .vb > i { font-style: normal; color: var(--gold); }
 .vb-t { flex: 1; min-width: 0; } .vb-t b { display: block; font: 600 15px var(--f-titre, inherit); color: var(--gold); white-space: nowrap; } .vb-t small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
@@ -13716,6 +13846,7 @@ function vueProfil(s) {
   const regRetro = !SV || s.today >= '2027-06-30' ? '' : `<div class="mt-carte"><h3>Essai de la rétrospective</h3>
       <p class="mt-aide">Celle de fin de saison, avec tes chiffres jusqu'à aujourd'hui. Personne d'autre ne voit ce bouton.</p>
       <button class="btn plein" data-retro-saison="essai">▶ Essayer la rétrospective</button>
+      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
       <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
@@ -14780,6 +14911,7 @@ window.addEventListener('popstate', () => {
   if (ouvert('ouvertureOv')) { ouvert('ouvertureOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
   if (ouvert('reglesOv')) { fermerRegles(); return ok(); }
   if (ouvert('retroOv')) { fermerRetro(); return ok(); }
+  { const rv = document.querySelector('.rv-ov'); if (rv) { rv._fermer(); return ok(); } }
   if (ouvert('recapOv')) { fermerRecap(); return ok(); }
   if (ouvert('coffreOv')) { ouvert('coffreOv').classList.remove('on'); document.body.classList.remove('bloque'); render(); return ok(); }
   if (ouvert('bossVue')) { vuReglesSiAnnonce(); ouvert('bossVue').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); }
