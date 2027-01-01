@@ -154,7 +154,7 @@ window.demo = (() => {
       annexes: JSON.parse(JSON.stringify(annexes.filter(x => x.repetable || x.fois === 0 || x.jour.fait))),
       objectifs: JSON.parse(JSON.stringify(objectifs)),
       vacances: vacDemo || regDemo.vacances.some(v => v.enCours) ? { depuis: today } : null,
-      reglages: Object.assign(JSON.parse(JSON.stringify(regDemo)), { tenues: JSON.parse(JSON.stringify(tenDemo)) }), sheetUrl: 'https://docs.google.com/spreadsheets/',
+      reglages: Object.assign(JSON.parse(JSON.stringify(regDemo)), { tenues: JSON.parse(JSON.stringify(tenDemo)), vise: tenDemo.vise || '' }), sheetUrl: 'https://docs.google.com/spreadsheets/',
       suivi: !duo() || moiDemo() === 'Theron Corvane' ? suiviDemo() : null, // suivi du maître de la Compagnie (1er héros seulement)
       regles: { courbe: { a: 10, k: 2.3 }, rend: [1, 0.5, 0.25], soinHab: 5, soinAnnexe: 10, pen: penD, penSansTalent: 10, xpMult: 1 },
       classe: classeD,
@@ -344,6 +344,7 @@ window.demo = (() => {
     demo[k] = function () { const r = f.apply(this, arguments); if (r && r.habitudes && r.heros && !r.boss) r.boss = bossDemo(r); return r; }; });
   demo.enregistrerTenue = (i, nom, seul) => { const x = tenDemo.l[i - 1]; tenDemo.l[i - 1] = { nom: nom || (x && x.nom) || 'Tenue ' + i, o: seul && x ? x.o : Object.assign({}, ornDemo) }; if (!seul) tenDemo.cur = i; return demo.getState(); };
   demo.porterTenue = (i, o) => { Object.keys(ornDemo).forEach(k => delete ornDemo[k]); Object.assign(ornDemo, o); tenDemo.cur = i; return demo.getState(); };
+  demo.viserObjet = id => { tenDemo.vise = id || ''; return demo.getState(); };
   demo.viderTenue = i => { tenDemo.l[i - 1] = null; if (tenDemo.cur === i) tenDemo.cur = 0; return demo.getState(); };
   demo.equiperOrnement = (slot, id) => { ornDemo[slot] = id || ''; return demo.getState(); };
   demo.ouvrirCoffre = src => { const c = arm.coffres.shift(); const item = ['tr_petales', 'cape_procrastination', 'fa_loup'][arm.ouverts++ % 3];

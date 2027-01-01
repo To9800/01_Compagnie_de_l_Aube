@@ -5783,6 +5783,25 @@ function sacGarde(s) {
     <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
+/* ---------- Objet visé (Théo, 01/01/2027 : « construis l'objet à viser sur l'écran Quêtes ») : choisi dans le Sac, rappelé sur une ligne sous le boss ---------- */
+const resteObjet = (s, id, a) => { const n = a[1] - a[0]; return hautFait(s, id) ? 'encore ' + n + uniteSac(hautFait(s, id), n) : 'encore ' + n + (n > 1 ? ' paliers' : ' palier'); };
+const peutViser = (s, id) => { const a = !cosmPossede(id, s) && avanceSac(s, id); return a && a[0] < a[1] ? a : null; };
+function ligneVise(s) {
+  const id = (s.reglages || {}).vise, x = id && cosmItem(id, s); if (!x) return '';
+  if (cosmPossede(id, s)) return `<button class="vz gagne" data-vise-suite="1"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><b>${esc(x.nom)} : gagné !</b><small>Choisis le prochain à viser</small></span><i aria-hidden="true">›</i></button>`;
+  const a = peutViser(s, id); if (!a) return ''; // défi manqué ou objet d'une saison finie : la ligne s'efface
+  const h = hautFait(s, id), quoi = h && h.t ? h.t : 'Gagne de l\'XP pour avancer dans la saison';
+  return `<button class="vz" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${resteObjet(s, id, a)}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
+}
+function allerObjet(id) {
+  const x = id && cosmItem(id); if (x) { slotGarde = x.slot; sacOuvert = 'c|' + id; } sacFamVue = true; onglet = 'heros'; sousHeros = 'aventure'; render(); window.scrollTo(0, 0);
+  setTimeout(() => { const d = document.querySelector(x ? '.sac-detail' : '.sac-presque, .sac-puces'); if (d) d.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); }, 60);
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-vise-voir]'); if (v) { allerObjet(v.dataset.viseVoir); return; }
+  if (e.target.closest('[data-vise-suite]')) { regler('viserObjet', ''); allerObjet(''); return; }
+  const b = e.target.closest('[data-vise]'); if (b) { const id = b.dataset.vise; regler('viserObjet', id).then(ok => { if (ok && id) toast('🎯 Objet visé : il t\'attend sur l\'écran Quêtes'); }); }
+});
 /* ---------- Tenues enregistrées (Théo, 01/01/2027 : « une par défaut… 3 tenues à enregistrer… les modifier facilement ») ---------- */
 const tenuesDe = s => ((s || {}).reglages || {}).tenues || null; // absent : moteur d'avant la 7.53
 /** Ce qu'on peut vraiment remettre d'une tenue : les objets encore à toi (une saison finie ou une quête annulée en reprend). */
@@ -5926,7 +5945,7 @@ function detailSac(s, o, col, slot) {
     corps = `<p>À gagner : atteindre le <b>palier ${o.av[1]}</b> ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}, en gagnant de l'XP.</p><div class="sac-d-b"><i style="width:${Math.round(Math.min(1, pr / o.av[1]) * 100)}%"></i></div><p class="sac-d-s">Palier ${S.palier} / ${o.av[1]}</p>`; }
   else { const x = o.cosm && cosmItem(o.id), t = x && x.butin && (sansCoffres(s) || /coffre|marchand/i.test(o.comment || '')) ? (x.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : (o.comment || 'bientôt');
     corps = `<p>À gagner : ${esc(t)}.</p>`; }
-  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${o.hf && o.hf.mystere ? '???' : esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : ''}</div>`;
+  return `<div class="sac-detail" style="--x:${10 + 20 * col}%"><button class="sac-d-x" data-sac-ouvre="" aria-label="Fermer">✕</button><h3>${o.hf && o.hf.mystere ? '???' : esc(o.nom)} <small>${esc(G[2])}</small></h3>${corps}${o.ok ? `<button class="sac-d-p" data-orn="${slot}|${o.eq ? '' : o.id}">${o.eq ? 'Retirer' : 'Porter'}</button>` : o.cosm && (s.reglages || {}).vise !== undefined && peutViser(s, o.id) ? `<button class="btn doux sac-vise" data-vise="${s.reglages.vise === o.id ? '' : o.id}">${s.reglages.vise === o.id ? '✓ Visé · ne plus viser' : '🎯 Viser cet objet'}</button>` : ''}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-sac-slot]'); if (b) { slotGarde = b.dataset.sacSlot; sacOuvert = ''; render(); // le point s'en va quand on touche l'objet (Théo, 01/01/2027)
@@ -7844,7 +7863,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -10366,6 +10385,11 @@ body.calme .ar-lire i { transition: none; }
 .sac-nom { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0,0,0,.6); } .sac-nom b { font: 700 20px var(--f-titre); color: #fff; } .sac-nom small { font-size: 12.5px; color: rgba(255,255,255,.8); }
 .sac-cpt { position: absolute; right: 10px; top: 10px; text-align: right; color: rgba(255,255,255,.8); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); display: flex; flex-direction: column; line-height: 1.1; } .sac-cpt b { font: 800 24px var(--f-texte); color: #fff; } .sac-cpt small { font-size: 12px; }
 .sac-loupe { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 2px 7px; border-radius: 8px; background: rgba(0,0,0,.45); color: #fff; }
+.vz { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 6px 12px 6px 8px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); background: var(--panel); } .vz > i { flex: none; font-style: normal; color: var(--gold); }
+.vz-i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; } .vz-i svg { max-width: 36px; max-height: 36px; } .vz-t { flex: 1; min-width: 0; } .vz-t b { font-size: 14px; color: var(--text); } .vz-t small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vz-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .vz-h b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .vz-h em { flex: none; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.vz-b { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; } .vz-b > i { display: block; height: 100%; border-radius: 4px; background: var(--gold); } .vz.gagne { border-color: var(--gold); } .vz.gagne b { color: var(--gold); }
+.btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
 .tn { margin-top: 8px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 74px; padding: 3px 4px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
 .tn-c span { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--muted); font-size: 20px; } .tn-c span svg { height: 50px; width: auto; display: block; } .tn-c b { max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -12550,6 +12574,7 @@ function renderBrut() {
     ${bandeauRappels(s)}
     ${carteApprentie(s, 'quetes')}
     ${carteBossMini(s)}
+    ${ligneVise(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `${bandeauPiege(s)}
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
@@ -13930,6 +13955,7 @@ const EFFETS_REGLAGE = {
   equiperOrnement: (n, slot, id) => { n.reglages.ornements = Object.assign({}, n.reglages.ornements, { [slot]: id || '' }); },
   enregistrerTenue: (n, i, nom, seul) => { const T = n.reglages.tenues; if (!T) return; const x = T.l[i - 1]; T.l[i - 1] = { nom: nom || (x && x.nom) || 'Tenue ' + i, o: seul && x ? x.o : Object.assign({}, n.reglages.ornements) }; if (!seul) T.cur = i; },
   porterTenue: (n, i, o) => { const T = n.reglages.tenues; if (!T) return; n.reglages.ornements = Object.assign({}, o); T.cur = i; },
+  viserObjet: (n, id) => { n.reglages.vise = id || ''; },
   viderTenue: (n, i) => { const T = n.reglages.tenues; if (!T) return; T.l[i - 1] = null; if (T.cur === i) T.cur = 0; },
   sauvegarderMaintenant: n => { if (n.reglages.sauvegarde) n.reglages.sauvegarde.derniere = n.today; },
   proposerPacte: (n, id) => { if (n.camp) { const m = n.camp.modeles.find(x => x.id === id); if (m) n.camp.pacte = { id, texte: m.texte, par: n.heros, accepte: false }; } },
