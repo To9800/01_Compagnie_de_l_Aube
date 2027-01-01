@@ -1029,6 +1029,8 @@
   .rt-top { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; } .rt-top li { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; } .rt-top li > span { font-weight: 800; font-size: 66px; line-height: 1; } .rt-top b { font-size: 22px; line-height: 1.2; } .rt-top u { display: block; height: 16px; border-radius: 0 8px 8px 0; background: #ffd27a; margin: 7px 0 2px; }
   .rt-carte { flex: 1; min-height: 0; max-height: 620px; border-radius: 22px; overflow: hidden; background: #fdf1dc; display: flex; flex-direction: column; box-shadow: 0 14px 40px #0006; } .rt-img { position: relative; height: 42%; flex: none; } .rt-img > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .rt-heros { position: absolute; left: 0; right: 0; bottom: 4%; height: 86%; } .rt-heros svg { display: block; margin: 0 auto; height: 100%; width: auto; max-width: 100%; }
   .rt-txt { flex: 1; min-height: 0; padding: 14px 20px; display: flex; flex-direction: column; } #retroOv .rt-txt h2 { font-size: 27px; } .rt-txt dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: auto 0; } .rt-txt dt { font-size: 14px; line-height: 1.2; } .rt-txt dd { margin: 0; font-size: 29px; font-weight: 800; line-height: 1.05; } .rt-txt small { font-size: 13px; color: #6d4a30; }
+  .rt-5 { background: #2b2456; } .rt-motmj { margin: auto 0 !important; line-height: 1.5; }
+  .rt-route { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; } .rt-txt .rt-mot { margin: 0 0 10px; font-size: 15px; line-height: 1.35; }
   .rt-env { z-index: 3; margin-top: 14px; min-height: 50px; border: 0; border-radius: 25px; background: #2a1508; color: #fff; font: 600 17px var(--f-texte); width: 100%; } .rt-barres { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top, 0px)); left: 16px; right: 16px; display: flex; gap: 5px; } .rt-barres i { flex: 1; height: 4px; border-radius: 4px; background: #ffffff55; overflow: hidden; } .rt-barres i::after { content: ''; display: block; height: 100%; width: var(--w, 0); background: #fff; } #retroOv.clair .rt-barres i { background: #2a150844; } #retroOv.clair .rt-barres i::after { background: #2a1508; }
   .rt-nav { position: absolute; z-index: 2; top: 78px; bottom: 110px; width: 26%; border: 0; background: none; } .rt-nav.g { left: 0; } .rt-nav.d { right: 0; } .rt-x, .rt-p { position: absolute; z-index: 4; top: calc(22px + env(safe-area-inset-top, 0px)); right: 8px; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 20px; } .rt-p { right: 52px; font-size: 15px; } #retroOv.clair .rt-x, #retroOv.clair .rt-p { color: #2a1508; } #retroOv button:focus-visible { outline: 3px solid currentColor; outline-offset: -4px; border-radius: 12px; } .rt-ouvre { width: 100%; min-height: 44px; margin: 8px 0 12px; }
   .rt-pist.anim .rt-s > *:not(.rt-fond) { transition: opacity .5s, transform .6s cubic-bezier(.2, .8, .2, 1); } .rt-pist.anim .rt-s:not(.vu) > *:not(.rt-fond) { opacity: 0; transform: translateY(26px); } .rt-pist.anim .rt-s.vu > *:nth-child(3) { transition-delay: .15s; } .rt-pist.anim .rt-s.vu > *:nth-child(4) { transition-delay: .3s; }
@@ -3508,6 +3510,13 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 #sheetPal.mq .mq-niv .mq-sous { margin: 2px 0 0; line-height: 1.4; }
 #sheetPal.mq .mq-devine { margin: -6px 0 10px; color: var(--accent, var(--muted)); }
 #sheetPal.mq .mq-devine[hidden] { display: none; }
+.cf-bloc { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 10px; margin-bottom: 12px; } .cf-bloc > .reg, .cf-bloc > .reg-bloc { margin: 8px 0 0; } .cf-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+label.cf-t { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; } .cf-t i { font-style: normal; font-size: 19px; line-height: 1; } .cf-t b, .cf-t small { grid-column: 1 / -1; } .cf-t b { font-size: 14px; margin-top: 3px; } .cf-t small { font-size: 12px; line-height: 1.25; color: var(--muted); } .cf-t:has(input:checked) { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.wr-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.wr { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; min-height: 108px; padding: 10px 12px; border-radius: 14px; color: #fff; background: linear-gradient(175deg, #0a1c2b, #1f4a5e 48%, #c9703c 88%, #f0a765); position: relative; overflow: hidden; text-shadow: 0 1px 3px #0009; } .wr.sais { grid-column: span 2; min-height: 124px; }
+.wr i { position: absolute; right: 10px; top: 8px; font-style: normal; font-size: 24px; } .wr b { font: 600 16px/1.15 var(--f-titre); color: #fff; text-wrap: balance; } .wr small { font-size: 12.5px; margin-top: 3px; } .wr:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wr.rod { background: linear-gradient(175deg, #17122f, #3d3273 50%, #8a5a8c 90%, #d39ab0); }
+.wr.att { cursor: default; background: var(--panel); border: 1px dashed var(--line); color: var(--muted); text-shadow: none; } .wr.att b { color: var(--text); } .wr.att i { filter: grayscale(1); opacity: .6; }
 .jdb { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .jdb-l { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; background: var(--card, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .jdb-l span { flex: 1; font-weight: 600; }
@@ -5778,9 +5787,7 @@ function sacGarde(s) {
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
     <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
-    ${vitrineButin(s)}
-    ${s.boss && (s.boss.semaine || s.boss.mois) ? `<button class="lien sac-livret" data-salle="1">🏆 Salle des trophées${(s.trophees || []).length ? ' · ' + (s.trophees || []).length + ' victoire' + ((s.trophees || []).length > 1 ? 's' : '') : ''} ›</button>` : ''}
-    <button class="lien sac-livret${livretJamaisVu() ? ' nouveau' : ''}" data-regles="0">📜 Le livret de la saison ›</button>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
+    <div class="etg">${grimoireLivre(s)}<div class="etg-d">${vitrineButin(s)}${vitrineTrophees(s)}</div></div>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
 /* ---------- Objet visé (Théo, 01/01/2027 : « construis l'objet à viser sur l'écran Quêtes ») : choisi dans le Sac, rappelé sur une ligne sous le boss ---------- */
@@ -5864,6 +5871,30 @@ function vitrineButin(s) {
   return `<button class="vb" data-butin-feuille="1" aria-label="Butin des boss : ${P.length} boss vaincus. Tout voir"><span class="vb-t"><b>Butin des boss</b><small>${P.length ? `${P.length} boss · ${B.length} prise${B.length > 1 ? 's' : ''}` : 'À conquérir'}</small></span>
     <span class="vb-r">${P.slice(0, 4).map(o => socle(o.p ? 'p' : '', o.x.id, o.n)).join('')}${att.slice(0, nbA).map(b => socle('a', 'dp_' + b.visuel)).join('')}</span><i aria-hidden="true">›</i></button>`;
 }
+/** À côté du grimoire (Théo, 01/01/2027 : « la salle des trophées en petit, avec les derniers boss vaincus ») : les 3 derniers, sinon l'ombre du boss en cours. */
+function vitrineTrophees(s) {
+  if (!(s.boss && (s.boss.semaine || s.boss.mois))) return '';
+  const V = (s.trophees || []).length, T = tropheesGroupes(s.trophees).sort((a, b) => String(b.date).localeCompare(String(a.date))).filter(t => t.visuel).slice(0, 3);
+  const b = ['semaine', 'mois'].map(t => s.boss[t]).find(x => x && x.visuel && x.statut === 'En cours'), socle = (v, cls, k) => `<span class="vb-s tro ${cls}">${bossSvg(v, 'vt' + k)}</span>`;
+  return `<button class="vb" data-salle="1" aria-label="Salle des trophées : ${V} victoire${V > 1 ? 's' : ''}. Tout voir"><span class="vb-t"><b>Trophées</b><small>${V ? V + ' victoire' + (V > 1 ? 's' : '') : 'À conquérir'}</small></span>
+    <span class="vb-r">${T.length ? T.map((t, k) => socle(t.visuel, '', k)).join('') : b ? socle(b.visuel, 'a', 0) : ''}</span><i aria-hidden="true">›</i></button>`;
+}
+/** Le livret des règles devient un vrai grimoire (Théo, 01/01/2027 : « un vrai grimoire qu'on peut cliquer dessus pour afficher les règles ») : la couverture s'ouvre, puis le livret. */
+function grimoireLivre(s) {
+  const coin = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0h17q-4 4-7 4q0 3-3 3q0 3-3 3q0 4-4 7z" fill="url(#grO)" stroke="#5d3a10" stroke-width=".6"/>`;
+  return `<button class="grim${livretJamaisVu() ? ' nouveau' : ''}" data-livre="1" aria-label="Le grimoire : les règles de la saison">
+    <svg class="grim-f" viewBox="0 0 104 136" aria-hidden="true"><path d="M8 7h90q4 0 4 4v116q0 5-5 5H10q-5 0-5-5V11z" fill="#3a1a10"/><path d="M9 9h88v118H9z" fill="#efdfba"/><path d="M97 12v112M95 11v114M93 11v115M12 124h84M12 126h85" stroke="#b79a64" stroke-width=".7"/><path d="M26 34h56M26 44h56M26 54h40M26 72h56M26 82h48" stroke="#8d7145" stroke-width="2" opacity=".55"/></svg>
+    <span class="grim-c"><svg viewBox="0 0 104 136" aria-hidden="true"><defs><linearGradient id="grC" x2="1" y2="1"><stop stop-color="#8a3f26"/><stop offset=".55" stop-color="#5f2616"/><stop offset="1" stop-color="#3f160d"/></linearGradient><linearGradient id="grO" x2="1" y2="1"><stop stop-color="#ffe7a3"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#94641c"/></linearGradient></defs>
+      <path d="M7 3h84q5 0 5 5v114q0 5-5 5H7q-5 0-5-5V8q0-5 5-5z" fill="url(#grC)"/><path d="M2 8q0-5 5-5h9v124H7q-5 0-5-5z" fill="#2f100a" opacity=".55"/><path d="M2 24h14M2 27h14M2 62h14M2 65h14M2 102h14M2 105h14" stroke="#d9a441" stroke-width="1.2" opacity=".8"/>
+      <rect x="22" y="10" width="68" height="110" rx="3" fill="none" stroke="url(#grO)" stroke-width="1.1" opacity=".75"/>${coin(19, 3, 0)}${coin(96, 3, 90)}${coin(96, 127, 180)}${coin(19, 127, 270)}
+      <g transform="translate(56 50)"><circle r="21" fill="#2b0e08" stroke="url(#grO)" stroke-width="2"/>${Array.from({ length: 9 }, (_, k) => `<path d="M0-18v5" transform="rotate(${k * 22.5 - 90})" stroke="#ffe7a3" stroke-width="1.6" stroke-linecap="round"/>`).join('')}<path d="M-10 2a10 10 0 0 1 20 0z" fill="url(#grO)"/><path d="M-15 5h30M-11 9h22M-6 13h12" stroke="#d9a441" stroke-width="1.5" stroke-linecap="round"/></g></svg>
+      <b>Grimoire</b><small>Les règles</small></span></button>`;
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-livre]'); if (!g || g.classList.contains('ouvre')) return;
+  try { localStorage.setItem('livretVu', '1'); } catch (er) {} const ouvrir = () => { ouvrirRegles(livretPageLue()); setTimeout(() => g.classList.remove('ouvre', 'nouveau'), 300); };
+  if (!confort().animations) return ouvrir(); g.classList.add('ouvre'); vib(15); setTimeout(ouvrir, 430);
+});
 /** 🦴 Butin des boss (Théo, 01/01/2027 : « un endroit avec ce qu'on a récolté par rapport au boss tué ») : ce qui est gagné, boss par boss (toucher = porter), puis ce que laissent les boss en cours. */
 function ouvrirButin() {
   const s = state, el = document.getElementById('sheetPal'), B = (s.armurerie || {}).butins || [], porte = (ornementsDe(s) || {}).depouille || '', G = {}; B.forEach(x => { const v = x.id.replace(/^dp[opj]?_/, ''); (G[v] = G[v] || []).push(x); });
@@ -6841,14 +6872,20 @@ function bilanSaison(s) {
  * S'ouvre avec la ligne « 🏁 Bilan de ta saison » (dernier jour), puis se revoit depuis le Journal de bord. Chiffres : retroSaison (moteur) ;
  * caractéristiques avant → après : bilanSaisonDonnees (téléphone). Gardée sur le téléphone une fois la saison finie. */
 let retroEtat = null;
+function retroVoile(nom) {
+  let ov = document.getElementById('retroOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'retroOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); }
+  ov.setAttribute('aria-label', nom); ov.classList.remove('clair'); ov.classList.add('on'); document.body.classList.add('bloque'); return ov;
+}
+const recapDispo = s => s.bilan && s.bilan.precedente && s.bilan.precedente.faits ? 'prec' : s.bilan && s.bilan.semaine && s.bilan.semaine.faits ? 'sem' : ''; // « les bilans… comme ça on peut les revoir » (Théo, 01/01/2027)
+const retroCarte = (s, nomT, C, pied, mot) => `<section class="rt-s rt-3"><div class="rt-carte"><div class="rt-img"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${RETRO_PAYSAGE.map(([c, p]) => `<path fill="${c}" d="${p}"/>`).join('')}</svg><div class="rt-heros" aria-hidden="true">${retroHeros(s)}</div></div>
+    <div class="rt-txt"><h2>${esc(nomT)}</h2><dl>${C.map(([v, l]) => `<div><dd>${v}</dd><dt>${esc(l)}</dt></div>`).join('')}</dl>${mot ? `<p class="rt-mot">${esc(mot)}</p>` : ''}<small>La Compagnie de l'Aube · ${esc(pied)}</small></div></div><button class="rt-env" data-rt-env="1">Envoyer l'image</button></section>`;
 function ouvrirRetroSaison(id) {
-  const s = state, essai = id === 'essai'; if (!s || !(essai || /^s\d+$/.test(id || ''))) return;
+  const s = state, essai = id === 'essai'; if (!s || !(essai || id === 'rodage' || /^s\d+$/.test(id || ''))) return;
   const k = 'saisonRetro|' + id + '|' + s.heros, d = bilanSaisonDonnees(s); let g = null;
   if (!essai) try { g = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {} // l'essai change chaque jour : jamais gardé
-  let ov = document.getElementById('retroOv');
-  if (!ov) { ov = document.createElement('div'); ov.id = 'retroOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Rétrospective de ta saison'); document.body.appendChild(ov); }
-  ov.innerHTML = '<div class="rt-att">Ta saison se rassemble…</div><button class="rt-x" data-rt-x="1" aria-label="Fermer">✕</button>';
-  ov.classList.add('on'); document.body.classList.add('bloque');
+  const ov = retroVoile(id === 'rodage' ? 'Rétrospective du Rodage' : 'Rétrospective de ta saison');
+  ov.innerHTML = '<div class="rt-att">Tes souvenirs se rassemblent…</div><button class="rt-x" data-rt-x="1" aria-label="Fermer">✕</button>';
   const moi = {}; retroEtat = moi; // fermée ou rouverte entre-temps : on n'affiche plus l'ancienne
   const poser = x => { if (retroEtat === moi) dessinerRetro(ov, x, s); };
   if (g) return poser(g);
@@ -6883,16 +6920,20 @@ const RETRO_CIEL = `<svg class="rt-fond" viewBox="0 0 390 800" preserveAspectRat
 const RETRO_PAYSAGE = [['#ffcf8d', 'M0 0h340v190H0z'], ['#fff4d6', 'M120 112a50 50 0 1 0 100 0a50 50 0 1 0 -100 0z'], ['#d97a4c', 'M0 130l60-44 60 34 60-40 80 50 80-36v96H0z'], ['#8a4438', 'M0 160q90-44 170-14t170-12v56H0z']];
 const retroHeros = s => { const cl = classeDe(s); return cl.dessin(palierDe(Number(s.niveau) || 1, cl), 'rt', lookDe(s.look)); };
 function dessinerRetro(ov, x, s) {
-  const h = x.R.heros.find(y => y.nom === s.heros), num = (String(x.R.saison || x.R.id).match(/\d+/) || [''])[0], essai = x.R.id === 'essai', nomP = num ? 'Saison ' + num : 'Mes 30 derniers jours', prenom = String(s.heros).split(' ')[0], solo = x.R.heros.length < 2, m = retroMeilleure(x), top = h.top || [];
+  const h = x.R.heros.find(y => y.nom === s.heros), num = (String(x.R.saison || x.R.id).match(/\d+/) || [''])[0], essai = x.R.id === 'essai', rod = x.R.id === 'rodage', niv = rod ? Number((x.R.niveaux || {})[s.heros]) || 0 : 0, nomP = rod ? 'Le Rodage' : num ? 'Saison ' + num : 'Mes 30 derniers jours', prenom = String(s.heros).split(' ')[0], solo = x.R.heros.length < 2, m = retroMeilleure(x), top = h.top || [];
   const reine = top[0] ? `Ta quête reine : <b>${esc(top[0][0])}</b>, ${nbF(top[0][1])} fois.` : '';
-  const S = [`<section class="rt-s rt-1">${RETRO_CIEL}<h2>${esc(prenom)}, ${num ? `voici ta saison ${num}` : 'voici tes 30 derniers jours'}</h2><p>${essai ? 'Essai, ' : ''}${essai ? 'du' : 'Du'} ${esc(dateCourte(x.R.debut))} au ${esc(dateCourte(x.R.fin))}, et toi :</p><div class="rt-n">${nbF(h.faits)}</div><p class="rt-g">quête${h.faits > 1 ? 's' : ''} réussie${h.faits > 1 ? 's' : ''}${h.tenues ? `, et <b>${h.tenues} sur 10</b> de tes quêtes du jour tenues` : ''}.</p></section>`];
+  const S = [`<section class="rt-s rt-1">${RETRO_CIEL}<h2>${esc(prenom)}, ${rod ? 'voici ton Rodage' : num ? `voici ta saison ${num}` : 'voici tes 30 derniers jours'}</h2><p>${essai ? 'Essai, ' : ''}${essai ? 'du' : 'Du'} ${esc(dateCourte(x.R.debut))} au ${esc(dateCourte(x.R.fin))}, et toi :</p><div class="rt-n">${nbF(h.faits)}</div><p class="rt-g">quête${h.faits > 1 ? 's' : ''} réussie${h.faits > 1 ? 's' : ''}${h.tenues ? `, et <b>${h.tenues} sur 10</b> de tes quêtes du jour tenues` : ''}.</p></section>`];
   if (m) S.push(`<section class="rt-s rt-2"><h2>${esc(m.nom)}, ta plus belle progression</h2><p>${x.d.niveau > x.d.niveau0 ? `Du niveau ${x.d.niveau0} au niveau <b>${x.d.niveau}</b>.` : 'Tes points gagnés, en jaune.'}</p>
     <div class="rt-car">${x.d.stats.slice().sort((a, b) => (b.score - b.avant) - (a.score - a.avant) || b.score - a.score).map((c, i) => `<div class="${i ? '' : 'g'}"><span>${esc(c.nom)}</span><i><s style="width:${Math.min(c.avant, c.score, 20) * 5}%"></s><em style="width:${Math.max(0, Math.min(c.score, 20) - c.avant) * 5}%"></em></i><b>${c.score}</b></div>`).join('')}</div><p class="rt-g">${reine}</p></section>`);
-  else if (top.length) S.push(`<section class="rt-s rt-2"><h2>Tes quêtes de la saison</h2><ol class="rt-top">${top.map(([q, n], i) => `<li><span>${i + 1}</span><div><b>${esc(q)}</b><u style="width:${n / top[0][1] * 100}%"></u>${nbF(n)} fois</div></li>`).join('')}</ol></section>`);
+  else if (top.length) S.push(`<section class="rt-s rt-2"><h2>${rod ? 'Tes quêtes du Rodage' : 'Tes quêtes de la saison'}</h2><ol class="rt-top">${top.map(([q, n], i) => `<li><span>${i + 1}</span><div><b>${esc(q)}</b><u style="width:${n / top[0][1] * 100}%"></u>${nbF(n)} fois</div></li>`).join('')}</ol></section>`);
   S.push(retroCompagnie(x, s));
-  const C = retroChiffres(x, h, solo), nomT = prenom + (x.titre ? ', ' + x.titre : '');
-  S.push(`<section class="rt-s rt-3"><div class="rt-carte"><div class="rt-img"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${RETRO_PAYSAGE.map(([c, p]) => `<path fill="${c}" d="${p}"/>`).join('')}</svg><div class="rt-heros" aria-hidden="true">${retroHeros(s)}</div></div>
-    <div class="rt-txt"><h2>${esc(nomT)}</h2><dl>${C.map(([v, l]) => `<div><dd>${v}</dd><dt>${esc(l)}</dt></div>`).join('')}</dl><small>La Compagnie de l'Aube · ${nomP}</small></div></div><button class="rt-env" data-rt-env="1">Envoyer l'image</button></section>`);
+  if (rod && x.R.annee && x.R.annee.texte) { const ho = (x.R.annee.honneurs || {})[s.heros]; S.push(`<section class="rt-s rt-5"><h2>Le mot du Maître du Jeu</h2><p class="rt-g rt-motmj">${esc(x.R.annee.texte)}</p>${ho ? `<p class="rt-g">Ton titre d'honneur : <b>${esc(ho)}</b></p>` : ''}</section>`); }
+  const C = retroChiffres(x, h, solo), nomT = prenom + (rod ? (niv ? ', niveau ' + niv : '') : x.titre ? ', ' + x.titre : '');
+  S.push(retroCarte(niv ? Object.assign({}, s, { niveau: niv }) : s, nomT, C, nomP)); // Rodage : le héros comme il était alors
+  monterRetro(ov, S, nomT, C, `La Compagnie de l'Aube · ${nomP}`);
+}
+/** Le lecteur plein écran, commun à la saison et aux moments : barres, pause, glisser, image à envoyer. */
+function monterRetro(ov, S, nomT, C, pied) {
   const calme = document.body.classList.contains('calme') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   for (let i = S.length - 1; i >= 0; i--) if (!S[i]) S.splice(i, 1);
   ov.innerHTML = `<div class="rt-pist${calme ? '' : ' anim'}" tabindex="0">${S.join('')}</div><div class="rt-barres" aria-hidden="true">${S.map(() => '<i></i>').join('')}</div>
@@ -6906,7 +6947,7 @@ function dessinerRetro(ov, x, s) {
     if (Z.joue && !Z.tenu && Z.t < 1) { Z.t += dt / 7000; if (Z.t >= 1) { Z.t = 1; if (Z.k < E.length - 1) retroVa(1); else retroPause(false); } }
     B[Z.k].style.setProperty('--w', (Z.calme ? 100 : Z.t * 100) + '%'); Z.raf = requestAnimationFrame(pas); };
   Z.raf = requestAnimationFrame(pas);
-  retroImage(nomT, C, `La Compagnie de l'Aube · ${nomP}`, ov.querySelector('.rt-heros svg')).then(f => { Z.fichier = f; }).catch(() => {}); // prête avant le toucher : le partage doit partir tout de suite
+  retroImage(nomT, C, pied, ov.querySelector('.rt-heros svg')).then(f => { Z.fichier = f; }).catch(() => {}); // prête avant le toucher : le partage doit partir tout de suite
 }
 function retroVa(n) { const Z = retroEtat; if (!Z || !Z.P) return; const i = Math.max(0, Math.min(Z.E.length - 1, Z.k + n)); Z.P.scrollTo({ left: i * Z.P.clientWidth, behavior: Z.calme ? 'auto' : 'smooth' }); }
 function retroPause(joue) { const Z = retroEtat, b = document.querySelector('#retroOv .rt-p'); if (!Z || !b) return; Z.joue = joue; if (joue) Z.calme = false; if (joue && Z.t >= 1) { Z.t = 0; if (Z.k === Z.E.length - 1) Z.P.scrollTo({ left: 0 }); } b.textContent = joue ? '❚❚' : '▶'; b.setAttribute('aria-label', joue ? 'Pause' : 'Lecture'); }
@@ -6941,7 +6982,7 @@ if (typeof document !== 'undefined') document.addEventListener('click', e => {
   if (e.target.closest('[data-rt-x]')) fermerRetro(); else if (e.target.closest('[data-rt-env]')) retroEnvoyer(); else if (e.target.closest('[data-rt-pause]')) retroPause(!(retroEtat && retroEtat.joue));
   else { const v = e.target.closest('[data-rt-va]'); if (v) retroVa(Number(v.dataset.rtVa)); }
 });
-const boutonRetro = id => { const m = /^saison(\d+)$/.exec(id || ''); return m ? `<button class="btn rt-ouvre" data-retro-saison="s${m[1]}">▶ Revivre ta saison</button>` : ''; };
+const boutonRetro = id => { const m = /^saison(\d+)$/.exec(id || ''); return m ? `<button class="btn rt-ouvre" data-retro-saison="s${m[1]}">▶ Revivre ta saison</button>` : /^jour\d+$/.test(id || '') ? `<button class="btn rt-ouvre" data-wrap="${id}">▶ Revivre en images</button>` : ''; };
 const bilanEssaiAVoir = s => { try { return !!(s && s.essai && s.today === BILAN_ESSAI_JOUR && !localStorage.getItem('essaiBilanVu|' + s.heros)); } catch (err) { return false; } };
 function bilanEssai(s) {
   if (!s || !s.essai || s.today < BILAN_ESSAI_JOUR) { bilanEssaiDonnees(s); return ''; }
@@ -7007,14 +7048,13 @@ function enTeteUnJour(s, id, html) {
 const dejaVuAvant = (s, id) => { const d = jdbVu(s)[id]; return !!(d && s && d < s.today); };
 function momentsDuJour(s) {
   const e = bilanEssai(s), b = bilanSaison(s), m = moment(s), M = momentDu(s), idS = 'saison' + ((b.match(/<small>Saison (\d+)/) || [])[1] || '');
-  if (e) noterJournal(s, 'essai', '🧪 Bilan de ton essai', BILAN_ESSAI_JOUR, e);
   if (b) noterJournal(s, idS, '🏁 Bilan de ta saison', s.today, b);
-  return (s.today <= BILAN_ESSAI_JOUR ? enTeteUnJour(s, 'essai', e) : '') + (h => h && h + boutonRetro(idS))(enTeteUnJour(s, idS, b)) + (M ? enTeteUnJour(s, M.id, m) : '');
+  return (s.today <= BILAN_ESSAI_JOUR ? enTeteUnJour(s, 'essai', e) : '') + (h => h && h + boutonRetro(idS))(enTeteUnJour(s, idS, b)) + (M ? (h => h && h + boutonRetro(M.id))(enTeteUnJour(s, M.id, m)) : '');
 }
 /* 📖 Journal de bord : chaque bilan ou moment montré est gardé sur le téléphone (par héros), pour le relire plus tard, au même endroit.
  * Une entrée par moment (la dernière version vue), ≈ 1,5 Ko chacune, quelques-unes par an : rien ne déborde jusqu'en 2050. */
 const cleJdb = s => 'journalBord|' + ((s && s.heros) || '');
-function lireJdb(s) { try { return JSON.parse(localStorage.getItem(cleJdb(s)) || '{}') || {}; } catch (e) { return {}; } }
+function lireJdb(s) { try { const J = JSON.parse(localStorage.getItem(cleJdb(s)) || '{}') || {}; delete J.essai; return J; /* bilan d'essai retiré (Théo, 01/01/2027 : « ça sert à rien ») */ } catch (e) { return {}; } }
 function noterJournal(s, id, titre, date, html) { if (!s || !s.heros || !html) return; const J = lireJdb(s), net = String(html).replace(/ id="ancre-[^"]*"/, '');
   if (J[id] && (J[id].html === net || (J[id].vu && J[id].vu < s.today))) return; // déjà gardée telle quelle, ou figée après son 1er jour (avocat 16/12 : « Jour 7 » garde les chiffres du jour 7)
   J[id] = { titre, date: (J[id] && J[id].date) || date, html: net, vu: (J[id] && J[id].vu) || s.today }; try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {}
@@ -7025,7 +7065,7 @@ const jdbCarteSure = h => !/</.test(String(h || '').replace(/<\/?(div|h3|small|p
 function jdbRecuperer(s) {
   if (jdbRecu || !distant || !s || !s.heros) return; jdbRecu = true;
   api('lireJournalBord').then(L => { const J = lireJdb(s); let neuf = false;
-    (L || []).forEach(x => { if (x && x.id && x.html && !J[x.id] && jdbCarteSure(x.html) && !/[<>]/.test(x.titre || '')) { J[x.id] = { titre: x.titre, date: x.date, html: x.html }; neuf = true; } });
+    (L || []).forEach(x => { if (x && x.id && x.id !== 'essai' && x.html && !J[x.id] && jdbCarteSure(x.html) && !/[<>]/.test(x.titre || '')) { J[x.id] = { titre: x.titre, date: x.date, html: x.html }; neuf = true; } });
     const auServeur = {}; (L || []).forEach(x => { if (x && x.id) auServeur[x.id] = 1; });
     Object.keys(J).filter(id => !auServeur[id]).slice(0, 5).forEach(id => apiFond('garderJournalBord', Object.assign({ id }, J[id])).catch(() => {})); // gardées hors réseau : rattrapées
     if (neuf) { try { localStorage.setItem(cleJdb(s), JSON.stringify(J)); } catch (e) {} if (onglet === 'heros' && sousMH === 'exploits') render(); } }).catch(() => { jdbRecu = false; });
@@ -7034,10 +7074,26 @@ let journalOuvert = '';
 function journalBord(s) {
   jdbRecuperer(s);
   const J = lireJdb(s), L = Object.keys(J).map(id => Object.assign({ id }, J[id])).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  if (!L.length) return '';
-  return `<div class="section"><h2>Journal de bord</h2><span>${L.length} moment${L.length > 1 ? 's' : ''}</span></div>
-    <div class="jdb">${L.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html + boutonRetro(x.id) : ''}`).join('')}</div>`;
+  const W = L.filter(x => /^(jour|saison)\d+$/.test(x.id)), R = L.filter(x => W.indexOf(x) < 0), nu = t => String(t || '').replace(/^[^A-Za-zÀ-ÿ0-9]+/, ''), ic = t => (String(t || '').match(/^[^A-Za-zÀ-ÿ0-9\s]+/) || ['✨'])[0], A = (s.armurerie || {}).saison || {};
+  const m = A.id === 's1' && MOMENTS_.find(M => M.debut > s.today), nS = (/^s(\d+)$/.exec(A.id || '') || [])[1], fin = nS && A.fin && !J['saison' + nS] && { ic: '🏁', titre: 'Ta saison ' + nS, debut: A.fin }, suite = m || fin; // la prochaine, pour donner envie
+  return `<div class="section"><h2>Rétrospectives</h2></div><div class="wr-g">${suite ? `<div class="wr att"><i>${suite.ic}</i><b>${esc(suite.titre)}</b><small>🔒 le ${esc(dateCourte(suite.debut).replace(/\.$/, ''))}</small></div>` : ''}${W.map(x => { const n = (/^saison(\d+)$/.exec(x.id) || [])[1];
+    return `<button class="wr${n ? ' sais' : ''}" ${n ? `data-retro-saison="s${n}"` : `data-wrap="${esc(x.id)}"`}><i>${esc(ic(x.titre))}</i><b>${n ? 'Ta saison ' + n : esc(nu(x.titre))}</b><small>▶ ${esc(dateCourte(x.date).replace(/\.$/, ''))} ${esc(String(x.date).slice(0, 4))}</small></button>`; }).join('')}${recapDispo(s) ? `<button class="wr" data-recap="${recapDispo(s)}"><i>🎬</i><b>Ta semaine</b><small>▶ ${recapDispo(s) === 'prec' ? 'la dernière' : 'en cours'}</small></button>` : ''}<button class="wr rod" data-retro-saison="rodage"><i>🛠️</i><b>Le Rodage</b><small>▶ nov. - déc. 2026</small></button></div>
+    ${R.length ? `<div class="jdb">${R.map(x => `<button class="jdb-l" data-jdb="${esc(x.id)}" aria-expanded="${journalOuvert === x.id}"><span>${esc(x.titre)}</span><small>${esc(dateCourte(x.date).replace(/\.$/, ''))}</small><b>${journalOuvert === x.id ? '▴' : '▾'}</b></button>${journalOuvert === x.id ? x.html : ''}`).join('')}</div>` : ''}`;
 }
+/** Un moment de la saison en images, comme la rétrospective (Théo, 01/01/2027 : « à la mode Spotify… plus sympa que juste un texte ») : tout vient de la carte gardée. */
+function ouvrirWrap(id) {
+  const s = state, x = lireJdb(s)[id]; if (!x || !/^jour\d+$/.test(id)) return;
+  const D = new DOMParser().parseFromString(String(x.html), 'text/html'), t = e => e ? e.textContent.trim().replace(/\s+/g, ' ') : '', ch = D.querySelector('.mbe-chiffres'), N = ch ? [...ch.querySelectorAll('b')].map(t) : [];
+  const L = [...D.querySelectorAll('.mbe-l li')].map(li => { const b = t(li.querySelector('b')), v = b.match(/(\d+)\D+(\d+)/); return v ? { nom: t(li).replace(b, '').replace(/^[^A-Za-zÀ-ÿ]+/, '').trim(), a: +v[1], b: +v[2] } : null; }).filter(Boolean).sort((p, q) => (q.b - q.a) - (p.b - p.a));
+  const P = [...D.querySelectorAll('p:not(.mbe-chiffres):not(.mbe-fin)')].map(t).filter(Boolean), fin = t(D.querySelector('.mbe-fin')), sous = t(D.querySelector('h3 small')), titre = String(x.titre).replace(/^[^A-Za-zÀ-ÿ0-9]+/, ''), prenom = String(s.heros).split(' ')[0];
+  const pl = (v, u, d) => (Math.abs(parseInt(v, 10)) > 1 ? d : u), C = [N[0] && ['Niv. ' + N[0], 'atteint'], N[1] && [N[1], pl(N[1], 'point de carac.', 'points de carac.')], N[2] && [N[2], pl(N[2], 'défi relevé', 'défis relevés')]].filter(Boolean);
+  const S = [`<section class="rt-s rt-1">${RETRO_CIEL}<h2>${esc(prenom)}, ${esc(titre.charAt(0).toLowerCase() + titre.slice(1))}</h2><p>${esc(sous)}</p>${N[0] ? `<div class="rt-n">${esc(N[0])}</div><p class="rt-g">c'est ton niveau ce jour-là${N[2] && N[2] !== '0' ? `, avec <b>${esc(N[2])}</b> ${pl(N[2], 'défi relevé', 'défis relevés')}` : ''}.</p>` : ''}</section>`,
+    L.length ? `<section class="rt-s rt-2"><h2>${esc(L[0].nom)}, ta plus belle progression</h2><p>Tes points gagnés, en jaune.</p><div class="rt-car">${L.slice(0, 6).map((c, i) => `<div class="${i ? '' : 'g'}"><span>${esc(c.nom)}</span><i><s style="width:${Math.min(c.a, 20) * 5}%"></s><em style="width:${Math.max(0, Math.min(c.b, 20) - c.a) * 5}%"></em></i><b>${c.b}</b></div>`).join('')}</div></section>` : '',
+    P.length ? `<section class="rt-s rt-4"><h2>Sur ta route</h2><div class="rt-route">${P.map(p => `<p class="rt-g">${esc(p)}</p>`).join('')}</div></section>` : ''];
+  const ov = retroVoile('Rétrospective'), nomT = prenom + ', ' + titre.charAt(0).toLowerCase() + titre.slice(1); S.push(retroCarte(s, nomT, C, sous, fin)); retroEtat = {};
+  monterRetro(ov, S, nomT, C, `La Compagnie de l'Aube · ${sous}`);
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-wrap]'); if (b) ouvrirWrap(b.dataset.wrap); });
 if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-jdb]'); if (!b) return; journalOuvert = journalOuvert === b.dataset.jdb ? '' : b.dataset.jdb;
   const y0 = b.getBoundingClientRect().top, id = b.dataset.jdb; render(); // pas de saut sous le doigt (ergonome 16/12)
   const n = [...document.querySelectorAll('[data-jdb]')].find(x => x.dataset.jdb === id); if (n) window.scrollBy(0, n.getBoundingClientRect().top - y0); });
@@ -10315,10 +10371,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .no-ov:not(.calme) .no-img { animation: noObj .7s cubic-bezier(.2, 1.5, .4, 1); } @keyframes noObj { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
 .no-bas { display: grid; gap: 4px; margin-top: 8px; } .no-bas .btn { min-height: 46px; } .no-ov .no-bas .lien { display: block; min-height: 42px; width: auto; margin: 0 auto; }
 .cv-t .btn.cv-enc { min-width: 42px; min-height: 42px; flex: none; position: absolute; right: 0; top: -4px; margin: 0; } .cv-t { position: relative; } .cv-t > b { padding-right: 50px; } /* 📣 à droite du nom, plus dessous */
-.vb { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; margin: 10px 0 4px; padding: 6px 10px; border-radius: 14px; border: 1.5px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 18%, transparent), transparent 75%), var(--panel); } .vb > i { font-style: normal; color: var(--gold); }
+.vb { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; margin: 0; padding: 6px 10px; border-radius: 14px; border: 1.5px solid var(--gold); background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 18%, transparent), transparent 75%), var(--panel); } .vb > i { font-style: normal; color: var(--gold); }
 .vb-t { flex: 1; min-width: 0; } .vb-t b { display: block; font: 600 15px var(--f-titre, inherit); color: var(--gold); white-space: nowrap; } .vb-t small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .vb-r { display: flex; gap: 5px; flex: none; } .vb-s { position: relative; display: grid; place-items: center; width: 40px; height: 42px; border-radius: 9px 9px 3px 3px; background: color-mix(in srgb, var(--gold) 14%, transparent); border-bottom: 3px solid color-mix(in srgb, var(--gold) 70%, #3a2414); } .vb-s svg { width: 34px; height: 34px; }
 .vb-s.a { border-bottom-color: var(--line); background: color-mix(in srgb, var(--text) 4%, transparent); } .vb-s.a svg { filter: grayscale(1) brightness(.55); opacity: .7; } .vb-s.p { box-shadow: 0 0 0 1.5px var(--gold); }
+.etg { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; margin: 12px 0 6px; align-items: stretch; } .etg-d { display: grid; gap: 8px; align-content: stretch; } .etg-d:empty { display: none; }
+.vb-s.tro { overflow: hidden; } .vb-s.tro svg { width: 38px; height: 38px; } @media (max-width: 380px) { .etg-d .vb-s:nth-child(n + 3) { display: none; } .etg-d .vb { gap: 5px; padding: 6px 8px; } .etg-d .vb-t b { font-size: 14px; } }
+.grim { all: unset; box-sizing: border-box; position: relative; display: block; width: 104px; height: 136px; cursor: pointer; perspective: 600px; filter: drop-shadow(0 5px 9px rgba(0,0,0,.5)); -webkit-tap-highlight-color: transparent; } .grim:focus-visible { outline: 2px solid var(--gold); border-radius: 8px; }
+.grim svg { display: block; width: 104px; height: 136px; } .grim-f { position: absolute; inset: 0; } .grim-c { position: absolute; inset: 0; transform-origin: 2px 50%; transition: transform .42s cubic-bezier(.5, 0, .3, 1); backface-visibility: visible; } .grim.ouvre .grim-c { transform: rotateY(-118deg); } .grim:active .grim-c { transform: rotateY(-10deg); } .grim.ouvre:active .grim-c { transform: rotateY(-118deg); }
+.grim-c b, .grim-c small { position: absolute; left: 18px; right: 10px; text-align: center; white-space: nowrap; } .grim-c b { top: 78px; font: 600 14px/1.2 var(--f-titre); color: #ffe2a0; text-shadow: 0 1px 1px #200; letter-spacing: 0; } .grim-c small { top: 97px; font: 500 11px/1.2 var(--f-texte); color: #e9c79a; }
+.grim.nouveau::after { content: ''; position: absolute; top: 0; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); } @media (prefers-reduced-motion: reduce) { .grim-c { transition: none; } }
 .vb-s .sac-neuf { left: auto; top: -3px; right: -3px; width: 9px; height: 9px; }
 .dp-c { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); margin: 1px 0 3px; text-align: left; }
 .ch-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
@@ -10420,7 +10482,7 @@ body.calme .ar-lire i { transition: none; }
 .vz-t small.vz-a { color: var(--text); }
 .vz.ami { cursor: default; }
 .btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
-.evo-fiche { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t { min-width: 0; padding: 3px 0 4px; gap: 0; border-radius: 10px; } .evo-fiche .evo-t span svg { width: 100%; max-width: 40px; margin: 0 auto; } .evo-fiche .evo-t b { font-size: 11.5px; } .evo-fiche .evo-t.lock b { color: var(--muted); font-weight: 600; }
+.evo-fiche { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(1px, calc((100vw - 360px) / 8), 4px); overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t { min-width: 0; padding: 3px 0 4px; gap: 0; border-radius: 10px; } .evo-fiche .evo-t span svg { width: 100%; max-width: 40px; margin: 0 auto; } .evo-fiche .evo-t b { font-size: 11.5px; } .evo-fiche .evo-t.lock b { color: var(--muted); font-weight: 600; }
 .mh-liste + .coach { margin-top: 12px; }
 .tn { margin-top: 7px; } .tn-r { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tn-c { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; height: 42px; padding: 2px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
@@ -13502,7 +13564,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-action-cible]'); if (!b) return;
   const c = b.dataset.actionCible;
   if (c === 'bilan-saison') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { const d = bilanSaisonDonnees(state); if (d) localStorage.setItem('saisonBilanVu|' + d.id + '|' + state.heros, '1'); if (d) setTimeout(() => ouvrirRetroSaison(d.id), 60); } catch (err) {} }
-  else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem((b.dataset.moment || 'jour7') + 'Vu|' + state.heros, '1'); } catch (err) {} } // jour7Vu| / jour30Vu|
+  else if (c === 'jour7') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem((b.dataset.moment || 'jour7') + 'Vu|' + state.heros, '1'); } catch (err) {} const w = b.dataset.moment || 'jour7'; setTimeout(() => ouvrirWrap(w), 80); } // jour7Vu| / jour30Vu|
   else if (c === 'bilan-essai') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; try { localStorage.setItem('essaiBilanVu|' + state.heros, '1'); } catch (err) {} }
   else if (c === 'ensemble') { onglet = 'compagnie'; sousComp = 'arene'; if (b.dataset.vu) try { localStorage.setItem('effetVu|' + b.dataset.vu + '|' + state.heros, '1'); } catch (err) {} if (b.dataset.ancre === 'ancre-saga') stAideOuv.add('sagaTxt'); }
   else if (c === 'tresor') { onglet = 'heros'; sousHeros = 'aventure'; prepPlateau(state); }
@@ -13638,15 +13700,8 @@ function vueProfil(s) {
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
   // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas ») : vib() ne fait plus rien ; le champ enregistré est renvoyé tel quel
-  const regConf = `<div class="reg"><h3>✨ Animations</h3>
-      ${swLigne('cfCalme', !cf.animations, 'Mode calme : aucune animation', 'Niveau, évolution, bonus, scènes : tout reste immobile. Repose les yeux et la batterie.')}
-    </div><div class="reg"><h3>⏪ Onglet « Hier »</h3>
-      ${swLigne('cfHier', hierVisible(), 'Afficher l\'onglet « Hier »', 'À côté d\'« Aujourd\'hui » : valider après coup une quête oubliée la veille. Sur ce téléphone.')}
-    </div><div class="reg"><h3>❔ Aides</h3>
-      ${swLigne('cfAide', aideVisible(), 'Afficher les « ? » d\'aide', 'Les petits « ? » qui expliquent un écran des Stats. Tu connais l\'appli : décoche pour les masquer (ceux des objets du Sac restent). Sur ce téléphone.')}
-    </div><div class="reg"><h3>🗓 Life grid</h3>
-      ${swLigne('cfLifeGrid', lifeGridVisible(), 'Afficher ma life grid', 'Ta vie en semaines, en bas de Mon héros. Sur ce téléphone.')}
-    </div>`;
+  const tuC = (id, on, ic, nom, aide) => `<label class="cf-t sw-ligne"><i aria-hidden="true">${ic}</i>${sw(id, on)}<b>${nom}</b><small>${aide}</small></label>`; // un seul bloc, 4 tuiles (Théo, 01/01/2027)
+  const regConf = `<div class="cf-g">${tuC('cfCalme', !cf.animations, '🌙', 'Mode calme', 'Aucune animation')}${tuC('cfHier', hierVisible(), '⏪', 'Onglet « Hier »', 'Valider un oubli de la veille')}${tuC('cfAide', aideVisible(), '❔', 'Aides', 'Les « ? » des Stats')}${tuC('cfLifeGrid', lifeGridVisible(), '📅', 'Life grid', 'Ta vie en semaines')}</div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
   const SV = s.suivi, SYM = { vert: '✓', orange: '!', rouge: '✕', gris: '·' };
@@ -13830,12 +13885,12 @@ function vueProfil(s) {
     return `
     <button class="back" data-tab="${ongletPrec}">‹ ${({ quetes: 'Quêtes', heros: 'Mon héros', compagnie: 'Compagnie', stats: 'Stats', carnet: 'Carnet' })[ongletPrec] || 'Retour'}</button>
     <div class="section"><h2>Réglages</h2></div>
-    <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis journal, livret, thème ; confort et compte en bas -->
+    <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis confort, thème et compte en un bloc (Théo, 01/01/2027), puis journal et livret -->
     ${maitre ? `<div class="reg-seul">${maitre}</div>` : ''}
-    ${sec('🗓️', 'Au quotidien')}<button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>${regTheme}
+    ${sec('⚙️', 'Confort et compte')}<div class="cf-bloc">${regConf}${regTheme}${regCompte}</div>
+    ${sec('🗓️', 'Au quotidien')}<button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>
     ${sec('🏖️', 'Mes absences')}${regVac}${regVoyage}${regDec}${regPause}
     ${sec('🔔', 'Rappels')}${regRap}
-    ${sec('⚙️', 'Confort et compte')}${regConf}<div class="reg-seul">${regCompte}</div>
     <div style="height:16px"></div>`;
   }
   return `
