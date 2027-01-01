@@ -6005,18 +6005,19 @@ function revelation(L, opts) {
   ov._fermer = fermer;
   const ouvre = () => { if (!ov.classList.contains('attend')) return; clearTimeout(minuteur); ov.classList.remove('attend'); ov.classList.add('eclate'); vib(calme ? 0 : [30, 50, 30, 50, 110]); };
   const poser = k => { i = k; const S = L[i], fin = i === L.length - 1;
-    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : '') + (S.sceau ? ' sc' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
+    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : '') + (S.sceau ? ' sc' : '') + (S.blason ? ' bls' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
     ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj${S.x ? ' o-' + S.x.slot : ''}">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
         <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom).replace(/ ([:;!?])/g, '&nbsp;$1')}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
-        <div class="rv-bas">${S.prep && fin ? '<button class="btn or" data-rv="prep">✨ Préparer mon sort</button>' : ''}${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${(S.x && !O.essai) || (S.prep && fin) ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : S.prep ? 'Plus tard' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
+        <div class="rv-bas">${S.prep && fin ? '<button class="btn or" data-rv="prep">✨ Préparer mon sort</button>' : ''}${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}${S.titre && !O.essai && (state.titres || {}).choisi !== S.titre ? '<button class="btn or" data-rv="titre">Porter ce titre</button>' : ''}<button class="btn${((S.x || S.titre) && !O.essai) || (S.prep && fin) ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : S.prep || (S.titre && !O.essai) ? 'Plus tard' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
     if (!calme) minuteur = setTimeout(ouvre, S.sceau ? 900 : 220); }; // Théo, 01/01/2027 : « presque 10 sec à s'afficher, ce n'est pas normal » : plus rien à toucher, l'ombre passe et l'objet apparaît
   ov.onclick = e => {
     if (ov.classList.contains('attend')) { if (e.target.closest('[data-rv="x"]')) return fermer(); return ouvre(); }
     const b = e.target.closest('[data-rv]'); if (!b) return; const S = L[i], q = b.dataset.rv;
     if (q === 'x') return fermer();
     if (q === 'prep') { onglet = 'heros'; sousMH = 'heros'; capOuv = S.prep; fermer(); const c = document.getElementById('sortQ') || document.querySelector('.cap-rang'); if (c) c.scrollIntoView({ block: 'center' }); return; } // droit au choix de la quête (Théo, 01/01/2027)
+    if (q === 'titre') { regler('choisirTitre', S.titre).catch(() => {}); vib(40); b.remove(); ov.classList.add('deja'); const r = ov.querySelector('.rv-recit'); if (r) r.textContent = 'Ce nom marche devant toi, maintenant.'; const z = ov.querySelector('[data-rv="suite"]'); if (z) { if (i === L.length - 1) z.textContent = 'Continuer'; z.classList.add('or'); } return; }
     if (q === 'suite') return i < L.length - 1 ? poser(i + 1) : fermer();
     if (q === 'porte') { objetVu(S.x.id); regler('equiperOrnement', S.x.slot, S.x.id).catch(() => {}); const H = herosPortant(S.x), o = ov.querySelector('.rv-obj');
       if (H) { o.innerHTML = H; ov.classList.add('porte'); } ov.classList.remove('eclate'); void ov.offsetWidth; ov.classList.add('eclate', 'deja'); vib(40); b.remove(); const r = ov.querySelector('.rv-recit'); if (r) r.textContent = 'Il fait partie de toi, maintenant.'; const z = ov.querySelector('[data-rv="suite"]'); if (z && i === L.length - 1) { z.textContent = 'Continuer'; z.classList.add('or'); } } };
@@ -6025,6 +6026,7 @@ function revelation(L, opts) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-rv-essai]'); if (!b || !state) return; const s = state; // essai du maître : rien n'est enregistré
   if (b.dataset.rvEssai === 'talent') return revelation([sceneTalent(s, { carac: 'Force', nom: (((s.talents || {}).liste || []).find(t => t.carac === 'Force' && !t.defaut) || {}).nom || 'Talent de Force', niveau: 2 })], { essai: true });
   if (b.dataset.rvEssai === 'sceau') return revelation([sceneCapacite((classeDe(s).capacites || [])[0] || CLASSES.Magicien.capacites[0])], { essai: true });
+  if (b.dataset.rvEssai === 'titre') return revelation([sceneTitre(((s.titres || {}).liste || []).find(t => !t.secret) || { id: 'golem', nom: 'Pourfendeur de Golems', desc: 'Abattre un boss de la semaine avec la Compagnie.' })], { essai: true });
   if (b.dataset.rvEssai === 'epique') return revelation([sceneEpique((s.objectifs || [])[0] || { nom: 'Ton grand objectif', faites: 24, recompense: 750 })], { essai: true });
   const P = ((s.armurerie || {}).possede || []).map(id => cosmItem(id)).filter(x => x && x.slot), x = P.find(y => y.slot === 'tete') || P[0]; if (x) revelation([sceneObjet(x, s)], { essai: true }); });
 /** Niveau d'éclat de chaque butin déjà annoncé : une hausse (boss revaincu) a sa scène ; la toute première fois, on note sans rien dire. */
@@ -9068,11 +9070,11 @@ function surnomDe(s) {
 }
 /** Titres en blasons (Théo, 01/01/2027 : « retravailler les titres, pas hyper mis en avant ») : la bannière du titre porté, les 4 plus proches avec leur contour qui se dore, puis tous les autres en petit ; toucher un blason ouvre sa page. */
 const GLYPHES_TITRE = { golem: 'M5 9h5v5H5zM14 9h5v5h-5zM9 4h6v5H9zM7 14v6M17 14v6', chasseur: 'M6 3c9 2 13 9 12 18M6 3l12 18M4 14l11-4', lunes: 'M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4zM12 3l-2 7 4 3-3 8', fleau: 'M5 21L14 9M14 9l5-5M17 4l3 3M12 6l6 6', tenace: 'M12 3s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s1 2 2 2c2 0 2-5 2-8z', inebranlable: 'M3 20L10 6l4 7 2-3 5 10z',
-  fer: 'M7 11V6a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 2 1v5c0 4-2 7-6 7s-6-3-6-6v-3z', maitre: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z', toucheatout: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', aventurier: 'M5 20L16 5M16 5c2-2 5 0 3 3M8 16h4M4 20h16', eclair: 'M13 3L5 14h6l-1 7 8-11h-6z',
-  eveille: 'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6zM12 9.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z', chaines: 'M9 8H7a4 4 0 0 0 0 8h2M15 8h2a4 4 0 0 1 0 8h-2M11 5l1 2M13 19l-1-2', pacteacier: 'M3 12l4-5 5 3 5-3 4 5-5 5-4-2-4 2z', revenant: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5M12 8v5l3 2' };
+  fer: 'M7 11V6a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 2 1v5c0 4-2 7-6 7s-6-3-6-6v-3z', maitre: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z', toucheatout: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', aventurier: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16 8l-2.5 5.5L8 16l2.5-5.5z', eclair: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  eveille: 'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6zM12 9.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z', chaines: 'M9 8H7a4 4 0 0 0 0 8h2M15 8h2a4 4 0 0 1 0 8h-2M11 5l1 2M13 19l-1-2', pacteacier: 'M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z', revenant: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5M12 8v5l3 2' };
 const BLASON = 'M22 2.500L40.500 8.500V24C40.500 36 33 43.500 22 48 11 43.500 3.500 36 3.500 24V8.500Z';
 let titreOuv = null; // blason ouvert : null = le plus proche, '' = aucun
-function blocTitres(s) {
+function blocTitres(s, autre) { // autre = la fiche d'un compagnon : lecture seule (Théo, 01/01/2027)
   const T = s.titres; if (!T || !(T.liste || []).length) return '';
   const gagnes = T.liste.filter(t => t.obtenu), autres = T.liste.filter(t => !t.obtenu), porte = gagnes.find(t => t.id === T.choisi);
   const ratio = t => t.avance ? t.avance.n / Math.max(1, t.avance.but) : -1;
@@ -9080,10 +9082,10 @@ function blocTitres(s) {
   const pres = aConquerir.slice(0, 4), reste = gagnes.concat(T.liste.filter(t => !t.obtenu && !pres.includes(t)));
   const vu = T.liste.find(t => t.id === titreOuv) || (titreOuv === null ? pres[0] : null);
   const blason = (t, nom) => { const pc = t.obtenu ? 100 : Math.max(0, Math.min(100, Math.round(100 * ratio(t))));
-    return `<button class="bl ${t.obtenu ? 'ok' : ''} ${t === porte ? 'porte' : ''} ${vu === t ? 'on' : ''}" data-blason="${esc(t.id)}" aria-expanded="${vu === t}" aria-label="${esc(t.nom)}${t.obtenu ? ', gagné' : t.avance ? `, ${t.avance.n} sur ${t.avance.but}` : ''}"><svg viewBox="0 0 44 50" aria-hidden="true"><path class="bl-f" d="${BLASON}"/>${pc ? `<path class="bl-p" pathLength="100" stroke-dasharray="${pc} 100" d="${BLASON}"/>` : ''}${t.secret && !t.obtenu ? '<text x="22" y="31">?</text>' : `<g transform="translate(10.500 12)"><path class="bl-g" d="${GLYPHES_TITRE[t.id] || GLYPHES_TITRE.maitre}"/></g>`}</svg>${nom ? `<b>${esc(t.nom)}</b><small>${t.avance && t.avance.but > 1 ? `${t.avance.n}/${t.avance.but}` : 'à tenter'}</small>` : ''}</button>`; };
-  const page = t => `<div class="cap-d bl-d"><em>${esc(t.nom)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</em><p>${esc(t.desc)}</p>${avanceTitre(t)}${t.obtenu ? `<button class="btn mini contour-or" data-titre="${t === porte ? '' : esc(t.id)}">${t === porte ? 'Ne plus le porter' : 'Porter ce titre'}</button>` : ''}</div>`;
+    return `<button class="bl ${t.obtenu ? 'ok' : ''} ${t === porte ? 'porte' : ''} ${vu === t ? 'on' : ''}" data-blason="${esc(t.id)}" aria-expanded="${vu === t}" aria-label="${esc(t.nom)}${t.obtenu ? ', gagné' : t.avance ? `, ${t.avance.n} sur ${t.avance.but}` : ''}"><svg viewBox="0 0 44 50" aria-hidden="true"><path class="bl-f" d="${BLASON}"/>${pc ? `<path class="bl-p" pathLength="100" stroke-dasharray="${pc} 100" d="${BLASON}"/>` : ''}${t.nom === '???' ? '<text x="22" y="31">?</text>' : `<g transform="translate(10.500 12)"><path class="bl-g" d="${GLYPHES_TITRE[t.id] || GLYPHES_TITRE.maitre}"/></g>`}</svg>${nom ? `<b>${esc(t.nom)}</b><small>${t.avance && t.avance.but > 1 ? `${t.avance.n}/${t.avance.but}` : 'à tenter'}</small>` : ''}</button>`; };
+  const page = t => `<div class="cap-d bl-d"><em>${esc(t.nom)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</em><p>${esc(autre ? enTroisieme(t.desc) : t.desc)}</p>${avanceTitre(t)}${t.obtenu && !autre ? `<button class="btn mini contour-or" data-titre="${t === porte ? '' : esc(t.id)}">${t === porte ? 'Ne plus le porter' : 'Porter ce titre'}</button>` : ''}</div>`;
   return `<div class="section"><h2>Titres</h2><span>${gagnes.length} / ${T.liste.length}</span></div>
-    <div class="bl-ban ${porte ? 'ok' : ''}"><small>${esc(String(s.heros || '').split(' ')[0])}</small><b>${porte ? esc(porte.nom) : gagnes.length ? 'Choisis ton titre' : 'Ton premier titre t\'attend'}</b></div>
+    <div class="bl-ban ${porte ? 'ok' : ''}"><small>${esc(String(s.heros || '').split(' ')[0])}</small><b>${porte ? esc(porte.nom) : autre ? (gagnes.length ? 'Ne porte aucun titre' : 'Pas encore de titre') : gagnes.length ? 'Choisis ton titre' : 'Ton premier titre t\'attend'}</b></div>
     ${pres.length ? `<div class="bl-rang">${pres.map(t => blason(t, true)).join('')}</div>${vu && pres.includes(vu) ? page(vu) : ''}` : ''}
     ${reste.length ? `<div class="bl-petits">${reste.map(t => blason(t)).join('')}</div>${vu && reste.includes(vu) ? page(vu) : ''}` : ''}`;
 }
@@ -9584,6 +9586,28 @@ function capasAFaire() {
     if (document.body.classList.contains('bloque') || annulPossible() || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; }
     capasPrevues = false; capasABriser(state, true); revelation(L.slice(0, 4).map(sceneCapacite)); };
   setTimeout(essayer, 700); // après l'écran du niveau
+}
+/** Titre gagné : le blason de pierre se remplit d'or, puis s'illumine (Théo, 01/01/2027). Une fois par titre et par téléphone ; rien pour les titres déjà là. */
+const RV_TITRE = { golem: 'La pierre a cédé la première.', chasseur: 'Ils ont appris à craindre tes pas.', lunes: 'Trois lunes sont tombées. La nuit s\'en souvient.', fleau: 'Quand il frappe, les autres regardent.', tenace: 'Trente jours. La flamme n\'a pas vacillé.', inebranlable: 'Cent jours. Les montagnes prennent des notes.', fer: 'Quatre semaines, et la main n\'a pas tremblé.',
+  maitre: 'Le geste est devenu une signature.', toucheatout: 'Sept chemins, une seule semaine.', aventurier: 'Toujours un détour de plus. Toujours revenu.', eclair: 'Fait avant même d\'être dit.', eveille: 'Trois forces dormaient. Plus maintenant.', chaines: 'Le dernier maillon vient de tomber.', pacteacier: 'Quatre serments, quatre fois tenus.', revenant: 'On l\'avait cru à terre.' };
+function rvBlason(id) { const g = c => `<g transform="translate(10.5 12)"><path class="${c}" d="${GLYPHES_TITRE[id] || GLYPHES_TITRE.maitre}"/></g>`;
+  return `<svg class="rv-sceau rv-bl" viewBox="0 0 44 50" aria-hidden="true"><path class="bl-f" d="${BLASON}"/>${g('bl-g')}<g class="plein"><path class="bl-o" d="${BLASON}"/>${g('bl-n')}</g><path class="bl-p" pathLength="100" d="${BLASON}"/></svg>`; }
+function sceneTitre(t) { return { talent: true, sceau: true, blason: true, c: RV_COUL.legendaire, d: rvBlason(t.id), sur: 'Un titre se gagne', rar: t.secret ? 'Titre secret' : 'Titre', nom: t.nom, recit: RV_TITRE[t.id] || 'Un nom qu\'on ne donne pas. Il se gagne.', note: t.desc, titre: t.id }; }
+let titresPrevus = false;
+function titresGagnes(s, noter) {
+  const k = 'titresVus|' + (herosActif || ''), O = ((s.titres || {}).liste || []).filter(t => t.obtenu), N = O.map(t => t.id); let d = null;
+  try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  const neufs = O.filter(t => Array.isArray(d) ? !d.includes(t.id) : t.obtenu === s.today);
+  if (noter || (!neufs.length && JSON.stringify(d) !== JSON.stringify(N))) try { localStorage.setItem(k, JSON.stringify(N)); } catch (e) { return []; }
+  return neufs;
+}
+function titresAFaire() {
+  if (titresPrevus || !state || !state.titres || !titresGagnes(state).length) return; titresPrevus = true;
+  const essayer = () => {
+    const L = state ? titresGagnes(state) : []; if (!L.length) { titresPrevus = false; return; }
+    if (document.body.classList.contains('bloque') || annulPossible() || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; }
+    titresPrevus = false; titresGagnes(state, true); revelation(L.slice(0, 4).map(sceneTitre)); };
+  setTimeout(essayer, 700);
 }
 const FISSURE = '<path class="fi" d="M19.5 -4.5l-3 5 3 3.5-5 3 1.5 4.5-3.5 2.5"/>'; // plus qu'un point ou qu'un niveau : la pierre se fend déjà (Théo, 01/01/2027)
 let talOuv = null; // talent ouvert : null = le défaut à lever s'il y en a un, '' = aucun
@@ -10607,6 +10631,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-obj[class*=" o-"]:not(.o-repaire):not(.o-aura)::before { content: ''; position: absolute; left: 27%; right: 27%; top: 74%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, #000b, transparent); }
 .rv-ov.porte .rv-obj::before { display: none; } .rv-obj.o-tete > svg { margin-bottom: 34px; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .5s cubic-bezier(.2, 1.5, .4, 1) .15s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .ap-sc { width: 132px; height: 132px; } .rv-obj .ap-rep { width: 73.5%; height: 73.5%; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--rv), 0 0 24px color-mix(in srgb, var(--rv) 45%, transparent); position: relative; } .rv-obj .ap-rep::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 26px 6px #0c0a16; } .rv-obj .ap-ef { font-size: 92px; line-height: 1; } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
 .rv-obj > svg.rv-sceau { width: 166px; height: 166px; } .rv-sceau .or { fill: color-mix(in srgb, var(--rv) 72%, #7a4a12); stroke: color-mix(in srgb, var(--rv) 60%, #fff); stroke-width: 3; } .rv-sceau .or2 { fill: color-mix(in srgb, var(--rv) 88%, #fff3cf); stroke: color-mix(in srgb, var(--rv) 60%, #5a3a10); stroke-width: 1.5; } .g-or { stroke: #2b1b08; } .g-p { stroke: #a3a7b8; }
+.rv-obj > svg.rv-bl { width: 150px; height: 170px; fill: none; stroke-linecap: round; stroke-linejoin: round; } .rv-bl .bl-f { fill: #3b3e4b; stroke: #6a6e80; stroke-width: 1.4; } .rv-bl .bl-g { stroke: #a3a7b8; stroke-width: 1.6; } .rv-bl .bl-n { stroke: #2b1b08; stroke-width: 1.6; } .rv-bl .bl-o { fill: color-mix(in srgb, var(--rv) 82%, #7a4a12); } .rv-bl .bl-p { stroke: color-mix(in srgb, var(--rv) 55%, #fff); stroke-width: 1.8; stroke-dasharray: 100; }
+.rv-ov.bls.attend .rv-obj { animation: none; } .rv-ov.bls.attend .plein { animation: rvVerse .8s cubic-bezier(.5, .1, .6, 1) both; } .rv-ov.bls.attend .bl-p { animation: rvTrace .8s ease-in both; } @keyframes rvVerse { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } } @keyframes rvTrace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } } .rv-ov.bls.eclate .rv-obj { animation: rvNait .45s cubic-bezier(.2, 1.5, .4, 1); }
 .pierre path { fill: #3b3e4b; stroke: #3b3e4b; stroke-width: 1; transform-box: fill-box; transform-origin: center; } .grav circle { fill: none; stroke: #6a6e80; stroke-width: 2; } .fend path { fill: none; stroke: #ffe7a0; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--rv)); }
 .rv-ov.sc:not(.attend) :is(.pierre, .grav, .fend) { opacity: 0; } .rv-ov.sc.attend .rv-obj { filter: none; animation: rvTremble .11s linear .3s 6; } .rv-ov.sc.attend .fend path { animation: rvFend .5s ease-in calc(.15s + var(--d)) forwards; }
 .rv-ov.sc.eclate .rv-obj { animation: none; } .rv-ov.sc.eclate .pierre { opacity: 1; } .rv-ov.sc.eclate .pierre path { animation: rvTombe .75s cubic-bezier(.2, .6, .5, 1) forwards; } @keyframes rvFend { to { stroke-dashoffset: 0; } } @keyframes rvTremble { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } } @keyframes rvTombe { 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 26px)) rotate(var(--t)) scale(.8); } }
@@ -12837,7 +12863,7 @@ function renderBrut() {
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
-  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire(); capasAFaire();
+  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire(); capasAFaire(); titresAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
   // récap animé : plus jamais tout seul, seulement au toucher de « ▶ Récap » (Théo, 14/12 : « garde le récap au toucher »)
@@ -13281,7 +13307,7 @@ function vueCompagnonDetail(c) {
     <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsCompact(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
   const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
     <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
-  const parcours = `${blocEvolutions(c)}${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
+  const parcours = `${blocTitres(c, true)}${blocEvolutions(c)}${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
     <div class="aide-coop">${Math.round(Number(c.xpTotale) || 0).toLocaleString('fr-FR').replace(/ /g, ' ')} XP au total.</div>`;
   return `<div class="comp-detail cv">${tete}${sousCV === 'carac' ? carac : sousCV === 'parcours' ? parcours : quetes}
     <div class="aide-coop">Lecture seule : chacun valide ses propres quêtes avec sa clé.</div></div>`;
@@ -14029,7 +14055,7 @@ function vueProfil(s) {
   const regRetro = !SV || s.today >= '2027-06-30' ? '' : `<div class="mt-carte"><h3>Essai de la rétrospective</h3>
       <p class="mt-aide">Celle de fin de saison, avec tes chiffres jusqu'à aujourd'hui. Personne d'autre ne voit ce bouton.</p>
       <button class="btn plein" data-retro-saison="essai">▶ Essayer la rétrospective</button>
-      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
+      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="titre">✨ Scène d'un titre</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
       <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
@@ -14484,6 +14510,7 @@ function celebrer(liste) {
     .slice().sort((x, y) => (x.type === 'boss' && !!x.mois) - (y.type === 'boss' && !!y.mois)).filter(b => {
     if (b.type === 'souvenir') { souvenirAFaire(b); return false; }
     if (b.type === 'hautFait' && b.id && cosmItem(b.id)) return false; // l'écran « Nouvel objet » prend le relais
+    if (/^🏅 Titre débloqué/.test(String(b.titre || '')) && state && state.titres) return false; // la scène du blason prend le relais
     if (b.type !== 'boss') return true;
     const nom = String(b.titre).replace(/^⚔️ /, '').replace(/ est vaincue?s? !$/, '');
     const vrai = state && state.boss && [state.boss.semaine, state.boss.mois].find(x => x && x.nom === nom);
