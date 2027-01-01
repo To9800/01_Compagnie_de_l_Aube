@@ -7,6 +7,7 @@
 try { importScripts('config.js'); } catch (e) {}
 const C = self.COMPAGNIE || {};
 const CACHE = 'compagnie-' + (C.VERSION_APP || 'x') + '-' + (C.VERSION_CARNET || 'x');
+const POLICES = 'aube-polices-1'; // polices : gardées d'une version à l'autre, hors du ménage des copies « compagnie- »
 const COQUILLE = ['./', 'index.html', 'carnet.html', 'boss-dessins.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => {
@@ -35,9 +36,11 @@ self.addEventListener('fetch', e => {
 
   if (police || /\.(png|webmanifest)$/.test(url.pathname)) {
     // copie locale d'abord, mise à jour en arrière-plan
-    e.respondWith(caches.open(CACHE).then(async c => {
-      const copie = await c.match(cleCopie(req.url));
-      const reseau = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(cleCopie(req.url), r.clone()); return r; }).catch(() => null);
+    // polices : clé = adresse ENTIÈRE ; sans « ?family=… », toutes les feuilles de Google avaient la même clé et un thème recevait la police d'un autre (01/01/2027)
+    const cle = police ? req.url : cleCopie(req.url);
+    e.respondWith(caches.open(police ? POLICES : CACHE).then(async c => {
+      const copie = await c.match(cle);
+      const reseau = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(cle, r.clone()); return r; }).catch(() => null);
       return copie || (await reseau) || Response.error();
     }));
     return;
