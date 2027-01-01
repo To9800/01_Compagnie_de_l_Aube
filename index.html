@@ -3086,7 +3086,7 @@ body.calme .cfu *, body.calme .cfu *::after { animation: none !important; transi
 .cfa .dl-face > .cfa-col:first-child { grid-column: 1; } .cfa .dl-face > .dl-vs + .cfa-col { grid-column: 3; } /* « VS » masqué : le héros de droite garde sa colonne (ergonome 08/12, chevauchement à 360 px) */
 .cfa .dl-vs { padding: 34px 0 0; }
 .cfa.a3 .a3-face { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 6px; padding-top: 20px; }
-.cfa.a3 .a3-face > .cfa-col, .cfa.a3 .a3-face > .cfa-col:first-child { grid-column: auto; } .a3.podium .cfa-col.cote { padding-top: 22px; }
+.cfa.a3 .a3-face > .cfa-col, .cfa.a3 .a3-face > .cfa-col:first-child { grid-column: auto; } .a3.podium .cfa-col.cote { padding-top: 22px; } .cfa .cfa-col.cote { border: 0; border-radius: 0; background: none; overflow: visible; } /* « .cote » est aussi le tableau des Stats : son fond faisait des blocs sombres (Théo, 01/01/2027) */
 .a3 .dl-niche { height: 84px; } .a3.podium .cfa-col.centre .dl-niche { height: 100px; box-shadow: inset 0 0 0 2px var(--c), 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
 .a3 .dl-niche svg { width: 98px; top: -5px; } .a3.podium .cfa-col.centre .dl-niche svg { width: 116px; top: -6px; }
 .a3 .cfa-col.cg .dl-niche { position: relative; overflow: hidden; } .a3 .cfa-col.cg .dl-niche > svg:not(.feu-v) { opacity: .55; filter: saturate(.4); } .a3 .cfa-col.cg .cg-feu { position: absolute; right: 8px; bottom: 5px; line-height: 0; z-index: 2; } .a3 .cfa-col.cg .cg-feu svg { position: static; display: block; transform: none; width: 22px; top: 0; } .a3 .cfa-col.cg .cfa-cl, .a3 .cfa-col.cg .dl-noms b { color: var(--muted) !important; }
@@ -5937,10 +5937,10 @@ function nouvelObjetAFaire(s) {
   if (objetPrevu || !(distant || enLigne) || !(nouveauxADire(s).length || butinsMontes(s).length)) return; objetPrevu = true;
   const essayer = () => {
     const s = state, N = s ? nouveauxADire(s) : [], M = s ? butinsMontes(s) : []; if (!N.length && !M.length) { objetPrevu = false; return; }
-    if (document.body.classList.contains('bloque') || joueurOccupe() || document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov, .bonus-pop') || [...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv, #vitrine, .rc-ov')].some(x => x.classList.contains('on'))) { setTimeout(essayer, 1500); return; }
+    if (document.body.classList.contains('bloque') || Date.now() - dernierGeste < 700 || (typeof compVue !== 'undefined' && !!compVue) || document.querySelector('.sheet.on') || document.querySelector('.boss-win, .lvl-ov, .cine, .am-ov, .bonus-pop') || [...document.querySelectorAll('#d20ov, #bossVue, #recoOv, #bilanOv, #ouvertureOv, #recapOv, #coffreOv, #fuiteOv, #vitrine, .rc-ov')].some(x => x.classList.contains('on'))) { setTimeout(essayer, 350); return; }
     objetPrevu = false; butinsMontes(s, true); ouvrirNouvelObjet(N, M);
   };
-  setTimeout(essayer, 1200);
+  setTimeout(essayer, 250);
 }
 /* ---------- ✨ La Révélation (Théo, 01/01/2027 : « une interface beaucoup plus jolie… plus roleplay ») ----------
  * Un objet gagné, un butin qui gagne en éclat, un talent qui s'éveille ou grandit, un défaut brisé : la même scène plein écran. L'ombre flotte dans un cercle de
@@ -5963,7 +5963,7 @@ const rvSommet = '<svg class="rv-mont" viewBox="0 0 160 150" aria-hidden="true">
 /** 🏔️ Une quête épique accomplie mérite sa scène (Théo, 01/01/2027) : une fois par épique, annoncée à la Compagnie. */
 function sceneEpique(o) {
   const d = x => x ? dateCourte(x).replace(/\.$/, '') : '', N = Number(o.faites) || Number(o.visees) || 0;
-  return { c: RV_COUL.legendaire, d: rvSommet, geste: 'Planter le drapeau', sur: 'Le sommet est là', rar: 'Quête épique accomplie', nom: o.sous || o.nom, recit: 'Tout en haut, le vent se tait. Ce chemin, c\'est toi qui l\'as tracé.',
+  return { c: RV_COUL.legendaire, d: rvSommet, sur: 'Le sommet est là', rar: 'Quête épique accomplie', nom: o.sous || o.nom, recit: 'Tout en haut, le vent se tait. Ce chemin, c\'est toi qui l\'as tracé.',
     note: [N > 1 ? N + ' séances' : '', o.debut ? 'commencée le ' + d(o.debut) : '', Number(o.recompense) ? '+' + nbFr(o.recompense) + ' XP' : ''].filter(Boolean).join(' · ') };
 }
 let epiquePrevue = false;
@@ -5978,11 +5978,11 @@ function epiquesAFaire() {
   if (epiquePrevue || !state || !(distant || enLigne) || !epiquesAFeter(state).length) return; epiquePrevue = true;
   const essayer = () => {
     const s = state, L = s ? epiquesAFeter(s) : []; if (!L.length) { epiquePrevue = false; return; }
-    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 1200); return; }
+    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; }
     epiquePrevue = false; const k = 'epiquesFetees|' + (herosActif || ''); try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k) || '[]') || []).concat(L.map(cleEpique)))); } catch (e) {}
     L.forEach(o => annoncerHaut('epique', cleEpique(o), o.sous || o.nom)); revelation(L.slice(0, 4).map(sceneEpique));
   };
-  setTimeout(essayer, 900);
+  setTimeout(essayer, 250);
 }
 /** L : scènes { c couleur, d dessin, sur, rar, nom, recit, note, avant ?, x objet à porter ?, talent ? }. Une seule révélation à la fois. */
 function revelation(L, opts) {
@@ -5996,10 +5996,9 @@ function revelation(L, opts) {
     ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
-        <button class="rv-touche" data-rv="ouvre">${S.geste || (S.talent ? 'Éveiller' : 'Révéler')}</button>
         <div class="rv-txt"><small>${esc(S.rar)}</small><h2>${esc(S.nom)}</h2><p class="rv-recit">${esc(S.recit)}</p>${S.avant ? `<p class="rv-avant">${esc(S.avant)}</p>` : ''}${S.note ? `<p class="rv-note">${esc(S.note)}</p>` : ''}</div>
         <div class="rv-bas">${S.x && !O.essai ? '<button class="btn or" data-rv="porte">Porter</button>' : ''}<button class="btn${S.x && !O.essai ? '' : ' or'}" data-rv="suite">${fin ? S.x && !O.essai ? 'Ranger dans le Sac' : 'Continuer' : 'Suivant ›'}</button></div></div><div class="rv-flash"></div>`;
-    if (!calme) minuteur = setTimeout(ouvre, 7000); };
+    if (!calme) minuteur = setTimeout(ouvre, 800); }; // Théo, 01/01/2027 : « presque 10 sec à s'afficher, ce n'est pas normal » : plus rien à toucher, l'ombre passe et l'objet apparaît
   ov.onclick = e => {
     if (ov.classList.contains('attend')) { if (e.target.closest('[data-rv="x"]')) return fermer(); return ouvre(); }
     const b = e.target.closest('[data-rv]'); if (!b) return; const S = L[i], q = b.dataset.rv;
@@ -7314,8 +7313,8 @@ function talentsAFaire() {
   try { localStorage.setItem(k, JSON.stringify(Array.from(new Set((vus || []).concat(cles))))); } catch (e) {}
   if (!neufs.length) return;
   const essayer = () => { // la scène attend la fin d'un niveau, d'une victoire ou d'une feuille ouverte
-    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 1200); return; } revelation(neufs); };
-  setTimeout(essayer, 900);
+    if (document.body.classList.contains('bloque') || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; } revelation(neufs); };
+  setTimeout(essayer, 250);
 }
 const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins de texte ») : 8 pages, 3 ou 4 puces, le reste sous « ⓘ Le détail » (d). La garde-robe se trouve par son id.
   { t: 'Ta journée', get s() { return rgSchema('aventure'); }, // livret simplifié (Théo, 15/12 : « moins de texte ») : 4 puces, le reste sous « ⓘ Le détail »
@@ -10527,29 +10526,28 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-ov { position: fixed; inset: 0; z-index: 320; display: grid; place-items: center; overflow: hidden; overscroll-behavior: contain; color: #f6ecd8; background: radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--rv) 26%, #0c0a16) 0, #0c0a16 46%, #050409 100%); animation: amFond .5s ease-out; }
 .rv-ciel i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .5; } .rv-ov:not(.calme) .rv-ciel i { animation: rvScint 3s ease-in-out var(--d) infinite alternate; } @keyframes rvScint { from { opacity: .1; } to { opacity: .8; } }
 .rv-x { all: unset; position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; color: #d9d0c0; cursor: pointer; }
-.rv-box { position: relative; z-index: 2; width: min(380px, 100vw); max-height: 100dvh; overflow-y: auto; box-sizing: border-box; padding: 20px 22px calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; }
+.rv-box { position: relative; z-index: 2; width: min(380px, 100vw); max-height: 100dvh; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; padding: 20px 22px calc(18px + env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; }
 .rv-sur { margin: 0; min-height: 24px; font: 600 17px var(--f-titre); color: var(--rv); letter-spacing: .03em; } .rv-sur span { font: 600 12px var(--f-texte); color: #b8ae9e; }
 .rv-scene { position: relative; width: 250px; height: 250px; margin: 10px 0 4px; display: grid; place-items: center; } .rv-scene > * { position: absolute; }
 .rv-cercle { inset: 0; width: 100%; height: 100%; color: var(--rv); opacity: .75; } .rv-halo { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rv) 55%, transparent), transparent 68%); }
 .rv-rayons { width: 360px; height: 360px; border-radius: 50%; opacity: .34; background: repeating-conic-gradient(from 0deg, var(--rv) 0 5deg, transparent 5deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); }
-.rv-obj { z-index: 2; display: grid; place-items: center; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .7s cubic-bezier(.2, 1.5, .4, 1) .75s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
+.rv-obj { z-index: 2; display: grid; place-items: center; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .7s cubic-bezier(.2, 1.5, .4, 1) .35s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .ap-sc { width: 132px; height: 132px; } .rv-obj .ap-rep { width: 150px; height: 150px; border-radius: 22px; } .rv-obj .ap-ef { font-size: 92px; line-height: 1; } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
 .rv-med { position: relative; width: 138px; } .rv-med svg { display: block; width: 100%; } .rv-med svg path[transform] { fill: #3a3546; } .rv-med svg path.al { fill: #ffe08a; } .rv-med span { position: absolute; left: 0; right: 0; top: 30px; font-size: 48px; line-height: 1; }
 .rv-ch { position: relative; width: 210px; height: 110px; display: grid; place-items: center; } .rv-ch span { font-size: 54px; } .rv-ch svg { position: absolute; width: 104px; top: 34px; } .rv-ch .g { left: -14px; transform: translateY(20px) rotate(24deg); } .rv-ch .d { right: -14px; transform: translateY(20px) scaleX(-1) rotate(24deg); }
 .rv-eclats { width: 0; height: 0; z-index: 3; } .rv-eclats i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 8px var(--rv); opacity: 0; }
 .rv-txt small { display: block; font: 700 12.5px var(--f-texte); letter-spacing: .06em; color: var(--rv); } .rv-txt h2 { margin: 3px 0 8px; font: 600 27px/1.12 var(--f-titre); color: #fff8e8; text-wrap: balance; } .rv-txt p { margin: 0 0 8px; text-wrap: balance; } .rv-recit { font-size: 16px; line-height: 1.45; font-style: italic; color: #e9dcc4; }
 .rv-avant { font-size: 13.5px; color: #a79d8e; } .rv-note { font-size: 14.5px; line-height: 1.4; color: #fff3d6; padding: 8px 12px; border-top: 1px solid color-mix(in srgb, var(--rv) 45%, transparent); }
 .rv-bas { display: grid; gap: 8px; width: 100%; margin-top: 10px; } .rv-bas .btn { min-height: 48px; width: 100%; margin: 0; } .rv-bas .btn:not(.or) { background: transparent; border: 1px solid #ffffff3d; color: #f6ecd8; }
-.rv-touche { all: unset; position: absolute; top: 322px; min-height: 48px; padding: 0 30px; display: none; place-items: center; border-radius: 99px; border: 1px solid var(--rv); color: #fff8e8; font: 600 18px var(--f-titre); background: #0009; cursor: pointer; }
-.rv-ov.attend .rv-touche { display: grid; } .rv-ov.attend .rv-txt, .rv-ov.attend .rv-bas { visibility: hidden; } .rv-ov.attend .rv-rayons { opacity: 0; }
+.rv-ov.attend .rv-txt, .rv-ov.attend .rv-bas { visibility: hidden; } .rv-ov.attend .rv-rayons { opacity: 0; }
 .rv-ov.attend .rv-obj { filter: brightness(0) drop-shadow(0 0 10px var(--rv)); } .rv-ov.attend .rv-obj { animation: rvFlotte 2.6s ease-in-out infinite alternate; } .rv-ov.attend .rv-halo { animation: rvPouls 1.5s ease-in-out infinite alternate; }
 .rv-flash { position: absolute; inset: 0; z-index: 4; background: #fffdf2; opacity: 0; pointer-events: none; }
 .rv-ov:not(.calme) .rv-cercle { animation: rvTourne 26s linear infinite; } .rv-ov:not(.calme) .rv-rayons { animation: rvTourne 40s linear infinite reverse; }
 .rv-ov.eclate .rv-flash { animation: rvFlash .8s ease-out; } .rv-ov.eclate .rv-obj { animation: rvNait .9s cubic-bezier(.2, 1.5, .4, 1); } .rv-ov.eclate .rv-eclats i { animation: rvEclat 1.3s cubic-bezier(.15, .7, .3, 1) var(--d); } .rv-ov.eclate .neuve { transform-box: fill-box; animation: rvEtoile 1s ease-out .5s backwards; }
-.rv-ov.eclate:not(.deja) .rv-txt > *, .rv-ov.eclate:not(.deja) .rv-bas { animation: rvMonte .6s ease-out .45s backwards; } .rv-ov.eclate:not(.deja) .rv-recit { animation-delay: .9s; } .rv-ov.eclate:not(.deja) .rv-avant, .rv-ov.eclate:not(.deja) .rv-note { animation-delay: 1.3s; } .rv-ov.eclate:not(.deja) .rv-bas { animation-delay: 1.6s; }
+.rv-ov.eclate:not(.deja) .rv-txt > *, .rv-ov.eclate:not(.deja) .rv-bas { animation: rvMonte .45s ease-out .1s backwards; } .rv-ov.eclate:not(.deja) .rv-recit { animation-delay: .25s; } .rv-ov.eclate:not(.deja) .rv-avant, .rv-ov.eclate:not(.deja) .rv-note { animation-delay: .4s; } .rv-ov.eclate:not(.deja) .rv-bas { animation-delay: .5s; }
 .rv-ov.attend .rv-ch .g { transform: translate(28px, 0); } .rv-ov.attend .rv-ch .d { transform: translate(-28px, 0) scaleX(-1); } .rv-ov:not(.calme) .rv-ch svg { transition: transform .7s cubic-bezier(.2, 1.3, .5, 1); }
 @keyframes rvFlotte { from { transform: translateY(5px); } to { transform: translateY(-7px); } } @keyframes rvPouls { from { opacity: .35; transform: scale(.9); } to { opacity: .9; transform: scale(1.06); } } @keyframes rvTourne { to { transform: rotate(360deg); } } @keyframes rvFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
 @keyframes rvNait { from { transform: scale(.35); } to { transform: none; } } @keyframes rvEclat { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1.5); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--l))) scale(.4); } } @keyframes rvEtoile { from { fill: #fff; opacity: 0; } } @keyframes rvMonte { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj > svg.rv-mont { width: 150px; height: 140px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-touche { top: 250px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
+@media (max-height: 690px) { .rv-box { padding-top: 8px; } .rv-scene { width: 196px; height: 196px; margin: 4px 0; } .rv-obj > svg { width: 112px; height: 112px; } .rv-obj > svg.rv-mont { width: 150px; height: 140px; } .rv-obj .cof-porte svg { height: 186px; } .rv-med { width: 112px; } .rv-med span { top: 24px; font-size: 40px; } .rv-txt h2 { font-size: 23px; } .rv-recit { font-size: 15px; } .rv-bas { margin-top: 4px; } }
 .rv-essais { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rv-essais .btn { min-height: 44px; margin: 0; } .rv-essais .btn:last-child { grid-column: 1 / -1; }
 .ch-l:has(.ch-bravo) { position: relative; padding-right: 66px; min-height: 42px; align-content: center; box-sizing: border-box; } .ch-l .ch-bravo { all: unset; box-sizing: border-box; position: absolute; right: 8px; top: calc(50% - 21px); width: 46px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 99px; font-size: 18px; cursor: pointer; } .ch-l .ch-bravo.fait { border: 0; font-size: 14px; color: var(--muted); cursor: default; }
 .wr-sem { display: grid; grid-template-columns: 44px 1fr 44px auto; align-items: center; gap: 4px; padding: 6px; margin: -6px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .wr-sem > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font-size: 22px; color: var(--gold); cursor: pointer; } .wr-sem > button:disabled { opacity: .3; cursor: default; }
@@ -10598,8 +10596,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ch-re i { font-style: normal; font-size: 14px; line-height: 24px; min-width: 24px; box-sizing: border-box; padding: 0 4px; text-align: center; white-space: nowrap; border-radius: 99px; background: var(--bg, #0e1a22); border: 1px solid color-mix(in srgb, var(--hc) 55%, transparent); } .ch-re.vide i { color: var(--muted); font-size: 15px; }
 .ch-rep { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; padding: 2px; border-radius: 99px; background: #0e1a22; border: 1px solid color-mix(in srgb, var(--hc) 60%, transparent); box-shadow: 0 4px 16px rgba(0,0,0,.5); } #sheetPal .ch-rep button { all: unset; box-sizing: border-box; width: 42px; height: 40px; display: grid; place-items: center; font-size: 20px; border-radius: 99px; cursor: pointer; } #sheetPal .ch-rep button.on { background: color-mix(in srgb, var(--hc) 35%, transparent); }
 #sheetPal .ch-cor { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 40px; padding: 10px; font-size: 13px; line-height: 20px; color: var(--muted); cursor: pointer; }
-.a3-paroles { display: grid; gap: 6px; margin: 0 0 10px; } .a3-par { all: unset; box-sizing: border-box; position: relative; align-self: end; min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 15%, #121d28); color: var(--text); font-size: 13.5px; line-height: 1.3; text-align: center; cursor: pointer; display: grid; align-content: center; } .a3-par span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; }
-.a3-par::after { content: ''; position: absolute; left: clamp(16px, var(--x), calc(100% - 16px)); bottom: -6px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: inherit; border: inherit; border-top: 0; border-left: 0; } .a3-par i { position: absolute; right: 6px; top: -9px; font-style: normal; font-size: 13px; line-height: 18px; }
+.a3-paroles { display: grid; gap: 6px; margin: 0 0 -4px; } /* paroles sans cadre, à l'encre du héros (Théo, 01/01/2027 : « plus discret ») */
+.a3-par { all: unset; box-sizing: border-box; align-self: end; min-height: 40px; padding: 2px 4px; color: color-mix(in srgb, var(--c) 62%, var(--text)); font: italic 500 13px/1.3 var(--f-texte); text-align: center; cursor: pointer; display: grid; align-content: end; justify-items: center; } .a3-par span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance; } .a3-par i { font-style: normal; font-size: 12px; }
+.a3-par::after { content: ''; width: 1px; height: 9px; margin-top: 3px; justify-self: start; position: relative; left: var(--x); background: linear-gradient(var(--c), transparent); }
+button.enc-m { all: unset; box-sizing: border-box; position: relative; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; margin: -40px auto 0 0; cursor: pointer; } .enc-m i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.55); border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent); font-style: normal; font-size: 12px; line-height: 1; } span.enc-m { position: relative; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; margin: -40px auto 0 0; pointer-events: none; } span.enc-m i { color: #8fdc9f; border-color: #8fdc9f66; font-weight: 700; }
 .ch-l.enc { border: 1px solid rgba(212,175,55,.35); }
 .ch-l small { display: inline; opacity: .55; font-size: 11px; margin-left: 6px; white-space: nowrap; } /* l'heure au bout de la ligne (Théo, 01/01/2027 : « compacts, le moins de place possible ») */
 #sheetPal .ch-l .ch-mot { display: inline-flex; align-items: center; width: auto; min-height: 40px; margin: 2px 0 0; padding: 0 12px; }
@@ -13352,8 +13352,8 @@ function cfuDonnees(s, moi, lui) {
 /** « 📣 Encourager » sous un ami épuisé (Théo, 31/12) : tant que tu n'as encouragé personne aujourd'hui ; ensuite « ✓ encouragé » s'il l'a reçu. */
 function boutonEncourager(s, c) {
   const C = s.camp; if (c.moi || !C || !C.messages || !(Number(c.pv) < (Number(s.seuilEpuise) || 40))) return '';
-  if (!C.encourage) return `<button class="btn mini doux enc-ami" data-enc-cible="${esc(c.nom)}" aria-label="Encourager ${esc(nomCompagnon(c))}">📣 Encourager</button>`;
-  return ((C.chat || {}).messages || []).some(m => m.enc && m.de === s.heros && m.date === s.today && (!m.a || m.a === c.nom)) ? '<span class="enc-ok">✓ encouragé</span>' : '';
+  if (!C.encourage) return `<button class="enc-m" data-enc-cible="${esc(c.nom)}" aria-label="Encourager ${esc(nomCompagnon(c))}"><i>📣</i></button>`;
+  return ((C.chat || {}).messages || []).some(m => m.enc && m.de === s.heros && m.date === s.today && (!m.a || m.a === c.nom)) ? '<span class="enc-m" role="img" aria-label="Encouragé aujourd\'hui"><i>✓</i></span>' : '';
 }
 function compagnieFusion(s, moi, lui, total, xpComp, mot) {
   const K = cfuDonnees(s, moi, lui);
@@ -13361,11 +13361,11 @@ function compagnieFusion(s, moi, lui, total, xpComp, mot) {
     return `<div class="dl-bar"><div class="dl-t">${titre}</div><div class="dl-v"><b>${nbFr(va)}</b>${unite}<span></span><b>${nbFr(vb)}</b>${unite}</div>
       <div class="dl-l">${va + vb ? `<i style="width:${va / t * 100}%;background:${K.cM}"></i><i style="width:${vb / t * 100}%;background:${K.cL}"></i>` : '<i class="vide"></i>'}</div></div>`; };
   const col = (c, cote) => `<div class="cfa-col" style="--c:${cote === 'g' ? K.cM : K.cL}">
-      <div class="dl-niche ${cote}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'dl' + cote)}<span class="loupe">⤢</span></div>
+      <div class="dl-niche ${cote}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'dl' + cote)}<span class="loupe">⤢</span></div>${boutonEncourager(s, c)}
       <div class="dl-noms"><b>${K.prenom(c)}</b></div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv. ${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>${boutonEncourager(s, c)}
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
     </div>`;
   return `<div class="duel cfu cfa" data-meneur="${K.meneur}">
     <div class="dl-face">${col(moi, 'g')}<div class="dl-vs">VS</div>${col(lui, 'd')}${K.couronne}</div>
@@ -13399,11 +13399,11 @@ function compagnieArene3(s, moi, autres, reserve, total, xpComp, mot, sansCouron
     if (c.reserve) return `<div class="cfa-col ${cls} res" style="--c:var(--troisieme)"><div class="dl-niche res" aria-label="${esc(c.nom)}, en réserve">${SIL_AUBE}</div>
       <div class="dl-noms">${nomA3(esc(String(c.nom).split(' ')[0]))}</div><small class="cfa-cl">${!c.apercu && c.creation ? (c.creation.etat === 'pret' ? '✅ personnage prêt' : 'création ' + Math.max(1, c.creation.etape || 1) + '/8') : 'arrive bientôt'}</small><div class="cfu-q"><em><b>0</b> XP</em></div></div>`;
     return `<div class="cfa-col ${cls}" style="--c:${coul(c)}">
-      <div class="dl-niche ${pos[i]}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'a3' + pos[i])}<span class="loupe">⤢</span></div>
+      <div class="dl-niche ${pos[i]}" ${c.moi ? 'data-vitrine="1"' : `data-vitrine-nom="${esc(c.nom)}"`} role="button" aria-label="Voir ${c.moi ? 'ton héros' : esc(nomCompagnon(c))} en grand">${K.dessin(c, 'a3' + pos[i])}<span class="loupe">⤢</span></div>${boutonEncourager(s, c)}
       <div class="dl-noms">${nomA3(K.prenom(c))}</div>
       <small class="cfa-cl">${(t => t ? `<i class="cfa-ti">${esc(t)}</i> · ` : '')(c.moi ? (surnomDe(s) || s.titre || '') : (c.surnom || c.titre || ''))}niv.&nbsp;${c.niveau || 1}</small>
       <div class="cfu-pv"><i class="t pv"><i style="width:${K.pvPct(c)}%"></i></i><em><b>${c.pv}</b> PV</em></div>
-      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>${boutonEncourager(s, c)}
+      <div class="cfu-q">${K.pips(c, total)}${K.auj(c, total)}</div>
     </div>`; };
   const couronne = podium ? K.couronne.replace('class="dl-couronne', 'class="dl-couronne a3') : '';
   // barre commune, dans l'ordre des cartes du dessus (essai d'une barre par héros le 01/01/2027, refusé par Théo : « c'était mieux avant »)
@@ -13702,7 +13702,7 @@ function parolesArene(s, ordre, coul) {
   parolesVues = P.map(p => p.m.id); if (!P.length) return '';
   const B = P.length === 2 ? [0, P[1].x === .5 ? .4 : P[0].x === .5 ? .6 : .5, 1] : P.length === 3 ? [0, 1 / 3, 2 / 3, 1] : [0, 1];
   return `<div class="a3-paroles" style="grid-template-columns:${P.map((p, i) => `minmax(0,${Math.round((B[i + 1] - B[i]) * 100)}fr)`).join(' ')}">${P.map((p, i) => { const R = reactionsDe(p.m);
-    return `<button class="a3-par" data-chat-toggle="1" style="--c:${coul(p.c)};--x:${Math.round((p.x - B[i]) / (B[i + 1] - B[i]) * 100)}%" aria-label="Ouvrir le chat"><span>${motColle(p.m.texte)}</span>${R.length ? `<i>${R.join('')}</i>` : ''}</button>`; }).join('')}</div>`;
+    return `<button class="a3-par" data-chat-toggle="1" style="--c:${coul(p.c)};--x:${Math.round((p.x - B[i]) / (B[i + 1] - B[i]) * 100)}%" aria-label="Ouvrir le chat"><span>${motColle(p.m.texte)}${R.length ? ` <i>${R.join('')}</i>` : ''}</span></button>`; }).join('')}</div>`;
 }
 /** Lignes du chat (feuille) : tous les compagnons, soi compris, chacun à la couleur de sa classe. */
 function chatLignes(s, M) {
