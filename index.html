@@ -9264,7 +9264,7 @@ function dessinerVitrine() {
     ${moi && state.armurerie && state.armurerie.saison && state.armurerie.saison.paliers && !state.armurerie.hautsFaits && !state.armurerie.vide ? `<button class="vit-chemin" data-vit-chemin="1"><span>⚜ Palier <b>${state.armurerie.saison.palier}</b> / ${state.armurerie.saison.paliers}</span><em>${prochaineVitrine()}</em></button>` : ''}
     <div class="section"><h2>Évolutions</h2><span style="margin-right:48px">${pal + 1} / ${cl.paliers.length} formes</span></div>
     <div class="evo-rang">${evos}</div>
-    <div class="vp-acts">${moi ? '<button class="btn" data-tab="quetes" data-vit-close="1">⚔️ Voir toutes tes quêtes ›</button>' : `<button class="btn or" data-voir="${esc(s.heros || s.nom)}" data-vit-close="1">📖 Sa fiche de héros ›</button>${boutonEnc(s.heros || s.nom, 'vp-enc', '📣 Encourager')}`}</div>
+    <div class="vp-acts">${moi ? '<button class="btn" data-tab="quetes" data-vit-close="1">⚔️ Voir toutes tes quêtes ›</button>' : `<button class="btn" data-voir="${esc(s.heros || s.nom)}" data-vit-close="1">📖 Sa fiche de héros ›</button>${boutonEnc(s.heros || s.nom, 'vp-enc', '📣 Encourager')}`}</div>
     <div id="vitPlus">${moi ? vitPlus(maFiche(state), false, true) : vitPlus(vitrineCible)}</div>
     ${''/* garde-robe retirée de la vitrine (Théo, 16/12 : « garde seulement le Sac, enlève la garde-robe ») : tout se porte dans l'onglet 🎒 Sac */}
 
@@ -10216,7 +10216,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 #sheetPal .ch-saisie textarea { flex: 1 1 auto; width: auto; min-width: 0; box-sizing: border-box; min-height: 46px; resize: none; margin: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold, #d4af37); background: var(--card); color: var(--text); font: inherit; line-height: 1.35; }
 #sheetPal .ch-saisie button { flex: 0 0 auto; width: 54px; min-width: 54px; margin: 0; padding: 0; text-align: center; font-size: 18px; }
 #sheetPal .ch-plus { width: auto; min-height: 36px; margin: 0 auto 4px; padding: 0 12px; border: 0; background: none; font-size: 13px; text-align: center; }
-.vp-acts { display: flex; gap: 8px; margin: 12px 0 4px; } .vp-acts .btn { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+.vp-acts { display: flex; gap: 8px; margin: 12px 0 4px; } .vp-acts .btn { flex: 1 1 0; min-height: 46px; padding: 0 8px; font-size: 14px; white-space: nowrap; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: color-mix(in srgb, var(--gold) 6%, var(--panel)); color: var(--gold); text-shadow: none; box-shadow: none; } /* dans le ton des cartes autour (Théo, 01/01/2027 : « là, ça ressort trop ») */
+.vp-acts .btn:active { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); } .vp-acts .btn:disabled { border-color: var(--line); background: var(--panel); color: var(--muted); opacity: 1; }
 .cv-enc { display: inline-grid; place-items: center; width: 40px; min-height: 36px; padding: 0; margin: -6px 0 -6px 8px; border-radius: 99px; font-size: 16px; vertical-align: middle; }
 .et-puces { display: flex; align-items: center; gap: 8px; margin: 0 48px 4px 0; flex-wrap: wrap; } .et-puces small { color: var(--muted); font-size: 12.5px; }
 .et-puces button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 13px var(--f-texte); } .et-puces button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--c); } .et-puces button.on { border-color: var(--c); } .et-puces button.on i { background: var(--c); }
