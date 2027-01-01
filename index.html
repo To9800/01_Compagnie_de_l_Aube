@@ -998,7 +998,8 @@
   .trv-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; } .trv-t small { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
   .trv-t b { color: var(--gold); font-size: 16px; line-height: 1.2; } .trv-t span { color: var(--text); font-size: 12.5px; line-height: 1.25; }
   .trv-t button { margin-top: 4px; background: transparent; border: 1px solid #8a6a22; color: var(--gold); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13px; min-height: 40px; }
-  .trophees.t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 6px; }
+  .trophees.tro-a { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ch-haut .ch-x[data-salle] { font-size: 20px; }
+.trophees.t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 6px; }
    .t4s { align-items: stretch; position: relative; } .t4s .tr-tete { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 2px 2px; align-self: end; } .t4s .tr-tete.mois { color: var(--gold); text-align: center; } .t4s .tr-sep { border-left: 1px dashed #8a6a22; margin-left: -3px; z-index: 0; pointer-events: none; } .t4s .tr-niche { z-index: 1; } .t4s .tr-niche.mois .tr-plaque b { font-size: 9px; letter-spacing: -.04em; overflow-wrap: break-word; } .tr-niche.dernier { box-shadow: 0 0 0 2px #f2c94c, 0 0 14px rgba(242,201,76,.5); } .t4 .tr-niche { padding: 5px 3px 4px; align-content: start; border-radius: 28px 28px 8px 8px; } .t4 .tr-boss { width: 46px; height: 48px; } .t4 .tr-plaque { margin-top: 3px; }
   .t4 .tr-plaque b { font-size: 10px; overflow-wrap: anywhere; hyphens: auto; min-height: 2.4em; } .t4 .tr-plaque small { font-size: 9.5px; } .t4 .tr-etoiles { min-height: 0; font-size: 12px; margin-top: 1px; }
   html.th-egypte .trv { border-color: #5e3a22; background: radial-gradient(60% 90% at 20% 45%, rgba(255,200,120,.16), transparent 70%), repeating-linear-gradient(0deg, #2a1a10 0 26px, #21140c 26px 28px), #2a1a10; }
@@ -1631,13 +1632,8 @@
   details.titres summary { list-style: none; cursor: pointer; padding: 0; display: block; font: inherit; }
   details.titres summary::-webkit-details-marker { display: none; } details.titres summary::after, details.titres[open] summary::after { content: none; }
   details.titres summary .section { margin-bottom: 10px; }
-  .titre-l { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  .titre-l:last-child { border-bottom: 0; } .titre-l .ti { font-size: 20px; width: 26px; text-align: center; flex: none; }
-  .titre-l div { flex: 1; min-width: 0; } .titre-l b { display: block; font: 700 14px var(--f-recit); }
-  .titre-l span { font-size: 12px; color: var(--muted); } .titre-l:not(.ok) b { color: var(--muted); }
-  .titre-l.ok b { color: var(--gold); }
-  .titre-l .titre-av { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--line); overflow: hidden; } .titre-l .titre-av i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
-  .titre-l .titre-n { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; } .titre-l .btn { padding: 6px 10px; font-size: 12px; flex: none; }
+  .titre-av { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: var(--line); overflow: hidden; } .titre-av i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+  .titre-n { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .comp[data-voir] { cursor: pointer; }
   .comp .voir { color: var(--gold); font-weight: 600; font-size: 12.5px; margin-top: 4px; display: block; }
   .comp-detail .retour { margin: 4px 0 10px; font-size: 14px; }
@@ -3293,8 +3289,11 @@ html[class] small.epu-p, html[class] .hxc .joker { padding: 0 7px !important; } 
 .grim-prop p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; } .grim-bt { display: flex; flex-wrap: wrap; gap: 8px; } .grim-bt .btn { flex: 1 1 140px; }
 .grim-prevu { font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px dashed var(--line); margin-bottom: 8px; }
 .grim-mod { min-height: 48px; font-size: 15px; margin-bottom: 4px; } .btn.contour { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
-.grim-sous { display: block; margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--line); color: var(--muted); }
-.grim-regles { margin: 0; padding: 10px 14px 10px 32px; } .grim-regles li { font-size: 13px; line-height: 1.45; padding: 4px 0; }
+.grim-5 { padding: 8px 12px; } .grim-5.rc { margin-bottom: 10px; }
+.bl-ban { display: grid; justify-items: center; gap: 1px; margin: 2px 0 14px !important; padding: 9px 30px 10px; text-align: center; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 9%, transparent) 20% 80%, transparent); border-block: 1px solid; border-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 55%, transparent) 25% 75%, transparent) 1; } .bl-ban small { font-size: 12px; color: var(--muted); } .bl-ban b { font: 700 17px/1.25 var(--f-titre, inherit); color: var(--muted); } .bl-ban.ok { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 20%, transparent) 20% 80%, transparent); } .bl-ban.ok b { font-size: 20px; color: var(--gold); }
+.bl-rang { padding-top: 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .bl { all: unset; box-sizing: border-box; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 44px; text-align: center; cursor: pointer; color: var(--muted); } .bl svg { width: 52px; height: 59px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .bl .bl-f { fill: color-mix(in srgb, var(--panel) 70%, #4a4d5c); stroke: #565a6b; stroke-width: 2; } .bl .bl-p { stroke: var(--gold); stroke-width: 2.6; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gold) 60%, transparent)); } .bl .bl-g { stroke: #9a9eaf; stroke-width: 1.7; } .bl text { fill: #9a9eaf; font: 700 19px var(--f-titre, serif); text-anchor: middle; }
+.bl b { font: 600 12px/1.2 var(--f-texte); text-wrap: balance; } .bl small { font-size: 11.5px; } .bl.on b { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } .bl.ok .bl-f { fill: color-mix(in srgb, var(--gold) 72%, #2a1a08); } .bl.ok .bl-g { stroke: #2b1b08; } .bl.porte .bl-p { filter: drop-shadow(0 0 5px var(--gold)); }
+.bl-petits { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 12px; } .bl-petits .bl { width: 42px; padding: 2px 0; } .bl-petits svg { width: 32px; height: 36px; } .bl-petits .bl.on .bl-f { stroke: var(--gold); } .bl-d .btn { margin-top: 8px; } .bl-d .titre-n { color: var(--muted); } .mh-ti { font-style: italic; color: var(--gold); } .grim-5 b { color: var(--gold); } .grim-suite { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; min-height: 42px; margin-top: 6px; border-top: 1px solid var(--line); font: 600 13.5px var(--f-texte); color: var(--muted); cursor: pointer; } .grim-suite i { margin-left: auto; font-style: normal; font-size: 18px; color: var(--gold); }
 .grim-livret, .grim-lien { min-height: 40px; padding: 8px 0; font-size: 13px; display: inline-block; }
 .grim-ed .ge-onglets { position: sticky; top: 0; z-index: 6; background: var(--panel); } /* reste en haut en défilant, comme Mon héros (ergonome 16/12) */
 .grim-ed .ge-sec { margin-top: 4px; } .grim-ed .lien.retour { font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; }
@@ -5804,7 +5803,6 @@ function sacGarde(s) {
     ${vide ? '' : presqueSac(s, tout)}
     <div class="sac-puces">${puces}</div>
     <div class="sac-grille" id="sac-grille">${grille}</div>
-    <p class="sac-aide">Touche un objet pour le porter, ou « ? » pour savoir comment l'avoir.</p>
     <div class="etg">${grimoireLivre(s)}<div class="etg-d">${vitrineButin(s)}${vitrineTrophees(s)}</div></div>${blocSouvenirs(s)}</div>`; /* Théo, 16/12 : plus d'annonce « La Saison 1 arrive le 1er janvier » ni de carte « Sac vidé » (« ça sert à rien ») */ /* souvenirs et annonce de la Saison 1 venus de l'ancienne garde-robe (16/12) ; livret en bas : les objets montent de 48 px à 360 × 640 (DA, 15/12) */
 }
 let sacOuvert = '';
@@ -6635,9 +6633,10 @@ const motsVictoires = s => { const T = s.trophees || [], V = T.length, M = T.fil
  *  ferment l'étagère en niches grisées. Sans trophée : la niche « sa place t'attend ». Remplace « Salle des trophées » + l'ancienne salle (mêmes boss montrés deux fois). */
 let sallePlus = false;
 const nichesParRangee = 3, rangeesVues = 2; // 18.85 : 3 colonnes de boss de la semaine + 1 colonne « Mois » (Théo, 18/12)
-function salleTrophees(s) {
+function salleTrophees(s, feuille) { // feuille : tout, pour la fenêtre du Sac
   const T = tropheesGroupes(s.trophees), V = (s.trophees || []).length;
-  if (!T.length) return salleVide(s);
+  if (!T.length) return feuille ? '' : salleVide(s);
+  const tout = feuille || sallePlus;
   chargerStats();
   const vaincus = T.map((t, i) => ({ t, i })).sort((a, b) => String(b.t.date).localeCompare(String(a.t.date)));
   const dernier = vaincus[0], reste = vaincus.slice(1);
@@ -6650,13 +6649,14 @@ function salleTrophees(s) {
     : `<div class="tr-niche enfui" style="${st}" role="img" aria-label="${esc(x.b.nom)} : enfui, revanche possible"><div class="tr-boss">${bossSvg(x.b.visuel, 'te' + j)}</div><div class="tr-socle"></div><span class="tr-etoiles" aria-hidden="true"></span><div class="tr-plaque"><b>${court(x.b.nom)}</b><small>💨 enfui</small></div></div>`;
   // Journal en une seule grille de 4 colonnes (Théo, 18/12 : « 3 colonnes pour la semaine et 1 colonne dédiée au mois », « les plus récents en haut », « mets en valeur le dernier boss ») : le dernier boss reste à son rang, avec un halo
   const semL = vaincus.filter(x => x.t.type !== 'mois').concat(enfuis.map(b => ({ b }))), moisL = vaincus.filter(x => x.t.type === 'mois');
-  const rv = semL.length + moisL.length <= 3 ? 1 : rangeesVues, nSem = sallePlus ? semL.length : Math.min(semL.length, nichesParRangee * rv), rangs = Math.max(rv, Math.ceil(nSem / nichesParRangee), sallePlus ? moisL.length : 0), nMois = sallePlus ? moisL.length : Math.min(moisL.length, rangs);
+  const rv = semL.length + moisL.length <= 3 ? 1 : rangeesVues, nSem = tout ? semL.length : Math.min(semL.length, nichesParRangee * rv), rangs = Math.max(rv, Math.ceil(nSem / nichesParRangee), tout ? moisL.length : 0), nMois = tout ? moisL.length : Math.min(moisL.length, rangs);
   const placer = (c, r) => `grid-column:${c};grid-row:${r}`, vide = st => `<div class="tr-niche vide" style="${st}"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>`;
   let cases = '<div class="tr-sep" style="grid-column:4;grid-row:1 / ' + (rangs + 3) + '" aria-hidden="true"></div><div class="tr-tete" style="grid-column:1 / 4;grid-row:1">Semaine</div><div class="tr-tete mois" style="grid-column:4;grid-row:1">🌕 Mois</div>';
   for (let k = 0; k < rangs * nichesParRangee; k++) cases += k < nSem ? niche(semL[k], 's' + k, placer(k % nichesParRangee + 1, Math.floor(k / nichesParRangee) + 2)) : vide(placer(k % nichesParRangee + 1, Math.floor(k / nichesParRangee) + 2));
   for (let k = 0; k < rangs; k++) cases += k < nMois ? niche(moisL[k], 'm' + k, placer(4, k + 2)) : vide(placer(4, k + 2));
   const plusN = (semL.length - nSem) + (moisL.length - nMois);
   const a = stAide('salle', 'Le dernier boss vaincu a un halo doré. Touche un trophée pour revoir la victoire. Les boss de la semaine sont à gauche, ceux du mois dans la colonne de droite, du plus récent au plus ancien. Chaque nouvelle victoire contre le même boss ajoute une ★ à son trophée. Un boss <b>enfui</b> (💨) peut revenir : l\'été, la Compagnie vote pour la revanche de l\'un d\'eux.');
+  if (feuille) return `<div class="trophees t4 t4s" style="grid-template-rows:auto repeat(${rangs}, auto)">${cases}</div>`;
   return `<div class="section" id="ancre-salle"><h2>Salle des trophées</h2><span>${motsVictoires(s)}</span></div>
     <div class="trophees t4 t4s" style="grid-template-rows:auto repeat(${rangs}, auto)">${cases}</div>
     <div class="da-pied">${plusN > 0 || sallePlus ? `<button class="ens-tout" data-salle-plus="1">${sallePlus ? 'Moins' : `Voir plus (${plusN})`}</button>` : '<span style="flex:1"></span>'}${a.q}</div>${a.t}`;
@@ -6668,14 +6668,27 @@ function salleVide(s) {
     <div class="trophees">${attend}${Array.from({ length: 3 - (attend ? 1 : 0) }, () => '<div class="tr-niche vide"><div class="tr-boss"></div><div class="tr-socle"></div><div class="tr-plaque"><small>à conquérir</small></div></div>').join('')}</div>
     <p class="muted" style="font-size:12px;margin:4px 2px">${premierBoss ? `Abats ton premier boss : sa statue d'or prendra cette place.` : `Le premier boss de la Saison 1 arrive le lundi 4 janvier : sa statue d'or prendra cette place.`}</p>`;
 }
+/** 🏆 Les trophées en fenêtre, comme le butin (Théo, 01/01/2027 : « afficher en fenêtre comme le butin, c'est mieux non ? ») : toute la salle, puis les boss qui attendent leur place. Ouverte du Sac et de Stats. */
+let chasseDeSalle = false; // Carnet de chasse ouvert depuis cette fenêtre : le retour y ramène
+function ouvrirTrophees() {
+  const s = state, el = document.getElementById('sheetPal'); if (!s) return; chasseDeSalle = false;
+  const V = (s.trophees || []).length, T = tropheesGroupes(s.trophees), B = ['semaine', 'mois'].map(t => s.boss && s.boss[t]).filter(b => b && b.statut === 'En cours' && b.visuel && String(b.debut || '') >= '2027-01-01' && !T.some(t => t.visuel === b.visuel));
+  const salle = salleTrophees(s, true);
+  el.innerHTML = `<div class="ch-haut tro-f"><h3>🏆 Trophées</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
+    ${salle ? `<div class="ux-t" style="margin-top:0">${V} victoire${V > 1 ? 's' : ''} · touche pour revoir</div>${salle}` : '<p class="ux-n">Rien encore cette saison. Chaque boss abattu laisse ici sa statue, et une étoile de plus à chaque nouvelle victoire.</p>'}
+    ${B.length ? `<div class="ux-t">À abattre en ce moment</div><div class="trophees tro-a">${B.map((b, k) => `<div class="tr-niche attend"><div class="tr-boss">${bossSvg(b.visuel, 'tf' + k)}</div><div class="tr-socle"></div><div class="tr-plaque"><b>${nomDuBoss(b)}</b><small>${b.type === 'mois' ? 'boss du mois' : 'boss de la semaine'}</small></div></div>`).join('')}</div>` : ''}`;
+  el.classList.add('on'); document.getElementById('sheetBg').classList.add('on');
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-salle]')) ouvrirTrophees(); });
 document.addEventListener('click', e => { if (!e.target.closest('[data-salle-plus]')) return; sallePlus = !sallePlus; render(); });
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-trophee]'); if (!t || !state) return;
   const x = tropheesGroupes(state.trophees)[Number(t.dataset.trophee)]; if (!x) return;
-  ouvrirChasse(x);
+  chasseDeSalle = !!t.closest('#sheetPal'); revoirTrophee(x); // l'animation tout de suite (Théo, 01/01/2027 : « je veux revoir l'animation quand je clique dessus »)
 });
 /** 📖 Carnet de chasse (Théo, 01/01/2027) : toucher un trophée ouvre sa page (date, durée, coup final, butin) ; ‹ › tournent les pages ; « Revoir le combat » rejoue la victoire. */
 let chasse = null;
+const revoirTrophee = x => bossVaincu({ nom: x.nom, visuel: x.visuel, type: x.type, xp: x.xp, trophee: x.trophee, carnet: x }, true); // à la fin : « Son histoire » ouvre la page du Carnet de chasse
 const nomHerosCourt = n => state && n === state.heros ? 'toi' : String((typeof nomAmbiance === 'function' && nomAmbiance(n, state)) || n || '').split(' ')[0];
 function ouvrirChasse(x) {
   const s = state, L = tropheesGroupes(s.trophees).sort((a, b) => String(b.date).localeCompare(String(a.date))), k = Math.max(0, L.findIndex(t => t.nom === x.nom)), t = L[k]; if (!t) return;
@@ -6683,7 +6696,7 @@ function ouvrirChasse(x) {
   const V = (s.trophees || []).filter(y => (y.visuel || y.nom) === (t.visuel || t.nom)), f = C && C.L ? C.L.find(y => y.nom === t.nom && y.date === t.date) || {} : null;
   const B = ((s.armurerie || {}).butins || []).filter(o => o.id.replace(/^dp[opj]?_/, '') === t.visuel), dt = d => esc(dateCourte(d)) + '\u00a0' + String(d).slice(0, 4);
   const li = (n, v) => v ? `<div><dt>${n}</dt><dd>${v}</dd></div>` : '';
-  el.innerHTML = `<div class="ch-haut"><h3>📖 Carnet de chasse</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
+  el.innerHTML = `<div class="ch-haut">${chasseDeSalle ? '<button class="ch-x" data-salle="1" aria-label="Retour aux trophées">‹</button>' : ''}<h3>📖 Carnet de chasse</h3><button class="ch-x" data-pal-close="1" aria-label="Fermer">✕</button></div>
     <div class="chs"><div class="chs-t"><div class="chs-b">${t.visuel ? bossSvg(t.visuel, 'chs') : '🏆'}</div><div><h4>${esc(t.nom)}</h4><small>Boss ${t.type === 'mois' ? 'du mois' : 'de la semaine'}</small>${V.length > 1 ? `<span class="chs-n">Vaincu ${V.length} fois</span>` : ''}</div></div>
       <dl>${li('Abattu', 'le ' + dt(t.date))}${f ? li('Tombé en', f.jours ? f.jours + ' jour' + (f.jours > 1 ? 's' : '') : '') : li('Tombé en', '…')}${f ? li('Coup final', f.final ? `<b>${esc(nomHerosCourt(f.final.heros))}</b>, ${esc(f.final.quete)}` : '') : li('Coup final', '…')}${V.length > 1 ? li('Avant cela', V.slice(1, 4).map(y => dt(y.date)).join(', ') + (V.length > 4 ? '…' : '')) : ''}
       ${li('Butin', B.length ? `<span class="chs-bt">${B.map(o => `<svg viewBox="0 0 40 40" width="38" height="38" role="img" aria-label="${esc(o.nom || '')}">${butinSvg(o.id)}</svg>`).join('')}</span>` : t.trophee ? esc(t.trophee) : '')}</dl></div>
@@ -6694,8 +6707,8 @@ function ouvrirChasse(x) {
 document.addEventListener('click', e => {
   const p = e.target.closest('[data-chs]'), r = e.target.closest('[data-chs-revoir]'); if (!p && !r) return; const L = document.getElementById('sheetPal')._chs || [], x = L[Number(p ? p.dataset.chs : r.dataset.chsRevoir)]; if (!x) return;
   if (p) return ouvrirChasse(x);
-  document.getElementById('sheetPal').classList.remove('on'); document.getElementById('sheetBg').classList.remove('on');
-  bossVaincu({ nom: x.nom, visuel: x.visuel, type: x.type, xp: x.xp, trophee: x.trophee }, true);
+  if (chasseDeSalle) { ouvrirTrophees(); chasseDeSalle = true; } else { document.getElementById('sheetPal').classList.remove('on'); document.getElementById('sheetBg').classList.remove('on'); }
+  revoirTrophee(x);
 });
 /* ---------- Livret de règles de l'Aventure : des pages illustrées, simples, avec des schémas ---------- */
 /* ---------- petites aides (dessins au trait, couleurs du thème) ---------- */
@@ -7297,18 +7310,13 @@ function effetTalent(s, t) {
 /** Bloc de la fiche Héros, sous les caractéristiques : chaque talent ou défaut actif, son niveau et son effet. */
 // fiche du compagnon : on parle de lui, pas de toi (ergonome, 25/11)
 function enTroisieme(t) { return String(t).replace(/\bta /g, 'sa ').replace(/\btes /g, 'ses ').replace(/\bton (?!compagnon)/g, 'son ').replace(/\bte coûte/g, 'lui coûte').replace(/\bà ton compagnon/g, 'à son compagnon').replace(/\bà toi\b/g, 'à lui'); }
-/** Défaut : combien de XP (et d'entraînements) il reste avant le prochain point de cette caractéristique. */
+/** Défaut : l'XP qu'il reste avant le prochain point, et combien de quêtes cela fait, d'après l'XP réelle de celles qui touchent cette caractéristique
+ *  (Théo, 01/01/2027 : « 2 entraînements ? j'ai toujours pas compris » : le chiffre comptait encore 1 000 XP par entraînement, bonus retiré à la Saison 1). */
 function resteDefaut(s, carac) { const st = ((s && s.stats) || []).find(x => x.nom === carac); if (!st) return '';
-  const reste = progCarac(s, st).reste; return ` · encore ${reste.toLocaleString('fr-FR')} XP de ${carac} (≈ ${Math.ceil(reste / 1000)} entraînement${Math.ceil(reste / 1000) > 1 ? 's' : ''})`; }
-function talentsHtml(s, autre) {
-  const L = ((s && s.talents) || {}).liste || [];
-  if (!L.length) return '';
-  const T3 = x => autre ? enTroisieme(x) : x;
-  return `<div class="section"><h2>Talents</h2><span>s'éveillent à 12</span></div><div class="panel tal-liste">${L.map(t => `<div class="tal ${t.defaut ? 'def' : ''}">
-      <div class="tal-top"><span>${ICONES[t.carac] || ''} <b>${esc(t.nom)}</b></span><span class="tal-niv">${esc(t.carac) + (t.defaut ? ' · défaut' : ' ' + ROMAIN[t.niveau])}</span></div>
-      <div class="tal-eff">${esc(T3(effetTalent(s, t)) + (t.defaut ? resteDefaut(s, t.carac) : ''))}</div></div>`).join('')}
-    <div class="stat-note">${L.some(t => t.defaut) ? T3('Un défaut disparaît au premier point gagné : ton entraînement de la semaine le vise. ') : ''}Un talent compte à partir du jour où il s'éveille, et il reste ensuite (seule exception : le 1er janvier 2027, tout repart du départ).</div></div>`;
-}
+  const reste = progCarac(s, st).reste, part = (s.regles && s.regles.partSec) || 0.5, tout = (s.habitudes || []).filter(h => !h.enPause && !h.aVenir).concat((s.annexes || []).filter(x => !x.destin && !x.express));
+  const g = tout.filter(h => h.carac === carac || h.carac2 === carac).map(h => (Number(h.xp) || 0) * (h.carac === carac ? 1 : part)).filter(v => v > 0), e = g.length ? [] : (s.annexes || []).filter(x => x.entrainement && Number(x.xp) > 0).map(x => Number(x.xp)), L = g.length ? g : e;
+  const n = L.length ? Math.max(1, Math.ceil(reste / (L.reduce((t, v) => t + v, 0) / L.length))) : 0;
+  return ` · encore ${reste.toLocaleString('fr-FR')} XP de ${carac}${n ? `, soit environ ${n} ${g.length ? 'quête' : 'entraînement'}${n > 1 ? 's' : ''}` : ''}`; }
 const effetSimple = t => { t = String(t).replace(/ \((?:hors plafond|dans la limite|bonus total)[^)]*\)/g, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 function sceneTalent(s, t) {
   const n = Number(t.niveau) || 1;
@@ -7349,7 +7357,8 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         ...(s.express ? ['⏱️ Chaque matin, une <b>annexe express</b> de 5 minutes t\'attend : l\'XP d\'une petite annexe, +' + (Number(R.soinExpress ?? R.soinHab) || 4) + ' PV, et elle frappe le boss. Ignorée, elle ne coûte rien.'] : []),
         '📅 <b>N fois par semaine, quand tu veux</b> : une par jour ; celle qui atteint ton objectif rapporte ' + (objectif25(s) ? '<b>+25 %</b> (jours fixes aussi)' : '<b>+50 %</b> si tu en vises 2 ou plus (dès le 21 décembre : +25 %, jours fixes aussi)') + ' ; au-delà, un quart de l\'XP habituelle' + (enPlus2(s) ? ' (2 fois au plus, ensuite PV seulement)' : ' (dès le 21 décembre : 2 fois au plus, ensuite PV seulement)') + '. Si tu tardes, elle devient obligatoire en fin de semaine : un oubli ce jour-là est un raté.',
         ...(s.pieges ? ['🪤 <b>Piège</b> : y tomber coûte <b>' + ((s.pieges.chute ?? 6)) + ' PV</b> (pas de journée complète ce jour-là), puis tes quêtes du jour rapportent et frappent <b>10 % de moins</b> (jamais sous 80 % avec tes autres malus) jusqu\'à ta libération (ta réparation, ou 2 express d\'affilée) : <b>+' + (s.pieges.soin || 4) + ' PV</b>.'] : []),
-        '🎖 <b>Rangs</b> : 1 à 3 gemmes sur tes quêtes, pour l\'honneur (voir ✎ Mes quêtes).',
+        '↩️ <b>Quête reprise</b> en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). <b>Très peu de quêtes</b> (moins de 7 réussites prévues, ou moins de 7 réussites Normales) : la semaine parfaite vaut moins.',
+        '🎖 <b>Rangs</b> (Novice, Aguerri, Chevronné, Émérite) : une quête monte après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
         String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles, avec l\'XP d\'une annexe. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible' + (String(s.today || '') < '2027-01-01' ? ' : <b>+1 000 XP</b> à cette caractéristique' : ', avec l\'XP d\'une annexe') + '. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
   // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
@@ -7415,7 +7424,10 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         l('Sagesse', '+5 / 10 / 15 % d\'XP sur les annexes, entraînement compris'), l('Volonté', 'un raté te coûte 10 / 20 / 30 % de PV en moins (arrondi en ta faveur)'),
         l('Charisme', 'les jours de Lien d\'armes, tes coups sur le boss font +6 / 6,5 / 7 % au lieu de +5 % (dans la limite de +20 % de tes bonus du jour)'),
         // Plus de jet de sauvegarde (Théo, 18/12 : supprimé) : un raté coûte ses PV.
-        `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`]; } },
+        `<b>10 ou plus</b> (avec ton bonus de caractéristique : 12-13 → +1, 14-15 → +2…) : tu récupères un quart des PV (${penL() - Math.floor(penL() * 3 / 4)} sur ${penL()}) ; <b>20</b> : tous.`,
+        '<b>Prix d\'un point</b> : 2 000 XP jusqu\'à 12, puis 2 500 pour le 13e, 4 500 pour le 15e, 9 500 pour le 18e, 16 500 pour le 20e, 105 000 pour le 25e, jusqu\'à 30.',
+        '<b>Le petit chiffre</b> (−1 à +5) : celui de ta caractéristique favorite s\'ajoute à ton d20 du jour, celui de la quête ratée à ton jet de sauvegarde.',
+        '<b>Départ de saison</b> : 11 sur tes 2 points forts, 8 sur tes 2 points faibles, 10 ailleurs, d\'après ta classe.']; } },
   { t: 'Les saisons', get s() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; return sa === 'pre' ? rgSchema('saisons') : ''; }, // dessin Rodage → Saison 1 : seulement au Rodage
     get v() { const sa = ((((typeof state !== 'undefined' && state && state.armurerie) || {}).saison) || {}).id || 'pre'; if (sa !== 'pre') return null;
       return [['🌅', 'Niveau 1', 'pour tous · le 1er janvier'], ['✨', 'Tout à zéro', 'comme au premier jour'], ['🎖️', 'Titres', 'à reconquérir', 1]]; },
@@ -7493,7 +7505,7 @@ document.addEventListener('touchend', e => { if (!rgT) return; const t = e.chang
 function fermerRegles() { const ov = document.getElementById('reglesOv'); if (ov) ov.classList.remove('on');
   if (livretRangeAuRetour) { livretRangeAuRetour = false; setTimeout(() => { dernierHtml = ''; render(); toast('Livret rangé : touche « 📜 Règles » à côté du titre du chemin pour le relire', 'info'); }, 0); } if (!document.getElementById('vitrine') || !document.getElementById('vitrine').classList.contains('on')) document.body.classList.remove('bloque'); }
 document.addEventListener('click', e => {
-  const r = e.target.closest('[data-regles]'); if (r) { ouvrirRegles(r.dataset.regles === 'garde' ? REGLES_PAGES.findIndex(p => p.id === 'garde') : livretPageLue()); return; }
+  const r = e.target.closest('[data-regles]'); if (r) { ouvrirRegles(r.dataset.regles === 'garde' ? REGLES_PAGES.findIndex(p => p.id === 'garde') : r.dataset.regles === 'talents' ? REGLES_PAGES.findIndex(p => p.id === 'talents') : livretPageLue()); return; }
   const pg = e.target.closest('[data-regles-page]'); if (pg) { ouvrirRegles(Math.max(0, Number(pg.dataset.reglesPage))); return; }
   if (e.target.closest('[data-regles-fin]') || e.target.id === 'reglesOv') fermerRegles();
 });
@@ -8594,7 +8606,7 @@ const annexes30 = s => !!ANNEXES_30_DEPUIS && String(s && s.today || '') >= ANNE
 /** L'XP d'annexe affichée (moteur, au jour de s.today) → ses coups au boss : toujours ceux du barème +50 % */
 const kCoupsAnnexe = s => annexes30(s) ? 1.5 / 1.3 : 1;
 /** Phrase du livret et du Grimoire : juste avant et après le 04/01 (en pourcentages, jamais ×) */
-const txtAnnexes30 = s => !ANNEXES_30_DEPUIS ? '' : annexes30(s) ? ' Une annexe rapporte <b>30 % d\'XP de plus</b> qu\'une quête du jour du même niveau (50 % avant le 1er janvier), et frappe le boss <b>aussi fort qu\'avant</b> (15 % de coups de plus que son XP).'
+const txtAnnexes30 = s => !ANNEXES_30_DEPUIS ? '' : annexes30(s) ? ' Une annexe rapporte <b>30 % d\'XP de plus</b> qu\'une quête du jour du même niveau, et frappe le boss <b>15\u00a0% plus fort</b> que son XP.'
   : ' Dès le 1er janvier, une annexe rapportera 30 % d\'XP de plus au lieu de 50 %, et frappera le boss aussi fort qu\'aujourd\'hui.';
 /* ===== Option B v2 : « fiche de bestiaire » compacte (choix du joueur, 19/11/2026) ===== */
 (function () {
@@ -9054,31 +9066,34 @@ function surnomDe(s) {
   const T = s.titres; if (!T || !T.choisi) return '';
   const t = T.liste.find(x => x.id === T.choisi); return t ? t.nom : '';
 }
+/** Titres en blasons (Théo, 01/01/2027 : « retravailler les titres, pas hyper mis en avant ») : la bannière du titre porté, les 4 plus proches avec leur contour qui se dore, puis tous les autres en petit ; toucher un blason ouvre sa page. */
+const GLYPHES_TITRE = { golem: 'M5 9h5v5H5zM14 9h5v5h-5zM9 4h6v5H9zM7 14v6M17 14v6', chasseur: 'M6 3c9 2 13 9 12 18M6 3l12 18M4 14l11-4', lunes: 'M16 4a8.5 8.5 0 1 0 4 11A7 7 0 0 1 16 4zM12 3l-2 7 4 3-3 8', fleau: 'M5 21L14 9M14 9l5-5M17 4l3 3M12 6l6 6', tenace: 'M12 3s6 5 6 11a6 6 0 0 1-12 0c0-3 2-5 2-5s1 2 2 2c2 0 2-5 2-8z', inebranlable: 'M3 20L10 6l4 7 2-3 5 10z',
+  fer: 'M7 11V6a1.5 1.5 0 0 1 3 0V5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 2 1v5c0 4-2 7-6 7s-6-3-6-6v-3z', maitre: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z', toucheatout: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z', aventurier: 'M5 20L16 5M16 5c2-2 5 0 3 3M8 16h4M4 20h16', eclair: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  eveille: 'M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6zM12 9.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z', chaines: 'M9 8H7a4 4 0 0 0 0 8h2M15 8h2a4 4 0 0 1 0 8h-2M11 5l1 2M13 19l-1-2', pacteacier: 'M3 12l4-5 5 3 5-3 4 5-5 5-4-2-4 2z', revenant: 'M4 12a8 8 0 1 0 3-6.200M4 4v5h5M12 8v5l3 2' };
+const BLASON = 'M22 2.500L40.500 8.500V24C40.500 36 33 43.500 22 48 11 43.500 3.500 36 3.500 24V8.500Z';
+let titreOuv = null; // blason ouvert : null = le plus proche, '' = aucun
 function blocTitres(s) {
-  const T = s.titres; if (!T) return '';
-  const gagnes = T.liste.filter(t => t.obtenu), autres = T.liste.filter(t => !t.obtenu);
-  const ligne = t => `<div class="titre-l ${t.obtenu ? 'ok' : ''} ${t.id === T.choisi ? 'on' : ''}">
-      <span class="ti">${t.obtenu ? '🏅' : t.secret ? '❔' : '🔒'}</span>
-      <div><b>${esc(t.nom)}</b><span>${esc(t.desc)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</span>${avanceTitre(t)}</div>
-      ${t.obtenu ? `<button class="btn ${t.id === T.choisi ? 'or' : ''}" data-titre="${t.id === T.choisi ? '' : esc(t.id)}">${t.id === T.choisi ? 'Affiché' : 'Afficher'}</button>` : ''}</div>`;
-  // deux titres en vue (le tien, puis les plus proches à conquérir : compteur le plus avancé d'abord, 16/12), le reste en un toucher
+  const T = s.titres; if (!T || !(T.liste || []).length) return '';
+  const gagnes = T.liste.filter(t => t.obtenu), autres = T.liste.filter(t => !t.obtenu), porte = gagnes.find(t => t.id === T.choisi);
   const ratio = t => t.avance ? t.avance.n / Math.max(1, t.avance.but) : -1;
   const aConquerir = autres.filter(t => !t.secret).sort((a, b) => ratio(b) - ratio(a));
-  const vus = [...new Set([...gagnes.filter(t => t.id === T.choisi), ...gagnes.filter(t => t.id !== T.choisi), ...aConquerir, ...autres])].slice(0, 2);
-  const reste = T.liste.filter(t => !vus.includes(t));
-  return `<div class="section"><h2>Titres</h2><span>${gagnes.length} / ${T.liste.length} gagnés</span></div>
-    <div class="panel titres">${vus.map(ligne).join('')}
-    <details class="titres" ${titresOuverts ? 'open' : ''}><summary class="voir-tout">${titresOuverts ? 'Réduire ▴' : `Voir les ${reste.length} autres titres ▾`}</summary>
-      ${reste.map(ligne).join('')}</details></div>`;
+  const pres = aConquerir.slice(0, 4), reste = gagnes.concat(T.liste.filter(t => !t.obtenu && !pres.includes(t)));
+  const vu = T.liste.find(t => t.id === titreOuv) || (titreOuv === null ? pres[0] : null);
+  const blason = (t, nom) => { const pc = t.obtenu ? 100 : Math.max(0, Math.min(100, Math.round(100 * ratio(t))));
+    return `<button class="bl ${t.obtenu ? 'ok' : ''} ${t === porte ? 'porte' : ''} ${vu === t ? 'on' : ''}" data-blason="${esc(t.id)}" aria-expanded="${vu === t}" aria-label="${esc(t.nom)}${t.obtenu ? ', gagné' : t.avance ? `, ${t.avance.n} sur ${t.avance.but}` : ''}"><svg viewBox="0 0 44 50" aria-hidden="true"><path class="bl-f" d="${BLASON}"/>${pc ? `<path class="bl-p" pathLength="100" stroke-dasharray="${pc} 100" d="${BLASON}"/>` : ''}${t.secret && !t.obtenu ? '<text x="22" y="31">?</text>' : `<g transform="translate(10.500 12)"><path class="bl-g" d="${GLYPHES_TITRE[t.id] || GLYPHES_TITRE.maitre}"/></g>`}</svg>${nom ? `<b>${esc(t.nom)}</b><small>${t.avance && t.avance.but > 1 ? `${t.avance.n}/${t.avance.but}` : 'à tenter'}</small>` : ''}</button>`; };
+  const page = t => `<div class="cap-d bl-d"><em>${esc(t.nom)}${t.obtenu ? ' · gagné le ' + dateCourte(t.obtenu) : ''}</em><p>${esc(t.desc)}</p>${avanceTitre(t)}${t.obtenu ? `<button class="btn mini contour-or" data-titre="${t === porte ? '' : esc(t.id)}">${t === porte ? 'Ne plus le porter' : 'Porter ce titre'}</button>` : ''}</div>`;
+  return `<div class="section"><h2>Titres</h2><span>${gagnes.length} / ${T.liste.length}</span></div>
+    <div class="bl-ban ${porte ? 'ok' : ''}"><small>${esc(String(s.heros || '').split(' ')[0])}</small><b>${porte ? esc(porte.nom) : gagnes.length ? 'Choisis ton titre' : 'Ton premier titre t\'attend'}</b></div>
+    ${pres.length ? `<div class="bl-rang">${pres.map(t => blason(t, true)).join('')}</div>${vu && pres.includes(vu) ? page(vu) : ''}` : ''}
+    ${reste.length ? `<div class="bl-petits">${reste.map(t => blason(t)).join('')}</div>${vu && reste.includes(vu) ? page(vu) : ''}` : ''}`;
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-blason]'); if (!b) return; titreOuv = b.classList.contains('on') ? '' : b.dataset.blason; render(); });
 /** Compteur d'un titre pas encore gagné (moteur : t.avance = { n, but, quand }) : petite barre + « 37 / 40 » (Théo, 16/12). */
 function avanceTitre(t) {
   const a = !t.obtenu && t.avance, n = Number(a && a.n) || 0, but = Number(a && a.but) || 0; if (!a || !(but > 1)) return '';
   const pc = Math.max(0, Math.min(100, Math.round(100 * n / but)));
   return `<span class="titre-av"><i style="width:${pc}%"></i></span><span class="titre-n">${n} / ${but}${a.quand ? ' ' + esc(a.quand) : ''}</span>`;
 }
-let titresOuverts = false;
-document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.titres')) { titresOuverts = e.target.open; const sm = e.target.querySelector('summary'); if (sm) sm.textContent = e.target.open ? 'Réduire ▴' : `Voir les ${e.target.querySelectorAll('.titre-l').length} autres titres ▾`; } }, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-titre]');
   if (!b) return;
@@ -9910,7 +9925,7 @@ function chargerStats() {
   // une seule demande, puis pas avant 10 min (1 min après un échec) : le rendu qui suit la réponse ne relance rien (gardien, 13/12 : boucle sans fin)
   if (stxEnCours || (stx.demandeLe && Date.now() - stx.demandeLe < (stx.etat === 'ok' ? 6e5 : 6e4))) return;
   stxEnCours = true; stx.demandeLe = Date.now(); if (!stx.data) stx.etat = 'charge';
-  const fin = () => { stxEnCours = false; if (onglet === 'stats' || (onglet === 'compagnie' && sousComp === 'boss')) render(); }; // Boss › Salle des trophées (13/12 soir) lit aussi stx
+  const fin = () => { stxEnCours = false; if (document.querySelector('#sheetPal.on .tro-f')) ouvrirTrophees(); if (onglet === 'stats' || (onglet === 'compagnie' && sousComp === 'boss')) render(); }; // Boss › Salle des trophées (13/12 soir) lit aussi stx
   api('statsHeros').then(d => {
     if (!d || !d.semaines) throw new Error('stats vides');
     if (stx.heros !== h) return;
@@ -10615,8 +10630,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .ch-l:has(.ch-bravo) { position: relative; padding-right: 66px; min-height: 42px; align-content: center; box-sizing: border-box; } .ch-l .ch-bravo { all: unset; box-sizing: border-box; position: absolute; right: 8px; top: calc(50% - 21px); width: 46px; height: 42px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 99px; font-size: 18px; cursor: pointer; } .ch-l .ch-bravo.fait { border: 0; font-size: 14px; color: var(--muted); cursor: default; }
 .wr-sem { display: grid; grid-template-columns: 44px 1fr 44px auto; align-items: center; gap: 4px; padding: 6px; margin: -6px 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .wr-sem > button { all: unset; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; font-size: 22px; color: var(--gold); cursor: pointer; } .wr-sem > button:disabled { opacity: .3; cursor: default; }
 .wr-sem > .wr-rev { padding: 0 12px; font: 600 14px var(--f-texte); border-radius: 11px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); min-width: 88px; } .wr-sem label { display: grid; justify-items: center; min-width: 0; } .wr-sem small { font-size: 12px; color: var(--muted); } .wr-sem select { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; text-align-last: center; width: 100%; min-height: 26px; font: 600 15px var(--f-texte); color: var(--text); } .wr-sem option, .wr-sem optgroup { background: var(--bg); color: var(--text); }
-.chs { border-radius: 12px; padding: 14px; color: #3b2a17; background: radial-gradient(120% 90% at 50% 0, #f7ebcd, #e6d2a6 78%, #cfb47f); box-shadow: inset 0 0 0 1px #a98a55, inset 0 0 26px #a9814480; } .chs-t { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; text-align: left; } .chs-b { height: 112px; display: grid; place-items: center; border-radius: 10px; background: radial-gradient(circle, #5d4a33, #2b2118); font-size: 48px; } .chs-b svg { width: 100px; height: 100px; }
-.chs h4 { margin: 0; font: 600 21px/1.15 var(--f-titre); color: #3b2210; text-wrap: balance; } .chs small { font-size: 13px; color: #6d5433; } .chs-n { display: block; margin-top: 4px; font-weight: 700; font-size: 14px; color: #8c2f1b; } .chs dl { margin: 12px 0 0; } .chs dl div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #a98a5566; text-align: left; } .chs dt { font-size: 13px; color: #6d5433; } .chs dd { margin: 0; font-size: 15px; line-height: 1.3; } .chs-bt { display: flex; gap: 6px; } .chs-bt svg { background: #2b2118; border-radius: 9px; padding: 2px; }
+.chs { border-radius: 12px; padding: 14px; background: color-mix(in srgb, var(--gold) 2%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 32%, transparent); } .chs-t { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; text-align: left; } .chs-b { height: 112px; display: grid; place-items: center; border-radius: 10px; background: radial-gradient(circle, #5d4a33, #2b2118); font-size: 48px; } .chs-b svg { width: 100px; height: 100px; }
+.chs h4 { margin: 0; font: 600 21px/1.15 var(--f-titre); color: var(--gold); text-wrap: balance; } .chs small { font-size: 13px; color: var(--muted); } .chs-n { display: block; margin-top: 4px; font-weight: 700; font-size: 14px; color: var(--text); } .chs dl { margin: 12px 0 0; } .chs dl div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); text-align: left; } .chs dt { font-size: 13px; color: var(--muted); } .chs dd { margin: 0; font-size: 15px; line-height: 1.3; } .chs-bt { display: flex; gap: 6px; } .chs-bt svg { background: #2b2118; border-radius: 9px; padding: 2px; }
 .chs-nav { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; margin-top: 10px; } .chs-nav button { margin: 0; min-height: 46px; text-align: center; justify-content: center; } .chs-nav > button:not(.btn) { all: unset; box-sizing: border-box; min-height: 46px; display: grid; place-items: center; font-size: 26px; color: var(--gold); cursor: pointer; } .chs-nav > button:disabled { opacity: .25; }
 .vz.une { border-color: var(--gold); position: relative; } .vz.une em { color: var(--gold); font-weight: 700; } .vz.une::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 65%, transparent); opacity: .7; } body:not(.calme) .vz.une::after { animation: rvLueur 1.6s ease-in-out infinite alternate; } @keyframes rvLueur { from { opacity: .2; } to { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .vz.une::after { animation: none !important; } }
 .cv-t .btn.cv-enc { min-width: 42px; min-height: 42px; flex: none; position: absolute; right: 0; top: -4px; margin: 0; } .cv-t { position: relative; } .cv-t > b { padding-right: 50px; } /* 📣 à droite du nom, plus dessous */
@@ -10793,7 +10808,6 @@ body.calme .ar-lire i { transition: none; }
 .sac-q::before { content: ''; position: absolute; width: 15px; height: 15px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); z-index: -1; } .sac-q { z-index: 1; isolation: isolate; }
 .sac-neuf { position: absolute; left: 5px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 2px var(--panel); }
 .sac-t.eq .sac-neuf { left: 22px; } .sac-p .sac-neuf { left: auto; right: 5px; top: 5px; width: 9px; height: 9px; }
-.sac-aide { font-size: 12.5px; color: var(--muted); margin: 10px 2px 0; }
 .sac-detail { grid-column: 1 / -1; position: relative; margin: 6px 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
 .sac-detail::before { content: ''; position: absolute; top: -7px; left: calc(var(--x) - 6px); width: 12px; height: 12px; background: var(--panel); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); }
 .sac-detail h3 { margin: 0 34px 4px 0; font: 700 15px var(--f-titre, inherit); } .sac-detail h3 small { font: 400 12px var(--f-texte); color: var(--muted); margin-left: 4px; }
@@ -11300,23 +11314,16 @@ function vueGrimoire(s) {
   const parDate = {}; (M.quetes || []).forEach(q => (q.prevus || []).forEach(p => { if (p.effet) parDate[p.effet] = (parDate[p.effet] || 0) + 1; }));
   const prevus = Object.keys(parDate).sort().map(d => `<div class="grim-prevu">⏳ ${parDate[d]} changement${parDate[d] > 1 ? 's' : ''} prévu${parDate[d] > 1 ? 's' : ''} ${lundiTxt(d)}</div>`).join('');
   const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100);
-  const regles = ['Chaque quête rapporte selon son niveau (Facile → Épique) : une semaine parfaite = <b>1&nbsp;500&nbsp;XP</b>' + (soloConge(s) ? '.' : ' pour chacun.'),
-    `Plus une quête est dure pour toi, plus elle pèse dans tes 1&nbsp;500&nbsp;XP. Le niveau se règle quête par quête, ici (+${pct}&nbsp;% sur tes favorites).`
-      // avant le 14/12 : « Dès le 14 décembre » porte sur les trois règles (maître du jeu, 09/12), d'où les points-virgules
-      + `<span class="grim-sous">${String(s.today || '') < '2026-12-14' ? 'Dès le 14 décembre : au-delà de ton rythme, 25&nbsp;%&nbsp;; quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite)&nbsp;; avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'
-        : 'Au-delà de ton rythme : un quart de l\'XP habituelle (100 XP → 25 XP)' + txtEnPlus(state) + '. Quête reprise en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). Avec très peu de quêtes (moins de 7 réussites prévues, ou moins de 7 réussites Normales), la semaine parfaite vaut moins.'}</span>`,
-    'Annexes, boss, séries, pacte et d20 s\'ajoutent <b>par-dessus</b> : c\'est là que tu fais la différence.',
-    'Rangs : Novice, Aguerri, Chevronné, Émérite. Une quête monte d\'un rang après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
-    'Chaque quête faite (du jour ou annexe) frappe le boss avec son XP.' + txtAnnexes30(s) + (reglesSimples(typeof state !== 'undefined' ? state : null) ? '' : ' Le lundi et le mardi, le boss de la semaine porte son <b>armure</b> : tes coups comptent moitié.') + ' Tes quêtes du jour seules ne suffisent pas : <b>les annexes font la différence</b>. L\'onglet <b>Compagnie › Boss</b> te dit, jour après jour, combien d\'annexes il vous manque, à toi et à ton compagnon d\'armes, pour l\'abattre'.replace(soloConge(s) ? /il vous manque, à toi et à ton compagnon d'armes,/ : /$^/, 'il te manque') + sfxExpress(s) + '. <small>En général, 6' + (soloConge(s) ? '' : ' chacun') + ' par semaine (5 avec l\'express).</small>'
-      + (soloConge(s) ? ' Tu joues seul : les boss sont calculés pour toi seul (un boss du mois commencé à deux perd seulement la part de PV de ton compagnon d\'armes).' : '')]; // phrase solo hors du <small> : lisible (ergonome, 09/12)
+  // cinq vraies lignes (Théo, 01/01/2027 : « très long, non utile peut-être ») ; les cas particuliers sont dans le livret, page « Ta journée »
+  const regles = [['🗓️', `Semaine parfaite : <b>1&nbsp;500&nbsp;XP</b>${soloConge(s) ? '' : ' pour chacun'}`], ['⚔️', `Plus c'est dur, plus ça rapporte${pct > 0 ? ` (★ <b>+${pct}&nbsp;%</b>)` : ''}`],
+    ['📜', `Une annexe : <b>+${annexes30(s) ? 30 : 50}&nbsp;%</b> d'XP, et le boss la craint`], ['➕', 'Au-delà de ton rythme : <b>un quart</b> de l\'XP'], ['🎖', '3 semaines solides : la quête monte de rang']];
   const nAct = (M.quetes || []).filter(q => !q.aVenir && !q.enPause).length;
   // ordre (directeur artistique, ergonome) : ce qu'il faut décider, puis tes quêtes, puis le journal, puis les règles
   return `${props ? `<div class="section"><h2>À décider</h2><span>c'est toi qui choisis</span></div>${props}` : ''}
     ${prevus}
     <button class="btn ${props ? 'contour' : 'or'} plein grim-mod" data-grim-edit="1">✎ Modifier mes quêtes</button>
     ${J}
-    <details class="ge-hist grim-regles-d"><summary>📏 Les règles en 5 lignes</summary><ol class="panel grim-regles">${regles.map(r => `<li>${r}</li>`).join('')}</ol></details>
-    <button class="lien grim-livret" data-regles="0">📖 Tout le livret ›</button>`;
+    <div class="section"><h2>En cinq lignes</h2></div><div class="panel grim-5">${regles.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}<button class="grim-suite" data-regles="0">📖 Le reste est dans le Grimoire <i aria-hidden="true">›</i></button></div>`;
 }
 
 /* ----- Éditeur « Mes quêtes » (plein écran) ----- */
@@ -12128,10 +12135,7 @@ function vueCombat(s) {
     ${revancheEnHaut(s) ? '' : carteRevanche(s)}
     ${salleTrophees(s)}`;
 }
-let salleDe = null; // d'où l'on vient (Sac, Stats) : le retour du téléphone y ramène (ergonome 18/12)
-document.addEventListener('click', e => { if (e.target.closest('nav.tabs button, [data-sous-comp]')) { salleDe = null; sallePlus = false; } });
-document.addEventListener('click', e => { if (!e.target.closest('[data-salle]')) return; if (onglet !== 'compagnie') salleDe = { onglet, sousHeros, sousStats, y: window.scrollY }; onglet = 'compagnie'; sousComp = 'boss'; sallePlus = true; render();
-  const a = document.getElementById('ancre-salle'); if (a) a.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); });
+document.addEventListener('click', e => { if (e.target.closest('nav.tabs button, [data-sous-comp]')) sallePlus = false; });
 /* ===== Échos du Rodage (Théo, 24/11 ; branchés le 25/11, premier Écho en février 2027) =====
  * La semaine de l'Écho : vote entre 3 anciens boss (du lundi au jeudi) ; le week-end : petit combat de 48 h en plus du boss de la semaine ;
  * vaincu = 60 éclats chacun. État envoyé par le moteur : s.echo = { debut, fin, enCours, impose, candidats, votes, monVote, decision, boss }. */
@@ -12329,11 +12333,11 @@ function bossVaincu(b, revoir) {
       <div class="bw-tampon">VICTOIRE</div>
     </div></div>` : `<div class="bw-svg">${bossSvg(b.visuel, 'win', b)}</div>`}
     <div class="bw-txt"><h3>${mois ? 'BOSS DU MOIS VAINCU !' : 'BOSS VAINCU !'}</h3>
-    <p>${esc(b.nom)} tombe sous les coups de la Compagnie${mois ? '. Le mois prochain, un autre boss se lèvera' : ''}.</p>
+    <p>${esc(b.nom)} tombe sous les coups de la Compagnie${mois && !b.carnet ? '. Le mois prochain, un autre boss se lèvera' : ''}.</p>
     ${b.xp ? `<p class="bw-xp">+${b.xp} XP ${(state && (state.compagnons || []).length) ? 'chacun' : 'pour toi'}</p>` : ''}
     ${b.trophee ? `<p class="bw-tr">Trophée : ${esc(b.trophee)}</p>` : ''}
     <div class="row" style="justify-content:center;gap:8px">${anim ? '<button class="btn" data-bw-rejouer="1">↻ Revoir</button>' : ''}
-    <button class="btn or plein" data-bw="1">${mois ? 'Gloire à la Compagnie' : 'À la semaine prochaine…'}</button></div></div></div>`;
+    ${b.carnet ? '<button class="btn" data-bw-carnet="1">📖 Son histoire</button><button class="btn" data-bw="1">Fermer</button>' : `<button class="btn or plein" data-bw="1">${mois ? 'Gloire à la Compagnie' : 'À la semaine prochaine…'}</button>`}</div></div></div>`;
   document.body.appendChild(el);
   const minuteurs = []; el._minuteurs = minuteurs;
   if (anim) {
@@ -12347,6 +12351,7 @@ function bossVaincu(b, revoir) {
   el.addEventListener('click', e => {
     if (e.target.closest('[data-bw]')) { minuteurs.forEach(clearTimeout); el.remove();
       if (fileVictoires.length) { const suivante = fileVictoires.shift(); sauverFileVictoires(); setTimeout(() => bossVaincu(suivante, true), 350); } return; }
+    if (e.target.closest('[data-bw-carnet]')) { minuteurs.forEach(clearTimeout); el.remove(); ouvrirChasse(b.carnet); return; }
     if (e.target.closest('[data-bw-rejouer]')) { minuteurs.forEach(clearTimeout); el.remove(); bossVaincu(b, true); return; }
     if (e.target.closest('[data-bw-passer]')) { minuteurs.forEach(clearTimeout); el.classList.add('fin', 'saute'); }
   });
@@ -12966,18 +12971,20 @@ function renderBrut() {
   const capVue = capasL.find(c => c.n === capOuv) || (capOuv === null ? capasL.find(c => c.dispo) : null);
   const capas = `<div class="cap-rang">${capasL.map(c => `<button class="cap-s ${c.ok ? 'ok' : ''} ${c.dispo ? 'dispo' : ''} ${capVue === c ? 'on' : ''}" data-cap="${c.n}" aria-expanded="${capVue === c}" aria-label="${esc(c.nom)}, niveau ${c.n}${c.ok ? '' : ', pas encore débloqué'}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPHES_CAP[c.nom] || GLYPHES_CAP['Sort préparé']}"/>${!c.ok && Number(s.niveau) === c.n - 1 ? FISSURE : ''}</svg></i><small>${c.ok ? '✦ ' : 'niv. '}${c.n}</small><b>${esc(c.nom)}</b></button>`).join('')}</div>${capVue ? `<div class="cap-d">${capVue.statut ? `<em>${esc(capVue.statut)}</em>` : ''}${capVue.corps}</div>` : ''}`;
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
-  const aCarac = stAide('mh-carac', `<b>Comment ça monte</b> : chaque réussite donne son XP à la <b>1re</b> caractéristique de la quête, et la <b>moitié en plus</b> à la 2e. ${(s.stats || []).some(x => x.bareme) ? `${s.today < '2027-01-01' ? '<b>À l\'essai jusqu\'au 31/12</b> (départ et barème du 1er janvier, XP comptée depuis le 16/12) : le 1er janvier, tout repart du départ. ' : ''}Un point coûte <b>2 000 XP jusqu'à 12</b>, puis de plus en plus cher (le 13e point coûte 2 500 XP, le 15e 4 500, le 18e 9 500, le 20e 16 500, le 25e 105 000), <b>jusqu'à 30</b>. La barre et « N XP → » disent ce qu'il te reste pour le prochain point.` : `Tous les ${Number(s.xpParPoint).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP dans une caractéristique : <b>+1 point</b> (jusqu'à 20). La barre montre où tu en es du prochain point.<br><b>Dès le 1er janvier</b> : tu repars à 11 sur tes 2 points forts, 8 sur tes 2 points faibles (des défauts à lever), 10 ailleurs ; un point coûte 2 000 XP jusqu'à 12 (tes points faibles remontent vite), puis de plus en plus cher, jusqu'à 30.`}<br><b>À quoi ça sert</b> : à <b>12, 15 et 18</b> points, tu gagnes un talent (I, II, III). Le petit chiffre (+1, +2…, jusqu'à +5) : celui de ta caractéristique favorite s'ajoute à ton d20 du jour, celui de la quête ratée à ton jet de sauvegarde. Ton départ de saison : 11 · 11 · 10 · 10 · 10 · 8 · 8, rangé d'après ta classe (15 · 14 · 13 · 12 · 10 · 10 · 8).<br><small>XP au total : ${(s.stats || []).map(x => esc(String(x.nom).slice(0, 3)) + ' ' + xpFr(x.xp)).join(' · ')}.</small>`);
+  // quatre lignes toujours visibles, plus de « ? » (Théo, 01/01/2027 : « fais un point de règles au-dessus, c'est important ») ; le barème complet est dans le Grimoire, page « Les talents »
+  const ptC = (s.stats || []).some(x => x.bareme) ? "Un point coûte <b>2&nbsp;000&nbsp;XP</b>, et plus cher après 12" : `Un point coûte <b>${Number(s.xpParPoint).toLocaleString('fr-FR')} XP</b>`;
+  const reglesCarac = `<div class="panel grim-5 rc">${[['⚔️', "L'XP va à la 1re carac, <b>la moitié</b> à la 2e"], ['⬆️', ptC], ['✦', 'À <b>12, 15 et 18</b> points : un talent'], ['🎲', 'Petit chiffre (+1, −1) : ton bonus au d20']].map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}<button class="grim-suite" data-regles="talents">📖 Le détail est dans le Grimoire <i aria-hidden="true">›</i></button></div>`;
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
       <button class="${sousHeros === 'exploits' ? 'on' : ''}" data-sous-heros="exploits"><span class="ic">🏆 </span>Exploits</button></div>`;
   const vueHeros = `` /* bouton Réglages retiré du haut de Héros (Théo, 10/12 : l'engrenage de l'écran Quêtes suffit) */ + (sousHeros === 'aventure' ? sacGarde(s) /* la route disparaît du Sac (Théo, 14/12 : « la route, tu peux carrément la faire disparaître ») */
     : `
-    <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b>${premierEveille(s, s.heros)}<span>niv. ${s.niveau} · ${esc(surnomDe(s) || s.titre || '')}</span></div></div>
+    <div class="mh-fixe"><div class="mh-tete"><div><b>${esc(s.heros)}</b>${premierEveille(s, s.heros)}<span>niv. ${s.niveau} · ${surnomDe(s) ? `<i class="mh-ti">${esc(surnomDe(s))}</i>` : esc(s.titre || '')}</span></div></div>
     ${s.xpSuivant != null ? `<div class="mh-xp"><i class="t"><i style="width:${Math.round((s.progression || 0) * 100)}%"></i></i><em><b>${xpFr(s.xpSuivant)}</b> XP → niv.&nbsp;${s.niveau + 1}</em></div>` : ''}
     <div class="sous-onglets trois mh-sous">${[['heros', '🛡', 'Héros'], ['carac', '✦', 'Carac. & talents'], ['exploits', '🧭', 'Parcours']].map(([k, ic, t]) => `<button class="${sousMH === k ? 'on' : ''}" data-sous-mh="${k}"><span class="ic">${ic} </span>${t}</button>`).join('')}</div></div>
     ${sousMH === 'carac' ? `
-    <div class="section mh-sec-carac"><h2>Caractéristiques${aCarac.q}</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${aCarac.t}
+    <div class="section mh-sec-carac"><h2>Caractéristiques</h2>${(s.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(s, couleurClasse((s.classe || {}).nom))}</button>` : ''}</div>${reglesCarac}
     ${(b => b || prochaineMarche(s) + ligneCourse(s))(momentsDuJour(s))}<div class="panel mh-carac"><div class="mh-stats">${statsCompact(s)}</div></div>
     ${talentsCompact(s)}
     ${blocApercu2027(s)}`
@@ -13175,10 +13182,10 @@ function statsCompact(s) {
   }).join('');
 }
 /** Les sept talents en sceaux, comme les capacités (Théo, 01/01/2027) : pierre = endormi, or = éveillé, fendu = défaut ; toucher ouvre sa page (le défaut à lever s'ouvre tout seul). */
-function talentsCompact(s) {
+function talentsCompact(s, autre) { // autre = la fiche d'un compagnon (Théo, 01/01/2027 : « pareil ici »)
   const L = ((s && s.talents) || {}).liste || [], S = (s && s.stats) || []; if (!s || !s.talents || !S.length) return '';
   const X = S.filter(st => TALENTS_APP[st.nom]).map(st => { const t = L.find(x => x.carac === st.nom), n = Number(st.score) || 0; return { c: st.nom, n, t, def: !!(t && t.defaut), ok: !!(t && !t.defaut), nom: t ? t.nom : TALENTS_APP[st.nom].nom }; });
-  const vue = X.find(x => x.c === talOuv) || (talOuv === null ? X.find(x => x.def) : null), nb = X.filter(x => x.ok).length, maj = x => x.charAt(0).toUpperCase() + x.slice(1);
+  const vue = X.find(x => x.c === talOuv) || (talOuv === null ? X.find(x => x.def) : null), nb = X.filter(x => x.ok).length, maj = x => (autre ? enTroisieme(x) : x).replace(/^./, l => l.toUpperCase());
   const eff = (x, k) => maj(effetTalent(Object.assign({}, s, { regles: {} }), { carac: x.c, niveau: k })), ligne = (x, k) => `<p class="tal-p"><small>à ${[0, 12, 15, 18][k]}</small>${esc(eff(x, k))}</p>`;
   const page = x => x.def ? `<em>${esc(x.c)} ${x.n} · défaut</em><p>${esc(maj(effetTalent(s, x.t)))}</p><p class="tal-p"><small>à lever</small>${esc(resteDefaut(s, x.c).replace(/^ · /, ''))}</p>`
     : x.ok ? `<em>${esc(x.c)} ${x.n} · niveau ${ROMAIN[x.t.niveau]}</em><p>${esc(maj(effetTalent(s, x.t)))}</p>${x.t.niveau < 3 ? ligne(x, Number(x.t.niveau) + 1) : ''}`
@@ -13271,7 +13278,7 @@ function vueCompagnonDetail(c) {
     <div class="panel">${ann.map(a => ligne(a, `<span class="wk">${a.jour.fait ? '✓ auj.' : foisV(a) + ' fois'}</span>`)).join('')}</div>` : ''}
     ${c.objectifs.length ? `<div class="section"><h2>Quêtes épiques</h2><span>progression</span></div><div class="list">${c.objectifs.map(carteEpique).join('')}</div>` : ''}${piegesAmi(c.piege)}`;
   const carac = (c.stats || []).length ? `<div class="section mh-sec-carac"><h2>Caractéristiques</h2>${(c.stats || []).length >= 3 ? `<button class="mh-etoile-mini" data-mh-etoile="1" aria-label="Voir l'étoile des caractéristiques en grand">${etoileStats(c, couleurClasse(c.classe && c.classe.nom ? c.classe.nom : c.classe))}</button>` : ''}</div>
-    <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsHtml(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
+    <div class="panel mh-carac"><div class="mh-stats">${statsCompact(c)}</div></div>${talentsCompact(c, true)}` : '<p class="muted">Pas encore de caractéristiques.</p>';
   const series = [...sem].sort((a, b) => (b.serieNb > 0 ? b.serie : 0) - (a.serieNb > 0 ? a.serie : 0)).map(h => `
     <div class="mh-serie ${h.serieNb > 0 && h.serie > 0 ? '' : 'zero'}"><span class="n">${ICONES[h.carac] || '⭐'} ${esc(nomVu(h))}</span><span class="v">${h.serieNb > 0 && h.serie > 0 ? flammeQ(h) : '—'}<small>record ${h.record || 0}</small></span></div>`).join('');
   const parcours = `${blocEvolutions(c)}${c.calendrier ? calendrierHTML({ calendrier: c.calendrier, today: state.today }) : ''}${series ? `<div class="section"><h2>Séries</h2><span>🔥 d'affilée · record</span></div><div class="mh-series">${series}</div>` : ''}
@@ -15097,12 +15104,12 @@ window.addEventListener('popstate', () => {
   if (ouvert('mhEtoileOv')) { ouvert('mhEtoileOv').classList.remove('on'); document.body.classList.remove('bloque'); return ok(); } // ergonome 13/12 : l'étoile en grand se ferme au retour
   if (ouvert('vitrine')) { fermerVitrine(); return ok(); }
   if (ouvert('d20ov')) { fermerD20(); return ok(); }
+  if (chasseDeSalle && ouvert('sheetPal') && document.querySelector('#sheetPal .chs')) { ouvrirTrophees(); return ok(); } // Carnet de chasse → trophées
   if (ouvert('sheet') || ouvert('sheetPal')) { fermerMenu(); return ok(); }
   if (compVue) { if (sousCV !== 'quetes') { sousCV = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } compVue = null; render(); return ok(); }
   if (grimEdit && sousMq !== 'jour') { sousMq = 'jour'; render(); window.scrollTo(0, 0); return ok(); } // un cran à la fois (ergonome 16/12) : sous-onglet → Du jour
   if (grimEdit) { fermerEditeur(); render(); window.scrollTo(0, 0); return ok(); } // éditeur → d'où l'on vient
   if (onglet === 'quetes' && sousOnglet === 'grimoire') { onglet = 'heros'; sousOnglet = 'quetes'; render(); window.scrollTo(0, 0); return ok(); } // Journal de l'XP → Mon héros
-  if (salleDe && onglet === 'compagnie' && sousComp === 'boss') { const r = salleDe; salleDe = null; if (pileNav.length && pileNav[pileNav.length - 1].onglet === r.onglet) pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousHeros = r.sousHeros; sousStats = r.sousStats; sallePlus = false; try { render(); } finally { enRetourNav = false; } retourY(r.y || 0); return ok(); } // Sac / Stats → salle : le retour ramène d'où l'on vient
   if (onglet === 'compagnie' && !compVue && sousComp !== 'arene' && state && ((state.compagnons || []).length > 0 || soloConge(state))) { sousComp = 'arene'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'stats' && sousStats !== 'moi') { sousStats = 'moi'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'carnet') { // ergonome 16/12 : le retour remonte d'abord d'un cran DANS le Carnet (sous-vue → rubrique → Plus → Aujourd'hui), puis seulement il en sort
@@ -15110,7 +15117,7 @@ window.addEventListener('popstate', () => {
   }
   if (onglet === 'heros' && sousHeros !== 'perso' && sousHeros !== 'aventure') { sousHeros = 'perso'; render(); window.scrollTo(0, 0); return ok(); }
   if (onglet === 'heros' && sousHeros !== 'aventure' && sousMH !== 'heros') { sousMH = 'heros'; render(); window.scrollTo(0, 0); return ok(); } // Carac. / Exploits → Héros, puis Quêtes
-  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; salleDe = null; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} try { render(); } finally { enRetourNav = false; } retourY(r.y || 0); return ok(); } // l'écran juste d'avant
+  if (pileNav.length) { const r = pileNav.pop(); enRetourNav = true; onglet = r.onglet; sousOnglet = r.sousOnglet; sousHeros = r.sousHeros; sousComp = r.sousComp; sousStats = r.sousStats; sousMH = r.sousMH; sallePlus = false; try { localStorage.setItem('onglet', onglet); } catch (e) {} try { render(); } finally { enRetourNav = false; } retourY(r.y || 0); return ok(); } // l'écran juste d'avant
   if (onglet !== 'quetes' || sousOnglet !== 'quetes') {
     onglet = 'quetes'; sousOnglet = 'quetes';
     try { localStorage.setItem('onglet', onglet); } catch (e) {}
