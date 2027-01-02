@@ -5726,6 +5726,10 @@ const GARDE_ROBE = [['cape', '🧥', 'Cape'], ['tete', '👑', 'Couronne'], ['au
   ['repaire', '🏰', 'Repaire'], ['trainee', '💫', 'Traînée'], ['victoire', '⚡', 'Coup final'], ['sceau', '🏵️', 'Sceau'], ['depouille', '🦴', 'Butin'], ['etendard', '🚩', 'Étendard'], ['embleme', '⭐', 'Emblème'], ['sol', '🌸', 'Sol'], ['lueur', '🌟', 'Lueur']];
 /* Le Sac en 4 familles (Théo, 01/01/2027 : « range-le de façon intelligente ») : ce que tu portes, tes bêtes, ce qui brille ou s'anime, ce qui t'entoure. */
 const FAMILLES_SAC = [['habits', '🧥', 'Habits', ['cape', 'tete', 'embleme']], ['betes', '🐉', 'Animaux', ['familier', 'poche', 'monture']], ['effets', '✨', 'Effets', ['aura', 'trainee', 'victoire', 'lueur', 'sceau']], ['decor', '🏰', 'Décor', ['repaire', 'etendard', 'sol']]];
+/* Objet pas encore gagné (Théo, 02/01/2027 : « il faut les flouter carrément, puisqu'on ne doit pas savoir ce que c'est… juste afficher comment on les obtient ») :
+ * partout le même traitement, dessin flouté et nom remplacé par sa sorte ; le vrai dessin et le vrai nom arrivent le jour où il est gagné. */
+const flou = h => `<span class="flou" aria-hidden="true">${h}</span>`;
+const nomCache = slot => ((GARDE_ROBE.find(g => g[0] === slot) || ['', '', 'Objet'])[2]) + ' mystère';
 const familleDe = slot => (FAMILLES_SAC.find(f => f[3].indexOf(slot) >= 0) || FAMILLES_SAC[0])[0];
 let slotGarde = '', grTout = false; // grTout : toutes les catégories (Théo 25/11 / ergonome : n'afficher d'abord que celles où l'on a un objet)
 /* Nouveaux objets (Théo, 25/11 : « une petite coche rouge sur l'armurerie quand j'ai de nouveaux objets ») : ce que tu possèdes et n'as pas encore vu dans la garde-robe.
@@ -5778,10 +5782,10 @@ function sacGarde(s) {
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
   objets(E).forEach(x => { const ok = cosmPossede(x.id); L.push({ id: x.id, cle: 'c|' + x.id, cosm: true, nom: x.nom, court: E === 'etendard' ? nomEtendard(x.nom) : NOM_COURT[x.id] || x.nom, ok, neuf: ok && neufs.indexOf(x.id) >= 0,
     eq: orn[E] === x.id || (E === 'repaire' && !orn.repaire && repaireDe(s) === x.id), img: apercuCosm(x), av: ok ? null : avanceSac(s, x.id), comment: x.comment, hf: hautFait(s, x.id) });
-    const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">✦</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) { o.av = null; o.court = 'Secret'; o.nom = 'Objet secret'; } }); // défi secret : ni son nom ni celui du boss avant d'être relevé (avocat, 15/12)
+    const o = L[L.length - 1]; if (!ok && o.hf && o.hf.mystere) { o.court = 'Mystère'; o.img = '<span class="sac-myst">✦</span>'; o.nom = 'Objet mystère'; } else if (!ok && o.hf && o.hf.s) { o.av = null; o.court = 'Secret'; o.nom = 'Objet secret'; } else if (!ok) o.nom = o.court = nomCache(E); if (!ok && !/sac-myst/.test(o.img)) o.img = flou(o.img); }); // défi secret : ni son nom ni celui du boss avant d'être relevé (avocat, 15/12)
   if (E === 'depouille') L.forEach(o => { const v = o.id.slice(3), X = ['dpj_', 'dpo_', 'dpp_'].map(z => brut(E).find(y => y.id === z + v)).filter(Boolean), x = X.find(y => y.id === orn[E]) || X[0]; if (!x) return; const id = x.id; o.duo = X.map(y => y.id).concat(o.id); const n = orn[E] === o.id; // le doré d'abord, sauf si le normal est porté
     if (!n) { o.id = id; o.eq = orn[E] === id; o.img = apercuCosm(x); o.comment = x.comment; } o.neuf = o.neuf || neufs.indexOf(id) >= 0; });
-  petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: o.nom, court: o.nom, ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: miniOrnement(o), orn: o }); });
+  petits(E).forEach(o => { const ok = ornementDebloque(s, o); L.push({ id: o.id, cle: 'o|' + o.id, nom: ok ? o.nom : nomCache(E), court: ok ? o.nom : nomCache(E), ok, eq: ok && (E === 'poche' ? pocheActuel === o.id : orn[E] === o.id), img: ok ? miniOrnement(o) : flou(miniOrnement(o)), orn: o }); });
   const pr = o => { const v = !o.ok && !(o.hf && (o.hf.perdu || o.hf.s)) && o.av; return v && v[1] ? v[0] / v[1] - v[1] / 1e5 : o.hf && o.hf.perdu ? -2 : -1; }; // pas encore gagnés : le plus proche d'abord, à égalité le défi le plus court (Théo, 01/01/2027 : « Bientôt à toi »)
   return L.map((o, k) => [o, k]).sort((x, y) => (y[0].ok - x[0].ok) || (x[0].ok ? 0 : pr(y[0]) - pr(x[0])) || x[1] - y[1]).map(x => x[0]); };
   /* Sac « tout sur un écran » (Théo, 02/01/2027, maquette A « avec une visualisation du héros normale, sans zoom ») : on touche un rond, ses objets remplacent
@@ -5817,10 +5821,10 @@ function viseCompte(s) {
     quetes: { aide: 'chaque quête compte' }, suiteSansRate: jour, joursSansRate: jour, journeesCompletes: jour, semainesSolides: jour, suiteSolides: jour, renaitre: jour, joursEnsemble: une, semainesActives: une,
     boss, bossSemaine: boss, bossAvantSamedi: boss, mois: boss, jourVictoire: { aide: 'fais une quête le jour où il tombe' }, d20: { aide: 'lance ton dé chaque jour' }, pactes: { aide: 'tiens le pacte de la semaine' }, epiques: { aide: 'avance tes quêtes épiques' }, toison: { aide: 'chaque objet gagné compte' } })[h.m] || null;
 }
-const puceVise = s => `<span class="fq-puce faib">🎯 Compte pour ton objet visé : ${esc((cosmItem(s.reglages.vise) || {}).nom || '')}</span>`;
+const puceVise = s => `<span class="fq-puce faib">🎯 Compte pour ton objet visé</span>`;
 function marqueVise(q, annexe) {
   const V = state && !compVue && viseCompte(state); if (!V || !V.marque || !q || (q.jour && q.jour.fait) || !V.marque(q, annexe)) return '';
-  const x = cosmItem(state.reglages.vise); return ` <span class="q-cons q-vise" data-more="${esc(q.nom)}" role="button" aria-label="Compte pour ton objet visé : ${esc(x.nom)}">🎯</span>`;
+  return ` <span class="q-cons q-vise" data-more="${esc(q.nom)}" role="button" aria-label="Compte pour ton objet visé">🎯</span>`;
 }
 /** La petite ⚔️ (Théo, 01/01/2027) : boss à une ou deux quêtes de tomber, elle marque la quête du jour encore à faire qui le frappe le plus fort. Même boss que le bandeau de Quêtes. */
 function coupDeGrace(s) {
@@ -5833,7 +5837,7 @@ function ligneVise(s) {
   if (cosmPossede(id, s)) return `<button class="vz gagne" data-vise-suite="1"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><b>${esc(x.nom)} : gagné !</b><small>Choisis le prochain à viser</small></span><i aria-hidden="true">›</i></button>`;
   const a = peutViser(s, id); if (!a) return ''; // défi manqué ou objet d'une saison finie : la ligne s'efface
   const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s), une = plusQuUne(h, a[1] - a[0]);
-  return `<button class="vz${une ? ' une' : ''}" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${une || resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
+  return `<button class="vz${une ? ' une' : ''}" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${nomCache(x.slot)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${flou(apercuCosm(x))}</span><span class="vz-t"><span class="vz-h"><b>${nomCache(x.slot)}</b><em>${une || resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
 }
 /** La caractéristique qu'on travaille vient de gagner un point : on continue, ou on en choisit une autre ? (Théo, 02/01/2027). Reste sur Quêtes jusqu'à la réponse ;
  *  le score de la dernière réponse est gardé sur ce téléphone ; un point repris (annulation, nouvelle saison) efface la question. */
@@ -5855,7 +5859,7 @@ function ligneViseAmi(c) {
   const v = c.vise, x = v && cosmItem(v.id); if (!x || !(v.n > v.f)) return '';
   const r = v.n - v.f, quoi = String(v.t || '').replace(/ \(.*\)$/, '');
   const une = plusQuUne(v, r);
-  return `<div class="vz ami${une ? ' une' : ''}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>🎯 ${esc(NOM_COURT[v.id] || x.nom)}</b><em>${une || `encore ${r}${uniteSac(v, r)}`}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(v.f / v.n * 100)}%"></i></i></span></div>`;
+  return `<div class="vz ami${une ? ' une' : ''}"><span class="vz-i" aria-hidden="true">${cosmPossede(v.id) ? apercuCosm(x) : flou(apercuCosm(x))}</span><span class="vz-t"><span class="vz-h"><b>🎯 ${cosmPossede(v.id) ? esc(NOM_COURT[v.id] || x.nom) : nomCache(x.slot)}</b><em>${une || `encore ${r}${uniteSac(v, r)}`}</em></span><small>${esc(quoi)}</small><i class="vz-b"><i style="width:${Math.round(v.f / v.n * 100)}%"></i></i></span></div>`;
 }
 /** « Plus qu'un pas » (Théo, 01/01/2027) : une seule réussite manque à un titre, et elle peut se faire aujourd'hui. Jamais pour un titre secret ; un seul titre à la fois. */
 function titreAUnPas(s) {
@@ -5926,7 +5930,7 @@ function vitrineButin(s) {
   const P = Object.keys(G).map(v => { const L = G[v].slice().sort((a, b) => rang(b.id) - rang(a.id)), x = L.find(y => y.id === porte) || L[0]; return { x, p: x.id === porte, n: L.some(y => neufs.indexOf(y.id) >= 0), r: rang(L[0].id) }; }).sort((a, b) => b.p - a.p || b.n - a.n || b.r - a.r);
   const att = ['semaine', 'mois'].map(t => s.boss && s.boss[t]).filter(b => b && b.statut === 'En cours' && b.visuel && String(b.debut || '') >= '2027-01-01' && !G[b.visuel]);
   if (!P.length && !att.length) return '';
-  const nbA = Math.min(att.length, Math.max(0, 4 - P.length)), socle = (cls, id, n) => `<span class="vb-s ${cls}"><svg viewBox="0 0 40 40" aria-hidden="true">${butinSvg(id)}</svg>${n ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</span>`;
+  const nbA = Math.min(att.length, Math.max(0, 4 - P.length)), socle = (cls, id, n) => `<span class="vb-s ${cls}"><svg viewBox="0 0 40 40" aria-hidden="true"${cls === 'a' ? ' class="flou"' : ''}>${butinSvg(id)}</svg>${n ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</span>`;
   return `<button class="vb" data-butin-feuille="1" aria-label="Butin des boss : ${P.length} boss vaincus. Tout voir"><span class="vb-t"><b>Butin des boss</b><small>${P.length ? `${P.length} boss · ${B.length} prise${B.length > 1 ? 's' : ''}` : 'À conquérir'}</small></span>
     <span class="vb-r">${P.slice(0, 4).map(o => socle(o.p ? 'p' : '', o.x.id, o.n)).join('')}${att.slice(0, nbA).map(b => socle('a', 'dp_' + b.visuel)).join('')}</span><i aria-hidden="true">›</i></button>`;
 }
@@ -6097,7 +6101,7 @@ function presqueSac(s, tout) {
   }
   if (!P.length) return '';
   return `<div class="sac-presque${titre.includes('premiers') ? ' debut' : ''}"><h4>${titre}</h4><div class="sac-pq-r">${P.map(({ x, a }) => { const u = H ? uniteSac(hautFait(s, x.id), a[1] - a[0]) : '', reste = H ? (a[1] - a[0] === 1 && !u ? 'à relever' : a[1] - a[0] + u) : (a[1] - S.palier) + (a[1] - S.palier > 1 ? ' paliers' : ' palier'), enc = reste === 'à relever' ? '' : '<span class="sac-pq-enc">encore </span>'; /* « encore 3 jours » : avec l'unité (relecture du 15/12), le nom tient */
-    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${esc(x.nom)} : ${enc ? 'encore ' : ''}${reste}"><span class="sac-pq-ic" aria-hidden="true">${apercuCosm(x)}</span><span class="sac-pq-t"><b>${esc(NOM_COURT[x.id] || x.nom)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>${enc}${reste}</small></span></button>`; }).join('')}</div></div>`;
+    return `<button class="sac-pq" data-sac-pq="${x.id}" data-slot="${x.slot}" aria-label="${nomCache(x.slot)} : ${enc ? 'encore ' : ''}${reste}"><span class="sac-pq-ic" aria-hidden="true">${flou(apercuCosm(x))}</span><span class="sac-pq-t"><b>${nomCache(x.slot)}</b><i class="sac-pq-b"><i style="width:${Math.round(Math.min(1, (H ? a[0] : pr) / a[1]) * 100)}%"></i></i><small>${enc}${reste}</small></span></button>`; }).join('')}</div></div>`;
 }
 /** L'objet touché, en deux lignes au-dessus de ses voisins : son nom, ce qu'il reste à faire, et un seul bouton. */
 /** Or ou normal, sur la même tuile (Théo, 31/12) : toucher une moitié = porter cette version. */
@@ -7449,7 +7453,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
   { t: 'La garde-robe', id: 'garde', get s() { return rgSchema('garde'); },
     get v() { return [[rgCosm('cape_aube', 'cape') || '🧥', 'Emplacements', 'de la cape au sceau'], ['🔴', 'Point rouge', 'un nouvel objet à voir']]; },
     get p() { return ['Des <b>emplacements</b> de la cape au sceau. Dans le <b>🎒 Sac</b>, touche un objet gagné pour le <b>porter</b>.',
-      'Un objet grisé avec un cadenas n\'est pas encore gagné : touche-le (ou son « ? ») pour savoir comment l\'avoir. Un <b>point rouge</b> = un nouvel objet à voir.',
+      'Un objet flouté n\'est pas encore gagné : touche-le pour savoir comment l\'avoir. Il se dévoile le jour où tu le gagnes. Un <b>point rouge</b> = un nouvel objet à voir.',
       (ornAnciensCoupes() ? 'Plus d\'objet gratuit : chaque objet se gagne par son défi.' : 'Les petits ornements (familier de poche, sol, emblème, lueur) viennent tout seuls avec ton niveau, tes séries et tes titres.') + ' Ton compagnon d\'armes voit ce que tu portes.']; } },
   { t: 'Ton familier', id: 'familier', get s() { return bestiaireFamilier(); },
     v: [['🔥', '3 · 7 · 14 · 30', 'jours d\'affilée sur une quête : juste joli']],
@@ -9100,7 +9104,7 @@ document.addEventListener('click', e => {
 function butinDuBoss(b, s) {
   if (!b.visuel || String(b.debut || '') < '2027-01-01' || b.statut === 'Enfui') return '';
   const mois = b.type === 'mois', a = id => ((s.armurerie || {}).butins || []).some(x => x.id === id), v = b.visuel, or = (mois ? 'dpp_' : 'dpo_') + v, haut = a(or) || a('dpj_' + v) ? 'dpj_' + v : or;
-  const c = (id, t, ok) => `<span class="bf-bt${ok ? ' ok' : ''}"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">${butinSvg(id)}</svg><small>${t}${ok ? ' ✓' : ''}</small></span>`;
+  const c = (id, t, ok) => `<span class="bf-bt${ok ? ' ok' : ''}"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"${a(id) ? '' : ' class="flou"'}>${butinSvg(id)}</svg><small>${t}${ok ? ' ✓' : ''}</small></span>`;
   const deja = a('dp_' + v);
   return `<div class="bf-butin" role="group" aria-label="Butin à gagner">${c('dp_' + v, deja && b.statut === 'En cours' ? 'Pour tous : plus brillant' : 'Pour tous', deja && b.statut !== 'En cours')}${c(haut, haut === or ? `${mois ? 'Platine' : 'Or'} : au meilleur` : 'Rubis : encore le meilleur', a(haut))}</div>`;
 }
@@ -9108,7 +9112,7 @@ function butinDuBoss(b, s) {
 function butinIcones(b, s) {
   if (!b.visuel || String(b.debut || '') < '2027-01-01') return '';
   const mois = b.type === 'mois', a = id => ((s.armurerie || {}).butins || []).some(x => x.id === id), v = b.visuel, or = (mois ? 'dpp_' : 'dpo_') + v, haut = a(or) || a('dpj_' + v) ? 'dpj_' + v : or;
-  const ic = (id, cls, t) => `<button class="bf-ic${cls}" data-bf-dit="${t}" aria-label="${t}"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true">${butinSvg(id)}</svg></button>`;
+  const ic = (id, cls, t) => `<button class="bf-ic${cls}" data-bf-dit="${t}" aria-label="${t}"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"${a(id) ? '' : ' class="flou"'}>${butinSvg(id)}</svg></button>`;
   return ic('dp_' + v, '', a('dp_' + v) ? 'Pour chacun s\'il tombe : tu l\'as déjà, il deviendra plus brillant' : 'Pour chacun s\'il tombe : cet objet va dans ton Sac')
     + ic(haut, ' or', `Pour le meilleur (la plus grande part de ses quêtes tenues) : la version ${haut !== or ? 'Rubis' : mois ? 'Platine' : 'Or'}`);
 }
@@ -11193,6 +11197,8 @@ body.calme .ar-lire i { transition: none; }
 .sac-t.eq .sac-tb::before { content: '✓'; position: absolute; left: 4px; top: 1px; font: 800 11px var(--f-texte); color: var(--gold); }
 .sac-t.sel .sac-tb { box-shadow: inset 0 0 0 1.5px var(--gold); } .sac-t.sel.lock .sac-ic { filter: none; opacity: 1; }
 .sac-t.lock .sac-ic { filter: saturate(.3) brightness(1.15) blur(.5px); opacity: .7; } .sac-t.lock .sac-ic .ap-rep { filter: brightness(1.5); }
+.flou { display: grid; place-items: center; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 24%, transparent), transparent); filter: blur(7px) saturate(.75); -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent); } svg.flou { display: block; } .flou * { animation: none !important; } .vb-s, .bf-bt, .bf-ic { isolation: isolate; } .vb-s.a svg.flou { filter: blur(6px) grayscale(.6); opacity: .8; }
+.sac-t.lock .sac-ic:has(.flou) { filter: none; opacity: .85; }
 .sac-t.perdu .sac-av { font-size: 13px; color: var(--pv); left: 5px; top: 3px; } .sac-t.perdu .sac-ic { opacity: .45; }
 .sac-livret { display: block; margin: 8px 0 0 auto; min-height: 40px; padding: 0 4px; font-size: 13px; color: var(--gold); } .sac-livret.nouveau::after { content: ' •'; color: var(--pv); } /* la route partie (Sac v2), le livret de la saison se rouvre ici (répétition générale, 15/12) */
 .sac-myst { font: 700 18px Georgia, serif; color: var(--gold); opacity: .9; text-shadow: 0 0 6px color-mix(in srgb, var(--gold) 45%, transparent); } .sac-t.lock .sac-ic:has(.sac-myst) { filter: none; opacity: 1; } .sac-team { all: unset; cursor: pointer; position: relative; color: var(--gold); white-space: nowrap; } .sac-team::before { content: ''; position: absolute; inset: -12px -6px; }
