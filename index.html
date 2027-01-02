@@ -7906,6 +7906,31 @@ const enLigne = typeof google !== 'undefined' && google.script && google.script.
 /* App installable (GitHub Pages) : le moteur Apps Script est appelé par l'adresse API_URL, avec la clé du héros */
 const API_URL = (typeof window !== 'undefined' && window.API_URL) || '';
 const distant = !enLigne && !!API_URL;
+/* Le nouveau serveur (02/01/2027) : le jour où config.js y mène, l'app parle de notifications et de sauvegardes du serveur, plus d'e-mail ni de Drive. Rien ne change tant que l'adresse est celle de Google. */
+const SUR_SERVEUR = /^https?:.*\/vrai\/rpc$/.test(API_URL);
+const NOTIFS = {
+  possible: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  demander: async (quoi, o) => (await fetch(API_URL.replace(/rpc$/, quoi), { method: 'POST', body: JSON.stringify(Object.assign({ cle: cleHeros }, o)) })).json(),
+  abo: async () => { const r = await navigator.serviceWorker.getRegistration('./'); return r ? r.pushManager.getSubscription() : null; },
+  actives: () => { try { return localStorage.getItem('notifs') === '1' && Notification.permission === 'granted'; } catch (e) { return false; } },
+  async activer() {
+    if (!NOTIFS.possible()) throw new Error('Ce navigateur ne sait pas recevoir de notifications.');
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('Ton téléphone bloque les notifications de l\'app : autorise-les dans ses réglages, puis réessaie.');
+    const reg = await navigator.serviceWorker.ready, k = (await NOTIFS.demander('push-cle')).cle, c = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
+    const s = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: c })), r = await NOTIFS.demander('abonner', { abo: s.toJSON() });
+    if (!r.ok) throw new Error(r.message); localStorage.setItem('notifs', '1');
+  },
+  async couper() { const s = await NOTIFS.abo(); localStorage.removeItem('notifs'); if (s) { await NOTIFS.demander('abonner', { retirer: s.endpoint }); await s.unsubscribe(); } }
+};
+/* Dernière copie d'essai vers le nouveau serveur (Salle du maître) : gardée sur ce téléphone pour être relue. */
+let copieServeur = null; try { copieServeur = JSON.parse(localStorage.getItem('copieServeur') || 'null'); } catch (e) {}
+function rapportCopie(r) {
+  if (!r || !r.heros) return '';
+  const bon = !r.ecarts && !r.figees;
+  return `<div class="mt-copie"><p class="mt-effet">${bon ? '✅ <b>Tout est identique</b>' : `⚠️ <b>${r.ecarts} écart${r.ecarts > 1 ? 's' : ''}</b> à corriger avant de changer`} · copie du ${esc(dateCourte(r.jour))}</p>
+    ${r.heros.map(h => `<p class="mt-aide">${h.pareil ? '✓' : '✕'} <b>${esc(h.nom)}</b> : niveau ${esc(h.niveau)}, ${Math.round(Number(h.xp) || 0).toLocaleString('fr-FR')} XP, ${Math.round(Number(h.pv) || 0)} PV${h.pareil ? '' : ` (${h.ecarts} écart${h.ecarts > 1 ? 's' : ''})`}</p>`).join('')}
+    ${bon ? '' : `<button class="btn plein" data-pr="copie-detail">Copier le détail pour Claude</button>`}</div>`;
+}
 let cleHeros = '';
 try { cleHeros = localStorage.getItem('cle') || ''; } catch (e) {}
 let cleRefusee = false;
@@ -7917,8 +7942,8 @@ const LECTURES = new Set(['lireChatApp', 'lireChatAncien', 'chargerSaison', 'get
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /* Délai maximum d'un appel (lot 2.2) : sans réponse, on abandonne au lieu de figer l'app. Une saisie repart alors par la file
    hors connexion (le Sheet ne la compte jamais deux fois, même si la première a fini par arriver). Textes de Claude : plus long. */
-const LENTS = new Set(['maitreDuJeu', 'rebondissement', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'chapitreEvolution', 'retrospective', 'testerRappel', 'sauvegarderMaintenant']);
-const delaiAppel = fn => LENTS.has(fn) ? 90000 : 45000;
+const LENTS = new Set(['maitreDuJeu', 'rebondissement', 'chroniqueSemaine', 'paroleBoss', 'motDuCoach', 'recitEvenement', 'chapitreEvolution', 'retrospective', 'testerRappel', 'sauvegarderMaintenant', 'copierVersServeur']);
+const delaiAppel = fn => fn === 'copierVersServeur' ? 240000 : LENTS.has(fn) ? 90000 : 45000;
 /* Panne du registre (10/12/2026) : Google renvoie sa page d'erreur au lieu de répondre (moteur planté).
    Ce n'est pas le réseau du héros : on le dit, et les saisies restent gardées sur le téléphone comme hors connexion. */
 let registrePanne = false, derniereReponse = 0; // dernière réponse valide du moteur (pastille « Registre » de la Salle du maître)
@@ -8137,7 +8162,7 @@ window.addEventListener('unhandledrejection', e => { const r = e.reason; const m
 /* Héros joué sur ce téléphone (mémorisé). Chaque appel au serveur l'envoie en dernier paramètre. */
 let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
-const ARITE = { entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
+const ARITE = { copierVersServeur: 0, entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
   getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, annoncerHautFait: 3, reagirChat: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
@@ -14105,13 +14130,14 @@ function vueProfil(s) {
     : rpQuot ? 'Chaque soir, un e-mail seulement s\'il te reste des quêtes.'
     : rp.dimanche ? 'Un seul e-mail par semaine : ton bilan, le dimanche soir.'
     : 'Aucun e-mail ne partira : active au moins une des deux options.';
-  const regRap = `<div class="reg"><h3>🔔 Rappel du soir par e-mail</h3>
-      <div class="aide">${rpAide}</div>
+  const regRap = `<div class="reg"><h3>${SUR_SERVEUR ? '🔔 Rappel du soir' : '🔔 Rappel du soir par e-mail'}</h3>
+      <div class="aide">${SUR_SERVEUR ? rpAide.replace(/un e-mail/, 'une notification').replace('Un seul e-mail', 'Une seule notification').replace('Aucun e-mail', 'Aucune notification') : rpAide}</div>
+      ${SUR_SERVEUR ? `<button class="btn plein" data-pr="notifs">${NOTIFS.actives() ? 'Couper les notifications sur ce téléphone' : '🔔 Activer les notifications sur ce téléphone'}</button>` : ''}
       ${swLigne('rapOn', rp.actif, 'Recevoir les rappels')}
       <div class="ligne"><span>Heure d'envoi</span><select id="rapH" ${rp.actif ? '' : 'disabled'}>${Array.from({ length: 17 }, (_, i) => i + 7).map(h => `<option value="${h}" ${h === rp.heure ? 'selected' : ''}>${h} h</option>`).join('')}</select></div>
       ${swLigne('rapQuot', rpQuot, 'Chaque soir s\'il reste des quêtes')}
       ${swLigne('rapDim', rp.dimanche, 'Bilan de la semaine le dimanche')}
-      <button class="btn plein" data-pr="rap-test">Envoyer un e-mail de test</button>
+      <button class="btn plein" data-pr="rap-test">${SUR_SERVEUR ? 'Envoyer une notification de test' : 'Envoyer un e-mail de test'}</button>
     </div>`;
   // Mode de jeu (Détendu / Normal / Héroïque) supprimé (Théo, 01/12/2026, 23 h) : tout le monde joue pareil ; la difficulté se règle quête par quête (Grimoire)
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
@@ -14136,11 +14162,18 @@ function vueProfil(s) {
       <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="titre">✨ Scène d'un titre</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
-      <p class="mt-aide">Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.</p>
+      <p class="mt-aide">${SUR_SERVEUR ? 'Chaque dimanche, le serveur garde une copie complète : les 8 dernières, puis une par mois pendant un an.' : `Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.`}</p>
       <p class="mt-effet">${svVieille ? '⚠️ ' : ''}Dernière copie : <b>${sv.derniere ? (ilYaJ === 0 ? 'aujourd\'hui' : ilYaJ === 1 ? 'hier' : `${dCourte(sv.derniere)} (il y a ${ilYaJ} j)`) : 'aucune pour l\'instant'}</b></p>
       ${svVieille ? '<p class="mt-aide" style="color:var(--pv)">⚠️ Plus d\'une semaine sans copie : la sauvegarde automatique n\'est peut-être pas installée.</p>' : ''}
       <button class="btn plein" data-pr="sauver">💾 Sauvegarder maintenant</button>
       ${sv.dossier ? `<a class="btn plein reg-bouton" href="${esc(sv.dossier)}" target="_blank" rel="noopener">📁 Ouvrir le dossier des sauvegardes</a>` : ''}
+    </div>`;
+  // Copie d'essai vers le nouveau serveur (Théo, 02/01/2027 : « on travaillera uniquement sur un seul lien ») : rien ne change ici, rien ne bascule
+  const regCopie = !SV || SUR_SERVEUR || !s.sheetUrl ? '' : `<div class="mt-carte"><h3>Nouveau serveur : copie d'essai</h3>
+      <p class="mt-aide">Copie la Compagnie sur le nouveau serveur et compare les deux, héros par héros. Rien ne change ici, et tu peux recommencer.</p>
+      <p class="mt-aide">Les quêtes, messages et clés de tes compagnons partent aussi : demande-leur d'abord. Les e-mails et les clés de Claude ne partent pas.</p>
+      ${rapportCopie(copieServeur)}
+      <button class="btn plein" data-pr="copie-serveur">Copier et comparer</button>
     </div>`;
   // Versions : l'information sans le code interne (« 2026-12-09-conge » → « du 9 déc. »)
   const duJourV = v => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v || '')); return m ? ` · du ${dateCourte(m[1])}` : ''; };
@@ -14151,7 +14184,7 @@ function vueProfil(s) {
       <span>Carnet <b>v${NUMERO_CARNET}</b>${duJourV(VERSION_CARNET)}</span>
       ${lireAttente().length ? `<span>${lireAttente().length} saisie(s) en attente d'envoi</span>` : ''}</div>`;
   const regCompte = regPlie('compte', '👤', 'Mon compte et mes données', 'Exporter, ouvrir le tableau, ma clé, versions', `<div class="reg"><h3>👤 Mon compte et mes données</h3>
-      <div class="aide">Tes données restent dans ton tableau Google. Tu peux en garder une copie sur ce téléphone.</div>
+      <div class="aide">${SUR_SERVEUR ? 'Tes données sont sur le serveur de la Compagnie.' : 'Tes données restent dans ton tableau Google.'} Tu peux en garder une copie sur ce téléphone.</div>
       <button class="btn plein" data-pr="exporter">📥 Exporter mes données (fichier sur ce téléphone)</button>
       ${SV || !(s.reglages && s.reglages.sauvegarde) ? '' : '<button class="btn plein reg-bouton" data-pr="sauver">💾 Sauvegarder le tableau maintenant</button>'}
       ${s.sheetUrl ? `<a class="btn plein reg-bouton" href="${esc(s.sheetUrl)}" target="_blank" rel="noopener">📊 Ouvrir le tableau (quêtes, règles, Codex)</a>` : ''}
@@ -14292,7 +14325,7 @@ function vueProfil(s) {
             : `s'il y a du nouveau, et la lettre du 1er du mois${SV.mail.adresse ? `, à <span class="mt-adresse">${esc(SV.mail.adresse)}</span>` : ''}`,
           SV.mail.adresse ? `<div class="mt-mailmode" role="group" aria-label="Mails à recevoir">${[['tout', 'Tout'], ['graves', 'Graves'], ['aucun', 'Aucun']].map(([k, t]) => `<button class="${k === modeMail ? 'on' : ''}" data-mail-mode="${k}" aria-pressed="${k === modeMail}">${t}</button>`).join('')}</div><button class="mt-copier mt-mailtest" data-pr="mailtest">✉️ M'envoyer un mail de test</button>` : '', false, true)}
       </div>
-      ${regRetro}${regSauv}
+      ${regRetro}${regSauv}${regCopie}
       ${menageHTML}
       <p class="mt-pied">Visible de toi seul. Aucun nom de boss à venir n'apparaît ici.</p>
     </div>`;
@@ -14302,7 +14335,7 @@ function vueProfil(s) {
     const blocConf = regPlie('conf', '⚙️', 'Confort et affichage', `${esc(themeActuel)} · mode calme, onglet « Hier », aides, Life grid`, `<div class="reg reg-groupe">${regConf}${regTheme}</div>`);
     const prevus = [enCours ? '<b>Vacances en cours</b>' : vac.length ? '<b>Vacances prévues</b>' : '', voy.length ? '<b>Voyage prévu</b>' : '', nbDec ? `<b>${nbDec} séance${nbDec > 1 ? 's' : ''} décalée${nbDec > 1 ? 's' : ''}</b>` : '', nbPause ? `<b>${nbPause} quête${nbPause > 1 ? 's' : ''} en pause</b>` : ''].filter(Boolean);
     const blocAbs = regPlie('abs', '🏖️', 'Mes absences', prevus.join(' · ') || 'Vacances, voyage, séance à décaler, pause', `<div class="reg reg-groupe">${regVac}${regVoyage}${regDec}${regPause}</div>`);
-    const blocRap = regPlie('rap', '🔔', 'Rappels par e-mail', !rp.actif || !(rpQuot || rp.dimanche) ? 'Coupés' : `${[rpQuot ? 'Chaque soir' : '', rp.dimanche ? 'bilan du dimanche' : ''].filter(Boolean).join(' et ').replace(/^b/, 'B')}, à ${rp.heure} h`, regRap);
+    const blocRap = regPlie('rap', '🔔', SUR_SERVEUR ? 'Rappels' : 'Rappels par e-mail', !rp.actif || !(rpQuot || rp.dimanche) ? 'Coupés' : `${[rpQuot ? 'Chaque soir' : '', rp.dimanche ? 'bilan du dimanche' : ''].filter(Boolean).join(' et ').replace(/^b/, 'B')}, à ${rp.heure} h`, regRap);
     const maitre = SV ? regSuivi : regCongeHTML(s); // ancien moteur sans suivi : les congés restent joignables
     return `
     <button class="back" data-tab="${ongletPrec}">‹ ${({ quetes: 'Quêtes', heros: 'Mon héros', compagnie: 'Compagnie', stats: 'Stats', carnet: 'Carnet' })[ongletPrec] || 'Retour'}</button>
@@ -15327,9 +15360,21 @@ function actionProfil(b) {
       .finally(() => { dernierHtml = ''; render(); });
     return;
   }
+  if (a === 'copie-serveur') {
+    b.disabled = true; b.textContent = 'Copie en cours, une à deux minutes…';
+    api('copierVersServeur').then(r => { copieServeur = r; try { localStorage.setItem('copieServeur', JSON.stringify(r)); } catch (e) {} toast(r && !r.ecarts && !r.figees ? '✅ Copie faite : tout est identique' : 'Copie faite : il y a des écarts à regarder'); },
+      e => toast(estHorsLigne(e) ? '📴 La copie n\'est pas passée, réessaie plus tard' : String((e && e.message) || e).replace(/^Error: /, ''), 'err')).finally(() => { dernierHtml = ''; render(); });
+    return;
+  }
+  if (a === 'copie-detail') { navigator.clipboard.writeText(JSON.stringify(copieServeur, null, 1)).then(() => toast('Détail copié : colle-le dans la conversation'), () => toast('Impossible de copier ici', 'err')); return; }
+  if (a === 'notifs') {
+    const on = NOTIFS.actives(); b.disabled = true;
+    (on ? NOTIFS.couper() : NOTIFS.activer()).then(() => toast(on ? 'Notifications coupées sur ce téléphone' : '🔔 Notifications activées sur ce téléphone'), e => toast(String((e && e.message) || e), 'err')).finally(() => { dernierHtml = ''; render(); });
+    return;
+  }
   if (a === 'sauver') {
     b.disabled = true; b.textContent = '💾 Copie en cours…';
-    toast('Sauvegarde lancée dans ton Drive 💾'); regler('sauvegarderMaintenant');
+    toast(SUR_SERVEUR ? 'Sauvegarde lancée 💾' : 'Sauvegarde lancée dans ton Drive 💾'); regler('sauvegarderMaintenant');
   } else if (a === 'vac-add') {
     const deb = document.getElementById('vacDeb').value, fin = document.getElementById('vacFin').value;
     if (!deb || !fin) { toast('Choisis une date de départ et de retour'); return; }

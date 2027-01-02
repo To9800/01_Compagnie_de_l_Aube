@@ -59,3 +59,13 @@ self.addEventListener('fetch', e => {
     }
   }));
 });
+
+/* Notifications du nouveau serveur (rappel du soir) : sans effet tant que personne ne s'y abonne. */
+self.addEventListener('push', e => {
+  let t = ''; try { t = String(e.data.json().texte || ''); } catch (x) {}
+  e.waitUntil(self.registration.showNotification('La Compagnie de l\'Aube', { body: t || 'Tes quêtes t\'attendent.', icon: 'icon-192.png', tag: 'rappel', lang: 'fr' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const ici = new URL('./', self.location).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { const f = L.find(c => c.url.startsWith(ici)); return f ? f.focus() : self.clients.openWindow(ici); }));
+});

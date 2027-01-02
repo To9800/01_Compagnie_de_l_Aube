@@ -220,6 +220,7 @@ window.demo = (() => {
     testerRappel() { return etat(); },
     reglerConfort(c) { regDemo.confort = c; return etat(); },
     renommerQuete(a, n) { if (habs.concat(annexes).some(q => q.nom === n)) throw new Error('Une quête porte déjà ce nom'); const q = habs.concat(annexes).find(x => x.nom === a); q.nom = n; return etat(); },
+    copierVersServeur() { return { jour: today, figees: 0, exemplesFigees: [], ecarts: 0, exemples: [], heros: [{ nom: 'Toi', niveau: 7, xp: 5230, pv: 86, pareil: true, ecarts: 0 }, { nom: 'Compagnon', niveau: 6, xp: 4410, pv: 92, pareil: true, ecarts: 0 }] }; },
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
     voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
