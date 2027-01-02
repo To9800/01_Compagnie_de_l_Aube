@@ -5772,7 +5772,7 @@ function sacGarde(s) {
     return `<button class="sac-p${slotGarde === E ? ' on' : ''}${im ? '' : ' vide'}" data-sac-slot="${E}"${nf.length ? ` data-neufs="${nf.map(x => x.id).join(',')}"` : ''} aria-pressed="${slotGarde === E}" aria-label="${nom}, ${n[0]} sur ${n[1]}${im ? '' : ', rien de porté'}${nf.length ? ', nouveau' : ''}"><i aria-hidden="true">${im || ic}</i><span>${COURT[E] || nom}</span>${nf.length ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button>`; });
   /* Bandeau (Théo, 02/01/2027) : 7 icônes par ligne, l'avancement en trait dessous ; le nom s'écrit au-dessus dès qu'on touche. */
   const tuile = (o, E) => `<div class="sac-t ${o.eq ? 'eq' : ''} ${o.ok ? '' : 'lock'} ${!o.ok && o.hf && o.hf.perdu ? 'perdu' : ''} ${sacOuvert === o.cle ? 'sel' : ''}"${!o.ok && o.av && o.av[1] ? ` style="--p:${Math.round(Math.min(1, o.av[0] / o.av[1]) * 100)}%"` : ''}>
-      <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} data-sac-cle="${o.cle}" ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : l\'essayer'}${o.neuf ? ', nouveau' : ''}">
+      <button class="sac-tb" ${o.ok ? `data-orn="${E}|${o.eq ? '' : o.id}"` : `data-sac-ouvre="${o.cle}"`} data-sac-cle="${o.cle}" ${o.cosm ? `data-id="${o.id}"` : ''} aria-label="${esc(o.nom)}${o.eq ? ', porté' : o.ok ? '' : ', pas encore gagné : voir comment l\'obtenir'}${o.neuf ? ', nouveau' : ''}">
         <span class="sac-ic">${o.img}</span>${!o.ok && o.hf && o.hf.perdu ? '<span class="sac-av" aria-hidden="true">✗</span>' : ''}${o.neuf ? '<em class="sac-neuf" aria-hidden="true"></em>' : ''}</button></div>`;
   const objetsDe = E => { const L = [];
   if (E === 'sceau') L.push({ id: '', cle: 'c|', nom: 'Sceau de base', court: 'De base', ok: true, eq: !orn.sceau, img: `<span class="ap-sc">${sceauSvg({ classe: s.classe })}</span>`, comment: 'Le sceau de ta classe : toujours à toi.' });
@@ -5785,18 +5785,17 @@ function sacGarde(s) {
   const pr = o => { const v = !o.ok && !(o.hf && (o.hf.perdu || o.hf.s)) && o.av; return v && v[1] ? v[0] / v[1] - v[1] / 1e5 : o.hf && o.hf.perdu ? -2 : -1; }; // pas encore gagnés : le plus proche d'abord, à égalité le défi le plus court (Théo, 01/01/2027 : « Bientôt à toi »)
   return L.map((o, k) => [o, k]).sort((x, y) => (y[0].ok - x[0].ok) || (x[0].ok ? 0 : pr(y[0]) - pr(x[0])) || x[1] - y[1]).map(x => x[0]); };
   /* Sac « tout sur un écran » (Théo, 02/01/2027, maquette A « avec une visualisation du héros normale, sans zoom ») : on touche un rond, ses objets remplacent
-   * le nom et « Bientôt à toi » juste au-dessus des ronds ; on touche un objet, le héros le porte, ou l'essaie « en rêve » s'il n'est pas encore gagné. Le héros ne bouge pas et ne change pas de taille. */
+   * le nom et « Bientôt à toi » juste au-dessus des ronds ; on touche un objet : gagné, le héros le porte ; pas encore gagné, on lit seulement comment l'obtenir (Théo, 02/01/2027 : « on peut l'afficher uniquement si on l'a débloqué »). Le héros ne bouge pas et ne change pas de taille. */
   const objs = slotGarde ? objetsDe(slotGarde) : [], vu = objs.find(o => o.cle === sacOuvert) || objs.find(o => o.eq) || null;
-  const reve = vu && !vu.ok && !(vu.hf && (vu.hf.mystere || vu.hf.s)) ? vu : null, ornV = reve ? Object.assign({}, orn, slotGarde === 'poche' ? { familier: /^fa_/.test(orn.familier || '') ? orn.familier : '' } : {}, { [slotGarde]: reve.id }) : orn;
-  const medaille = vu && ['trainee', 'victoire', 'sceau'].indexOf(slotGarde) >= 0 && (vu.ok || reve) ? vu.img : '';
-  const sV = reve ? Object.assign({}, s, { ornements: ornV }) : s, enSelle = slotGarde === 'monture' && ornV.monture; // la monture ne se voit qu'en selle : le temps du bandeau
-  const heroSac = enSelle ? orner(CL.dessin(pal, 'sac', lookDe(s.look)), Object.assign({ _jours: joursDe(s), _serie: serieDe(s) }, ornV), 'sac', true) : avatar(pal, 'sac', sV);
+  const medaille = vu && ['trainee', 'victoire', 'sceau'].indexOf(slotGarde) >= 0 && vu.ok ? vu.img : '';
+  const enSelle = slotGarde === 'monture' && orn.monture; // la monture ne se voit qu'en selle : le temps du bandeau
+  const heroSac = enSelle ? orner(CL.dessin(pal, 'sac', lookDe(s.look)), Object.assign({ _jours: joursDe(s), _serie: serieDe(s) }, orn), 'sac', true) : avatar(pal, 'sac', s);
   const ouvre = armoireOuvre && confort().animations ? ' ouvre' : ''; armoireOuvre = false;
   const bandeau = slotGarde ? `<div class="arm${ouvre}">${detailSac(s, vu, slotGarde, compte(slotGarde))}<div class="sac-grille" id="sac-grille">${objs.map(o => tuile(o, slotGarde)).join('')}</div></div>` : '';
   const nomH = String(s.heros || '').split(' ')[0];
   return `<div class="sac">
-    <div class="sac-eq"><div class="sac-scene${slotGarde === 'repaire' ? ' lieu' : reve ? ' reve' : ''}" data-vitrine="1" role="button" tabindex="0" aria-label="Voir ${esc(nomH)} en grand">
-      <div class="sac-fond">${repaireSvg(reve && slotGarde === 'repaire' ? reve.id : repaireDe(s), 'sf')}</div><div class="sac-perso">${heroSac}</div>${medaille ? `<div class="sac-med" aria-hidden="true">${medaille}</div>` : ''}</div></div>
+    <div class="sac-eq"><div class="sac-scene${slotGarde === 'repaire' ? ' lieu' : ''}" data-vitrine="1" role="button" tabindex="0" aria-label="Voir ${esc(nomH)} en grand">
+      <div class="sac-fond">${repaireSvg(repaireDe(s), 'sf')}</div><div class="sac-perso">${heroSac}</div>${medaille ? `<div class="sac-med" aria-hidden="true">${medaille}</div>` : ''}</div></div>
     <div class="sac-zone">${bandeau || `<div class="sac-id"><div><b>${esc(nomH)}</b><small><span>${esc(surnomDe(s) || s.titre || '')}</span> <span>${tot[0]} / ${tot[1]} objets</span></small></div>${boutonTenues(s)}</div>
     ${vide ? '' : presqueSac(s, tout)}`}</div>
     <div class="sac-ronds" style="--c:${puces.length > 7 ? Math.ceil(puces.length / 2) : Math.max(5, puces.length)}">${puces.join('')}</div>
@@ -6023,7 +6022,7 @@ function revelation(L, opts) {
   ov._fermer = fermer;
   const ouvre = () => { if (!ov.classList.contains('attend')) return; clearTimeout(minuteur); ov.classList.remove('attend'); ov.classList.add('eclate'); vib(calme ? 0 : [30, 50, 30, 50, 110]); };
   const poser = k => { i = k; const S = L[i], fin = i === L.length - 1;
-    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : '') + (S.sceau ? ' sc' : '') + (S.blason ? ' bls' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
+    ov.className = 'rv-ov' + (calme ? ' calme' : ' attend') + (S.talent ? ' tal' : '') + (S.sceau ? ' sc' : '') + (S.blason ? ' bls' : '') + (S.mur ? ' mur' : ''); ov.style.setProperty('--rv', S.c); ov.setAttribute('aria-label', S.sur + ' : ' + S.nom);
     ov.innerHTML = `<div class="rv-ciel" aria-hidden="true">${Array.from({ length: 18 }, (_, n) => `<i style="left:${(n * 37) % 100}%;top:${(n * 53) % 78}%;--d:${(n % 9) * .35}s"></i>`).join('')}</div><button class="rv-x" data-rv="x" aria-label="Fermer">✕</button>
       <div class="rv-box"><p class="rv-sur">${esc(S.sur)}${L.length > 1 ? ` <span>${i + 1}/${L.length}</span>` : ''}</p>
         <div class="rv-scene"><div class="rv-rayons"></div>${rvCercle}<div class="rv-halo"></div><div class="rv-obj${S.x ? ' o-' + S.x.slot : ''}">${S.d}</div><div class="rv-eclats" aria-hidden="true">${calme ? '' : Array.from({ length: 22 }, (_, n) => `<i style="--a:${Math.round(n * 360 / 22)}deg;--l:${96 + (n % 4) * 22}px;--d:${(n % 5) * .04}s"></i>`).join('')}</div></div>
@@ -6045,6 +6044,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-rv-e
   if (b.dataset.rvEssai === 'talent') return revelation([sceneTalent(s, { carac: 'Force', nom: (((s.talents || {}).liste || []).find(t => t.carac === 'Force' && !t.defaut) || {}).nom || 'Talent de Force', niveau: 2 })], { essai: true });
   if (b.dataset.rvEssai === 'sceau') return revelation([sceneCapacite((classeDe(s).capacites || [])[0] || CLASSES.Magicien.capacites[0])], { essai: true });
   if (b.dataset.rvEssai === 'titre') return revelation([sceneTitre(((s.titres || {}).liste || []).find(t => !t.secret && t.objet) || { objet: { id: 'et_golem', nom: 'Étendard de la pierre brisée', rarete: 'commun' }, id: 'golem', nom: 'Pourfendeur de Golems', desc: 'Abattre un boss de la semaine avec la Compagnie.' })], { essai: true });
+  if (b.dataset.rvEssai === 'mur') return revelation([sceneMur('arme', 4), sceneMur('livre', 2)], { essai: true });
   if (b.dataset.rvEssai === 'epique') return revelation([sceneEpique((s.objectifs || [])[0] || { nom: 'Ton grand objectif', faites: 24, recompense: 750 })], { essai: true });
   const P = ((s.armurerie || {}).possede || []).map(id => cosmItem(id)).filter(x => x && x.slot), x = P.find(y => y.slot === 'tete') || P[0]; if (x) revelation([sceneObjet(x, s)], { essai: true }); });
 /** Niveau d'éclat de chaque butin déjà annoncé : une hausse (boss revaincu) a sa scène ; la toute première fois, on note sans rien dire. */
@@ -6106,7 +6106,7 @@ const choixOr = (o, slot, cl) => `<div class="${cl}" role="group" aria-label="Ve
 const QUAND_SE_VOIT = { trainee: 'Se voit quand tu valides une quête', victoire: 'Se voit quand un boss tombe', sceau: 'Ta marque dans la Compagnie' };
 function detailSac(s, o, slot, n) {
   const S = s.armurerie.saison, G = GARDE_ROBE.find(g => g[0] === slot) || ['', '', ''], x = '<button class="sac-d-x" data-sac-slot="' + slot + '" aria-label="Fermer">✕</button>';
-  if (!o) return `<div class="sac-detail"><div><h3>${esc(G[2])} <small>${n[0]} / ${n[1]}</small></h3><p>Touche un objet pour l'essayer</p></div>${x}</div>`;
+  if (!o) return `<div class="sac-detail"><div><h3>${esc(G[2])} <small>${n[0]} / ${n[1]}</small></h3><p>Touche un objet pour savoir comment l'obtenir</p></div>${x}</div>`;
   const h = o.hf, propre = t => esc(String(t || '').replace(/[. ]+$/, '')).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); let p, b = '';
   if (o.ok) {
     const c = h && h.t ? `« ${h.t} »` : o.orn ? o.orn.cond || o.orn.comment || o.orn.desc : o.comment && !/coffre|marchand/i.test(o.comment) ? o.comment : '';
@@ -6117,7 +6117,7 @@ function detailSac(s, o, slot, n) {
   else if (h && h.s) p = '🤫 Défi secret : il se révèle le jour où tu le relèves';
   else {
     const t = h ? `« ${h.t} »` : o.orn ? o.orn.cond || o.orn.comment || o.orn.desc : o.av ? `atteindre le palier ${o.av[1]} ${S.id === 'pre' ? 'du Rodage' : 'de la saison'}` : (y => y && y.butin && (sansCoffres(s) || /coffre|marchand/i.test(o.comment || '')) ? (y.panoplie ? 'vaincre le boss du mois qui la porte' : 'en surprise, en avançant dans la saison ou en battant un boss') : o.comment || 'bientôt')(o.cosm && cosmItem(o.id));
-    p = `<em class="rv">En rêve</em> · ${propre(t)}${h ? ` · <strong>${h.f} / ${h.n}</strong>${h.c ? ` <button class="sac-team" data-sac-team="${h.mois ? 'mois' : '1'}">🤝 ensemble</button>` : ''}` : o.av ? ` · <strong>${S.palier} / ${o.av[1]}</strong>` : ''}`;
+    p = `<em class="rv">Pour l'obtenir</em> · ${propre(t)}${h ? ` · <strong>${h.f} / ${h.n}</strong>${h.c ? ` <button class="sac-team" data-sac-team="${h.mois ? 'mois' : '1'}">🤝 ensemble</button>` : ''}` : o.av ? ` · <strong>${S.palier} / ${o.av[1]}</strong>` : ''}`;
     if (o.cosm && (s.reglages || {}).vise !== undefined && peutViser(s, o.id)) { const v = s.reglages.vise === o.id; b = `<button class="sac-d-b2" data-vise="${v ? '' : o.id}" aria-pressed="${v}" aria-label="${v ? 'Ne plus viser cet objet' : 'Viser cet objet'}">${v ? '✓ Visé' : '🎯 Viser'}</button>`; }
   }
   const qui = slot === 'etendard' ? ['t', String(o.id).replace(/^et_/, '')] : cosmItem(o.id) ? ['o', o.id] : null; // qui d'autre l'a (Théo, 02/01/2027 : « Mets aussi les pastilles sur les objets du Sac »)
@@ -6128,7 +6128,7 @@ function rangerSac() { const o = !!slotGarde; slotGarde = ''; sacOuvert = ''; re
 document.addEventListener('click', e => {
   if (e.target.closest('nav.tabs button')) rangerSac();
   const t = e.target.closest('.sac [data-sac-cle]'); if (t && !t.dataset.sacOuvre) sacOuvert = t.dataset.sacCle;
-  const essai = e.target.closest('.sac [data-sac-cle^="c|tr_"]'); if (essai) { const r = document.querySelector('.sac-scene').getBoundingClientRect(); effetTrainee(r.left + r.width / 2, r.top + r.height * .55, essai.dataset.id); }
+  const essai = e.target.closest('.sac [data-sac-cle^="c|tr_"]'); if (essai && !essai.dataset.sacOuvre) { const r = document.querySelector('.sac-scene').getBoundingClientRect(); effetTrainee(r.left + r.width / 2, r.top + r.height * .55, essai.dataset.id); }
 }, true);
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-sac-team]'); if (m) { toast('🤝 Ce que fait toute la Compagnie compte pour toi, et tu ne bloques personne en vacances. ' + (m.dataset.sacTeam === 'mois' ? 'Le boss vaincu compte même si tu es en congé ce jour-là ; seul un mois entier en congé le fait perdre.' : 'Un boss vaincu pendant ton congé ne compte pas pour toi.'), 'info'); return; }
@@ -10709,13 +10709,59 @@ const MUR_ARMES = (() => { const m = 'style="fill:var(--m1)" ' + ST_TR, d = 'sty
     ['le trident', `${manche(20, 35)}<path d="M12 0L14 6V17H19V8L20.500 3 22 8V21H2V8L3.500 3 5 8V17H10V6Z" ${m}/><path d="M12 0L14 6V17H19V8L20.500 3 22 8V21H12Z" ${d}/>`],
     ['le marteau', `${manche(14, 39)}<path d="M2 3H22V18H2Z" ${m}/><path d="M12 3H22V18H12Z" ${d}/><path d="M0 2h4v17H0zM20 2h4v17h-4z" ${o}/>`],
     ['l\'espadon', `<path d="M12 0L18 7 17 37H7L6 7Z" ${m}/><path d="M12 0L18 7 17 37H12Z" ${d}/><path d="M12 7V35" stroke="#1b1420" stroke-width="1.200" opacity=".5"/><path d="M1 36Q12 40 23 36V40Q12 43 1 40Z" ${o}/>${manche(41, 10)}<circle cx="12" cy="53" r="2.500" ${o}/>`]]; })();
-function stMur(total) {
-  const n = Math.max(0, Math.floor(Number(total) || 0)), A = Math.floor(n / MUR_PAS), fin = MUR_METAUX.length * 10, a = Math.min(A, fin), tour = Math.floor(a / 10), pos = a % 10, k = n % MUR_PAS, suite = a < fin, id = stId('mu');
-  const pose = (i, t, plus) => `<g style="--m1:${MUR_METAUX[t][1]};--m2:${MUR_METAUX[t][2]}"${plus || ''}>${MUR_ARMES[i][1]}</g>`;
+/** La bibliothèque (Théo, 02/01/2027 : « fais pareil pour l'anglais ») : un livre rare de plus toutes les 10 séances d'anglais, même principe. */
+const MUR_RELIURES = [['en cuir', '#b5713c', '#7c4522'], ['en velours', '#9a63c4', '#643287'], ['en argent', '#e3e9f5', '#98a6c2'], ['en or', '#ffdf7e', '#c98f2e'], ['en nacre', '#f8e9f4', '#c8a5c2'], ['en rubis', '#ff9a8c', '#b02c36'], ['en saphir', '#9cc4ff', '#2f5fc4'], ['en diamant', '#f4ffff', '#9be4ee']];
+const MUR_LIVRES = (() => { const g = `fill="#f0c45c" ${ST_TR}`, or = d => `<path d="${d}" fill="none" stroke="#f0c45c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dos = (x, l, y, et, dessus) => `<path d="M${x} ${y + 2}Q12 ${y - 2} ${x + l} ${y + 2}V56H${x}Z" style="fill:var(--m1)" ${ST_TR}/><path d="M${x + l * .68} ${y + .6}L${x + l} ${y + 2}V56H${x + l * .68}Z" style="fill:var(--m2)"/>${or(`M${x + 1} ${y + 7}H${x + l - 1}M${x + 1} 51H${x + l - 1}`)}${et ? `<path d="M${x + 2.5} ${et[0]}h${l - 5}v${et[1]}h-${l - 5}z" fill="${et[2]}" ${ST_TR}/>` : ''}${dessus}`;
+  const L = [['le Livre des premiers mots', dos(2, 20, 14, [25, 9, '#3f6fae'], or('M8 40h8M8 44h5'))],
+    ['l\'Atlas d\'Albion', dos(1, 22, 4, null, `<circle cx="12" cy="28" r="6.5" fill="#3f8f78" ${ST_TR}/>` + or('M12 20V36M5 28H19'))],
+    ['le Bestiaire des verbes', dos(4, 16, 9, [20, 7, '#b3352f'], `<path d="M12 32c5 0 5 5 1 6s-6 4-1 7" fill="none" stroke="#f0c45c" stroke-width="2.2" stroke-linecap="round"/>`)],
+    ['le Guide du voyageur', dos(2, 20, 18, null, `<path d="M12 27L15 36 12 45 9 36Z" ${g}/>` + or('M5 36H19'))],
+    ['le Recueil des énigmes', dos(3, 18, 6, [42, 6, '#3f6fae'], or('M8 21Q8 16 12 16T16 21Q16 25 12 27V31') + '<circle cx="12" cy="35.500" r="1.500" fill="#f0c45c"/>')],
+    ['le Traité des marées', dos(1, 22, 12, null, or('M4 26q4-5 8 0t8 0M4 34q4-5 8 0t8 0M4 42q4-5 8 0t8 0'))],
+    ['le Codex des rois', dos(3, 18, 3, [13, 8, '#6a3b8f'], `<path d="M6 40V29l3.500 4L12 27l2.500 6L18 29V40Z" ${g}/>`)],
+    ['le Chant des landes', dos(4, 16, 15, null, or('M12 46V26M12 32q-5 0-5-5 5 0 5 5M12 39q5 0 5-5-5 0-5 5'))],
+    ['le Manuel du diplomate', dos(2, 20, 8, [20, 8, '#3f8f78'], `<path d="M7 34h10v9l-5 4-5-4z" ${g}/>`)],
+    ['le Grand Grimoire', dos(0, 24, 2, null, `<path d="M12 16l3.200 7.200 7.800.800-5.900 5.200 1.700 7.700L12 33l-6.800 3.900 1.700-7.700L1 24l7.800-.8z" ${g}/><path d="M9 42h6v6H9z" ${g}/>`)]];
+  return L.map(x => [x[0], `<g transform="translate(0 0)">${x[1]}</g>`]); })();
+const MUR_KITS = { arme: { M: MUR_METAUX, P: MUR_ARMES, un: 'arme au mur', des: 'armes au mur', suite: 'Prochaine arme', fin: 'Ta salle est au complet, tout en diamant.',
+    fond: '<path d="M0 20H320M0 40H320M0 60H320M36 0V20M108 0V20M180 0V20M252 0V20M72 20V40M144 20V40M216 20V40M288 20V40M36 40V60M108 40V60M180 40V60M252 40V60M72 60V78M144 60V78M216 60V78M288 60V78" fill="none" stroke="#000" stroke-opacity=".28"/>', haut: 14, y: 12, clou: '<g stroke="#1b1420" fill="#a8743a"><path d="M8 4h3v4H8zM13 4h3v4h-3z"/></g>' },
+  livre: { M: MUR_RELIURES, P: MUR_LIVRES, un: 'livre rare', des: 'livres rares', suite: 'Prochain livre', fin: 'Ta bibliothèque est au complet, tout en diamant.',
+    fond: '<path d="M0 8H320V78H0Z" fill="#2a1a12" opacity=".55"/><path d="M80 8V78M160 8V78M240 8V78" stroke="#000" stroke-opacity=".3"/>', haut: 2, y: 22, clou: '' } };
+function stMur(total, K = MUR_KITS.arme) {
+  const n = Math.max(0, Math.floor(Number(total) || 0)), A = Math.floor(n / MUR_PAS), fin = K.M.length * 10, a = Math.min(A, fin), tour = Math.floor(a / 10), pos = a % 10, k = n % MUR_PAS, suite = a < fin, id = stId('mu');
+  const pose = (i, t, plus) => `<g style="--m1:${K.M[t][1]};--m2:${K.M[t][2]}"${plus || ''}>${K.P[i][1]}</g>`;
   const un = i => { const t = i < pos ? tour : tour - 1, x = 4 + i * 31.2, cours = suite && i === pos, h = 56 * k / MUR_PAS;
-    return `<g transform="translate(${x.toFixed(1)} 12)"><g stroke="#1b1420" fill="#a8743a"><path d="M8 4h3v4H8zM13 4h3v4h-3z"/></g>${t >= 0 ? pose(i, t) : `<g class="mu-o">${pose(i, 0)}</g>`}${cours && k ? `<clipPath id="${id}"><rect x="-2" y="${(56 - h).toFixed(1)}" width="30" height="${(h + 2).toFixed(1)}"/></clipPath><g clip-path="url(#${id})">${pose(i, tour, ' class="mu-f"')}</g>` : ''}</g>`; };
-  const r = MUR_PAS - k, proch = suite ? `Prochaine arme : <b>${MUR_ARMES[pos][0]} ${MUR_METAUX[tour][0]}</b>, encore ${r} séance${r > 1 ? 's' : ''}.` : 'Ta salle est au complet, tout en diamant.';
-  return `<svg class="st-svg st-mur" viewBox="0 0 320 84" role="img" aria-label="${A} arme${A > 1 ? 's' : ''} au mur"><path d="M0 0H320V78H0Z" style="fill:var(--cr2)"/><path d="M0 20H320M0 40H320M0 60H320M36 0V20M108 0V20M180 0V20M252 0V20M72 20V40M144 20V40M216 20V40M288 20V40M36 40V60M108 40V60M180 40V60M252 40V60M72 60V78M144 60V78M216 60V78M288 60V78" fill="none" stroke="#000" stroke-opacity=".28"/><path d="M0 14H320V18H0Z" fill="#7a4a28" ${ST_TR}/>${MUR_ARMES.map((_, i) => un(i)).join('')}<path d="M0 78H320V83H0Z" fill="#7a4a28" ${ST_TR}/></svg><p class="st-note mu-p">${proch}</p>`;
+    return `<g transform="translate(${x.toFixed(1)} ${K.y})">${K.clou}${t >= 0 ? pose(i, t) : `<g class="mu-o">${pose(i, 0)}</g>`}${cours && k ? `<clipPath id="${id}"><rect x="-2" y="${(56 - h).toFixed(1)}" width="30" height="${(h + 2).toFixed(1)}"/></clipPath><g clip-path="url(#${id})">${pose(i, tour, ' class="mu-f"')}</g>` : ''}</g>`; };
+  const r = MUR_PAS - k, proch = suite ? `${K.suite} : <b>${K.P[pos][0]} ${K.M[tour][0]}</b>, encore ${r} séance${r > 1 ? 's' : ''}.` : K.fin;
+  return `<svg class="st-svg st-mur" viewBox="0 0 320 84" role="img" aria-label="${A} ${A > 1 ? K.des : K.un}"><path d="M0 0H320V78H0Z" style="fill:var(--cr2)"/>${K.fond}<path d="M0 ${K.haut}H320V${K.haut + 4}H0Z" fill="#7a4a28" ${ST_TR}/>${K.P.map((_, i) => un(i)).join('')}<path d="M0 78H320V83H0Z" fill="#7a4a28" ${ST_TR}/></svg><p class="st-note mu-p">${proch}</p>`;
+}
+/** La scène d'une arme forgée ou d'un livre rare (Théo, 02/01/2027 : « ajoute la petite scène et fais pareil pour l'anglais ») : la n-ième pièce sort de la forge et se pose à sa place. */
+function sceneMur(genre, n) {
+  const K = MUR_KITS[genre], i = (n - 1) % 10, t = Math.min(K.M.length - 1, Math.floor((n - 1) / 10)), livre = genre === 'livre', v = k => k < 0 || k > 9 ? '' : `<g transform="translate(${((k - i) * 50 + 30).toFixed(1)} 26) scale(1.65)" class="mu-o">${K.P[k][1]}</g>`;
+  const d = `<svg class="rv-mural" viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="rvMurC"><rect x="2" y="2" width="96" height="126" rx="12"/></clipPath></defs><g clip-path="url(#rvMurC)"><path d="M0 0H100V130H0Z" fill="${livre ? '#3a2418' : '#3a3f55'}"/>${livre ? '<path d="M0 0H100V12H0Z" fill="#7a4a28"/>' : '<path d="M0 26H100M0 52H100M0 78H100M0 104H100M30 0V26M78 26V52M30 52V78M78 78V104M30 104V130" stroke="#000" stroke-opacity=".3" stroke-width="2"/>'}<g style="--m1:#777;--m2:#555">${livre ? v(i - 1) + v(i + 1) : '<path d="M38 20h7v8h-7zM55 20h7v8h-7z" fill="#a8743a" stroke="#1b1420"/>'}</g></g>
+    <g class="rv-piece ${genre}"><g transform="translate(30 26) scale(1.65)" style="--m1:${K.M[t][1]};--m2:${K.M[t][2]}">${K.P[i][1]}</g></g>${livre ? '<path d="M2 118H98V124Q98 128 92 128H8Q2 128 2 124Z" fill="#7a4a28" stroke="#1b1420"/>' : ''}<rect x="2" y="2" width="96" height="126" rx="12" fill="none" stroke="#f0c45c" stroke-opacity=".55" stroke-width="2"/></svg>`;
+  const nom = K.P[i][0] + ' ' + K.M[t][0], plein = i === 9;
+  return { mur: true, c: livre ? '#9ab8ff' : '#ff9a4a', d, sur: livre ? 'Un livre rare t\'attendait' : 'La forge s\'ouvre', rar: livre ? `${n * MUR_PAS} séances d'anglais` : `${n * MUR_PAS} séances de renfo`, nom: nom[0].toUpperCase() + nom.slice(1),
+    recit: livre ? 'Il trouve sa place sur ton étagère. Ces mots-là sont à toi.' : 'Le métal est encore rouge. Sa place l\'attendait sur ton mur.',
+    note: plein ? (t < K.M.length - 1 ? `${livre ? 'Étagère pleine' : 'Mur plein'} : la suite sera ${K.M[t + 1][0]}.` : '') : '' };
+}
+/** Nouvelle arme ou nouveau livre : comparé au plus haut nombre déjà vu sur ce téléphone. La première fois, on note sans rien dire ; une séance décochée puis recochée ne rejoue rien. */
+let murPrevu = false, murLu = '';
+function mursGagnes(noter) {
+  const brut = localStorage.getItem('quetes-state') || ''; if (!noter && brut === murLu) return []; const D = donneesCarnet(); if (!D) { murLu = brut; return []; }
+  const k = 'mursVus|' + (herosActif || ''), n = { arme: Math.floor(D.renfos.length / MUR_PAS), livre: Math.floor(D.anglais.length / MUR_PAS) }; let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+  const N = v ? ['arme', 'livre'].flatMap(g => n[g] > (v[g] || 0) ? [sceneMur(g, n[g])] : []) : [];
+  if (noter || !N.length) { murLu = brut; try { localStorage.setItem(k, JSON.stringify({ arme: Math.max(n.arme, (v && v.arme) || 0), livre: Math.max(n.livre, (v && v.livre) || 0) })); } catch (e) {} }
+  return N;
+}
+function mursAFaire() {
+  if (murPrevu || !state || (distant && !carnetDispo(state)) || onglet === 'carnet') return; let N = []; try { N = mursGagnes(); } catch (e) { return; } if (!N.length) return; murPrevu = true;
+  const essayer = () => {
+    if (onglet === 'carnet') { murPrevu = false; return; }
+    if (document.body.classList.contains('bloque') || annulPossible() || document.querySelector('.lvl-ov, .cine, .boss-win, .am-ov, .sheet.on')) { setTimeout(essayer, 350); return; }
+    murPrevu = false; const L = mursGagnes(true); if (L.length) revelation(L); };
+  setTimeout(essayer, 500);
 }
 function vueStatsCarnet(s) {
   const D = donneesCarnet();
@@ -10737,7 +10783,8 @@ function vueStatsCarnet(s) {
       [D.anglais.filter(fini4).length, 'Séances', '', '#4b6fd0'],
       [D.mots ? nbF(D.mots.acquis) : '—', 'Mots ancrés', D.mots ? 'sur ' + nbF(D.mots.total) : '', '#3f8f78'],
       [suite(D.anglais), 'Semaines d\'affilée', '', '#b3352f']])}</div>
-    <div class="panel st-bloc"><div class="st-t"><b>Ta bibliothèque</b><span>minutes par semaine</span></div>
+    <div class="panel st-bloc"><div class="st-t"><b>Ta bibliothèque</b><span>1 livre toutes les 10 séances</span></div>${stMur(D.anglais.length, MUR_KITS.livre)}
+      <div class="st-t st-t2"><b>Tes lectures</b><span>minutes par semaine</span></div>
       ${stBarres(parSem(D.anglais, minEn).map(p => ({ x: p.x, parts: [[p.v, 'st-e']] })), [['st-e', 'minutes d\'anglais']], c => c.parts[0][0] ? nbF(c.parts[0][0]) + '\u00a0min d\'anglais' : 'aucune séance', { d: 'livre' })}
       ${Object.keys(mods).length ? `<div class="st-t st-t2"><b>Ce que tu travailles</b><span>8 semaines</span></div>${Object.keys(mods).sort((a, b) => mods[b] - mods[a]).map(k => { const t = Object.values(mods).reduce((a, b) => a + b, 0); return `<div class="st-q"><span class="st-qn">${k}</span>${stLame(100 * mods[k] / t)}<b>${nbF(mods[k])}&nbsp;min</b></div>`; }).join('')}` : ''}
       ${conv.length ? `<p class="st-note">🎙️ ${conv.length} conversation${conv.length > 1 ? 's' : ''} à l'oral depuis le début.</p>` : ''}</div>`;
@@ -10948,7 +10995,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sous
 .rv-obj[class*=" o-"]:not(.o-repaire):not(.o-aura)::before { content: ''; position: absolute; left: 27%; right: 27%; top: 74%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, #000b, transparent); }
 .rv-ov.porte .rv-obj::before { display: none; } .rv-obj.o-tete > svg { margin-bottom: 34px; } .rv-obj > svg { width: 142px; height: 142px; overflow: visible; filter: drop-shadow(0 6px 12px #000a); } .rv-obj > svg.rv-mont { width: 186px; height: 174px; } .rv-drap { transform-box: fill-box; transform-origin: 0 100%; } .rv-ov.attend .rv-drap { opacity: 0; } .rv-ov.eclate .rv-drap { animation: rvDrap .5s cubic-bezier(.2, 1.5, .4, 1) .15s backwards; } @keyframes rvDrap { from { opacity: 0; transform: scaleY(0); } } .rv-obj .ap-sc { width: 132px; height: 132px; } .rv-obj .ap-rep { width: 73.5%; height: 73.5%; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--rv), 0 0 24px color-mix(in srgb, var(--rv) 45%, transparent); position: relative; } .rv-obj .ap-rep::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 26px 6px #0c0a16; } .rv-obj .ap-ef { font-size: 92px; line-height: 1; } .rv-obj .cof-porte { width: auto; margin: 0; } .rv-obj .cof-porte svg { width: auto; height: 236px; } .rv-obj .cof-porte small { display: none; }
 .rv-obj > svg.rv-sceau { width: 166px; height: 166px; } .rv-sceau .or { fill: color-mix(in srgb, var(--rv) 72%, #7a4a12); stroke: color-mix(in srgb, var(--rv) 60%, #fff); stroke-width: 3; } .rv-sceau .or2 { fill: color-mix(in srgb, var(--rv) 88%, #fff3cf); stroke: color-mix(in srgb, var(--rv) 60%, #5a3a10); stroke-width: 1.5; } .g-or { stroke: #2b1b08; } .g-p { stroke: #a3a7b8; }
-.rv-obj > svg.rv-bl { width: 96px; height: 182px; }
+.rv-obj > svg.rv-bl { width: 96px; height: 182px; } .rv-obj > svg.rv-mural { width: 146px; height: 190px; }
+.rv-ov.mur.attend .rv-obj { filter: none; animation: none; } .rv-ov.mur.attend .rv-piece { opacity: 0; } .rv-piece { transform-box: fill-box; transform-origin: 50% 60%; } .rv-ov.mur.eclate .rv-piece.arme { animation: rvForge 1.15s ease-in-out both; } .rv-ov.mur.eclate .rv-piece.livre { animation: rvRange 1s ease-in-out both; } .rv-ov.mur.eclate .rv-obj { animation: none; }
+@keyframes rvForge { 0% { opacity: 0; transform: translateY(58px) scale(1.25); filter: brightness(1.5) sepia(1) saturate(9) hue-rotate(-28deg); } 25%, 45% { opacity: 1; transform: translateY(-9px) scale(1.25); filter: brightness(1.5) sepia(1) saturate(9) hue-rotate(-28deg); } 75% { transform: translateY(2px) scale(.97); filter: brightness(1.3) sepia(.6) saturate(3) hue-rotate(-14deg); } 100% { transform: none; filter: none; } }
+@keyframes rvRange { 0% { opacity: 0; transform: translateY(-34px) scale(1.5) rotate(-14deg); } 35%, 50% { opacity: 1; transform: translateY(-14px) scale(1.3) rotate(-7deg); } 82% { transform: translateY(2px) scale(.98); } 100% { transform: none; } }
 .rv-ov.bls.attend .rv-obj { animation: none; } .rv-ov.bls.attend .plein { animation: rvVerse .8s cubic-bezier(.5, .1, .6, 1) both; } @keyframes rvVerse { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } } .rv-ov.bls.eclate .rv-obj { animation: rvNait .45s cubic-bezier(.2, 1.5, .4, 1); }
 .pierre path { fill: #3b3e4b; stroke: #3b3e4b; stroke-width: 1; transform-box: fill-box; transform-origin: center; } .grav circle { fill: none; stroke: #6a6e80; stroke-width: 2; } .fend path { fill: none; stroke: #ffe7a0; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--rv)); }
 .rv-ov.sc:not(.attend) :is(.pierre, .grav, .fend) { opacity: 0; } .rv-ov.sc.attend .rv-obj { filter: none; animation: rvTremble .11s linear .3s 6; } .rv-ov.sc.attend .fend path { animation: rvFend .5s ease-in calc(.15s + var(--d)) forwards; }
@@ -11080,7 +11130,7 @@ body.calme .ar-lire i { transition: none; }
 .ens-sec { margin-top: 16px; }
 .sac { margin: 8px 0 12px; }
 .sac-eq { position: relative; margin: 0 -8px; } .sac-scene { position: relative; height: clamp(236px, calc(100dvh - 412px), 400px); overflow: hidden; cursor: pointer; -webkit-mask-image: linear-gradient(transparent, #000 7% 90%, transparent), linear-gradient(90deg, transparent, #000 9% 91%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, #000 7% 90%, transparent), linear-gradient(90deg, transparent, #000 9% 91%, transparent); mask-composite: intersect; } .sac-scene:focus-visible { outline: 2px solid var(--gold); }
-.sac-scene.reve .sac-fond { opacity: .42; } .sac-scene.lieu .sac-fond { opacity: 1; } .sac-med { position: absolute; left: 13%; top: 20%; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 30%, #0b1030), #0b103000 70%); } .sac-med svg, .sac-med .ap-sc, .sac-med .ap-rep { width: 62px; height: 62px; max-width: none; max-height: none; }
+.sac-scene.lieu .sac-fond { opacity: 1; } .sac-med { position: absolute; left: 13%; top: 20%; width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 30%, #0b1030), #0b103000 70%); } .sac-med svg, .sac-med .ap-sc, .sac-med .ap-rep { width: 62px; height: 62px; max-width: none; max-height: none; }
 .sac-zone { min-height: 136px; display: flex; flex-direction: column; justify-content: center; } .sac-zone > .sac-id { margin-top: 0; } .sac-zone .sac-presque { margin: 6px 0 0; }
 .sac-ronds { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); margin: 4px -8px 12px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); }
 .sac-fond { position: absolute; inset: 0; opacity: .7; } .sac-fond svg { width: 100%; height: 100%; } .sac-fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,24,.3), transparent 30%, transparent 70%, rgba(0,0,0,.4)); }
@@ -11107,7 +11157,7 @@ body.calme .ar-lire i { transition: none; }
 .tn-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; } .tn-b .btn { width: auto; min-height: 42px; margin: 0; padding: 0 12px; font-size: 13px; text-align: center; }
 /* Emplacements : petits ronds sous le héros ; doré = ouvert, éteint = rien de porté */
 .sac-p { all: unset; box-sizing: border-box; position: relative; cursor: pointer; width: 100%; min-width: 0; min-height: 49px; display: grid; justify-items: center; align-content: center; gap: 1px; -webkit-tap-highlight-color: transparent; }
-.sac-p i { width: 31px; height: 31px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; font-style: normal; font-size: 14px; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--gold) 15%, var(--card)), var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 42%, transparent); } .sac-p i svg { max-width: 23px; max-height: 23px; width: auto; height: auto; } .sac-p i :is(.ap-sc, .ap-rep) svg { width: 23px; height: 23px; }
+.sac-p i { width: 31px; height: 31px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; font-style: normal; font-size: 14px; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--gold) 15%, var(--card)), var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 42%, transparent); } .sac-p i svg { max-width: 23px; max-height: 23px; width: auto; height: auto; } .sac-p i :is(.ap-sc, .ap-rep) { display: block; width: 23px; height: 23px; } .sac-p i .ap-sc svg { width: 23px; height: 23px; } .sac-p i .ap-rep { width: 31px; height: 31px; border-radius: 50%; } .sac-p i .ap-rep svg { width: 31px; height: 31px; max-width: none; max-height: none; }
 .sac-p span:not([class]) { letter-spacing: -.02em; font: 500 10.5px/1.1 var(--f-texte); color: var(--text); opacity: .82; text-shadow: 0 1px 3px #000c; white-space: nowrap; } .sac-p.vide i > *, .sac-p.vide i { filter: grayscale(1); } .sac-p.vide i { opacity: .72; } .sac-p.vide span:not([class]) { opacity: .6; }
 .sac-p.on i { filter: none; opacity: 1; box-shadow: inset 0 0 0 1.5px var(--gold), 0 0 11px color-mix(in srgb, var(--gold) 50%, transparent); } .sac-p.on span:not([class]) { color: var(--gold); opacity: 1; font-weight: 600; } .sac-p:focus-visible { outline: 2px solid var(--gold); border-radius: 10px; }
 /* L'armoire fondue dans l'écran (Théo, 02/01/2027 : « sans que ça fasse trop des blocs… plus compact ») : ni cadre ni fond, des étagères posées sur la page ; l'étagère se dore à mesure que l'objet approche */
@@ -11177,7 +11227,7 @@ html { --cr1: #5b6ba6; --cr2: #1d2749; --md1: #2c355c; --md2: #12182f; --neige: 
 .st-meds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 4px; text-align: center; } .st-meds > * { position: relative; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--text); } .st-meds > button { all: unset; position: relative; min-width: 0; font-size: 13px; line-height: 1.3; cursor: pointer; text-align: center; } .st-meds svg { display: block; width: 76px; max-width: 100%; margin: 0 auto 3px; } .st-meds span { display: block; font-weight: 700; } .st-meds small { display: block; font-size: 12px; color: var(--muted); } .st-meds .st-lien small { color: var(--gold); }
 .st-mv { position: absolute; left: 0; right: 0; top: 33px; transform: translateY(-50%); font: 800 20px/1 var(--f-titre); color: #ffe3a0; white-space: nowrap; } .st-mv.n { font-size: 16px; } .st-mv.m { font-size: 14px; } .st-mv.l { font-size: 12px; } .st-meds .st-mv span { display: inline; font-weight: inherit; }
 .st-lame { display: block; width: 100%; height: auto; overflow: visible; } .stm-b { max-width: 260px; } .st-neige { fill: var(--neige); opacity: .9; } .st-dn { font: 700 11.5px var(--f-texte); text-anchor: middle; }
-.st-mur { border-radius: 8px; overflow: hidden; } .mu-o { filter: brightness(.22) saturate(.3); opacity: .7; } .mu-f { filter: drop-shadow(0 0 3px #ff9a4a); } .mu-p { font-size: 13.5px; } .mu-p b { color: var(--text); }
+.st-mur { border-radius: 8px; overflow: hidden; } .mu-o { filter: brightness(.22) saturate(.3); opacity: .7; } .mu-f { filter: drop-shadow(0 0 3px #ff9a4a); } .mu-p { font-size: 13.5px; text-wrap: balance; } .mu-p b { color: var(--text); }
 .stx-c { position: relative; } .st-he { position: absolute; width: 27px; height: 36px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); } .st-he > svg { display: block; width: 100%; height: 100%; }
 .st-parch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .st-parch div { position: relative; padding: 16px 10px 10px; color: #3b2714; background: linear-gradient(160deg, #ecd6a3, #c9a468); clip-path: polygon(0 3%, 8% 0, 22% 3%, 40% 0, 62% 3%, 80% 0, 100% 3%, 98% 40%, 100% 97%, 84% 100%, 60% 97%, 38% 100%, 14% 97%, 0 100%, 2% 55%); font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; } .st-parch div::before { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff9a86, #a32822); } .st-parch b { display: block; font: 800 14.5px/1.2 var(--f-titre, serif); } .st-parch > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .st-podium { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; margin-top: 10px; text-align: center; } .st-podium > div { display: grid; justify-items: center; grid-template-rows: 1fr auto 20px 36px; align-items: end; } .st-podium .st-he { position: static; width: 54px; height: 72px; margin-bottom: -3px; z-index: 1; }
@@ -13184,7 +13234,7 @@ function renderBrut() {
   annonceReglesAFaire();
   if (state.today < '2027-01-01') try { localStorage.setItem('niveauRodage', String(state.niveau || '')); } catch (e) {} // niveau atteint au Rodage
   if (typeof recommencementAFaire === 'function') recommencementAFaire();
-  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire(); capasAFaire(); titresAFaire();
+  bilanRodageAFaire(); defiFeteAFaire(); epiquesAFaire(); souvenirAFaire(); lienAFaire(); corbeauAFaire(); empreinteAFaire(); eclatsRetroAFaire(); victoiresEnAttenteAFaire(); famGrandiAFaire(); talentsAFaire(); capasAFaire(); titresAFaire(); mursAFaire();
   try { veilleeArmes(new Date().getHours()); } catch (e) {}
   ouvertureSaisonAFaire();
   // récap animé : plus jamais tout seul, seulement au toucher de « ▶ Récap » (Théo, 14/12 : « garde le récap au toucher »)
@@ -14456,7 +14506,7 @@ function vueProfil(s) {
   const regRetro = !SV || s.today >= '2027-06-30' ? '' : `<div class="mt-carte"><h3>Essai de la rétrospective</h3>
       <p class="mt-aide">Celle de fin de saison, avec tes chiffres jusqu'à aujourd'hui. Personne d'autre ne voit ce bouton.</p>
       <button class="btn plein" data-retro-saison="essai">▶ Essayer la rétrospective</button>
-      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="titre">✨ Scène d'un titre</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button></div>
+      <div class="rv-essais"><button class="btn" data-rv-essai="objet">✨ Scène d'un objet</button><button class="btn" data-rv-essai="titre">✨ Scène d'un titre</button><button class="btn" data-rv-essai="talent">✨ Scène d'un talent</button><button class="btn" data-rv-essai="sceau">✨ Un sceau se brise</button><button class="btn" data-rv-essai="epique">✨ Scène d'une épique</button><button class="btn" data-rv-essai="mur">✨ Arme et livre rare</button></div>
     </div>`;
   const regSauv = `<div class="mt-carte"><h3>Sauvegarde du tableau</h3>
       <p class="mt-aide">${SUR_SERVEUR ? 'Chaque dimanche, le serveur garde une copie complète : les 8 dernières, puis une par mois pendant un an.' : `Chaque dimanche à 3 h, une copie complète du tableau part dans ton Drive (les ${sv.gardees || 8} dernières sont gardées). L'historique des versions de Google reste là en plus.`}</p>
