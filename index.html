@@ -1905,7 +1905,7 @@
   /* Les sept reliques (Théo, 02/01/2027) */
   .rq-etag { display: flex; justify-content: center; position: relative; margin-bottom: 12px; } .rq-etag::after { content: ''; position: absolute; left: 0; right: 0; top: calc(min(25vw - 8px, 96px) * .93); height: 7px; border-radius: 2px; background: linear-gradient(color-mix(in srgb, var(--gold) 45%, #6b4528), #38220f); box-shadow: 0 5px 8px #0007, inset 0 1px color-mix(in srgb, var(--gold) 60%, #b98a55); }
   .rq { all: unset; box-sizing: border-box; cursor: pointer; width: 25%; max-width: 96px; position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; text-align: center; } .rq:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-radius: 10px; }
-  .mh-carac .rq-svg { width: 100%; max-width: none; overflow: visible; } .rq b { margin-top: 10px; font: 600 12.5px/1.2 var(--f-texte); } .rq small { font-size: 12px; line-height: 1.3; color: var(--muted); white-space: nowrap; } .rq small strong { font: 800 16px/1.15 var(--f-titre, serif); color: var(--text); } .rq.on b { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .mh-carac .rq-svg { width: 100%; max-width: none; overflow: visible; } .rq b { margin-top: 10px; font: 600 12.5px/1.2 var(--f-texte); } .rq small { margin-top: 4px; font-size: 12px; line-height: 1.3; color: var(--muted); white-space: nowrap; } .rq small strong { font: 800 16px/1.15 var(--f-titre, serif); color: var(--text); } .rq.def b, .rq.def small { color: var(--gold); } .rq.on::before { content: ''; position: absolute; z-index: -1; inset: -6px 0 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 34%, transparent), transparent); } .ic-c { width: 1.3em; height: 1.3em; vertical-align: -.3em; overflow: visible; } .icon .ic-c, .ge-ic .ic-c { width: 1.45em; height: 1.45em; vertical-align: middle; } .mh-m-c { white-space: nowrap; }
   .rq-j { width: 52px; height: 4px; margin-top: 3px; border-radius: 9px; background: color-mix(in srgb, var(--bg) 65%, #000); overflow: hidden; } .rq-j i { display: block; height: 100%; background: var(--gold); border-radius: 9px; }
   .rq-f { display: grid; grid-template-columns: 84px 1fr; gap: 4px 14px; align-items: start; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--gold) 6%, var(--card)); font-size: 13.5px; line-height: 1.45; } .rq-f p { margin: 4px 0 0; } .rq-g { padding-top: 4px; } .rq-n { display: block; font: 700 17px/1.2 var(--f-titre, serif); color: var(--gold); } .rq-s { font-size: 12.5px; color: var(--muted); } .rq-x { color: var(--muted); } .rq-x strong { color: var(--text); } .rq-q { grid-column: 1 / -1; } .rq-f .pa, .bl-d .pa, .sac-detail .pa { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; color: var(--muted); } .pa span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .pa i { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--hc) 60%, transparent); display: grid; place-items: center; font: 700 10px/1 var(--f-titre); color: #14101a; } .pa .a { color: var(--text); } .pa .a i { background: var(--hc); border-color: var(--hc); box-shadow: 0 0 6px color-mix(in srgb, var(--hc) 50%, transparent); } .rq-f .pa { grid-column: 1 / -1; } .pa-e.pa-e.pa-e { font: 400 9px/1 var(--f-texte); display: inline; color: var(--gold); opacity: .85; margin: 0 0 0 -2px; } [data-pa-moi] .pa-e.pa-e.pa-e { margin-left: 5px; vertical-align: 2px; } .sac-detail .pa { margin-bottom: 6px; } .rq-f .pa:empty, .bl-d .pa:empty, .sac-detail .pa:empty { display: none; }
   .lu { animation: rqLueur 3.4s ease-in-out infinite; } .fl-rq { animation: rqFlotte 5s ease-in-out infinite; } @keyframes rqLueur { 50% { opacity: .55; } } @keyframes rqFlotte { 50% { transform: translateY(-4px); } } body.calme :is(.lu, .fl-rq) { animation: none !important; } @media (prefers-reduced-motion: reduce) { .lu, .fl-rq { animation: none !important; } }
@@ -4317,8 +4317,9 @@ function voleur(st, id, look) {
 }
 
 
-const ICONES = { 'Force': '💪', 'Endurance': '🫀', 'Agilité': '🏃', 'Intelligence': '🧠',
-  'Sagesse': '📖', 'Volonté': '🔥', 'Charisme': '🗣️' };
+/** L'icône d'une caractéristique = sa relique en petit, à sa couleur, partout à la place des emojis (Théo, 02/01/2027 : « harmoniser les icônes… en remplaçant les emojis par les nouvelles caractéristiques visuelles »).
+ *  HTML seulement : dans une liste déroulante ou un message en texte seul, on écrit juste le nom. Dessins posés une fois dans la page (voir poserIcones), chaque icône n'est qu'un renvoi. */
+const ICONES = Object.fromEntries(['Force', 'Endurance', 'Agilité', 'Intelligence', 'Sagesse', 'Volonté', 'Charisme'].map((c, k) => [c, `<svg class="ic-c" aria-hidden="true"><use href="#icc${k}"/></svg>`]));
 const COURT = { 'Force': 'FOR', 'Endurance': 'END', 'Agilité': 'AGI', 'Intelligence': 'INT',
   'Sagesse': 'SAG', 'Volonté': 'VOL', 'Charisme': 'CHA' };
 const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -6936,21 +6937,22 @@ function prochaineMarche(s) {
   if (!L.length) return '';
   const sv = x => { const n = Number(x.st.score) + 1; return n === 12 || n === 15 || n === 18 ? 0 : aDefautApp(x.st) ? 0 : 1; }; // un talent ou un défaut levé passe devant, à 30 % près
   L.sort((a, b) => (a.pg.reste * (sv(a) ? 1 : 0.7)) - (b.pg.reste * (sv(b) ? 1 : 0.7)));
-  const x = L[0], c = x.st.nom, n = Number(x.st.score) + 1, part = (s.regles && s.regles.partSec) || 0.5;
-  const Q = (s.habitudes || []).filter(h => !h.enPause && !h.aVenir && (h.carac === c || h.carac2 === c));
-  const gains = Q.map(h => (Number(h.xp) || 0) * (h.carac === c ? 1 : part)).filter(v => v > 0);
+  const x = L[0], ega = L.filter(y => Number(y.st.score) === Number(x.st.score) && aDefautApp(y.st) === aDefautApp(x.st) && Math.round(y.pg.reste) === Math.round(x.pg.reste)).map(y => y.st.nom), C = ega.length > 1 && ega.length < 4 ? ega : [x.st.nom]; // à égalité : toutes citées (Théo, 02/01/2027 : « la force et le charisme, les deux sont à lever »)
+  const c = C.find(k => (s.habitudes || []).some(h => !h.enPause && !h.aVenir && (h.carac === k || h.carac2 === k))) || C[0], quelles = C.map(esc).join(' ou '), n = Number(x.st.score) + 1, part = (s.regles && s.regles.partSec) || 0.5;
+  const Q = (s.habitudes || []).filter(h => !h.enPause && !h.aVenir && (C.includes(h.carac) || C.includes(h.carac2)));
+  const gains = Q.map(h => (Number(h.xp) || 0) * (C.includes(h.carac) ? 1 : part)).filter(v => v > 0);
   const moy = gains.length ? gains.reduce((a, v) => a + v, 0) / gains.length : 0, nq = moy ? Math.max(1, Math.ceil(x.pg.reste / moy)) : 0;
-  const T = (typeof TALENTS_APP !== 'undefined' && TALENTS_APP[c]) || {}, quoi = aDefautApp(x.st) && n > 8 ? ' · défaut levé' : n === 12 || n === 15 || n === 18 ? ` · talent ${T.nom ? esc(T.nom) + ' ' : ''}${ROMAIN[n === 12 ? 1 : n === 15 ? 2 : 3]}` : '';
+  const T = (C.length < 2 && typeof TALENTS_APP !== 'undefined' && TALENTS_APP[c]) || {}, quoi = aDefautApp(x.st) && n > 8 ? ' · défaut levé' : n === 12 || n === 15 || n === 18 ? ` · talent ${T.nom ? esc(T.nom) + ' ' : ''}${ROMAIN[n === 12 ? 1 : n === 15 ? 2 : 3]}` : '';
   let det = '';
   if (marcheOuverte) {
     const j = h => h.jour || {}, rang = h => j(h).fait ? 2 : h.aFaire && !j(h).rate && !j(h).repos ? 0 : 1;
-    const li = Q.slice().sort((a, b) => rang(a) - rang(b)).map(h => { const sec = h.carac !== c, v = Math.round((Number(h.xp) || 0) * (sec ? part : 1));
+    const li = Q.slice().sort((a, b) => rang(a) - rang(b)).map(h => { const sec = !C.includes(h.carac), v = Math.round((Number(h.xp) || 0) * (sec ? part : 1));
       const et = j(h).fait ? '✓ faite aujourd\'hui' : h.aFaire && !j(h).rate && !j(h).repos ? '<b>à faire aujourd\'hui</b>' : h.type === 'Semaine' ? 'quand tu veux' : 'pas aujourd\'hui';
-      return `<li><span>${nomCarte(h)}</span><em>+${xpFr(v)} XP en ${esc(c)}${sec ? ' (2e carac.)' : ''} · ${et}</em></li>`; });
+      return `<li><span>${nomCarte(h)}</span><em>+${xpFr(v)} XP en ${esc(sec ? h.carac2 : h.carac)}${sec ? ' (2e carac.)' : ''} · ${et}</em></li>`; });
     det = `<div class="mh-m-det">${li.length ? `<ul>${li.join('')}</ul><button class="btn" data-marche-aller="${esc(c)}">⚔️ Aller à mes quêtes</button>`
-      : `Aucune de tes quêtes ne fait monter ${esc(c)}. Ajoute-la en 2e caractéristique d'une quête (✎ Mes quêtes), ou fais l'entraînement de la semaine s'il la vise.`}</div>`;
+      : `Aucune de tes quêtes ne fait monter ${quelles}. Ajoute-la en 2e caractéristique d'une quête (✎ Mes quêtes), ou fais l'entraînement de la semaine s'il la vise.`}</div>`;
   }
-  return `<button type="button" class="mh-marche" data-marche="1" aria-expanded="${marcheOuverte}">🪜 <b>Ta prochaine marche</b> : ${ICONES[c] || ''} ${esc(c)} ${n}${quoi} dans <b>${xpFr(x.pg.reste)} XP</b>${nq ? ` (≈ ${nq} quête${nq > 1 ? 's' : ''})` : ''}<i class="mh-m-fl" aria-hidden="true">${marcheOuverte ? '▴' : '▾'}</i></button>${det}`;
+  return `<button type="button" class="mh-marche" data-marche="1" aria-expanded="${marcheOuverte}">🪜 <b>Ta prochaine marche</b> : ${C.map(k => `<span class="mh-m-c">${ICONES[k] || ''} ${esc(k)}</span>`).join(' ou ')} ${n}${quoi} dans <b>${xpFr(x.pg.reste)} XP</b>${nq && C.length < 2 ? ` (≈ ${nq} quête${nq > 1 ? 's' : ''})` : ''}<i class="mh-m-fl" aria-hidden="true">${marcheOuverte ? '▴' : '▾'}</i></button>${det}`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => { // garde : ce bloc est aussi lu par tests/talents.test.js (sans page)
   if (e.target.closest('[data-marche]')) { marcheOuverte = !marcheOuverte; render(); return; }
@@ -11438,7 +11440,7 @@ function texteChangement(p, q) {
   if (p.champ === 'type') return v === 'Rythme' ? 'au rythme « tous les N jours »' : v === 'Semaine' ? '« N fois par semaine, quand tu veux »' : 'à jours fixes';
   if (p.champ === 'cible') return 'objectif ' + (Number(v) > 0 ? decFr(v) + ' ' + ((q && q.unite) || '') : 'sans chiffre');
   if (p.champ === 'unite') return 'unité : ' + (v || '—');
-  if (p.champ === 'carac') return (ICONES[v] || '') + ' ' + v;
+  if (p.champ === 'carac') return v;
   if (p.champ === 'carac2') return 'seconde : ' + (v || 'aucune');
   if (p.champ === 'categorie') return 'catégorie ' + v;
   if (p.champ === 'sous') return 'nom « ' + v + ' »';
@@ -11661,8 +11663,8 @@ function ouvrirFormAnnexe(nom) {
   else corps = `<h3>${a ? (ICONES[a.carac] || '📜') + ' ' + esc(a.sous || a.nom) : '+ Nouvelle quête annexe'}</h3>
       <p class="mq-aide">Une annexe se fait quand tu veux, en plus de tes quêtes du jour : elle rapporte de l'XP et frappe le boss.${a ? '' : ' Elle est disponible tout de suite.'}</p>
       <label class="mq-l">Nom affiché<input type="text" id="anNom" maxlength="60" value="${esc(a ? a.sous || a.nom : '')}" placeholder="Ex. Ranger le garage"></label>${a ? '' : '<small class="mq-sous mq-devine" id="anDevine" style="visibility:hidden">✨ Caractéristiques devinées d\'après le nom : change-les si tu veux.</small>'}
-      <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="anCarac">${a ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
-        <label class="mq-l">2ᵉ caractéristique (facultatif)<select id="anCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
+      <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="anCarac">${a ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
+        <label class="mq-l">2ᵉ caractéristique (facultatif)<select id="anCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', c)).join('')}</select></label></div>
       <div class="mq-l mq-niv">Niveau
         <div class="mq-nivs" role="group" aria-label="Niveau de la quête">${NIVEAUX_Q.filter(([n, d]) => d <= ddMax).map(([n, d]) => `<button type="button" class="mq-n ${niveauQ(dd0) === n ? 'on' : ''}" data-an-niv="${d}" aria-pressed="${niveauQ(dd0) === n}">${n}</button>`).join('')}</div>
         <div class="mq-fin"><button type="button" class="mq-pm" data-an-dd="-1" aria-label="Un cran plus facile">−</button><b id="anDdTxt">${ddTxt(dd0)}</b><button type="button" class="mq-pm" data-an-dd="1" aria-label="Un cran plus dur">+</button></div>
@@ -11858,8 +11860,8 @@ function ouvrirFormQuete(nom, vue) {
         <small class="mq-sous" id="mqTousTxt"></small>
         <label class="mq-r"><input type="radio" name="mqType" value="Semaine" ${x.type === 'Semaine' ? 'checked' : ''}> <input type="number" id="mqFois" min="1" max="7" value="${x.type === 'Semaine' ? Number(x.tousLes) || 3 : 3}"> fois par semaine, quand tu veux</label>
         <small class="mq-sous" id="mqFoisTxt"></small></div>
-      <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="mqCarac">${q ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, (ICONES[c] || '') + ' ' + c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
-        <label class="mq-l">2ᵉ caractéristique (facultatif, moitié des points)<select id="mqCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', (ICONES[c] || '') + ' ' + c)).join('')}</select></label></div>
+      <div class="mq-2"><label class="mq-l">Caractéristique principale<select id="mqCarac">${q ? '' : opt('', '', 'Choisis…')}${CARACS_Q.map(c => opt(c, x.carac, c + (favQ(s, c) ? ' ★' : ''))).join('')}</select></label>
+        <label class="mq-l">2ᵉ caractéristique (facultatif, moitié des points)<select id="mqCarac2">${opt('', x.carac2 || '', 'Aucune')}${CARACS_Q.map(c => opt(c, x.carac2 || '', c)).join('')}</select></label></div>
       <div class="mq-l mq-niv">Niveau
         <div class="mq-nivs" role="group" aria-label="Niveau de la quête">${NIVEAUX_Q.map(([n, d]) => `<button type="button" class="mq-n ${niveauQ(dd0) === n ? 'on' : ''}" data-mq-niv="${d}" aria-pressed="${niveauQ(dd0) === n}">${n}</button>`).join('')}</div>
         <div class="mq-fin"><button type="button" class="mq-pm" data-mq-dd="-1" aria-label="Un cran plus facile">−</button><b id="mqDdTxt">${ddTxt(dd0)}</b><button type="button" class="mq-pm" data-mq-dd="1" aria-label="Un cran plus dur">+</button></div>
@@ -13394,8 +13396,8 @@ document.addEventListener('click', e => {
 const RQ_MAT = [{ a: '#8a8d8f', b: '#3f4447', s: '#1b1f21', e: '#4a4f52' }, { a: '#b9b3a4', b: '#6c675c', s: '#2a2721' }, { a: '#e0a066', b: '#7a4422', s: '#2e170a' }, { a: '#f3f8fb', b: '#7f93a3', s: '#1f2b34' }, { a: '#fff0b0', b: '#c27d1c', s: '#4a2a06' }];
 const RQ_COUL = { Force: '#e0523a', Endurance: '#d43f63', 'Agilité': '#3fb98c', Intelligence: '#4c8df0', Sagesse: '#8a6be0', 'Volonté': '#f07a2a', Charisme: '#e0a52f' };
 /** Dessin d'une relique : c = caractéristique, t = matière de 0 à 4, ou = préfixe des dégradés (un par endroit), p = plus qu'un point avant l'éveil. */
-function relique(c, t, ou, p) {
-const coul=RQ_COUL[c]||'#e0a52f',k='rq'+(ou||'')+Object.keys(RQ_COUL).indexOf(c)+t,m=RQ_MAT[t],e=t?coul:m.e,g=`url(#${k}m)`,f=`url(#${k}e)`,st=`stroke="${m.s}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`,o=t===1?.55:1,ecl=t?`<circle r="2.6" fill="#fff" opacity=".75"/>`:'';
+function relique(c, t, ou, p, mat) {
+const coul=RQ_COUL[c]||'#e0a52f',k='rq'+(ou||'')+Object.keys(RQ_COUL).indexOf(c)+t,m=mat||RQ_MAT[t],e=t?coul:m.e,g=`url(#${k}m)`,f=`url(#${k}e)`,st=`stroke="${m.s}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`,o=t===1?.55:1,ecl=t?`<circle r="2.6" fill="#fff" opacity=".75"/>`:'';
 const D={
 Force:`<path d="M50 6L57 17 55 62H45L43 17Z" fill="${g}" ${st}/><path d="M50 6L57 17 55 62H50Z" fill="${m.s}" opacity=".28"/><path d="M50 18V58" ${st} opacity=".45"/><path d="M28 60Q33 53 50 57 67 53 72 60 69 69 63 65 56 67 50 67 44 67 37 65 31 69 28 60Z" fill="${g}" ${st}/><path d="M46 67h8v14h-8z" fill="#5b2d1a" ${st}/><path d="M46 71l8 3M46 76l8 3" stroke="${m.a}" stroke-width="1.2"/><circle cx="50" cy="85" r="5.500" fill="${g}" ${st}/><circle cx="50" cy="61" r="4.600" fill="${f}" ${st} opacity="${o}"/>`,
 Endurance:`<path d="M50 9C61 16 72 17 81 15 84 47 74 73 50 90 26 73 16 47 19 15 28 17 39 16 50 9Z" fill="${g}" ${st}/><path d="M50 9C61 16 72 17 81 15 84 47 74 73 50 90Z" fill="${m.s}" opacity=".2"/><path d="M50 18C59 23 67 24 74 23 75 47 68 67 50 80 32 67 25 47 26 23 33 24 41 23 50 18Z" fill="none" ${st} opacity=".6"/><path d="M50 66C38 57 33 50 33 43A9 9 0 0 1 50 39 9 9 0 0 1 67 43C67 50 62 57 50 66Z" fill="${f}" ${st} opacity="${o}"/><g transform="translate(42 43)">${ecl}</g>${[[27,20],[73,20],[50,84]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.400" fill="${m.a}" ${st}/>`).join('')}`,
@@ -13412,6 +13414,14 @@ const fis=t?'':`<path d="M60 14L52 30 61 42 47 54 56 66 48 84" fill="none" strok
 const mou=t===1?`<path d="M30 91q5-6 10 0M58 91q6-7 12 0" fill="#6f8a4a" stroke="#3b4c26"/>`:'';
 const pres=p?`<path class="lu" d="M60 12L52 28 61 40 47 52 56 64 49 80" fill="none" stroke="#ffd978" stroke-width="1.8" stroke-linejoin="round"/>`:'';
 return `<svg class="rq-svg" viewBox="-6 -10 112 108" aria-hidden="true"><defs><linearGradient id="${k}m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${m.a}"/><stop offset=".5" stop-color="${t>2?m.a:m.b}"/><stop offset=".56" stop-color="${m.b}"/><stop offset="1" stop-color="${t>2?m.a:m.b}"/></linearGradient><radialGradient id="${k}e" cx=".35" cy=".3" r=".9"><stop stop-color="${t?'#fff':m.a}" stop-opacity="${t?.95:1}"/><stop offset=".28" stop-color="${e}"/><stop offset="1" stop-color="${t?'#160d1c':m.b}"/></radialGradient><radialGradient id="${k}h"><stop offset=".3" stop-color="${t===4?'#ffce63':coul}" stop-opacity=".6"/><stop offset="1" stop-color="${coul}" stop-opacity="0"/></radialGradient></defs>${hal}${ray}${lau}<ellipse cx="50" cy="93" rx="32" ry="4" fill="#000" opacity=".4"/><g${t===4?' class="fl-rq"':''}>${D}${fis}${pres}</g>${mou}${eti}</svg>`;}
+/** Les sept petites icônes (voir ICONES), dessinées une seule fois : même dessin que les reliques, teinté à la couleur de la caractéristique, sans ombre ni animation. */
+function poserIcones() {
+  if (document.getElementById('iccs')) return;
+  const S = Object.keys(ICONES).map((c, k) => { const d = relique(c, 2, 'i', false, { a: '#f3e3bd', b: RQ_COUL[c], s: '#1a1310' }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '').replace(/ class="lu"/g, '').replace(/<ellipse cx="50" cy="93"[^>]*>/, '');
+    return `<symbol id="icc${k}" viewBox="3 2 94 94">${c === 'Force' ? `<g transform="rotate(38 50 48) translate(50 48) scale(1.28 1.14) translate(-50 -48)">${d}</g>` : d}</symbol>`; }).join('');
+  document.body.insertAdjacentHTML('afterbegin', `<svg id="iccs" width="0" height="0" style="position:absolute" aria-hidden="true">${S}</svg>`);
+}
+if (typeof document !== 'undefined' && document.body && document.body.insertAdjacentHTML) poserIcones();
 /** Qui d'autre l'a ? Une pastille à la couleur de chaque compagnon, seulement dans la fiche de la relique ou du titre qu'on touche : pleine s'il l'a (avec le niveau pour une relique), vide sinon
  *  (Théo, 02/01/2027). Une toute petite étoile pour le premier à l'avoir eu ; le même jour, chacun la sienne ; rien tant qu'une fiche ou une date manque. g = 'r' (relique), 't' (titre) ou 'o' (objet du Sac, sauf défi secret). Les titres secrets ne sont jamais comparés. */
 function quiLa(g, id) {
@@ -13436,7 +13446,7 @@ function reliquesHTML(s, autre) {
   const eff = (x, k) => esc(maj(effetTalent(Object.assign({}, s, { regles: {} }), { carac: x.c, niveau: k }))), ligne = (x, k) => `<p class="tal-p"><small>à ${[0, 12, 15, 18][k]}</small>${eff(x, k)}</p>`;
   const de = COURT_MOD(bonusD20App(Math.floor((Number((X.find(x => x.c === fav) || { n: 10 }).n) - 10) / 2), talentDe(s, 'Intelligence')));
   const quetes = c => autre ? [] : [...new Set([...(s.habitudes || []).filter(q => !q.enPause), ...(s.annexes || []).filter(q => !q.entrainement && !estNomExpress(q.nom))].filter(q => q.carac === c || q.carac2 === c).map(q => nomVu(q)))];
-  const une = x => `<button class="rq ${vue === x ? 'on' : ''}" data-tal="${esc(x.c)}" aria-pressed="${vue === x}" aria-label="${esc(x.c)} ${x.n}, ${esc(x.nom)}${x.def ? ', défaut' : x.ok ? ', talent ' + ROMAIN[x.t.niveau] : ', endormi'}">${relique(x.c, x.m, autre ? 'a' : 'e', x.m === 1 && x.n === 11)}<b>${esc(x.c)}</b><small><strong>${x.n}</strong>${x.c === fav ? ` 🎲 ${de}` : ''}</small><i class="rq-j"><i style="width:${Math.round(x.pg.pct)}%"></i></i></button>`;
+  const une = x => `<button class="rq ${vue === x ? 'on' : ''}${x.def ? ' def' : ''}" data-tal="${esc(x.c)}" aria-pressed="${vue === x}" aria-label="${esc(x.c)} ${x.n}, ${esc(x.nom)}${x.def ? ', défaut' : x.ok ? ', talent ' + ROMAIN[x.t.niveau] : ', endormi'}">${relique(x.c, x.m, autre ? 'a' : 'e', x.m === 1 && x.n === 11)}<b>${esc(x.c)}</b><small><strong>${x.n}</strong>${x.c === fav ? ` 🎲 ${de}` : ''}${x.def ? ' à lever' : ''}</small><i class="rq-j"><i style="width:${Math.round(x.pg.pct)}%"></i></i></button>`;
   const Q = quetes(vue.c), x = vue;
   return `<div class="rqs">${[X.slice(0, 4), X.slice(4)].filter(r => r.length).map(r => `<div class="rq-etag">${r.map(une).join('')}</div>`).join('')}
     <div class="rq-f"><div class="rq-g">${relique(x.c, x.m, autre ? 'b' : 'f', x.m === 1 && x.n === 11)}</div><div><b class="rq-n">${esc(x.nom)}${x.ok ? ' ' + ROMAIN[x.t.niveau] : ''}${autre ? '' : pastilleMoi('r', x.c)}</b><span class="rq-s">${esc(x.c)} ${x.n}${x.def ? ' · défaut' : x.ok ? '' : x.n >= 12 ? ' · s\'éveille bientôt' : ' · endormi'}</span>
@@ -15165,7 +15175,7 @@ function feteCarac(avant, apres) {
   const a = {}; (avant.stats || []).forEach(x => { a[x.nom] = Number(x.score) || 0; });
   const plus = (apres.stats || []).filter(x => a[x.nom] && Number(x.score) > a[x.nom]);
   if (!plus.length) return;
-  setTimeout(() => { toast(plus.map(x => `${ICONES[x.nom] || '✦'} ${x.nom} ${x.score}`).join(' · ') + (plus.length > 1 ? ' : nouveaux points !' : ` : +${Number(plus[0].score) - a[plus[0].nom]} point${Number(plus[0].score) - a[plus[0].nom] > 1 ? 's' : ''} !`), 'ok'); vib([20, 40, 20]); }, 900);
+  setTimeout(() => { toast(plus.map(x => `✦ ${x.nom} ${x.score}`).join(' · ') + (plus.length > 1 ? ' : nouveaux points !' : ` : +${Number(plus[0].score) - a[plus[0].nom]} point${Number(plus[0].score) - a[plus[0].nom] > 1 ? 's' : ''} !`), 'ok'); vib([20, 40, 20]); }, 900);
 }
 
 const dernierToucher = {};
