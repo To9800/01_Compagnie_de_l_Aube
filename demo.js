@@ -458,6 +458,7 @@ window.demo = (() => {
     if (oui === 'niveau' || (oui && p.sens === 'niveau')) { const x = ligne(q, 'dd', p.niveau.de, p.niveau.vers, l1, 'prévu'); MQ.prevus.push({ id: x.id, quete: q, champ: 'dd', avant: String(p.niveau.de), apres: String(p.niveau.vers), effet: l1 }); }
     else if (oui) { const x = ligne(q, 'cible', p.de, p.vers, l1, 'prévu'); MQ.prevus.push({ id: x.id, quete: q, champ: 'cible', avant: p.de, apres: p.vers, effet: l1 }); } return demo.getState(); };
   demo.marquerVu = cle => { MQ.vu = auj; return { cle, le: auj }; };
+  const plusJ = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
   demo.journalXp = () => {
     const fil = [[0, 'Maîtrise de la Langue Ancienne', 'quotidien', 143, [['semaine', 150, true, false, 0.5, true]]], [0, 'Déchiffrer un grimoire', 'annexes', 180, [['semaine', 95, false, false, 0.5, true], ['mois', 189, false, false, null, true]]],
       [-1, 'La Course des Éclaireurs', 'quotidien', 130, [['semaine', 33, false, true, 0.5, false]]], [-1, 'Série 7 jours', 'series', 75, []], [-2, 'Le Couvre-feu du Mage', 'quotidien', 130, [['mois', 137, false, false, null, true]]],
@@ -468,7 +469,7 @@ window.demo = (() => {
       .filter(f => f.date <= auj);
     const W = [[980, 640], [1420, 910], [1290, 520], [1500, 1180], [1130, 300], [870, 760], [1460, 1040], [1210, 450]];
     return { semaine: { lundi: lun, quotidien: 980, prevu: 1500, extras: { annexes: 428, boss: 0, series: 75, pacte: 150, defis: 0, encouragements: 10, d20: 48, classe: 62, effets: -35, autres: 0 } },
-      fil, semaines: W.map((w, k) => ({ lundi: lunPlus(-7 * k), quotidien: w[0], prevu: 1500, extras: w[1], total: w[0] + w[1] })) };
+      fil, semaines: W.map((w, k) => ({ lundi: lunPlus(-7 * k), quotidien: w[0], prevu: 1500, extras: w[1], total: w[0] + w[1], jours: [.16, .2, .11, .15, .18, .12, .08].map((p, j) => plusJ(lunPlus(-7 * k), j) > auj ? 0 : k < 2 ? fil.filter(f => f.date === plusJ(lunPlus(-7 * k), j)).reduce((t, f) => t + f.xp, 0) : Math.round(p * (w[0] + w[1]))) })) };
   };
 })();
 /* Annexe express du jour de l'aperçu (Théo, 01/12/2026 ; même forme que le moteur 6.42 : etat.express, expressAutreIdee, expressEcarter).
