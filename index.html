@@ -1841,9 +1841,9 @@
   .mh-et-box h3 { margin: 0 0 6px; font: 600 17px var(--f-titre, inherit); color: var(--gold); } .mh-et-box svg { width: 100%; height: auto; }
 
   /* Stats › Côte à côte (13/12) */
-  .cote { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
-  .cote-l { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  .cote-l:last-child { border-bottom: 0; } .cote-tete { padding: 10px 12px 8px; background: rgba(255,255,255,.03); }
+  .cote { border: 0; background: none; } .cote-v.top { color: var(--gold); }
+  .cote-l { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 6px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--gold) 16%, transparent); }
+  .cote-l:last-child { border-bottom: 0; } .cote-tete { padding: 4px 0 6px; }
   .cote-tete b { text-align: center; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cote-lab { font-size: 13px; display: flex; flex-direction: column; } .cote-lab i { font-style: normal; margin-right: 4px; } .cote-lab small { color: var(--muted); font-size: 10.5px; line-height: 1.3; }
   .cote-v { text-align: center; font: 700 15px var(--f-titre, inherit); display: flex; flex-direction: column; align-items: center; gap: 1px; }
@@ -1856,10 +1856,9 @@
   .cd-bulle { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 8px; } .cd-bulle b { width: 100%; font-size: 11.5px; color: var(--muted); }
   .cd-bulle i, .cote-mdc i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
   .cd-axe { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 0; }
-  .cote + .cote-mdc { margin: 12px 0 0; }
-  .cote-mdc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--card)); font-size: 13px; }
-  .cote-mdc > b { color: var(--gold); font-size: 13.5px; } .cote-mdc span b { margin-right: 4px; }
-  html.th-egypte .cote, html.th-egypte .cote-mdc { border-radius: 6px; } html.th-egypte .cote { border-color: color-mix(in srgb, #c0582c 40%, var(--line)); }
+  .cote + .cote-mdc { margin: 20px 0 0; }
+  .cote-mdc { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+  .cote-mdc > b { color: var(--gold); font: 700 16px/1.2 var(--f-titre, serif); letter-spacing: .03em; } .cote-mdc span b { margin-right: 4px; }
   .cote-res { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); } .cote-res b { color: var(--troisieme); } .cote-res i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .cote-v.res { color: var(--troisieme); font: 600 11px var(--f-texte, inherit); opacity: .85; }
   /* Mon héros compact (13/12) */
@@ -9319,10 +9318,9 @@ const bilanEnHaut = s => { const B = bilanDe(s); return !!B && !!s.today && s.to
 const cleBilanVu = (s, B) => 'bilanVu|' + (s.heros || '') + '|' + B.lundi;
 function bilanAVoir(s) { const B = bilanDe(s); if (!B || !bilanEnHaut(s)) return false; try { return !localStorage.getItem(cleBilanVu(s, B)); } catch (e) { return false; } }
 function bilanVu(s) { const B = bilanDe(s); if (B && bilanEnHaut(s)) try { localStorage.setItem(cleBilanVu(s, B), '1'); } catch (e) {} }
-function anneauBilan(h) {
-  const r = 22, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, h.prevues ? h.faites / h.prevues : 0));
-  return `<svg class="bd-anneau" viewBox="0 0 56 56" role="img" aria-label="${h.faites} sur ${h.prevues} quêtes du jour"><circle class="f" cx="28" cy="28" r="${r}"/>
-    <circle class="v" cx="28" cy="28" r="${r}" style="--c:${c.toFixed(1)}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="28">${h.pct}%</text></svg>`;
+function anneauBilan(h, c) { // un bouclier qui se remplit (Théo, 02/01/2027), à la couleur du héros
+  const p = h.prevues ? Math.max(0, Math.min(100, Math.round(100 * h.faites / h.prevues))) : null, id = stId('ec'), E = 'M40 3C50 9 62 10 72 8 76 42 66 66 40 81 14 66 4 42 8 8 18 10 30 9 40 3Z', y = (81 - .78 * (p || 0)).toFixed(1);
+  return `<svg class="bd-anneau bd-ecu" viewBox="0 0 80 84" role="img" aria-label="${p == null ? 'aucune quête prévue' : p + ' % des quêtes prévues'}"><defs><clipPath id="${id}"><path d="${E}"/></clipPath></defs><g clip-path="url(#${id})"><rect width="80" height="84" style="fill:var(--md2)"/><rect y="${y}" width="80" height="84" style="fill:${c}" opacity=".7"/><path d="M40 0V84" stroke="#fff" opacity=".18"/></g><path d="${E}" fill="none" stroke="#e0ad4b" stroke-width="3"/><text x="40" y="42">${p == null ? '—' : p + '\u00a0%'}</text></svg>`;
 }
 /** La caractéristique qu'on travaille, dans le bilan du lundi (Théo, 02/01/2027) : ce qu'elle a gagné cette semaine-là et ce qui reste avant le prochain point. Rien en Auto. */
 function ligneTravail(s, lundi) {
@@ -9333,7 +9331,7 @@ function ligneTravail(s, lundi) {
 function vueBilanDeux(s, B, chron) {
   const C = B.commun, ex = B.heros.some(h => h.express > 0), se = B.heros.some(h => h.series && h.series.n > 0);
   const qui = h => h.moi ? 'Toi' : esc(nomCompagnon(h));
-  const tete = h => `<div class="bd-h"><b>${qui(h)}</b>${anneauBilan(h)}<small>${h.faites} sur ${h.prevues}${h.repos ? ' · au repos' : ''}</small></div>`;
+  const tete = h => `<div class="bd-h"><b>${qui(h)}</b>${anneauBilan(h, h.moi ? couleurClasse((s.classe || {}).nom) : couleurClasseDe(h.nom, s))}<small>${h.faites} sur ${h.prevues}${h.repos ? ' · au repos' : ''}</small></div>`;
   const detail = h => `<div class="bd-h"><b>${qui(h)}</b><ul class="bd-l"><li>⚔ ${h.annexes} annexe${h.annexes > 1 ? 's' : ''}</li>${ex ? `<li>⏱️ ${h.express} express</li>` : ''}<li>🐉 ${nbFr(h.coups)} dégâts</li>${se ? `<li>🔥 ${h.series.n} bonus de série</li>` : ''}</ul></div>`;
   const bo = C.boss, ra = bo && s.boss && s.boss.semaine && s.boss.semaine.rattrape, rat = !!(ra && ra.nom && ra.nom === bo.nom); // rattrapé après sa fuite (Théo, 11/12)
   const boss = !bo ? '' : rat ? `⚔ ${esc(bo.nom)} : rattrapé grâce à l'onglet Hier` : bo.vaincu ? `⚔ ${esc(bo.nom)} : vaincu` : `🐉 ${esc(bo.nom)} a tenu${bo.pv ? ` (${nbFr(bo.pv)} PV restants${bo.justesse ? ', de justesse' : ''})` : ''}`;
@@ -9769,10 +9767,10 @@ function routeEpique(c, o, i, moi, crayon) {
   const H = document.documentElement.classList, D = DECOR_ROUTE[H.contains('th-egypte') ? 'egypte' : H.contains('ygg') ? 'ygg' : 'olympe'], av = o.statut === 'À venir' && o.debut, vis = Number(o.visees) || 1, k = av ? 0 : Math.max(0, Math.min(1, (Number(o.faites) || 0) / vis)), r = n => n.toFixed(1), xy = p => r(p[0]) + ' ' + r(p[1]);
   const PP = [...ROUTE_PTS.keys()].map(j => xy(ROUTE_PTS[j])).join('L'), fin = ROUTE_PTS[ROUTE_PTS.length - 1][2], ici = routeA(k * .93), faits = ROUTE_PTS.filter(p => p[2] < fin * k * .93).map(xy).concat(xy(ici)).join('L');
   const et = q => { const p = routeA(q * .93), ok = k >= q - 1e-9; return `<g transform="translate(${r(p[0])} ${r(p[1] - 1)})"${ok ? '' : ' opacity=".6"'}><path d="M0 0V-25" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width="1.6" stroke-linecap="round"/><path d="M-6-24H6M0-24V-26.500" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width="1.5" stroke-linecap="round"/><path d="M-5-23.500H5V-10L0-13 -5-10Z" fill="${ok ? '#b3352f' : '#3a4258'}" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width=".9" stroke-linejoin="round"/>${ok ? '<path d="M0-21.500l1.200 2.600 2.600.3-2 1.800.6 2.700-2.400-1.400-2.400 1.400.6-2.700-2-1.800 2.600-.3z" fill="#ffe3a0"/>' : ''}</g>`; };
-  const cl = classeDe({ classe: c.classe && c.classe.nom ? c.classe : { nom: c.classe } }), id = 're' + i, nu = moi ? ornementsDe(c) : ornCompagnon(c), hero = orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), { tete: (nu || {}).tete, cape: (nu || {}).cape }, id), net = .3 + .7 * k, prime = Number(o.recompense) || 0;
+  const id = 're' + i, hero = heroMini(c, moi), net = .3 + .7 * k, prime = Number(o.recompense) || 0;
   const g = (x, y, w, h) => `left:${r(x / 3.28)}%;top:${r(y)}%;width:${r(w / 3.28)}%;height:${r(h)}%`;
   const sab = !av && Number(o.temps) > 0 && k < 1 ? routeA(Math.min(1, Number(o.temps)) * .93) : null; // le sablier : où en est le temps qui passe (l'ancien trait doré de la barre)
-  return `<div class="fh-e"><p><span>${esc(o.sous || o.nom)}${crayon || ''}</span><b>${av ? `le ${dateCourte(o.debut)}` : `${o.faites}<small>/${o.visees}</small>`}</b></p><div class="fh-sc" role="img" aria-label="${av ? 'Départ le ' + esc(dateCourte(o.debut)) : `${Math.round(k * 100)} % du chemin`}${prime ? `, ${xpFr(prime)} XP à l'arrivée` : ''}"><svg viewBox="0 0 328 100" aria-hidden="true">${D.fond}${D.but}<path d="M0 74Q70 56 130 72T240 60 328 56V100H0Z" fill="${D.sol}"/>${D.bord}
+  return `<div class="fh-e"><p><span>${esc(o.sous || o.nom)}${crayon || ''}</span><b>${av ? `le ${dateCourte(o.debut)}` : o.txt || `${o.faites}<small>/${o.visees}</small>`}</b></p><div class="fh-sc" role="img" aria-label="${av ? 'Départ le ' + esc(dateCourte(o.debut)) : `${Math.round(k * 100)} % du chemin`}${prime ? `, ${xpFr(prime)} XP à l'arrivée` : ''}"><svg viewBox="0 0 328 100" aria-hidden="true">${D.fond}${D.but}<path d="M0 74Q70 56 130 72T240 60 328 56V100H0Z" fill="${D.sol}"/>${D.bord}
     <path d="M${PP}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="6.500" stroke-linecap="round"/><path d="M${PP}" fill="none" stroke="#a8afc4" stroke-opacity=".55" stroke-width="2.200" stroke-dasharray=".1 6.500" stroke-linecap="round"/>${k > 0 ? `<path d="M${faits}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${[.25, .5, .75].map(et).join('')}${sab ? `<g transform="translate(${r(sab[0])} ${r(sab[1] + 9)})"><title>Temps écoulé</title><path d="M-4-7H4M-4 7H4" stroke="#f0c45c" stroke-width="2" stroke-linecap="round"/><path d="M-3-6H3Q3-2 .6 0 3 2 3 6H-3Q-3 2-.6 0-3-2-3-6Z" fill="#dfe8ff" fill-opacity=".35" stroke="#f0c45c" stroke-width=".8"/><path d="M-2.400 5.600Q0 1.500 2.400 5.600Z" fill="#ffd978"/></g>` : ''}
     <radialGradient id="${id}l"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><ellipse cx="288" cy="74" rx="40" ry="24" fill="url(#${id}l)" opacity="${r(k * .6)}"/></svg>
     <i class="fh-bu" style="${g(266, 28, 52, 58)};opacity:${net.toFixed(2)};filter:blur(${r((1 - k) * 2.2)}px) saturate(${net.toFixed(2)})">${ETENDARD_FIN}</i>${k < .75 ? `<i class="fh-br" style="opacity:${(.85 - k).toFixed(2)}"></i>` : ''}${prime && k >= .5 ? `<em>+${xpFr(prime)} XP</em>` : ''}
@@ -10245,21 +10243,23 @@ const jmCourt = iso => FR_JM.format(versDate(iso)).replace('.', '').replace(/^1 
 const mmss = sec => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 /** Courbe (aire) : points du plus ancien au plus récent ; ref = ligne pointillée (ex. 1 500 XP) ; inverse = plus bas c'est mieux (allure). */
 function stCourbe(pts, o) {
-  o = o || {}; const W = 320, H = o.h || 112, pg = 8, pd = 10, ph = 10, pb = 18;
+  o = o || {}; const W = 320, H = (o.h || 112) + 12, pg = 10, pd = o.hero ? 18 : 12, ph = 24, pb = 18; // en chaîne de sommets : neige sur les pics, fanion sur le meilleur (Théo, 02/01/2027)
   const vals = pts.map(p => p.v).filter(v => v != null && isFinite(v)); if (vals.length < 2) return '<p class="st-vide">Pas encore assez de semaines pour une courbe.</p>';
   let lo = o.min != null ? o.min : Math.min(...vals), hi = Math.max(...vals, o.ref || -Infinity); if (o.inverse) { lo = Math.min(...vals); hi = Math.max(...vals); }
   if (hi === lo) { hi += 1; lo -= 1; } if (o.min === 0 && !o.ref) hi = Math.max(hi, Math.max(...vals) * 1.25); const pad = (hi - lo) * .08; if (o.min == null) lo -= pad; hi += pad;
   const n = pts.length, X = i => pg + (W - pg - pd) * (n === 1 ? .5 : i / (n - 1)), Y = v => { const t = (v - lo) / (hi - lo); return ph + (H - ph - pb) * (o.inverse ? t : 1 - t); };
   const vus = pts.map((p, i) => p.v == null ? null : [X(i), Y(p.v)]).filter(Boolean);
-  const ligne = vus.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const ligne = vus.map((q, i) => { const a = vus[i - 1]; return (i ? `L${((a[0] + q[0]) / 2).toFixed(1)} ${Math.min(H - pb, (a[1] + q[1]) / 2 + 4).toFixed(1)} L` : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+  const pics = vus.map((q, i) => i && q[1] < vus[i - 1][1] - 2 && (i === vus.length - 1 || q[1] <= vus[i + 1][1]) && H - pb - q[1] > 14 ? `<path d="M${q[0].toFixed(1)} ${q[1].toFixed(1)}l-6 8 3.500-1.500 2.500 3 2.500-3 3.500 1.500Z" class="st-neige"/>` : '').join(''), hm = vus.reduce((m, q) => q[1] < m[1] ? q : m, vus[0]);
   const aire = ligne + ` L${vus[vus.length - 1][0].toFixed(1)} ${H - pb} L${vus[0][0].toFixed(1)} ${H - pb} Z`;
   const der = vus[vus.length - 1], c = o.c || 'var(--gold)', id = 'g' + Math.random().toString(36).slice(2, 7);
   const ref = o.ref ? `<line x1="${pg}" x2="${W - pd}" y1="${Y(o.ref).toFixed(1)}" y2="${Y(o.ref).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(o.ref) - 4).toFixed(1)}" class="st-ax">${o.refTxt || nbF(o.ref)}</text>` : '';
   const etq = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text x="${X(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" class="st-ax">${esc(pts[i].x)}</text>`).join('');
   const fmt = o.fmt || nbF;
   const iv = pts.map((p, i) => i).filter(i => pts[i].v != null && isFinite(pts[i].v)), id0 = iv[iv.length - 1], lire = i => `${esc(pts[i].x)} : <b>${fmt(pts[i].v)}</b>`; // toucher ou glisser, comme les PV (Théo, 30/12)
-  return `<div class="pvc" data-pvc="1"><p class="pvc-l" aria-live="polite">${lire(id0)}</p><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
-    ${ref}<path d="${aire}" fill="url(#${id})"/><path d="${ligne}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  return `<div class="pvc" data-pvc="1"><p class="pvc-l" aria-live="polite">${lire(id0)}</p><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titre || 'courbe')}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, ${c} 48%, var(--cr2))"/><stop offset="1" style="stop-color:var(--cr2)"/></linearGradient></defs>
+    <path d="${aire}" fill="url(#${id})"/>${pics}${ref}<path d="${ligne}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(${hm[0].toFixed(1)} ${hm[1].toFixed(1)})"><path d="M0 0V-19" stroke="#e9c877" stroke-width="1.6"/><path d="M0-19L13-15 0-10Z" fill="#c23b33" stroke="#e9c877" stroke-width=".8"/></g>
     <line class="pvc-v" x1="${der[0].toFixed(1)}" x2="${der[0].toFixed(1)}" y1="${ph}" y2="${H - pb}"/>${iv.map((i, k) => `<circle class="pvc-p${i === id0 ? ' on' : ''}" cx="${vus[k][0].toFixed(1)}" cy="${vus[k][1].toFixed(1)}" r="2.4" fill="${c}" data-l="${esc(lire(i))}"/>`).join('')}${etq}</svg></div>`;
 }
 /** Courbe des PV jour par jour (Théo, 30/12 : « une échelle sur le graphique… un peu interactif, qu'on passe dessus et qu'on voie l'évolution de la vie ») :
@@ -10297,18 +10297,43 @@ function pvcToucher(e) { // toucher = le jour ; glisser de côté = le point sui
   if (e.type === 'pointerup') pvcG = null;
 }
 ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, pvcToucher));
-/** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] */
+/* ---------- Stats dessinées (Théo, 02/01/2027 : « l'onglet stats… revoir entièrement, planche par planche… plus de roleplay » ; maquettes validées : « toutes les stats, c'est parfait ») ----------
+ * Chaîne de sommets (courbes), bannières, livres, bornes et haltères (barres), médailles (tuiles), lames (pourcentages), podium, boucliers, parchemins. Les chiffres et le toucher ne changent pas. */
+const ST_TR = 'stroke="#1b1420" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"';
+let stIdN = 0; const stId = p => p + (++stIdN);
+/** Petit héros en pied (le tien ou un compagnon), tel qu'il est habillé. */
+function heroMini(c, moi) {
+  if (!c) return ''; const cl = classeDe({ classe: c.classe && c.classe.nom ? c.classe : { nom: c.classe } }), id = stId('hm'), nu = (moi ? ornementsDe(c) : ornCompagnon(c)) || {};
+  return orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), { tete: nu.tete, cape: nu.cape }, id);
+}
+/** Médaille : [chiffre, ce que c'est, précision, couleur du ruban, attributs (bouton)] */
+const stMed = ([v, t, sous, c, lien]) => { const id = stId('md'), n = String(v).length, B = Array.from({ length: 32 }, (_, i) => { const a = i * Math.PI / 16, r = i % 2 ? 33 : 36.5; return (40 + r * Math.cos(a)).toFixed(1) + ' ' + (37 + r * Math.sin(a)).toFixed(1); }).join('L');
+  return `<${lien ? 'button type="button" class="st-lien" ' + lien : 'div'}><svg viewBox="0 0 80 84" aria-hidden="true"><defs><radialGradient id="${id}" cx=".38" cy=".3"><stop style="stop-color:var(--md1)"/><stop offset="1" style="stop-color:var(--md2)"/></radialGradient></defs><path d="M26 58L18 82 29 77 36 84 42 62M54 58L62 82 51 77 44 84 38 62" fill="${c || '#c98f2e'}" ${ST_TR}/><path d="M${B}Z" fill="#e0ad4b" ${ST_TR}/><circle cx="40" cy="37" r="28" fill="url(#${id})" stroke="#7a5217" stroke-width="1.5"/></svg><b class="st-mv${n > 6 ? ' l' : n > 5 ? ' m' : n > 3 ? ' n' : ''}">${v}</b><span>${t}</span>${sous ? `<small>${sous}</small>` : ''}</${lien ? 'button' : 'div'}>`; };
+const stMeds = L => `<div class="st-meds">${L.filter(Boolean).map(stMed).join('')}</div>`;
+/** Lame : elle se dore (acier clair) selon le pourcentage. */
+const stLame = p => { const id = stId('la'), k = Math.max(0, Math.min(100, Number(p) || 0)); return `<svg class="st-lame" viewBox="0 0 130 20" aria-hidden="true"><defs><clipPath id="${id}"><rect x="26" width="${(1.04 * k).toFixed(1)}" height="20"/></clipPath></defs><path d="M26 5H116L129 10 116 15H26Z" style="fill:var(--md1)" ${ST_TR}/><g clip-path="url(#${id})"><path d="M26 5H116L129 10 116 15H26Z" fill="#f0f4fb"/><path d="M26 10H129L116 15H26Z" fill="#9cabc8"/></g><path d="M26 10H118" stroke="#5d6b86" stroke-width=".8"/><path d="M26 5H116L129 10 116 15H26Z" fill="none" ${ST_TR}/><path d="M21 1Q24-1 27 1V19Q24 21 21 19Z" fill="#f0c45c" ${ST_TR}/><path d="M7 7h14v6H7z" fill="#6b3a20" ${ST_TR}/><circle cx="5" cy="10" r="3.6" fill="#f0c45c" ${ST_TR}/></svg>`; };
+/** Dessins d'une semaine dans stBarres : (x, largeur, valeur, maximum, parts, rang, dernière ?, hauteur utile) */
+const ST_DESSINS = {
+  banniere: { fond: () => `<path d="M0 7Q80 13 160 8T320 7" fill="none" stroke="#1b1420" stroke-width="5"/><path d="M0 7Q80 13 160 8T320 7" fill="none" stroke="#a8743a" stroke-width="3"/>`,
+    vide: (x, w, bas, loin) => loin ? `<path d="M${x} 9H${x + w}V30L${x + w / 2} 25 ${x} 30Z" fill="none" stroke="var(--muted)" stroke-width="1" opacity=".3"/>` : `<rect x="${x}" y="6" width="${w}" height="6" rx="3" fill="#a8743a" ${ST_TR} opacity=".7"/>`,
+    un: (x, w, v, mx, P, i, der, bas) => { const H = Math.max(14, (bas - 12) * v / mx), id = stId('bn'), c = `M${x} 9H${x + w}V${(9 + H).toFixed(1)}L${x + w / 2} ${(3 + H).toFixed(1)} ${x} ${(9 + H).toFixed(1)}Z`; let y = 9;
+      return `<clipPath id="${id}"><path d="${c}"/></clipPath><g clip-path="url(#${id})">${P.map(([q, cl]) => { if (!q) return ''; const h = H * q / v, r = `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${(h + .5).toFixed(1)}" class="${cl}"/>`; y += h; return r; }).join('')}<rect x="${x}" y="9" width="${(w * .3).toFixed(1)}" height="${H.toFixed(1)}" fill="#fff" opacity=".13"/></g><path d="${c}" fill="none" ${ST_TR}/>${H > 34 ? `<path d="M${x + w / 2} 16l1.5 3.2 3.5.4-2.6 2.3.8 3.5-3.2-1.8-3.2 1.8.8-3.5-2.6-2.3 3.5-.4z" fill="#fff3cf" opacity=".85"/>` : ''}`; } },
+  livre: { fond: (bas) => `<path d="M0 ${bas}H320V${bas + 6}H0Z" fill="#7a4a28" ${ST_TR}/>`, vide: () => '',
+    un: (x, w, v, mx, P, i, der, bas) => { const H = 16 + (bas - 22) * v / mx, y = bas - H, c = ['#8e3b46', '#2f6f73', '#b0813a', '#4b4f8f', '#6b3a6e', '#3d6b46'][i % 6]; return `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${H.toFixed(1)}" rx="2" fill="${c}" ${ST_TR}/><rect x="${x + 2}" y="${y.toFixed(1)}" width="4" height="${H.toFixed(1)}" fill="#fff" opacity=".13"/>${H > 30 ? `<path d="M${x} ${(y + 6).toFixed(1)}h${w}M${x} ${bas - 6}h${w}" stroke="#f0c45c" stroke-width="1.6"/>` : ''}<text x="${x + w / 2}" y="${(y + H / 2 + 4).toFixed(1)}" class="st-dn" fill="#fff3cf">${Math.round(v)}</text>`; } },
+  borne: { fond: bas => `<path d="M0 ${bas - 6}Q80 ${bas - 14} 160 ${bas - 7}T320 ${bas - 10}V${bas + 7}H0Z" style="fill:var(--cr2)"/><path d="M0 ${bas + 1}H320" stroke="#c9b083" stroke-width="5" opacity=".75"/><path d="M4 ${bas + 1}h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6m7 0h6" stroke="#1b1420" stroke-width="1"/>`, vide: () => '',
+    un: (x, w, v, mx, P, i, der, bas) => { const H = 17 + (bas - 26) * v / mx, y = bas - 2 - H, m = x + w / 2, b = bas - 2; return `<path d="M${x} ${b}V${(y + 8).toFixed(1)}Q${x} ${y.toFixed(1)} ${m} ${y.toFixed(1)}T${x + w} ${(y + 8).toFixed(1)}V${b}Z" fill="${der ? '#e0ad4b' : '#a7b0c9'}" ${ST_TR}/><path d="M${x + w - 5} ${b}V${(y + 3).toFixed(1)}Q${x + w} ${(y + 4).toFixed(1)} ${x + w} ${(y + 8).toFixed(1)}V${b}Z" fill="#1b1420" opacity=".2"/><text x="${m}" y="${(y + 14).toFixed(1)}" class="st-dn" fill="#1b1420">${Math.round(v)}</text>`; } },
+  haltere: { fond: bas => `<path d="M0 ${bas}H320V${bas + 5}H0Z" fill="#7a4a28" ${ST_TR}/>`, vide: () => '',
+    un: (x, w, v, mx, P, i, der, bas) => { const pas = Math.min(18, (bas - 4) / Math.max(1, mx)); return Array.from({ length: Math.round(v) }, (_, j) => `<g transform="translate(${x - .5} ${(bas - 14 - j * pas).toFixed(1)}) scale(${(w / 25).toFixed(2)} .84)"><path d="M1 8H25" stroke="#1b1420" stroke-width="5" stroke-linecap="round"/><path d="M1 8H25" stroke="#dfe6f3" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="1" width="5.5" height="14" rx="2" class="st-a" ${ST_TR}/><rect x="17.5" y="1" width="5.5" height="14" rx="2" class="st-a" ${ST_TR}/><path d="M4.5 3V11M19 3V11" stroke="#fff" stroke-width="1" opacity=".5"/></g>`).join(''); } } };
+/** Barres empilées par semaine : [{ x, parts: [[valeur, classe]] }] ; o.d = dessin (bannière par défaut), o.places = largeur gardée pour les semaines à venir */
 /** Toucher une barre = le détail de la semaine sous le graphique (Théo, 15/12 : « toucher une barre »). det(col) donne le texte ; par défaut « valeur légende ». */
-function stBarres(cols, legende, det) {
-  const nom = {}; legende.forEach(([cl, t]) => nom[cl] = t);
+function stBarres(cols, legende, det, o) {
+  o = o || {}; const nom = {}; legende.forEach(([cl, t]) => nom[cl] = t);
   const txt = c => det ? det(c) : c.parts.filter(p => p[0] > 0).map(([v, cl]) => nbF(Math.round(v * 10) / 10) + '\u00a0' + (nom[cl] || '')).join(' · ') || 'rien cette semaine';
-  const W = 320, H = 104, pb = 16, n = cols.length, max = Math.max(1, ...cols.map(c => c.parts.reduce((a, p) => a + p[0], 0))), lw = (W - 8) / n, bw = Math.max(6, lw * .62);
-  const barres = cols.map((c, i) => { let y = H - pb; const x = 4 + lw * i + (lw - bw) / 2;
-    const tot = c.parts.reduce((a, p) => a + p[0], 0); if (!tot) return `<rect x="${x.toFixed(1)}" y="${(H - pb - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" class="${c.parts[0][1]}" opacity=".35"/>`;
-    return c.parts.map(([v, cl]) => { if (!v) return ''; const h = (H - pb - 8) * v / max; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h - 1).toFixed(1)}" rx="2" class="${cl}"/>`; }).join(''); }).join('');
-  const etq = [0, n - 1].map(i => `<text x="${(4 + lw * i + lw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${i ? 'end' : 'start'}" class="st-ax">${esc(cols[i].x)}</text>`).join('');
-  const zones = cols.map((c, i) => `<rect class="stb-z" x="${(4 + lw * i).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="${H}" fill="transparent" data-stb-t="${esc('Semaine du ' + c.x + ' : ' + txt(c))}"/>`).join('');
-  return `<div class="stb"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="barres par semaine ; touche une barre pour son détail">${barres}${etq}<rect class="stb-sel" x="0" y="0" width="${lw.toFixed(1)}" height="${H - pb + 2}" rx="4" visibility="hidden"/>${zones}</svg><p class="stb-bulle" aria-live="polite">👆 Touche ou glisse : le détail de la semaine.</p></div><div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
+  const D = ST_DESSINS[o.d || 'banniere'], W = 320, H = o.h || 112, bas = H - 21, n = cols.length, N = Math.max(n, o.places || 0), T = cols.map(c => c.parts.reduce((a, p) => a + p[0], 0)), max = Math.max(1, ...T), lw = W / N, bw = Math.round(Math.min(30, lw - 5) * 10) / 10, xx = i => Math.round((lw * i + (lw - bw) / 2) * 10) / 10;
+  const barres = D.fond(bas) + cols.map((c, i) => T[i] > 0 ? D.un(xx(i), bw, T[i], max, c.parts, i, i === n - 1, bas) : D.vide(xx(i), bw, bas)).join('') + Array.from({ length: N - n }, (_, i) => D.vide(xx(n + i), bw, bas, true)).join('');
+  const etq = (n > 1 && !(N > n && n < 4) ? `<text x="1" y="${H - 2}" class="st-ax">${esc(cols[0].x)}</text>` : '') + `<text x="${N > n ? Math.max(28, lw * (n - .5)).toFixed(1) : W - 1}" y="${H - 2}" text-anchor="${N > n ? 'middle' : 'end'}" class="st-ax">cette sem.</text>`;
+  const zones = cols.map((c, i) => `<rect class="stb-z" x="${(lw * i).toFixed(1)}" y="0" width="${lw.toFixed(1)}" height="${H}" fill="transparent" data-stb-t="${esc('Semaine du ' + c.x + ' : ' + txt(c))}"/>`).join('');
+  return `<div class="stb"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="une forme par semaine ; touche une semaine pour son détail">${barres}${etq}<rect class="stb-sel" x="0" y="0" width="${lw.toFixed(1)}" height="${H - 12}" rx="4" visibility="hidden"/>${zones}</svg><p class="stb-bulle" aria-live="polite">👆 Touche ou glisse : le détail de la semaine.</p></div>${legende.length > 1 ? `<div class="st-leg">${legende.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>` : ''}`;
 }
 /** « ? » discret (Théo, 13/12 : « moins de texte… des petits points d'interrogation qui l'affichent si on veut ») : bouton de 40 px, cercle visible de 18 px ; le texte reste ouvert après un nouvel affichage. */
 const stAideOuv = new Set();
@@ -10321,7 +10346,6 @@ const legendeCaracs = () => stAide('legende-caracs', [['⭐', 'Conseillée', 'ta
 const stAide = (k, html) => ({ q: `<button class="st-qm" data-st-aide="${k}" aria-label="Explication" aria-expanded="${stAideOuv.has(k)}"></button>`, t: `<p class="st-note st-aide-txt" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${html}</p>` });
 document.addEventListener('click', e => { const b = e.target.closest('[data-st-aide]'); if (!b) return; const k = b.dataset.stAide, p = document.querySelector(`[data-aide-txt="${k}"]`); if (!p) return;
   p.hidden = !p.hidden; if (p.hidden) stAideOuv.delete(k); else stAideOuv.add(k); b.setAttribute('aria-expanded', String(!p.hidden)); });
-const stTuile = (ic, val, lab, sous) => `<div class="st-tuile"><b>${val}</b><span class="st-lab"><span class="st-ic">${ic}</span> ${lab}</span>${sous ? `<small>${sous}</small>` : ''}</div>`;
 const stFleche = (a, b) => a == null || b == null || Math.abs(a - b) <= 0.1 * Math.max(a, b) ? '' : a > b ? // pas de flèche sous 10 % d'écart (ergonome Carnet A1, 15/12)
   '<em class="st-up">▲</em>' : '<em class="st-down">▼</em>';
 function vueStatsCompagnie(s, part) {
@@ -10332,25 +10356,24 @@ function vueStatsCompagnie(s, part) {
   const t4 = tauxDe(finies.slice(0, 4)), t4p = tauxDe(finies.slice(4, 8)), sv = d.sauvegarde || {}, R = d.records || {};
   const actives = W.filter(w => w.faites + w.ratees + w.annexes + w.express > 0), depuis = actives.length ? actives[actives.length - 1].lundi : W[0].lundi;
   const chrono = W.slice().reverse().filter(w => w.lundi >= depuis);
-  const tuiles = `<div class="st-tuiles">
-    ${stTuile('🎯', t4 == null ? '—' : t4 + '&nbsp;%' + stFleche(t4, t4p), 'quêtes du jour réussies', t4p == null ? '4 dernières semaines' : 'avant : ' + t4p + ' %')}
-    ${stTuile('🛡️', R.solides || 0, (R.solides || 0) > 1 ? 'semaines solides d\'affilée' : 'semaine solide d\'affilée', 'record : ' + (R.solidesRecord || 0) + ' · 90 % ou plus')}
-    ${stTuile('⭐', R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure semaine', R.semaineXp ? 'semaine du ' + jmCourt(R.semaineXp.lundi) : '')}
-  </div>`;
+  const tuiles = `<div class="panel st-bloc"><div class="st-t"><b>Tes médailles</b></div>${stMeds([
+    [t4 == null ? '—' : t4 + '\u00a0%', 'Réussite', (t4p == null ? '4 semaines' : 'avant : ' + t4p + '\u00a0%') + stFleche(t4, t4p)],
+    [R.solides || 0, 'Semaines solides', 'record : ' + (R.solidesRecord || 0), '#4b6fd0'],
+    [R.semaineXp ? nbF(R.semaineXp.xp) : '—', 'XP, ta meilleure', R.semaineXp ? 'sem. du ' + jmCourt(R.semaineXp.lundi) : 'semaine à venir', '#b3352f']])}</div>`;
   const axp = stAide('xp', 'Ligne en tirets : une semaine parfaite de quêtes du jour (1&nbsp;500&nbsp;XP) ; au-dessus, ce sont tes annexes, boss et bonus. Le gros point : ta semaine en cours, avec l\'XP déjà gagné ; il avance avec les jours et monte avec ce que tu fais.');
-  const xp = `<div class="panel st-bloc"><div class="st-t"><b>XP par semaine${axp.q}</b><span>${chrono.length} semaines</span></div>${axp.t}
+  const xp = `<div class="panel st-bloc"><div class="st-t"><b>Ta chaîne de sommets${axp.q}</b><span>XP par semaine</span></div>${axp.t}
     ${stCourbeXp(s, d, chrono)}</div>`; // ① ② semaine en cours = XP déjà gagné, sans prévision (Théo, 15/12) ; toucher un point = la semaine
   const b12 = chrono.slice(-12);
-  const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Quêtes par semaine</b><span>${b12.length} semaines</span></div>
-    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']], w })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']], c => [c.w.faites + c.w.ratees ? `${nbF(c.w.faites)}\u00a0quête${c.w.faites > 1 ? 's' : ''} du jour sur ${nbF(c.w.faites + c.w.ratees)}` : '', c.w.annexes ? stPl(c.w.annexes, 'annexe') : '', c.w.express ? stPl(c.w.express, 'express', 'express') : ''].filter(Boolean).join(' · ') || 'aucune quête notée')}
-    <div class="st-t st-t2"><b>Réussite</b><span>quêtes du jour, %</span></div>
+  const quetes = `<div class="panel st-bloc"><div class="st-t"><b>Tes bannières</b><span>quêtes par semaine</span></div>
+    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.faites, 'st-f'], [w.annexes, 'st-a'], [w.express, 'st-e'], [w.ratees, 'st-r']], w })), [['st-f', 'du jour'], ['st-a', 'annexes'], ['st-e', 'express'], ['st-r', 'ratées']], c => [c.w.faites + c.w.ratees ? `${nbF(c.w.faites)}\u00a0quête${c.w.faites > 1 ? 's' : ''} du jour sur ${nbF(c.w.faites + c.w.ratees)}` : '', c.w.annexes ? stPl(c.w.annexes, 'annexe') : '', c.w.express ? stPl(c.w.express, 'express', 'express') : ''].filter(Boolean).join(' · ') || 'aucune quête notée', { places: 8 })}
+    <div class="st-t st-t2"><b>Ta réussite</b><span>quêtes du jour, %</span></div>
     ${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.taux })), { h: 92, c: '#7fd3a0', fmt: v => v + ' %', titre: 'taux de réussite' })}</div>`;
   const parQuete = stParQuete(s, d); // ⑤ cliquable (maquette validée, 15/12)
   const A = d.annexes || [], nA4 = finies.slice(0, 4).reduce((a, w) => a + w.annexes, 0), nA4p = finies.slice(4, 8).reduce((a, w) => a + w.annexes, 0);
-  const annexes = chrono.some(w => w.annexes) ? `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>${nA4} en 4 semaines${stFleche(nA4, nA4p)}</span></div>
-    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'annexe faite', 'annexes faites') : 'aucune annexe')}
+  const annexes = chrono.some(w => w.annexes) ? `<div class="panel st-bloc">${A.length ? `<div class="st-t"><b>Le tableau des missions</b><span>8 semaines</span></div><div class="st-parch">${A.map(x => `<div><b>${esc(x.quete)}</b>× ${x.n} · +${nbF(x.xp)}\u00a0XP</div>`).join('')}</div>` : ''}
+    <div class="st-t${A.length ? ' st-t2' : ''}"><b>Semaine après semaine</b><span>${nA4} en 4 semaines${stFleche(nA4, nA4p)}</span></div>
+    ${stBarres(b12.map(w => ({ x: jmCourt(w.lundi), parts: [[w.annexes, 'st-a']] })), [['st-a', 'annexes faites']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'annexe faite', 'annexes faites') : 'aucune annexe', { places: 8, h: 100 })}
     ${b12.some(w => w.xpAnnexes) ? `<div class="st-t st-t2"><b>XP des annexes</b><span>par semaine</span></div>${stCourbe(b12.map(w => ({ x: jmCourt(w.lundi), v: w.xpAnnexes || 0 })), { min: 0, h: 88, c: '#a78be0', fmt: v => nbF(v) + ' XP', titre: 'XP des annexes' })}` : ''}
-    ${A.length ? `<div class="st-t st-t2"><b>Tes annexes préférées</b><span>8 semaines</span></div>${A.map(x => `<div class="st-ann"><span>${esc(x.quete)}</span><b>× ${x.n}</b><small>+${nbF(x.xp)} XP</small></div>`).join('')}` : ''}
     ${(d.records || {}).annexes && d.records.annexes.n ? `<p class="st-note">Record : ${d.records.annexes.n} annexes la semaine du ${jmCourt(d.records.annexes.lundi)}.</p>` : ''}${stConseilAnnexes(s, nA4)}</div>` : `<div class="panel st-bloc"><div class="st-t"><b>Quêtes annexes</b><span>aucune pour l'instant</span></div>${stConseilAnnexes(s, 0)}</div>`;
   const epiques = stEpiques(s);
   const tot = (sv.critiques || 0) + (sv.reussies || 0) + (sv.ratees || 0);
@@ -10380,26 +10403,24 @@ function stSemaine(s) {
   const C = s.camp || {}, comp = (s.compagnons || []), xpE = (Number((s.bilan && s.bilan.semaine || {}).xp) || 0) + comp.reduce((t, c) => t + (Number(c.xpSemaine) || 0), 0);
   const b = s.boss && s.boss.semaine, P = C.pacte;
   const bt = !b || b.statut === 'À venir' ? '—' : b.statut === 'Vaincu' ? '✓' : nbF(Math.max(0, Number(b.pv) || 0));
-  const mini = (v, l) => `<div class="st-mini"><b>${v}</b><small>${l}</small></div>`;
-  const B = bilanDe(s), R = C.recap;
+    const B = bilanDe(s), R = C.recap;
   const chron = R ? R.chronique || textesClaude['chronique|' + R.lundi] || '' : '';
   let passe = '';
   const repli = (k, titre, sous, corps) => `<button class="st-passe" data-st-aide="${k}" aria-expanded="${stAideOuv.has(k)}"><b>${titre}</b><span>${sous}</span></button><div class="st-passe-c" data-aide-txt="${k}"${stAideOuv.has(k) ? '' : ' hidden'}>${corps}</div>`;
   if (B) { const k = 'passe|' + B.lundi; if (bilanAVoir(s) && !stAideOuv.has('vu|' + k)) { stAideOuv.add(k); stAideOuv.add('vu|' + k); } if (bilanEnHaut(s) && onglet === 'stats') bilanVu(s); // déplié tant qu'il n'est pas vu, replié ensuite
     passe = repli(k, 'Le bilan', 'du ' + jmCourt(B.lundi) + ' au ' + jmCourt(isoPlus(B.lundi, 6)), vueBilanDeux(s, B, chron ? plie(chron, 'chronique') : '').replace(/<div class="section" id="ancre-bilan">[\s\S]*?<\/div>/, '')); }
   // Repli « Le récap » (quêtes · XP de la semaine passée) retiré (Théo, 14/12 : « ça prend de la place », déjà dans le tableau) ; le bilan reste.
-  return `<h3 class="st-bt" id="ancre-bilan">Cette semaine</h3><div class="st-minis">${mini(nbF(xpE), comp.length ? 'XP ensemble' : 'XP')}${mini(bt, b && b.statut === 'Vaincu' ? 'boss vaincu' : 'PV restants au boss')}${P && P.accepte ? (E => mini(`<span class="st-${E.cls}">${E.c}</span>`, E.l))(etatPacte(s, P)) : mini('—', 'pas de pacte')}</div>${passe ? `<h3 class="st-bt">Semaine dernière</h3>${passe.replace('class="st-passe"', 'class="st-passe st-passe0"')}` : ''}`;
+  return `<h3 class="st-bt" id="ancre-bilan">Cette semaine</h3>${stMeds([[nbF(xpE), comp.length ? 'XP ensemble' : 'XP gagnés'], [bt, b && b.statut === 'Vaincu' ? 'Boss vaincu' : 'PV restants au boss', '', '#b3352f'], P && P.accepte ? (E => [`<span class="st-${E.cls}">${E.c}</span>`, E.l, '', '#3f8f78'])(etatPacte(s, P)) : ['—', 'Pas de pacte', '', '#3f8f78']])}${passe ? `<h3 class="st-bt">Semaine dernière</h3>${passe.replace('class="st-passe"', 'class="st-passe st-passe0"')}` : ''}`;
 }
 /** Bloc « La Compagnie » : ce que la Compagnie a accompli (victoires sur les boss, pactes tenus, jours ensemble). victoires : trophées ; pactes et record : statsHeros.compagnie (moteur 6.78). */
 function stCompagnie(s, d) {
   if (!(s.compagnons || []).length && !soloConge(s)) return '';
   const V = (s.trophees || []).length, Vm = (s.trophees || []).filter(x => x.type === 'mois').length, K = d.compagnie || {};
   const a = stAide('compagnie', 'Ce que la Compagnie a accompli (pactes : les 6 dernières semaines). Le détail des boss est dans <b>Compagnie › Boss</b>.');
-  return `<h3 class="st-bt">La Compagnie${a.q}</h3>${a.t}<div class="st-tuiles">
-    <button class="st-tuile st-lien" data-salle="1"><b>${V}</b><span class="st-lab"><span class="st-ic">🏆</span> victoire${V > 1 ? 's' : ''}</span><small>${V - Vm} semaine${Vm ? ` · ${Vm} mois` : ''} · Salle ›</small></button>
-    ${K.pactes && K.pactes.sur ? stTuile('🤝', K.pactes.tenus + '/' + K.pactes.sur, 'pactes tenus', 'ces 6 dernières semaines') : ''}
-    ${K.ensembleRecord ? stTuile('🔥', K.ensembleRecord, soloConge(s) ? 'jours d\'affilée' : 'jours ensemble', 'votre record d\'affilée') : ''}
-  </div>`;
+  return `<h3 class="st-bt">Vos hauts faits${a.q}</h3>${a.t}${stMeds([
+    [V, V > 1 ? 'Victoires' : 'Victoire', `${V - Vm} sem.${Vm ? ` · ${Vm} mois` : ''}<br>Salle ›`, '#b3352f', 'data-salle="1"'],
+    K.pactes && K.pactes.sur ? [K.pactes.tenus + '/' + K.pactes.sur, 'Pactes tenus', 'ces 6 dernières semaines', '#3f8f78'] : null,
+    K.ensembleRecord ? [K.ensembleRecord, soloConge(s) ? 'Jours d\'affilée' : 'Jours ensemble', 'votre record', '#4b6fd0'] : null])}`;
 }
 /* ---------- Stats d'après la maquette validée (Théo, 15/12 : « Oui pour tout ») ----------
  * ① semaine en cours au XP déjà gagné (plus de prévision, Théo 15/12) · ② toucher un point de la courbe = le détail de la semaine
@@ -10416,11 +10437,11 @@ function stMarche(s, d) {
   const reste = Math.max(0, Math.round(habs.reduce((a, h) => a + Number(h.objectif), 0)) - cur.faites - cur.ratees);
   const bestT = finies.reduce((m, w) => w.taux != null && w.taux > m ? w.taux : m, -1), totFin = cur.faites + cur.ratees + reste;
   const tauxFin = totFin ? Math.round(100 * (cur.faites + reste) / totFin) : 0, rec = finies.reduce((m, w) => Math.max(m, Number(w.xp) || 0), 0);
-  let titre, pct;
-  if (bestT >= 0 && bestT < 100 && reste > 0 && tauxFin > bestT) { titre = `Encore <em>${stPl(reste, 'quête du jour', 'quêtes du jour')}</em> d'ici dimanche, sans raté, pour battre ta meilleure réussite (${bestT}&nbsp;%)`; pct = cur.faites / totFin; }
+  let titre, pct, lames = false;
+  if (bestT >= 0 && bestT < 100 && reste > 0 && tauxFin > bestT) { titre = `Encore <em>${stPl(reste, 'quête du jour', 'quêtes du jour')}</em> d'ici dimanche, sans raté, pour battre ta meilleure réussite (${bestT}&nbsp;%)`; pct = cur.faites / totFin; lames = true; }
   else if (rec > 0 && cur.xp <= rec) { titre = `Encore <em>${nbF(rec - cur.xp + 1)}&nbsp;XP</em> d'ici dimanche pour battre ta meilleure semaine (${nbF(rec)}&nbsp;XP)`; pct = cur.xp / (rec + 1); }
   else if (rec > 0) { titre = `<em>Nouveau record</em> : ${nbF(cur.xp)}&nbsp;XP cette semaine, ta meilleure (avant : ${nbF(rec)})`; pct = 1; }
-  else { titre = 'Ta première semaine : chaque quête du jour compte'; pct = totFin ? cur.faites / totFin : 0; }
+  else { titre = 'Ta première semaine : chaque quête du jour compte'; pct = totFin ? cur.faites / totFin : 0; lames = totFin > 0; }
   // petits défis : une annexe de plus que d'habitude, et la quête la plus fragile tenue à son rythme
   const nA = finies.slice(0, 4), moyA = nA.length ? nA.reduce((a, w) => a + w.annexes, 0) / nA.length : 0, cA = Math.max(1, Math.min(6, Math.round(moyA) + 1));
   const tx = n => { const q = (d.quetes || []).find(x => x.quete === n); return q && q.taux != null ? q.taux : 101; };
@@ -10428,8 +10449,8 @@ function stMarche(s, d) {
   const defi = (ok, t) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '<i class="stm-o" role="img" aria-label="pas encore"></i>'} ${t}</span>`; // rond dessiné, pas la lettre O (DA 6, 15/12)
   const defis = [defi(cur.annexes >= cA, `${stPl(cA, 'annexe')} cette semaine (${Math.min(cur.annexes, cA)}/${cA})`)];
   if (fr) { const o = Math.round(Number(fr.objectif)), f = Math.min(o, Number(fr.semaine) || 0); defis.push(defi(f >= o, `${esc(nomVu(fr))} : ${o} fois cette semaine (${f}/${o})`)); }
-  return `<div class="panel st-bloc st-marche"><b class="stm-t">Ta prochaine marche</b><p class="stm-p">${titre}</p>
-    <span class="stm-b" role="img" aria-label="${Math.round(100 * Math.min(1, pct))} % du chemin"><i style="width:${Math.round(100 * Math.max(0, Math.min(1, pct)))}%"></i></span>
+  return `<div class="panel st-bloc st-marche"><div class="st-t"><b>Ta prochaine marche</b></div><p class="stm-p">${titre}</p>
+    ${lames ? epeesSemaine(cur.faites, totFin, (s.classe || {}).nom) : `<div class="stm-b" role="img" aria-label="${Math.round(100 * Math.min(1, pct))} % du chemin">${stLame(100 * pct)}</div>`}
     <div class="stm-d"><small>Petits défis :</small>${defis.join('')}</div></div>`;
 }
 /** ① ② XP par semaine : semaines finies en trait plein, semaine en cours au XP déjà gagné (part de zéro le lundi, plus de prévision) ; toucher un point = la semaine. */
@@ -10438,26 +10459,27 @@ function stCourbeXp(s, d, chrono) {
   const cur = chrono[chrono.length - 1], finies = chrono.slice(0, -1), e = Math.min(7, indexJour(s.today) + 1);
   const proj = Number(cur.xp) || 0; // plus de prévision : la semaine part de zéro et la courbe monte avec ce que tu fais (Théo, 15/12 : « ce truc prédit, j'aime pas du tout »)
   const phrase = `<b>${nbF(cur.xp)}</b>&nbsp;XP cette semaine`;
-  if (!finies.length) return `<p class="st-note">Ta première semaine : ${phrase}.</p>`;
-  const W = 320, H = 132, pg = 6, pd = 14, ph = 12, pb = 18, n = chrono.length, hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
+  const W = 320, H = 146, pg = 6, pd = 18, ph = 38, pb = 18, n = Math.max(2, chrono.length), hi = Math.max(1500, proj, ...chrono.map(w => Number(w.xp) || 0)) * 1.08;
   const X = i => pg + (W - pg - pd) * i / (n - 1), Y = v => ph + (H - ph - pb) * (1 - v / hi);
-  const xs = finies.map((w, i) => X(i)), ys = finies.map(w => Y(Number(w.xp) || 0));
+  const xs = finies.length ? finies.map((w, i) => X(i)) : [pg], ys = finies.length ? finies.map(w => Y(Number(w.xp) || 0)) : [Y(0)]; // première semaine : on part du pied de la montagne
   const xT = X(n - 2 + e / 7), yT = Y(Number(cur.xp) || 0);
-  const ligne = xs.map((x, i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + ys[i].toFixed(1)).join(' ');
-  const aire = ligne + ` L${xs[xs.length - 1].toFixed(1)} ${H - pb} L${xs[0].toFixed(1)} ${H - pb} Z`;
-  const pts = finies.map(w => w.lundi).concat([cur.lundi]), px = xs.concat([xT]), py = ys.concat([yT]);
+  const tx = xs.concat([xT]), ty = ys.concat([yT]), sol = H - pb; // chaîne de sommets : une semaine par sommet, ton héros sur la semaine en cours (Théo, 02/01/2027)
+  const ligne = tx.map((x, i) => (i ? `L${((tx[i - 1] + x) / 2).toFixed(1)} ${Math.min(sol, (ty[i - 1] + ty[i]) / 2 + 4).toFixed(1)} L` : 'M') + x.toFixed(1) + ' ' + ty[i].toFixed(1)).join(' ');
+  const aire = ligne + ` L${xT.toFixed(1)} ${sol} L${tx[0].toFixed(1)} ${sol} Z`, bi = ty.indexOf(Math.min(...ty)), pct = (v, t) => (100 * v / t).toFixed(1);
+  const pics = ty.map((y, i) => i && i < ty.length - 1 && y < ty[i - 1] - 2 && y <= ty[i + 1] && sol - y > 14 ? `<path d="M${tx[i].toFixed(1)} ${y.toFixed(1)}l-6 8 3.500-1.500 2.500 3 2.500-3 3.500 1.500Z" class="st-neige"/>` : '').join('');
+  const pts = finies.map(w => w.lundi).concat([cur.lundi]), px = finies.length ? tx : [xT], py = finies.length ? ty : [yT];
   stxC = { s, d, pts, px, py, W, proj, e, semaines: chrono };
   const i0 = stxSel ? pts.indexOf(stxSel) : -1;
   return `<div class="stx-c" data-stx-c="1"><svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="XP par semaine ; cette semaine ${nbF(cur.xp)} XP">
-    <defs><linearGradient id="stxG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
-    <rect x="${X(n - 2).toFixed(1)}" y="${ph - 6}" width="${(X(n - 1) - X(n - 2)).toFixed(1)}" height="${H - pb - ph + 6}" fill="url(#stxG)" rx="4"/><line x1="${X(n - 2).toFixed(1)}" x2="${X(n - 1).toFixed(1)}" y1="${ph - 6}" y2="${ph - 6}" stroke="var(--gold)" stroke-opacity=".55" stroke-width="1.5"/><!-- DA 1 (15/12) : la semaine en cours, en repère, coiffée d'or -->
+    <defs><linearGradient id="stxG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--cr1)"/><stop offset="1" style="stop-color:var(--cr2)"/></linearGradient><linearGradient id="stxS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".16"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
+    <rect x="${X(n - 2).toFixed(1)}" y="${ph - 6}" width="${(X(n - 1) - X(n - 2)).toFixed(1)}" height="${H - pb - ph + 6}" fill="url(#stxS)" rx="4"/><!-- la semaine en cours, en repère -->
+    <path d="${aire}" fill="url(#stxG)"/>${pics}
     <line x1="${pg}" x2="${W - pd}" y1="${Y(1500).toFixed(1)}" y2="${Y(1500).toFixed(1)}" class="st-ref"/><text x="${pg + 2}" y="${(Y(1500) - 4).toFixed(1)}" class="st-ax">1 500</text>
-    <path d="${aire}" fill="url(#stxG)"/><path d="${ligne}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M${xs[xs.length - 1].toFixed(1)} ${ys[ys.length - 1].toFixed(1)} L${xT.toFixed(1)} ${yT.toFixed(1)}" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="${ligne}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${finies.length ? `<g transform="translate(${tx[bi].toFixed(1)} ${ty[bi].toFixed(1)})"><path d="M0 0V-19" stroke="#e9c877" stroke-width="1.6"/><path d="M0-19L13-15 0-10Z" fill="#c23b33" stroke="#e9c877" stroke-width=".8"/></g>` : ''}
     ${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.3" fill="var(--gold)" opacity=".7"/>`).join('')}
     <circle cx="${xT.toFixed(1)}" cy="${yT.toFixed(1)}" r="4.5" fill="var(--gold)"/>
     <circle class="stx-sel" cx="${px[Math.max(0, i0)].toFixed(1)}" cy="${py[Math.max(0, i0)].toFixed(1)}" r="7.5" fill="none" stroke="var(--text)" stroke-width="1.5"${i0 >= 0 ? '' : ' visibility="hidden"'}/>
-    <text x="${pg}" y="${H - 4}" class="st-ax">${esc(jmCourt(finies[0].lundi))}</text><text x="${W - pd}" y="${H - 4}" text-anchor="end" class="st-ax">cette sem.</text></svg></div>
+    <text x="${pg}" y="${H - 4}" class="st-ax">${finies.length ? esc(jmCourt(finies[0].lundi)) : ''}</text><text x="${W - 3}" y="${H - 4}" text-anchor="end" class="st-ax">cette sem.</text></svg><i class="st-he" style="left:${pct(xT - 13, W)}%;top:${pct(yT - 36, H)}%">${heroMini(s, true)}</i></div>
     <p class="stx-phr">${phrase}</p><div class="stx-bulle" aria-live="polite">${stxBulle(i0)}</div>`;
 }
 function stxBulle(i) {
@@ -10522,9 +10544,9 @@ function stParQuete(s, d) {
       ${h ? `<p>Série en cours : <b>${nbF(serie)}</b> · record : <b>${nbF(h.record || 0)}</b>${o ? ` · cette semaine : <b>${nbF(Math.min(o, Number(h.semaine) || 0))}/${o}</b>` : ''}</p>` : ''}
       ${mj >= 0 ? `<p>Ton meilleur jour : <b>le ${JOURS_LONGS[mj]}</b> <small>(${mot ? 'sur 8 semaines' : `depuis le ${esc(jmCourt(stCoups(s).debut))}`})</small></p>` : ''}</div>`;
   };
-  return `<div class="panel st-bloc"><div class="st-t"><b>Par quête</b><span>touche une ligne · 8 semaines</span></div>
+  return `<div class="panel st-bloc"><div class="st-t"><b>Tes lames</b><span>touche une ligne · 8 semaines</span></div>
     ${qs.map(q => { const h = H.find(x => x.nom === q.quete), ouv = stQOuv.has(q.quete);
-      return `<button type="button" class="st-q stq-l${ouv ? ' ouv' : ''}" data-stq="${esc(q.quete)}" aria-expanded="${ouv}"><span class="st-qn">${esc(nomVu(h || { nom: q.quete }))}</span><span class="st-qb"><i style="width:${q.taux || 0}%"></i></span><b>${q.taux == null ? '—' : q.taux + '&nbsp;%'}</b><em aria-hidden="true">${ouv ? '▴' : '›'}</em></button>${ouv ? det(q, h) : ''}`; }).join('')}</div>`;
+      return `<button type="button" class="st-q stq-l${ouv ? ' ouv' : ''}" data-stq="${esc(q.quete)}" aria-expanded="${ouv}"><span class="st-qn">${esc(nomVu(h || { nom: q.quete }))}</span>${stLame(q.taux)}<b>${q.taux == null ? '—' : q.taux + '&nbsp;%'}</b><em aria-hidden="true">${ouv ? '▴' : '›'}</em></button>${ouv ? det(q, h) : ''}`; }).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-stq]'); if (!b) return; const k = b.dataset.stq; if (stQOuv.has(k)) stQOuv.delete(k); else stQOuv.add(k); render(); });
 /** ⑥ Ton année : une case par jour (jusqu'à 26 semaines). Le moteur envoie les 12 dernières semaines (calendrier) : le téléphone les garde, l'année se remplit semaine après semaine. */
@@ -10606,8 +10628,7 @@ function stDuel(s) {
   const bloc = o => { const max = Math.max(...Object.values(o.n)), gag = heros.filter(h => (o.n[h] || 0) === max), u = v => v > 1 ? (o.F[3] === 'fois' ? 'fois' : o.F[3] + 's') : o.F[3];
     return `<div class="du-f"><div class="du-t"><span>${o.F[1]} ${esc(o.F[2])}</span><em>${gag.length > 1 ? `🤝 égalité · ${nbF(max)} ${u(max)}` : `🏆 ${nom(gag[0])} · ${nbF(max)} ${u(max)}`}</em></div>
       ${heros.map(h => `<div class="du-l"><span class="du-b"><i style="width:${Math.max(2, Math.round(100 * (o.n[h] || 0) / max))}%;background:${coul(h)}"></i></span><b${gag.length === 1 && gag[0] === h ? ' class="du-gag"' : ''}>${gag.length === 1 && gag[0] === h ? cour(h) : ''}${nbF(o.n[h] || 0)}</b></div>`).join('')}</div>`; };
-  return `<h3 class="st-bt">Duel amical${a.q}</h3>${a.t}<div class="panel st-bloc st-duel"><div class="st-t"><b>Quête par quête</b><span>depuis le ${esc(jmCourt(debut))}</span></div>
-    <div class="du-leg">${heros.map(h => `<span><i style="background:${coul(h)}"></i>${nom(h)}${arr(h)}</span>`).join('')}</div>
+  return `<h3 class="st-bt">Duel amical${a.q}</h3>${a.t}<div class="panel st-bloc st-duel"><div class="du-leg">${heros.map(h => `<span><i style="background:${coul(h)}"></i>${nom(h)}${arr(h)}</span>`).join('')}<span class="du-dep">depuis le ${esc(jmCourt(debut))}</span></div>
     ${duels.length ? duels.map(bloc).join('') : '<p class="st-note">Pas encore de famille de quêtes en commun : le duel commence dès que deux héros font du sport, de la lecture…</p>'}
     ${seuls.length ? `<p class="st-note du-seul">Sans adversaire : ${seuls.slice(0, 4).map(o => `${o.F[1]} ${esc(o.F[2])} (${nom(Object.keys(o.n)[0])})`).join(' · ')}</p>` : ''}</div>`;
 }
@@ -10616,11 +10637,12 @@ function stDuel(s) {
 function stConseilAnnexes(s, nA4) {
   const J = (s.mesQuetes && s.mesQuetes.edition && s.mesQuetes.edition.annexesJour) || { max: 3 }, ch = soloConge(s) ? '' : ' chacun';
   const b = s.boss && s.boss.semaine, cpt = b && b.statut === 'En cours' && window.compteurBossTexte ? window.compteurBossTexte(b, s) : '';
-  const moy = Math.round(nA4 / 4 * 10) / 10, REP = 6, max = Math.max(8, moy * 1.15), pc = v => Math.min(100, Math.round(100 * v / max));
+  const moy = Math.round(nA4 / 4 * 10) / 10, REP = 6;
   const a = stAide('annexes', `Repère : 6 annexes${ch} par semaine (5 avec l'express), si presque toutes ${ch ? 'vos' : 'tes'} quêtes du jour sont réussies : le boss tombe alors le plus souvent samedi ou dimanche.<br>Chaque jour, tes ${J.max} premières annexes rapportent XP et coups ; au-delà, PV seulement (express et entraînement à part) : mieux vaut une par jour.<br>Abattre le boss avant samedi donne un peu plus de PV au boss de la semaine suivante ; samedi ou dimanche, rien ne change.`);
-  return `<div class="st-t st-t2"><b>Ce qu'il te faut${a.q}</b><span>annexes / semaine</span></div>${a.t}
-    <div class="st-jauge" role="img" aria-label="Tu en fais ${decFr(moy)} par semaine, repère ${REP}"><div class="st-jb"><i class="${moy >= REP ? 'ok' : ''}" style="width:${pc(moy)}%"></i><em style="left:${pc(REP)}%"></em></div>
-      <div class="st-jl"><span>Toi : <b>${decFr(moy)}</b></span><span>Repère habituel : <b>${REP}</b>${ch}</span></div></div>
+  const nS = Number((((stx.data || {}).semaines || [])[0] || {}).annexes) || 0;
+  return `<div class="st-t st-t2"><b>Ce qu'il te faut${a.q}</b><span>annexes cette semaine</span></div>${a.t}
+    ${epeesSemaine(nS, Math.max(REP, nS), (s.classe || {}).nom)}
+    <div class="st-jl"><span>Cette semaine : <b>${nS}</b></span>${moy ? `<span>D'habitude : <b>${decFr(moy)}</b></span>` : ''}<span>Repère : <b>${REP}</b>${ch}</span></div>
     ${cpt ? `<div class="st-cpt">${cpt}</div>` : ''}`;
 }
 /** Livres estimés d'une épique de lecture (Théo, 14/12/2026) : « ≈ N livres », corrigeable d'un toucher ; le moteur apprend le rythme. */
@@ -10640,14 +10662,12 @@ function stEpiques(s) {
   const L = (s.objectifs || []).filter(e => e && Number(e.visees) > 0 && e.statut !== 'Abandonnée' && e.debut && e.debut <= s.today);
   if (!L.length) return '';
   const jours = (a, b) => Math.round((versDate(b) - versDate(a)) / 864e5);
-  return `<div class="panel st-bloc"><div class="st-t"><b>Quêtes épiques</b><span>ton rythme</span></div>${L.map(e => {
-    const f = Number(e.faites) || 0, v = Number(e.visees), pct = Math.min(100, Math.round(100 * f / v)), ecoule = Math.max(1, jours(e.debut, s.today) + 1);
-    const reste = e.echeance ? Math.max(0, jours(s.today, e.echeance)) : null, parSem = f / ecoule * 7, faut = reste ? (v - f) / Math.max(1, reste) * 7 : null;
-    const fin = f >= v ? '✓ atteinte' : parSem > 0 ? 'à ce rythme : ' + jmCourt(isoPlus(s.today, Math.ceil((v - f) / (parSem / 7)))) : 'aucune séance pour l\'instant';
-    const ok = f >= v || faut == null || parSem >= faut - 1e-9;
-    const vise = faut != null && f < v ? `<span class="${ok ? 'st-ok' : 'st-ko'}">${decFr(Math.round(parSem * 10) / 10)} / sem. · il en faut ${decFr(Math.round(faut * 10) / 10)}</span>` : '';
-    return `<div class="st-epi"><div class="st-epi-h"><span>${esc(e.sous || e.nom)}</span><b>${f}/${v}</b></div><span class="st-qb"><i style="width:${pct}%"></i></span>
-      <div class="st-epi-b">${vise}<small>${fin}${e.echeance ? ' · échéance ' + jmCourt(e.echeance) : ''}</small></div>${livresEpique(e)}</div>`; }).join('')}</div>`;
+  return `<div class="panel st-bloc"><div class="st-t"><b>Tes quêtes épiques</b></div>${L.map((e, i) => { // la même route que sur la fiche du héros, puis l'arrivée prévue
+    const f = Number(e.faites) || 0, v = Number(e.visees), ecoule = Math.max(1, jours(e.debut, s.today) + 1), un = x => decFr(Math.round(x * 10) / 10);
+    const reste = e.echeance ? Math.max(0, jours(s.today, e.echeance)) : null, parSem = f / ecoule * 7, faut = reste ? (v - f) / Math.max(1, reste) * 7 : null, ok = f >= v || faut == null || parSem >= faut - 1e-9;
+    const jr = parSem > 0 ? isoPlus(s.today, Math.ceil((v - f) / (parSem / 7))) : '', ech = e.echeance ? jmCourt(e.echeance) : '';
+    const fin = f >= v ? '<b class="st-ok">Étendard atteint : quête accomplie.</b>' : jr ? `À ton rythme, tu arrives le <b class="${ok ? 'st-ok' : 'st-ko'}">${jmCourt(jr)}${jr.slice(0, 4) !== s.today.slice(0, 4) ? ' ' + jr.slice(0, 4) : ''}</b>${ech ? (ok ? ', avant le ' : ', après le ') + ech : ''}.` : `Pas encore parti${ech ? ' : arrivée prévue avant le ' + ech : ''}.`;
+    return `<div class="st-epi">${routeEpique(s, e, 's' + i, true)}<p>${fin}${faut != null && f < v ? `<br><small>${un(parSem)} par semaine · il en faut ${un(faut)}</small>` : ''}</p>${livresEpique(e)}</div>`; }).join('')}</div>`;
 }
 /** Carnet : séances de course (montre : km, minutes, allure en s/km), renfo, anglais ; tout vient de la sauvegarde du Carnet sur ce téléphone. */
 function donneesCarnet() {
@@ -10670,15 +10690,10 @@ function stJaugeBut(D, rec) {
   if (!(but > 0) || !(ref > 0 || est > 0)) return '';
   const now = ref > 0 ? ref : est, dep = Math.max(Math.round(but * 1.1), now); // échelle fixe : de 10 % plus lent que le but jusqu'au but (plus loin si ton chrono est plus lent) ; ton vrai chrono fait foi, l'estimé n'est qu'un repère
   const pct = Math.max(0, Math.min(1, (dep - now) / (dep - but))), reste = now - but;
-  const pos = v => Math.round(100 * Math.max(0, Math.min(1, (dep - v) / (dep - but))));
-  const titre = reste <= 0 ? `🏆 But atteint : <b>${mmss(now)}</b> pour ${esc(D.but)}` : `Encore <b>${mmss(reste)}</b> à gagner · ${Math.round(reste / 10)}&nbsp;s de moins au km`;
-  const reperes = [ref > 0 ? `<span style="left:${pos(ref)}%" class="sj-r">ton chrono ${esc(D.ref)}</span>` : '', est > 0 && est < dep && Math.abs(est - ref) > 5 ? `<i style="left:${pos(est)}%" class="sj-e" title="estimé"></i>` : ''].join('');
   return `<div class="panel st-bloc st-jauge"><div class="st-t"><b>Vers ton but ${esc(D.but)}</b><span>10 km</span></div>
-    <p class="sj-p">${titre}</p>
-    <div class="sj-b" role="img" aria-label="${Math.round(100 * pct)} % du chemin vers ${esc(D.but)}"><i style="width:${Math.round(100 * pct)}%"></i>${reperes}<b class="sj-f">🏁</b></div>
-    <div class="sj-l"><small class="sj-toi" style="left:${Math.max(12, Math.min(78, Math.round(100 * pct)))}%">▲ toi ${mmss(now)}</small><small class="sj-but">${esc(D.but)}</small></div>
+    ${routeEpique(state, { sous: reste <= 0 ? 'But atteint' : `Encore ${mmss(reste)} à gagner`, visees: 100, faites: Math.round(100 * pct), txt: mmss(now) }, 'cr', true)}
     ${est > 0 && est < dep && Math.abs(est - ref) > 5 ? `<p class="st-note sj-est">◆ estimé d'après tes sorties : ${mmss(est)}</p>` : ''}
-    <p class="st-note">Allure du but : <b>${mmss(but / 10)}/km</b>${now > but ? ` · la tienne aujourd'hui : ${mmss(now / 10)}/km` : ''}.</p></div>`;
+    <p class="st-note">Allure du but : <b>${mmss(but / 10)}/km</b>${now > but ? ` · la tienne : ${mmss(now / 10)}/km (${Math.round(reste / 10)}\u00a0s à gagner)` : ''}.</p></div>`;
 }
 function vueStatsCarnet(s) {
   const D = donneesCarnet();
@@ -10695,15 +10710,14 @@ function vueStatsCarnet(s) {
   if (sousCarnetSt === 'en') {
     const m4 = somme(D.anglais, minEn, 1, 4), m4p = somme(D.anglais, minEn, 5, 8), conv = D.anglais.filter(x => x.mod === 'conv');
     const mods = {}; D.anglais.filter(x => x.date >= sem(7)).forEach(x => { const k = x.mod === 'conv' ? 'Conversations' : x.mod === 'voyage' ? 'Voyage' : x.mod === 'series' ? 'Séries' : 'Anglais du travail'; mods[k] = (mods[k] || 0) + minEn(x); });
-    corps = `<div class="st-tuiles">
-      ${stTuile('⏱️', nbF(m4) + '&nbsp;min' + stFleche(m4, m4p), 'en 4 semaines terminées', m4p ? 'avant : ' + nbF(m4p) + ' min' : '')}
-      ${stTuile('📅', D.anglais.filter(fini4).length, 'séances', '4 semaines terminées')}
-      ${stTuile('🧠', D.mots ? nbF(D.mots.acquis) : '—', 'mots bien ancrés', D.mots ? 'sur ' + nbF(D.mots.total) + ' dans ton paquet' : '')}
-      ${stTuile('🔥', suite(D.anglais), 'semaines d\'affilée', 'avec au moins une séance')}
-    </div>
-    <div class="panel st-bloc"><div class="st-t"><b>Minutes d'anglais</b><span>par semaine</span></div>
-      ${stCourbe(parSem(D.anglais, minEn), { min: 0, h: 100, c: '#5cc8c0', fmt: v => v + ' min', titre: 'anglais' })}
-      ${Object.keys(mods).length ? `<div class="st-t st-t2"><b>Ce que tu travailles</b><span>8 semaines</span></div>${Object.keys(mods).sort((a, b) => mods[b] - mods[a]).map(k => { const t = Object.values(mods).reduce((a, b) => a + b, 0); return `<div class="st-q"><span class="st-qn">${k}</span><span class="st-qb"><i style="width:${Math.round(100 * mods[k] / t)}%;background:#c9a0e8"></i></span><b>${nbF(mods[k])}&nbsp;min</b></div>`; }).join('')}` : ''}
+    corps = `<div class="panel st-bloc"><div class="st-t"><b>Tes médailles</b><span>4 semaines terminées</span></div>${stMeds([
+      [nbF(m4), 'Minutes', (m4p ? 'avant : ' + nbF(m4p) : '') + stFleche(m4, m4p)],
+      [D.anglais.filter(fini4).length, 'Séances', '', '#4b6fd0'],
+      [D.mots ? nbF(D.mots.acquis) : '—', 'Mots ancrés', D.mots ? 'sur ' + nbF(D.mots.total) : '', '#3f8f78'],
+      [suite(D.anglais), 'Semaines d\'affilée', '', '#b3352f']])}</div>
+    <div class="panel st-bloc"><div class="st-t"><b>Ta bibliothèque</b><span>minutes par semaine</span></div>
+      ${stBarres(parSem(D.anglais, minEn).map(p => ({ x: p.x, parts: [[p.v, 'st-e']] })), [['st-e', 'minutes d\'anglais']], c => c.parts[0][0] ? nbF(c.parts[0][0]) + '\u00a0min d\'anglais' : 'aucune séance', { d: 'livre' })}
+      ${Object.keys(mods).length ? `<div class="st-t st-t2"><b>Ce que tu travailles</b><span>8 semaines</span></div>${Object.keys(mods).sort((a, b) => mods[b] - mods[a]).map(k => { const t = Object.values(mods).reduce((a, b) => a + b, 0); return `<div class="st-q"><span class="st-qn">${k}</span>${stLame(100 * mods[k] / t)}<b>${nbF(mods[k])}&nbsp;min</b></div>`; }).join('')}` : ''}
       ${conv.length ? `<p class="st-note">🎙️ ${conv.length} conversation${conv.length > 1 ? 's' : ''} à l'oral depuis le début.</p>` : ''}</div>`;
   } else if (sousCarnetSt === 'run') {
     const kmSem = parSem(avecKm, km), km4 = kmSem.slice(-5, -1).reduce((a, p) => a + p.v, 0), km4p = kmSem.slice(-9, -5).reduce((a, p) => a + p.v, 0); // 4 semaines terminées (ergonome Carnet A1)
@@ -10713,28 +10727,26 @@ function vueStatsCarnet(s) {
     const rec = avecKm.filter(l => l.date >= sem(7) && km(l) >= 3 && Number(l.min) > 0).map(l => ({ l, t: Number(l.min) * 60 * Math.pow(10 / km(l), 1.06) })).sort((a, b) => a.t - b.t)[0];
     const aRun = stAide('run', (rec ? '10 km estimé d\'après ta meilleure sortie de 3 km ou plus (8 dernières semaines) : prudent, tes sorties faciles le tirent vers le bas.' : 'Kilomètres lus sur ta montre.') + (nMain > 0 ? `<br>${nMain} sortie${nMain > 1 ? 's' : ''} cochée${nMain > 1 ? 's' : ''} à la main, sans la montre : comptée${nMain > 1 ? 's' : ''} dans les sorties, pas dans les km.` : ''));
     const plusLongue = avecKm.slice().sort((a, b) => km(b) - km(a))[0], plusRapide = avecKm.filter(l => km(l) >= 3 && Number(l.allure) > 150).sort((a, b) => a.allure - b.allure)[0];
-    corps = `<div class="st-tuiles">
-      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km' + stFleche(km4, km4p), 'en 4 semaines terminées', km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) + ' km' : '')}
-      ${D.ref ? stTuile('⏱️', esc(D.ref), 'ton chrono 10 km', [D.but ? 'but ' + esc(D.but) : '', rec ? 'estimé d\'après tes sorties : ' + mmss(rec.t) : ''].filter(Boolean).join(' · ')) : stTuile('⏱️', rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) : '')}
-      ${stTuile('📅', D.courses.filter(fini4).length, 'sorties', '4 semaines terminées')}
-      ${stTuile('🔥', suite(D.courses), 'semaines d\'affilée', 'avec au moins une sortie')}
-    </div>
+    corps = `<div class="panel st-bloc"><div class="st-t"><b>Tes médailles</b><span>4 semaines terminées</span></div>${stMeds([
+      [nbF(Math.round(km4 * 10) / 10), 'Kilomètres', (km4p ? 'avant : ' + nbF(Math.round(km4p * 10) / 10) : '') + stFleche(km4, km4p)],
+      D.ref ? [esc(D.ref), 'Chrono 10 km', D.but ? 'but ' + esc(D.but) : rec ? 'estimé ' + mmss(rec.t) : '', '#4b6fd0'] : [rec ? mmss(rec.t) : '—', '10 km estimé', D.but ? 'but ' + esc(D.but) : '', '#4b6fd0'],
+      [D.courses.filter(fini4).length, 'Sorties', '', '#3f8f78'],
+      [suite(D.courses), 'Semaines d\'affilée', '', '#b3352f']])}</div>
     ${stJaugeBut(D, rec)}
-    <div class="panel st-bloc"><div class="st-t"><b>Kilomètres par semaine${aRun.q}</b><span>12 semaines</span></div>${aRun.t}
-      ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']], c => c.parts[0][0] ? nbF(Math.round(c.parts[0][0] * 10) / 10) + '\u00a0km courus' : 'aucun km à la montre')}
-      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · 12 dernières sorties · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
+    <div class="panel st-bloc"><div class="st-t"><b>Tes bornes${aRun.q}</b><span>kilomètres par semaine</span></div>${aRun.t}
+      ${stBarres(kmSem.map(p => ({ x: p.x, parts: [[p.v, 'st-f']] })), [['st-f', 'km courus (montre)']], c => c.parts[0][0] ? nbF(Math.round(c.parts[0][0] * 10) / 10) + '\u00a0km courus' : 'aucun km à la montre', { d: 'borne' })}
+      ${allures.length >= 2 ? `<div class="st-t st-t2"><b>Allure moyenne</b><span>min/km · plus haut = plus vite</span></div>${stCourbe(allures.map(l => ({ x: jmCourt(l.date), v: Number(l.allure) })), { inverse: true, h: 92, c: '#7fbfe8', fmt: v => mmss(v), titre: 'allure' })}` : ''}
       <div class="st-recs">${plusLongue ? `<span>📏 Plus longue : <b>${nbF(Math.round(km(plusLongue) * 10) / 10)} km</b> <small>${jmCourt(plusLongue.date)}</small></span>` : ''}${plusRapide ? `<span>⚡ Plus rapide : <b>${mmss(plusRapide.allure)}/km</b> <small>${jmCourt(plusRapide.date)}</small></span>` : ''}</div>
     </div>`;
   } else if (sousCarnetSt === 'str') {
     const n4 = D.renfos.filter(fini4).length, n4p = D.renfos.filter(l => l.date >= sem(8) && l.date < sem(4)).length, mn = l => Number(l.min) || 0;
-    corps = `<div class="st-tuiles">
-      ${stTuile('💪', n4 + stFleche(n4, n4p), 'séances', '4 semaines terminées · avant : ' + n4p)}
-      ${stTuile('⏱️', nbF(somme(D.renfos, mn, 1, 4)) + '&nbsp;min', 'de renfo', '4 semaines terminées')}
-      ${stTuile('🔥', suite(D.renfos), 'semaines d\'affilée', 'avec au moins une séance')}
-      ${stTuile('🏅', D.renfos.length, 'séances en tout', D.renfos.length ? 'depuis le ' + jmCourt(D.renfos.map(l => l.date).sort()[0]) : '')}
-    </div>
-    <div class="panel st-bloc"><div class="st-t"><b>Séances par semaine</b><span>12 semaines</span></div>
-      ${stBarres(parSem(D.renfos, () => 1).map(p => ({ x: p.x, parts: [[p.v, 'st-a']] })), [['st-a', 'séances de renfo']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'séance') + ' de renfo' : 'aucune séance')}
+    corps = `<div class="panel st-bloc"><div class="st-t"><b>Tes médailles</b><span>4 semaines terminées</span></div>${stMeds([
+      [n4, 'Séances', 'avant : ' + n4p + stFleche(n4, n4p)],
+      [nbF(somme(D.renfos, mn, 1, 4)), 'Minutes', '', '#3f8f78'],
+      [suite(D.renfos), 'Semaines d\'affilée', '', '#b3352f'],
+      [D.renfos.length, 'En tout', D.renfos.length ? 'depuis le ' + jmCourt(D.renfos.map(l => l.date).sort()[0]) : '', '#4b6fd0']])}</div>
+    <div class="panel st-bloc"><div class="st-t"><b>Ta salle d'armes</b><span>séances par semaine</span></div>
+      ${stBarres(parSem(D.renfos, () => 1).map(p => ({ x: p.x, parts: [[p.v, 'st-a']] })), [['st-a', 'séances de renfo']], c => c.parts[0][0] ? stPl(c.parts[0][0], 'séance') + ' de renfo' : 'aucune séance', { d: 'haltere', h: 34 + 18 * Math.max(1, Math.min(4, ...parSem(D.renfos, () => 1).map(p => p.v))) })}
       <div class="st-t st-t2"><b>Minutes de renfo</b><span>par semaine</span></div>
       ${stCourbe(parSem(D.renfos, mn), { min: 0, h: 92, c: '#a78be0', fmt: v => v + ' min', titre: 'renfo' })}</div>`;
   } else {
@@ -10743,13 +10755,12 @@ function vueStatsCarnet(s) {
     const cette = nSem(0), jr = (versDate(today).getDay() + 6) % 7, aCeStade = k => tous.filter(l => l.date >= sem(k) && l.date <= isoPlus(sem(k), jr)).length, moy4 = (aCeStade(1) + aCeStade(2) + aCeStade(3) + aCeStade(4)) / 4; // même nombre de jours (ergonome Carnet A1)
     let mieux = 0; for (let k = 1; k < 26 && nSem(k) < cette; k++) mieux = k; // meilleure semaine depuis k semaines
     const bilan = `<p class="st-conseil st-bilan">Cette semaine : <b>${cette} séance${cette > 1 ? 's' : ''}</b> · d'habitude à ce stade de la semaine : ${decFr(Math.round(moy4 * 10) / 10)}${cette && mieux >= 4 ? ` · <b>ta meilleure depuis ${mieux} semaines</b>` : ''}.</p>`;
-    corps = bilan + `<div class="st-tuiles">
-      ${stTuile('🗣️', nbF(somme(D.anglais, minEn, 1, 4)) + '&nbsp;min', 'd\'anglais', '4 semaines terminées')}
-      ${stTuile('🏃', nbF(Math.round(km4 * 10) / 10) + '&nbsp;km', 'courus', '4 semaines terminées')}
-      ${stTuile('💪', D.renfos.filter(fini4).length, 'séances de renfo', '4 semaines terminées')}
-      ${stTuile('📖', D.anglais.length + D.courses.length + D.renfos.length, 'séances au Carnet', 'depuis le début')}
-    </div>
-    <div class="panel st-bloc"><div class="st-t"><b>Minutes d'effort par semaine</b><span>12 semaines</span></div>
+    corps = bilan + `<div class="panel st-bloc"><div class="st-t"><b>Tes médailles</b><span>4 semaines terminées</span></div>${stMeds([
+      [nbF(somme(D.anglais, minEn, 1, 4)), 'Anglais', 'minutes', '#3f8f78'],
+      [nbF(Math.round(km4 * 10) / 10), 'Course', 'kilomètres'],
+      [D.renfos.filter(fini4).length, 'Renfo', 'séances', '#7a52c4'],
+      [D.anglais.length + D.courses.length + D.renfos.length, 'Au Carnet', 'depuis le début', '#b3352f']])}</div>
+    <div class="panel st-bloc"><div class="st-t"><b>Tes efforts réunis</b><span>minutes par semaine</span></div>
       ${stBarres(parSem(D.anglais, minEn).map((p, i) => ({ x: p.x, parts: [[p.v, 'st-e'], [parSem(D.courses, mn)[i].v, 'st-f'], [parSem(D.renfos, mn)[i].v, 'st-a']] })), [['st-e', 'anglais'], ['st-f', 'course'], ['st-a', 'renfo']], c => { const t = c.parts.reduce((a, p) => a + p[0], 0); return t ? nbF(t) + '\u00a0min : ' + c.parts.filter(p => p[0] > 0).map(([v, cl]) => nbF(v) + '\u00a0' + ({ 'st-e': 'anglais', 'st-f': 'course', 'st-a': 'renfo' })[cl]).join(' · ') : 'aucune séance'; })}</div>`;
   }
   return barre + corps;
@@ -10834,13 +10845,12 @@ function stMerite(s, D) {
   const P = per[meritePer], xpDe = (h, L) => ((h.xps || []).find(x => x[0] === L) || [0, 0])[1] || 0, min = D.tenueMin || 7;
   const premiers = {}; P.forEach(L => { const m = Math.max(...H.map(h => xpDe(h, L))); if (m > 0 && (meritePer !== 'mois' || L < lun)) H.forEach(h => { if (xpDe(h, L) === m) premiers[h.i] = (premiers[h.i] || 0) + 1; }); });
   const R = H.map(h => { let t = 0, p = 0, or = 0, xp = 0; P.forEach(L => { const x = (T[L].p || {})[h.i]; if (x && x[1] >= min) { t += x[0]; p += x[1]; } if ((T[L].g || []).includes(h.i)) or++; xp += xpDe(h, L); }); return { h, t, p, or, xp, part: p ? t / p : -1, un: premiers[h.i] || 0 }; }).sort((a, b) => b.part - a.part || b.xp - a.xp);
-  const haut = R[0].part, nom = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]), fois = n => meritePer === 'mois' && n > 1 ? ' ×\u00a0' + n : '';
+  const nom = h => esc(h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0]), fois = n => meritePer === 'mois' && n > 1 ? ' ×\u00a0' + n : '';
   const juge = P.length && P.every(L => T[L].g), a = stAide('merite', 'La <b>part de tes quêtes du jour prévues</b> que tu as tenues, pas leur nombre : 11 ou 31 quêtes prévues, chacun a sa chance. Le premier d\'une semaine gagne le <b>butin doré</b> du boss, s\'il est vaincu (résultat le mardi) ; le premier du mois, le <b>butin platine</b> du boss du mois. 👑 : le plus d\'XP de la semaine.');
-  return `<div class="panel st-bloc st-merite"><div class="st-t"><b>🏅 Qui a le mieux tenu ?${a.q}</b></div>${a.t}
+  return `<div class="panel st-bloc st-merite"><div class="st-t"><b>Qui a le mieux tenu ?${a.q}</b></div>${a.t}
     <div class="st-puces">${dispo.map(([k, t]) => `<button class="${meritePer === k ? 'on' : ''}" data-merite="${k}">${t}</button>`).join('')}</div>
-    ${R.map(r => { const c = couleurClasseDe(r.h.nom, s), pc = Math.round(r.part * 100); return `<div class="me-l"><div class="me-t"><span>${r.part === haut && haut > 0 ? '🥇 ' : ''}<b>${nom(r.h)}</b></span><b>${r.p ? pc + '\u00a0%' : '—'}</b></div>
-      <span class="du-b"><i style="width:${r.p ? Math.max(2, pc) : 0}%;background:${c}"></i></span>
-      <div class="me-s"><span>${r.p ? `${nbF(Math.round(r.t))} quête${r.t >= 1.5 ? 's' : ''} sur ${nbF(Math.round(r.p))}` : 'pas assez de quêtes prévues'} · ${nbF(r.xp)}\u00a0XP</span><em>${[r.un ? '👑' + fois(r.un) : '', r.or ? '✨' + fois(r.or) : ''].filter(Boolean).join('\u2002')}</em></div></div>`; }).join('')}
+    <div class="st-podium" style="--n:${R.length}">${(R.length === 3 ? [1, 0, 2] : R.map((_, i) => i)).map(i => { const r = R[i], rg = R.filter(x => x.part > r.part).length, c = couleurClasseDe(r.h.nom, s), pc = Math.round(r.part * 100); // la marche = la part tenue ; à égalité, même hauteur
+      return `<div><i class="st-he">${heroMini(r.h.moi ? s : (s.compagnons || []).find(x => x.nom === r.h.nom), !!r.h.moi)}</i><span class="po-m r${rg}" style="--c:${c}"><b>${r.p ? pc + '\u00a0%' : '—'}</b></span><b class="po-n">${nom(r.h)} <em>${[r.un ? '👑' + fois(r.un) : '', r.or ? '✨' + fois(r.or) : ''].filter(Boolean).join(' ')}</em></b><small>${r.p ? `${nbF(Math.round(r.t))} sur ${nbF(Math.round(r.p))}` : 'pas assez prévues'}<br>${nbF(r.xp)}\u00a0XP</small></div>`; }).join('')}</div>
     ${meritePer === 'mois' && D.platine ? `<p class="st-note">💠 ${versDate(D.platine.mois + '-15').toLocaleDateString('fr-FR', { month: 'long' }).replace(/^./, c => c.toUpperCase())}, le mieux tenu : <b>${H.filter(h => D.platine.g.includes(h.i)).map(nom).join(' et ')}</b></p>` : ''}
     <p class="st-note">${meritePer === 'cours' ? 'En cours : tout peut encore changer.' : meritePer === 'passe' && !juge ? 'Résultat définitif mardi.' : '👑 le plus d\'XP · ✨ la semaine la mieux tenue'}</p></div>`;
 }
@@ -10857,22 +10867,22 @@ function vueCote(s) {
   const ep = h => { const L = h.epiques || []; if (!L.length) return '—'; const e = L[0]; return `${Math.min(100, Math.round(100 * e.faites / Math.max(1, e.visees)))}&nbsp;%<small>${esc(String(e.nom).slice(0, 14))}</small>`; };
   // [clé, icône, titre, sous-titre, valeur, courbe (champ de la semaine) ou rien]
   const lignes = [
-    ['reussite', '🎯', 'Réussite', 'quêtes du jour · 4 sem.', h => h.reussite4 == null ? '—' : h.reussite4 + '&nbsp;%' + fl(h.reussite4, h.reussite4Avant), 'taux'],
-    ['xp', '⚡', 'XP cette semaine', '8 semaines', h => h.semaine ? xpFr(h.semaine.xp) : '—', 'xp'],
-    ['annexes', '🗡️', 'Annexes', 'cette semaine · 4 semaines', h => h.semaine ? `${h.semaine.annexes}<small>${h.annexes4 || 0} en 4 sem.</small>` : '—', 'annexes'],
-    B && B.degats ? ['boss', '🐉', 'Dégâts au boss', esc(B.nom || 'cette semaine'), h => { const d = deg(h); return d == null ? '—' : xpFr(d); }, ''] : null,
-    ['epiques', '🗺️', 'Quête épique', 'avancement', ep, ''],
-    ['solides', '🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`, ''],
-    ['meilleure', '🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—', ''],
+    ['reussite', '🎯', 'Réussite', 'quêtes du jour · 4 sem.', h => h.reussite4 == null ? '—' : h.reussite4 + '&nbsp;%' + fl(h.reussite4, h.reussite4Avant), 'taux', h => h.reussite4],
+    ['xp', '⚡', 'XP cette semaine', '8 semaines', h => h.semaine ? xpFr(h.semaine.xp) : '—', 'xp', h => h.semaine && h.semaine.xp],
+    ['annexes', '🗡️', 'Annexes', 'cette semaine · 4 semaines', h => h.semaine ? `${h.semaine.annexes}<small>${h.annexes4 || 0} en 4 sem.</small>` : '—', 'annexes', h => h.semaine && h.semaine.annexes],
+    B && B.degats ? ['boss', '🐉', 'Dégâts au boss', esc(B.nom || 'cette semaine'), h => { const d = deg(h); return d == null ? '—' : xpFr(d); }, '', deg] : null,
+    ['epiques', '🗺️', 'Quête épique', 'avancement', ep, '', h => { const e = (h.epiques || [])[0]; return e ? Math.min(100, Math.round(100 * e.faites / Math.max(1, e.visees))) : 0; }],
+    ['solides', '🛡️', 'Semaines solides', 'd\'affilée · record', h => `${h.solides}<small>record ${h.solidesRecord}</small>`, '', h => h.solides],
+    ['meilleure', '🏆', 'Meilleure semaine', 'en XP', h => h.meilleureXp ? xpFr(h.meilleureXp.xp) : '—', '', h => h.meilleureXp && h.meilleureXp.xp],
   ].filter(Boolean);
   const a = stAide('cote', 'Chacun ses chiffres, pour se motiver ensemble. Touche une ligne marquée 📈 pour voir ses 8 dernières semaines, puis glisse le doigt sur la courbe. ▲ / ▼ : réussite des 4 dernières semaines comparée aux 4 d\'avant (en points).');
   const courbeDe = (cle, champ) => { const ref = (jeu.find(h => (h.courbe || []).length) || {}).courbe || []; const et = ref.map(w => jmCourt(w.lundi)).reverse();
     return courbeDoigt('cote-' + cle, et, jeu.map(h => ({ nom: h.moi ? 'Toi' : String(nomAmbiance(h.nom, s) || h.nom).split(' ')[0], c: coul(h), v: ref.map((w, i) => { const x = (h.courbe || [])[i]; return x && x[champ] != null ? x[champ] : null; }).reverse() })), champ === 'taux' ? v => v + ' %' : v => xpFr(v)); };
-  const mdc = jeu.length ? `<div class="cote-mdc"><b>✨ Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
+  const mdc = jeu.length ? `<div class="cote-mdc"><b>Le meilleur de chacun</b>${jeu.map(h => `<span><i style="background:${coul(h)}"></i><b>${nomC(h)}</b> ${meilleurDe(h)}</span>`).join('')}</div>` : '';
   return stMerite(s, D) + `<h3 class="st-bt">Côte à côte${a.q}</h3>${a.t}
     <div class="cote" style="--cols:minmax(0,1.6fr) ${H.map(() => 'minmax(0,1fr)').join(' ')}">
       <div class="cote-l cote-tete"><span></span>${H.map(h => `<b style="color:${coul(h)}">${nomC(h)}</b>`).join('')}</div>
-      ${lignes.map(([cle, ic, t, sous, f, champ]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v">${f(h)}</span>`).join('')}</div>
+      ${lignes.map(([cle, ic, t, sous, f, champ, num]) => [cle, ic, t, sous, f, champ, num, Math.max(0, ...jeu.map(h => Number(num(h)) || 0))]).map(([cle, ic, t, sous, f, champ, num, mx]) => `<div class="cote-l ${champ ? 'cote-tap' : ''} ${coteOuverte === cle ? 'ouv' : ''}" ${champ ? `data-cote-l="${cle}" role="button" tabindex="0" aria-expanded="${coteOuverte === cle}"` : ''}><span class="cote-lab"><span><i>${ic}</i>${t}${champ ? ' <em class="cote-ch">📈</em>' : ''}</span><small>${sous}</small></span>${H.map(h => h.erreur ? '<span class="cote-v">—</span>' : `<span class="cote-v${jeu.length > 1 && mx > 0 && Number(num(h)) === mx ? ' top' : ''}">${f(h)}</span>`).join('')}</div>
       ${champ && coteOuverte === cle ? `<div class="cote-courbe">${courbeDe(cle, champ)}</div>` : ''}`).join('')}
     </div>
     ${mdc}
@@ -11137,6 +11147,17 @@ body.calme .ar-lire i { transition: none; }
 .flx-t { all: unset; box-sizing: border-box; flex: 1; min-width: 0; align-self: center; } button.flx-t { cursor: pointer; min-height: 40px; } button.flx-t:not(.ouv) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 0; } button.flx-t:focus-visible { outline: 2px solid var(--gold); border-radius: 6px; } .flx b { font-weight: 700; color: var(--gold); } .flx q { quotes: none; font-style: italic; }
 .ens-tout { all: unset; cursor: pointer; display: block; width: 100%; min-height: 40px; line-height: 40px; text-align: center; font-size: 13px; font-weight: 700; color: var(--gold); border-top: 1px solid var(--line); }
 .st-page { padding-bottom: 8px; }
+html { --cr1: #5b6ba6; --cr2: #1d2749; --md1: #2c355c; --md2: #12182f; --neige: #eef3ff; } html.th-egypte { --cr1: #a8733a; --cr2: #3f2713; --md1: #5a3a1c; --md2: #24150a; --neige: #ffe3a0; } html.ygg { --cr1: #4c7f8f; --cr2: #17323d; --md1: #24505c; --md2: #0f2129; --neige: #e3f2f8; }
+.st-page .panel.st-bloc, .st-page .panel.bd { margin: 20px 0 0; padding: 0; border: 0; background: none; box-shadow: none; } .st-page .panel.st-bloc::before, .st-page .panel.st-bloc::after, .st-page .panel.bd::before, .st-page .panel.bd::after { content: none; }
+.st-page .panel.bd { margin-top: 10px; } .st-page .bd-h { border: 0; padding: 0; background: none; } .st-page .panel.bd > details { padding: 0; border: 0; background: none; }
+.bd-anneau.bd-ecu { width: 76px; height: 80px; } .bd-ecu text { font: 800 18px var(--f-titre); fill: #fff; stroke: #10142a; stroke-width: 3px; paint-order: stroke; }
+.st-meds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 4px; text-align: center; } .st-meds > * { position: relative; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--text); } .st-meds > button { all: unset; position: relative; min-width: 0; font-size: 13px; line-height: 1.3; cursor: pointer; text-align: center; } .st-meds svg { display: block; width: 76px; max-width: 100%; margin: 0 auto 3px; } .st-meds span { display: block; font-weight: 700; } .st-meds small { display: block; font-size: 12px; color: var(--muted); } .st-meds .st-lien small { color: var(--gold); }
+.st-mv { position: absolute; left: 0; right: 0; top: 33px; transform: translateY(-50%); font: 800 20px/1 var(--f-titre); color: #ffe3a0; white-space: nowrap; } .st-mv.n { font-size: 16px; } .st-mv.m { font-size: 14px; } .st-mv.l { font-size: 12px; } .st-meds .st-mv span { display: inline; font-weight: inherit; }
+.st-lame { display: block; width: 100%; height: auto; overflow: visible; } .stm-b { max-width: 260px; } .st-neige { fill: var(--neige); opacity: .9; } .st-dn { font: 700 11.5px var(--f-texte); text-anchor: middle; }
+.stx-c { position: relative; } .st-he { position: absolute; width: 27px; height: 36px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); } .st-he > svg { display: block; width: 100%; height: 100%; }
+.st-parch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .st-parch div { position: relative; padding: 16px 10px 10px; color: #3b2714; background: linear-gradient(160deg, #ecd6a3, #c9a468); clip-path: polygon(0 3%, 8% 0, 22% 3%, 40% 0, 62% 3%, 80% 0, 100% 3%, 98% 40%, 100% 97%, 84% 100%, 60% 97%, 38% 100%, 14% 97%, 0 100%, 2% 55%); font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; } .st-parch div::before { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff9a86, #a32822); } .st-parch b { display: block; font: 800 14.5px/1.2 var(--f-titre, serif); } .st-parch > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.st-podium { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; margin-top: 10px; text-align: center; } .st-podium > div { display: grid; justify-items: center; grid-template-rows: 1fr auto 20px 36px; align-items: end; } .st-podium .st-he { position: static; width: 54px; height: 72px; margin-bottom: -3px; z-index: 1; }
+.po-m { display: grid; place-items: center; width: 100%; height: 58px; box-sizing: border-box; border: 1px solid #1b1420; border-top: 7px solid #e0ad4b; background: linear-gradient(var(--cr1), var(--cr2)); } .po-m.r1 { height: 44px; } .po-m.r2 { height: 34px; } .po-m b { font: 800 18px/1 var(--f-titre); color: #fff; } .po-n { margin-top: 5px; font-size: 14px; color: var(--text); white-space: nowrap; } .po-n em { font-style: normal; font-size: 12px; } .st-podium small { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 /* Stats d'après la maquette validée (Théo, 15/12) : chiffres alignés, aucune animation, cibles ≥ 40 px */
 .st-page { font-variant-numeric: tabular-nums; }
 .st-marche { display: flex; flex-direction: column; gap: 6px; border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); margin-top: 10px; }
@@ -11154,7 +11175,7 @@ body.calme .ar-lire i { transition: none; }
 .stx-bulle { margin-top: 6px; } .stx-aide { margin: 0; font-size: 12px; color: var(--muted); }
 .stx-b { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 40px 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 7%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); font-size: 13px; line-height: 1.4; color: var(--muted); }
 .stx-b b { color: var(--text); font-size: 13.5px; } .stx-x { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
-.st-q.stq-l { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(56px, 18vw, 84px) 42px 14px; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--text); }
+.st-q.stq-l { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(84px, 26vw, 130px) 42px 14px; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--text); }
 .stq-l em { font-style: normal; color: var(--muted); text-align: center; } .stq-l.ouv .st-qn { color: var(--gold); }
 .stq-d { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .stq-d p { margin: 2px 0; } .stq-d b { color: var(--text); } .stq-d small { font-size: 11.5px; }
@@ -11178,22 +11199,21 @@ body.calme .ar-lire i { transition: none; }
 .du-t span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .du-t em { flex: none; font-style: normal; font-size: 12.5px; color: var(--gold); white-space: nowrap; }
 .du-l { display: grid; grid-template-columns: minmax(0, 1fr) 46px; align-items: center; gap: 8px; } .du-cour { display: block; flex: none; } .du-l b { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11.5px; color: var(--muted); } .du-l b.du-gag { color: var(--text); font-weight: 700; }
 .me-l { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; } .me-t, .me-s { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .me-t { font-size: 14.5px; color: var(--text); } .me-s { font-size: 12px; color: var(--muted); } .me-s em { font-style: normal; flex: none; font-size: 13px; color: var(--gold); } .st-merite .du-b { display: block; }
-.du-b { height: 7px; border-radius: 4px; background: rgba(255,255,255,.05); overflow: hidden; } .du-b i { display: block; height: 100%; border-radius: 4px; }
-.du-seul { margin-top: 0; }
-.st-bt { display: flex; align-items: center; gap: 6px; margin: 18px 2px 6px; font: 700 13px var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.du-b { height: 9px; background: var(--md1); clip-path: polygon(0 0, 97% 0, 100% 50%, 97% 100%, 0 100%); } .du-b i { display: block; height: 100%; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.28); }
+.du-seul { margin-top: 0; } .du-leg .du-dep { margin-left: auto; } .st-page .panel.st-duel { margin-top: 8px; } .st-page .bd-mot { padding: 0; border: 0; font-family: var(--f-lecture, var(--f-texte)); }
+.st-bt { display: flex; align-items: center; gap: 6px; margin: 20px 0 6px; font: 700 16px/1.2 var(--f-titre, serif); letter-spacing: .03em; color: var(--gold); }
 .st-bt .st-qm { margin-left: 2px; }
 .st-minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .st-mini { padding: 9px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .st-mini b { font: 800 19px/1.2 var(--f-texte); color: var(--text); white-space: nowrap; } .st-mini small { font-size: 12px; color: var(--muted); }
 .st-passe { all: unset; box-sizing: border-box; cursor: pointer; margin-top: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .st-passe b { font: 700 14px var(--f-texte); color: var(--text); } .st-passe span { font-size: 12px; color: var(--muted); } .st-passe span::after { content: ' ▾'; } .st-passe[aria-expanded="true"] span::after { content: ' ▴'; }
 .st-passe-c > .panel { margin-top: 6px; } .st-titre { margin: 14px 2px 4px; font: 700 20px var(--f-titre); color: var(--text); }
-.st-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; } .st-tuiles > :last-child:nth-child(odd) { grid-column: 1 / -1; } /* DA 5 (15/12) : pas de trou */
 .st-tuile { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); min-width: 0; } .st-lien { font: inherit; color: inherit; text-align: left; cursor: pointer; } .st-lien small { color: var(--gold); }
 .st-tuile .st-ic { font-size: 13px; } .st-tuile b { font: 800 22px/1.15 var(--f-texte); color: var(--text); white-space: nowrap; } .st-tuile .st-lab { font-size: 12.5px; color: var(--text); opacity: .9; }
 .st-tuile small { font-size: 12px; color: var(--muted); }
 .st-up, .st-down { font-style: normal; font-size: 11px; margin-left: 4px; vertical-align: -1px; } .st-up { color: #7fd3a0; } .st-down { color: #e08a7a; }
-.st-bloc { padding: 12px 12px 10px; } .st-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; } .st-t b { font-size: 14.5px; } .st-t span { font-size: 12px; color: var(--muted); }
-.st-t2 { margin-top: 12px; }
+ .st-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; } .st-t b { font: 700 16px/1.2 var(--f-titre, serif); letter-spacing: .03em; color: var(--gold); } .st-t > span { text-align: right; flex: none; } .st-t span { font-size: 12px; color: var(--muted); }
+.st-t2 { margin-top: 20px; }
 .st-svg { display: block; width: 100%; height: auto; overflow: visible; } .st-ax { font: 500 9.5px var(--f-texte); fill: var(--muted); } .st-val { font: 700 10.5px var(--f-texte); fill: var(--text); text-anchor: end; }
 .st-svg .st-val { text-anchor: start; } .st-ref { stroke: var(--muted); stroke-dasharray: 3 4; stroke-width: 1; opacity: .7; }
 .st-f { fill: var(--gold); } .st-a { fill: #a78be0; } .st-e { fill: #5cc8c0; } .st-r { fill: #c96a6a; opacity: .75; }
@@ -11207,7 +11227,7 @@ body.calme .ar-lire i { transition: none; }
 .st-leg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; } .st-leg i.st-f { background: var(--gold); } .st-leg i.st-a { background: #a78be0; } .st-leg i.st-e { background: #5cc8c0; } .st-leg i.st-r { background: #c96a6a; }
 .st-voyages { margin: 14px 4px 4px; text-align: center; opacity: .85; }
 .st-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.st-q { display: grid; grid-template-columns: minmax(0, 1fr) clamp(60px, 20vw, 90px) 40px; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
+.st-q { display: grid; grid-template-columns: minmax(0, 1fr) clamp(90px, 32vw, 130px) minmax(50px, auto); align-items: center; gap: 8px; min-height: 36px; font-size: 13px; }
 .st-qn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-qb { height: 7px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; } .st-qb i { display: block; height: 100%; background: linear-gradient(90deg, #7fd3a0, var(--gold)); border-radius: 4px; }
 .st-q b { text-align: right; font-size: 12.5px; }
 .st-des { display: flex; align-items: center; gap: 14px; } .st-anneau { width: 86px; flex: none; } .st-an { font: 800 15px var(--f-texte); fill: var(--text); }
@@ -11217,9 +11237,8 @@ body.calme .ar-lire i { transition: none; }
 .st-recs { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; font-size: 13px; } .st-recs small { color: var(--muted); }
 .st-ann { display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; align-items: baseline; gap: 8px; min-height: 28px; font-size: 13px; }
 .st-ann span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-ann b { color: #c9b4f0; } .st-ann small { text-align: right; color: var(--muted); font-size: 11.5px; }
-.st-epi { padding: 6px 0 8px; border-top: 1px solid var(--line); } .st-epi:first-of-type { border-top: 0; }
-.st-epi-h { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; margin-bottom: 5px; } .st-epi-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.epic-ed { cursor: pointer; } .epic-crayon { color: var(--muted); font-size: 12px; font-weight: 400; }
+.st-epi + .st-epi { margin-top: 20px; }
+.st-epi p:last-child, .st-epi .fh-e + p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); } .st-epi .fh-e + p small { font-size: 12.5px; }
 .st-livres { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 13px; }
 .st-livres small { display: block; color: var(--muted); font-size: 11px; } .st-livres b { color: var(--xp2); }
 .st-livres-b { min-height: 40px; min-width: 76px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 12.5px; }
