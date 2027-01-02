@@ -736,6 +736,10 @@ body{background-image:none!important}.wrap{gap:0;padding-top:0;padding-bottom:16
 .cq-sc{position:relative;width:100vw;max-width:480px;aspect-ratio:360/214;justify-self:center;margin:0 calc(50% - 50vw);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 6% 92%,transparent);mask-image:linear-gradient(transparent,#000 6% 92%,transparent)}
 .cq-in{position:absolute;left:0;right:0;bottom:0;aspect-ratio:360/214}.cq-fond{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cq-he{position:absolute;transform:translateX(-50%);pointer-events:none}.cq-he svg{height:100%;width:auto;display:block;filter:drop-shadow(0 3px 4px #0008)}
+.cq-he.marche{animation:cqMarche 1.7s linear both;animation-delay:var(--dl)}.cq-he.marche svg{transform-origin:50% 100%;animation:cqPas .34s ease-in-out 5 alternate both;animation-delay:var(--dl)}.cq-he.bond svg{animation:cqBond .6s ease-out both;animation-delay:var(--dl)}
+.cq-trace{stroke-dasharray:1 1;animation:cqTrace 1.7s linear both}.cq-leve{transform-box:fill-box;transform-origin:0 50%;animation:cqLeve .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cqMarche{from{left:var(--x0);bottom:var(--y0)}}@keyframes cqPas{from{transform:rotate(-2.5deg)}50%{transform:translateY(-4%)}to{transform:rotate(2.5deg)}}@keyframes cqBond{40%{transform:translateY(-12%)}}@keyframes cqTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes cqLeve{from{transform:scaleX(0)}to{transform:none}}
+html.calme .cq-he,html.calme .cq-he svg,html.calme .cq-trace,html.calme .cq-leve{animation:none!important}@media (prefers-reduced-motion:reduce){.cq-he,.cq-he svg,.cq-trace,.cq-leve{animation:none!important}}
 .cq-tx{position:absolute;left:16px;right:16px;top:12px;pointer-events:none;text-shadow:0 1px 5px #000,0 0 12px #000a}.cq-tx b{display:block;font:700 1.18rem/1.15 var(--display);color:#fff3cf}.cq-tx small{font-size:.86rem;color:#eef0f7}
 html:not(.th-olympe) .cq-tx b,html:not(.th-olympe) .cq-t h2,html:not(.th-olympe) .cq-or .btn.big{font-weight:400}
 .cq-j{cursor:pointer}.cq-j text{font:700 13px var(--body)}.cq-j:focus{outline:none}.cq-j:focus-visible circle{stroke:#fff;stroke-width:3}
@@ -2631,7 +2635,7 @@ const IC_ACT={run:"botte",str:"marteau",en:"parler"};
 document.querySelectorAll("[data-ic]").forEach(e=>{e.innerHTML=icC(e.dataset.ic,25)});
 /* Le héros et l'étagère viennent de l'app (même site) ; Carnet ouvert seul : le décor reste, sans eux */
 const deLApp=(quoi,id,n)=>{try{return window.parent!==window&&window.parent.pourCarnet?window.parent.pourCarnet(quoi,id,n):""}catch(e){return ""}};
-const herosC=(id,st)=>{const h=deLApp("heros","cq"+id);return h?`<div class="cq-he" aria-hidden="true" style="${st}">${h}</div>`:""};
+const herosC=(id,st,cls="")=>{const h=deLApp("heros","cq"+id);return h?`<div class="cq-he${cls}" aria-hidden="true" style="${st}">${h}</div>`:""};
 const pctX=x=>(x/3.6).toFixed(2)+"%", pctY=y=>((230-y)/2.14).toFixed(2)+"%"; // dessin 360 × 230, cadré sur ses 214 derniers points
 const decorC=(cls,dessin,dedans,titre,sous,id)=>`<div class="cq-sc ${cls}"><div class="cq-in"><svg class="cq-fond" viewBox="0 16 360 214" role="img" aria-label="${esc(titre)}. ${esc(sous)}">${dessin}</svg>${dedans}</div>${titre?`<div class="cq-tx"><b>${esc(titre)}</b><small${id?` id="${id}" aria-live="polite"`:""}>${esc(sous)}</small></div>`:""}</div>`;
 const remp=(v,d)=>`<path d="${d}" style="fill:var(${v})"/>`;
@@ -2643,19 +2647,43 @@ const outilsHTML=(attr,L)=>`<nav class="cq-out" aria-label="Outils">${L.map(([k,
 /* Le boss sous la mission ; sur la route, certaines semaines n'en ont pas */
 const bossC=it=>{const b=bossDuJour(it);return b||it.k!=="run"||!it.w?b:`<div class="cq-halte">${icC("camp",30)}<span>Semaine de répit : pas de boss, le feu de camp t'attend.</span></div>`};
 /* Le camp : la semaine est un chemin, un fanion par séance */
-const JX=[[46,178],[92,162],[138,176],[184,158],[230,172],[276,152],[322,164]];
+const JX=[[74,178],[117,162],[159,176],[202,158],[245,172],[287,152],[330,164]];
+/* Le héros avance (Théo, 02/01/2027 : « le héros qui avance sur le chemin, c'est bien ça ») : il attend à la halte de la veille ; une séance faite
+   aujourd'hui (quel que soit son jour prévu) le fait marcher jusqu'au jour même, puis le fanion se remplit. Une 2e séance le même jour : un petit bond.
+   Joué une seule fois par téléphone (« cqMarche »), et seulement quand le camp est sous les yeux ; sinon il attend la prochaine ouverture. */
+const MARCHE_MS=1700, MARCHE_FIN=2600;
+let marche=null, marcheAttend=false;
+const faitesLe=t=>[["r",state.run.logs],["s",state.str.logs]].flatMap(([p,o])=>Object.entries(o||{}).filter(([,l])=>l&&l.date===t).map(([k])=>p+k)).concat(state.en.sessions.filter(x=>x.date===t).map((_,i)=>"e"+i));
+function marcheDuJour(t,faits,fanions){
+  let vu=null;try{vu=JSON.parse(localStorage.getItem("cqMarche")||"null")}catch(e){}
+  const garder=()=>{try{localStorage.setItem("cqMarche",JSON.stringify({d:t,n:faits,f:fanions}))}catch(e){}};
+  marcheAttend=false;
+  if(marche&&(marche.d!==t||Date.now()-marche.t0>MARCHE_FIN||marche.n.some(k=>!faits.includes(k))))marche=null;
+  const avant=vu&&vu.d===t?vu.n||[]:[], neuf=faits.filter(k=>!avant.includes(k));
+  if(!vu||!neuf.length){garder();return marche}
+  if(tab!=="auj"||document.visibilityState!=="visible"||!document.documentElement.clientWidth){marcheAttend=true;return {attend:true,avant:avant.length,f:[]}}
+  garder();if(document.documentElement.classList.contains("calme")||matchMedia("(prefers-reduced-motion: reduce)").matches)return null;
+  marche={d:t,n:faits,t0:Date.now(),pas:!avant.length,f:fanions.filter(k=>!(vu.f||[]).includes(k))};
+  if(scrollY>120)scrollTo({top:0,behavior:"smooth"});
+  return marche}
+const marcheReveil=()=>{if(marcheAttend&&tab==="auj")renderAuj()};
+document.addEventListener("visibilitychange",marcheReveil);addEventListener("resize",marcheReveil);
 function sceneCamp(){
   const t=todayISO(),mon=mondayOf(t),encore=rattrapablesSemaine(),auj=dowOf(t);let fait=0,tot=0;
-  const J=JX.map(([x,y],i)=>{const d=addDays(mon,i),P=prevusDu(d),L=P.map(it=>{const f=estFait(it),e=f?"fait":d>=t?"prévu":encore.has(it.key)?"à rattraper":"raté";tot++;if(f)fait++;return {it,f,e}});
-    const fan=L.map(({it,f,e},k)=>{const c=COUL[it.k],h=-27-k*12;return `<path d="M0 ${h}h17l-5 5 5 5H0z" style="fill:${f?c:"var(--dn)"};stroke:${e==="raté"?"var(--bad)":c}" stroke-width="1.800"${e==="à rattraper"?' stroke-dasharray="3 2"':""}/>${f?`<path d="M3 ${h+5}l2 2 4-4" fill="none" stroke="#150f1c" stroke-width="1.800"/>`:""}`}).join("");
+  const sem=JX.flatMap((_,i)=>prevusDu(addDays(mon,i))), faits=faitesLe(t), mv=marcheDuJour(t,faits,sem.filter(estFait).map(x=>x.key)), att=!!(mv&&mv.attend);
+  /* arrivé au jour même : une séance faite aujourd'hui, ou plus rien à faire cette semaine */
+  const arrive=att?mv.avant>0:faits.length>0||sem.every(estFait), t0=mv&&mv.t0?Date.now()-mv.t0:0, pas=!!(mv&&mv.pas), retard=ms=>`animation-delay:${ms-t0}ms`;
+  const J=JX.map(([x,y],i)=>{const d=addDays(mon,i),P=prevusDu(d),L=P.map(it=>{const f=estFait(it),e=f?"fait":d>=t?"prévu":encore.has(it.key)?"à rattraper":"raté";tot++;if(f)fait++;return {it,f,e,neuf:!!(mv&&mv.f.includes(it.key))}});
+    const fan=L.map(({it,f,e,neuf},k)=>{const c=COUL[it.k],h=-27-k*12;return `${neuf?`<path d="M0 ${h}h17l-5 5 5 5H0z" style="fill:var(--dn);stroke:${c}" stroke-width="1.800"/><g class="cq-leve" style="${retard(pas?MARCHE_MS:250)}">`:""}<path d="M0 ${h}h17l-5 5 5 5H0z" style="fill:${f?c:"var(--dn)"};stroke:${e==="raté"?"var(--bad)":c}" stroke-width="1.800"${e==="à rattraper"?' stroke-dasharray="3 2"':""}/>${f?`<path d="M3 ${h+5}l2 2 4-4" fill="none" stroke="#150f1c" stroke-width="1.800"/>`:""}${neuf?"</g>":""}`}).join("");
     const dit=`${DAYS[i]} : ${L.length?L.map(({it,e})=>detailIt(it).tag.toLowerCase()+", "+e).join(" ; "):"repos"}`;
     return `<g class="cq-j" role="button" tabindex="0" data-jour="${esc(dit)}" aria-label="${esc(dit)}" transform="translate(${x} ${y})"><path d="M-23-60h46V34h-46z" fill="transparent"/>${L.length?`<path d="M0 0V${-27-(L.length-1)*12}" stroke="#150f1c" stroke-width="4"/><path d="M0 0V${-26-(L.length-1)*12}" stroke="#a8743a" stroke-width="2.500"/>`:""}${fan}<circle r="${i===auj?7:5}" style="fill:${i===auj?"#fff3cf":i<auj?"var(--gold)":"var(--dn)"}" stroke="#150f1c" stroke-width="1.500"/><text y="24" text-anchor="middle" style="fill:${i===auj?"var(--gold)":"var(--fg)"}">${LETTRES[i]}</text></g>`}).join("");
   let sous=`${fait} séance${fait>1?"s":""} sur ${tot} cette semaine`;
   if(!tot){let d0="";for(let i=1;i<120&&!d0;i++){const d=addDays(t,i);if(prevusDu(d).length)d0=d}sous="Rien de prévu cette semaine"+(d0?` · reprise ${jourLong(d0)} ${jourMois(d0).replace(/\.$/,"")}`:"")}
-  const ch=a=>"M"+a.map(p=>p.join(" ")).join("L"), [hx,hy]=JX[auj];
+  const ch=a=>"M"+a.map(p=>p.join(" ")).join("L"), entree=[0,186], halte=i=>i<0?[45,181]:JX[i], ici=halte(arrive?auj:auj-1), la=halte(auj-1);
+  const place=([x,y],s="")=>`--x${s}:${pctX(x-21)};--y${s}:${pctY(y+7)}`;
   return decorC("camp",`${cielC("cqCa")}${[[210,24],[250,60],[236,90],[335,92],[180,70],[344,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.300" fill="#fff"/>`).join("")}<circle cx="302" cy="60" r="16" fill="#f6e6b8"/>${remp("--dm","M0 130L50 84 92 122 140 70 196 126 246 88 300 128 360 92V230H0z")}${remp("--dh1","M0 150Q90 120 180 142T360 132V230H0z")}${remp("--dh2","M0 186Q50 156 126 184T226 180 360 168V230H0z")}
-    <path d="${ch(JX)}" fill="none" stroke="#c9a468" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>${auj?`<path d="${ch(JX.slice(0,auj+1))}" fill="none" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:""}${J}`,
-    herosC("a",`left:${pctX(Math.max(28,hx-21))};bottom:${pctY(hy+7)};height:38%`),dateLongue(t).replace(/^./,c=>c.toUpperCase()).replace(/ \d{4}$/,""),sous,"cqJour")}
+    <path d="${ch([entree,...JX])}" fill="none" stroke="#c9a468" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><path d="${ch([entree,...JX.slice(0,auj),...(auj||pas?[]:[halte(-1)]),...(arrive&&!pas?[JX[auj]]:[])])}" fill="none" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${pas?`<path class="cq-trace" pathLength="1" d="${ch([auj?la:entree,JX[auj]])}" fill="none" style="stroke:var(--gold);${retard(0)}" stroke-width="4" stroke-linejoin="round"/>`:""}${J}`,
+    herosC("a",`${place(ici)};${place(la,"0")};left:var(--x);bottom:var(--y);height:35%;--dl:${-t0}ms`,pas?" marche":mv&&mv.t0?" bond":""),dateLongue(t).replace(/^./,c=>c.toUpperCase()).replace(/ \d{4}$/,""),sous,"cqJour")}
 /* La route : une halte par semaine du plan, de la Cité-Fleuve à la Cité de l'Aube */
 const RX=[[24,196],[66,182],[108,192],[148,170],[190,180],[230,158],[270,166],[306,142],[274,120],[232,112],[268,92],[314,80]];
 function haltes(n){const L=[0];RX.slice(1).forEach((p,i)=>L.push(L[i]+Math.hypot(p[0]-RX[i][0],p[1]-RX[i][1])));if(n===12)return RX;
@@ -3633,7 +3661,7 @@ function setTab(t){if(t!=="set")lastTab=t;else if(!acct)loadAcct();
   if(t==="run"&&runVue){runVue="";renderRun()} if(t==="str"&&strVue){strVue="";if(!pl)renderStr()}$("#gear").setAttribute("aria-pressed",t==="set");tab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   const grp=t==="plus"?"auj":t;
  document.querySelectorAll(".nav3 button").forEach(b=>b.setAttribute("aria-current",b.dataset.nav===grp?"page":"false"));
-  ["auj","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);try{localStorage.setItem("quetes-tab",t)}catch(e){}}
+  ["auj","plus","en","run","str","set"].forEach(k=>$("#p-"+k).hidden=k!==t);majFocus();scrollTo(0,0);marcheReveil();try{localStorage.setItem("quetes-tab",t)}catch(e){}}
 document.querySelectorAll(".nav3 button").forEach(b=>b.onclick=()=>setTab(b.dataset.nav));
 /* Retour du téléphone (ergonome 16/12) : remonte d'un cran dans le Carnet ; faux = on est déjà sur « Aujourd'hui », l'app peut fermer le Carnet */
 window.carnetRetour=function(){
