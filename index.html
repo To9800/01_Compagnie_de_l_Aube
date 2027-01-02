@@ -352,14 +352,7 @@
   .q-carnet:active { opacity: 1; }
 
   /* Quêtes épiques */
-  .epic { padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #2a1f3a, #221b2b);
-    border: 1px solid var(--line); }
-  .epic-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-  .epic-name { font-weight: 700; font-size: 14px; }
-  .epic-reward { font-size: 12px; color: var(--gold); white-space: nowrap; font-weight: 600; }
-  .epic .bar { height: 8px; margin: 10px 0 6px; }
-  .epic .bar > i { background: linear-gradient(90deg, #7b3fd1, var(--epic)); }
-  .epic .bar .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--gold); border-radius: 1px; }
+  .epic { padding: 2px 0 6px; }
   .epic-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
   .st-ok { color: var(--ok); font-weight: 600; } .st-late { color: var(--warn); font-weight: 600; }
   .st-done { color: var(--gold); font-weight: 700; } .st-fail { color: var(--pv); font-weight: 600; }
@@ -469,8 +462,12 @@
   #vitrine.on { display: block; animation: vitIn .25s ease-out; }
   @keyframes vitIn { from { opacity: 0; } to { opacity: 1; } }
   .vp-att { text-align: center; color: var(--muted); font-size: 13.5px; margin: 22px 0; } .vp-p { padding: 12px 14px 6px; }
-  .vp-t { display: flex; padding: 12px 6px; } .vp-t div { flex: 1; min-width: 0; text-align: center; padding: 0 6px; } .vp-t div + div { border-left: 1px solid var(--line); } .vp-t b { display: block; font-size: 18px; } .vp-t span { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
-  .vp-c { padding: 12px 14px; } .vp-c p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); } .vp-c div + p { margin-top: 12px; } .vp-c div { display: flex; flex-wrap: wrap; gap: 6px; } .vp-c span { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13.5px; }
+  .fh { display: grid; gap: 16px; margin-top: 16px; } .fh > div { min-width: 0; } .fh h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font: 700 16px/1.2 var(--f-titre, serif); letter-spacing: .04em; color: var(--gold); } .fh h2 small { margin-left: auto; font: 400 13px var(--f-texte); letter-spacing: 0; text-transform: none; font-variant: normal; color: var(--muted); } .fh h2 small b { color: var(--text); } .fh .vp-g { margin: 4px 0 0; padding: 0; border: 0; }
+  .fh-q { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 27px)); gap: 3px 1px; } .fh-q svg { width: 100%; height: auto; filter: brightness(.32) saturate(.35); opacity: .75; } .fh-q .ok { opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--gold) 65%, transparent)); } .fh-l { display: flex; gap: 14px; margin: 7px 0 0; font-size: 13.5px; color: var(--muted); white-space: nowrap; } .fh-l b { color: var(--text); } .fh-l span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .fh-e + .fh-e { margin-top: 12px; } .fh-e p { display: flex; align-items: baseline; gap: 8px; margin: 0 0 3px; font-size: 14px; } .fh-e p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fh-e p b { margin-left: auto; white-space: nowrap; } .fh-e p small { color: var(--muted); font-weight: 400; }
+  .fh-sc { position: relative; aspect-ratio: 328 / 100; -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(#000, #000 82%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(#000, #000 82%, transparent); mask-composite: intersect; } .fh-sc > svg { display: block; width: 100%; height: 100%; } .fh-sc > i { position: absolute; } .fh-sc > i > svg { display: block; width: 100%; height: 100%; } .fh-he { filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+  .fh-br { right: 0; bottom: 4%; width: 34%; height: 56%; background: radial-gradient(closest-side, rgba(214,222,240,.6), rgba(214,222,240,.22) 60%, transparent); } .fh-sc em { position: absolute; right: 4%; top: 1%; padding: 1px 7px; border-radius: 99px; font: 700 12.5px var(--f-texte); color: #ffe3a0; background: rgba(0,0,0,.55); }
+  .fh-r { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; } .fh-r > div + div { border-left: 1px solid var(--line); } .fh-r small { font-size: 12.5px; color: var(--muted); } .fh-r > div > div { display: grid; grid-template-columns: 1fr 1fr; } .fh-r svg { display: block; width: 40px; height: 42px; margin: 4px auto 2px; } .fh-r em { font-style: normal; font-size: 12.5px; white-space: nowrap; } .fh-r em b { color: var(--gold); }
   .vp-b { display: block; width: 100%; min-height: 46px; margin: 16px 0 0; }
   .vit-box { max-width: 460px; margin: 0 auto; padding: 18px 16px 40px; position: relative; }
   #armurerie > .section:first-child { padding-right: 52px; }
@@ -2311,7 +2308,6 @@ html.ygg .sceau { filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)) drop-shadow(0 0 
 html.ygg .gains .g { background: rgba(255,255,255,.03); border-color:#22394a; }
 html.ygg .streak { color:#f3a35c; }
 html.ygg .bar { background:#16303c; }
-html.ygg .epic { background: linear-gradient(135deg, #1b1e3a, #112029); border:1px solid #33386a; }
 html.ygg .tabs { background: rgba(8,17,23,.94); border-top:1px solid #1a2d3a; }
 html.ygg .tabs button { font-family:var(--f-texte); font-weight:700; letter-spacing:.06em; font-size:12px; }
 html.ygg .tabs button.on::before { background: linear-gradient(90deg, #63e6ad, #55e3c2, #a98bff); width:48px; height:3px; box-shadow: 0 0 10px rgba(99,230,173,.6); }
@@ -2402,7 +2398,6 @@ html.th-olympe .sceau { filter: grayscale(1) sepia(1) saturate(3.2) hue-rotate(2
 html.th-olympe .gains .g { background: rgba(255,255,255,.03); border-color:#2e3654; }
 html.th-olympe .streak { color:#f0b45c; }
 html.th-olympe .bar { background:#222a44; }
-html.th-olympe .epic { background: linear-gradient(135deg, #1e1d3a, #181e31); border:1px solid #393a68; }
 html.th-olympe .tabs { background: rgba(14,18,32,.95); border-top:1px solid #262e48; }
 html.th-olympe .tabs button { font-family:Cinzel; font-weight:700; letter-spacing:.1em; font-size:10.5px; }
 html.th-olympe .tabs button.on::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); width:56px; height:2px; }
@@ -2503,7 +2498,6 @@ html.th-egypte .icon { background:#1b120d; border-radius:50%; box-shadow: inset 
 html.th-egypte .card.done .icon { background: rgba(226,169,74,.16); }
 html.th-egypte .gains .g { background: rgba(255,255,255,.03); border-color:#46291a; }
 html.th-egypte .bar { background:#46291a; }
-html.th-egypte .epic { background: linear-gradient(135deg, #1b120d, #1e1510); border:1px solid #46291a; }
 html.th-egypte .sceau { filter: grayscale(1) sepia(1) saturate(3.2) brightness(1.4) drop-shadow(0 3px 5px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(226,169,74,.5)); }
 html.th-egypte .sceau:has(.sc-col) { filter: none; }
 html.th-egypte .galon { --galon: #d8c3a8; --gemme-or: #e2a94a; }
@@ -9754,6 +9748,46 @@ function lignePieges(G, debut) {
 }
 /** Ma propre fiche au format de celle d'un compagnon (Théo, 31/12 : « avoir la même chose pour moi quand je clique sur ma photo »). */
 const maFiche = s => Object.assign({}, s, { piege: s.pieges && (s.pieges.liste || []).length ? { liste: s.pieges.liste, pris: s.pieges.pris, recents: s.pieges.recents || [] } : null });
+/* Route d'une quête épique (Théo, 02/01/2027 : « un peu plus designé… plus roleplay… plus on s'approche, et plus on voit la récompense ») : le héros marche vers le monument de son thème ;
+ * un étendard à chaque quart du chemin, doré une fois passé ; au bout, un grand étendard sort de la brume (jamais de coffre : Théo, « il y a pas de coffre, c'est fini, juste de l'XP à la fin »), et l'XP à gagner se lit à partir de la moitié. */
+const ROUTE_PTS = (() => { const B = [[18, 82, 50, 60, 84, 94, 124, 78], [124, 78, 160, 64, 186, 84, 220, 70], [220, 70, 242, 61, 258, 62, 276, 58]], P = [];
+  B.forEach((b, k) => { for (let i = k ? 1 : 0; i <= 16; i++) { const t = i / 16, u = 1 - t, z = j => u * u * u * b[j] + 3 * u * u * t * b[j + 2] + 3 * u * t * t * b[j + 4] + t * t * t * b[j + 6]; P.push([z(0), z(1)]); } });
+  let s = 0; return P.map((p, i) => { if (i) s += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); return [p[0], p[1], s]; }); })();
+const routeA = k => { const L = ROUTE_PTS[ROUTE_PTS.length - 1][2] * Math.max(0, Math.min(1, k)), i = Math.max(1, ROUTE_PTS.findIndex(p => p[2] >= L - 1e-6)), a = ROUTE_PTS[i - 1], b = ROUTE_PTS[i], t = (L - a[2]) / (b[2] - a[2] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+const ETENDARD_FIN = `<svg viewBox="0 0 52 58" aria-hidden="true"><path d="M8 57Q10 49 17 51 19 46 26 49 33 47 35 52 42 51 43 57Z" fill="#6f7894" stroke="#1b1420" stroke-width="1"/><path d="M17 51q4 1 5 6M26 49q3 3 2 8M35 52q-2 2-2 5" fill="none" stroke="#1b1420" stroke-width=".8" opacity=".5"/><path d="M14 53V5" stroke="#1b1420" stroke-width="4" stroke-linecap="round"/><path d="M14 53V5" stroke="#c98f2e" stroke-width="2.400" stroke-linecap="round"/><path d="M14 0L17 5 14 8 11 5Z" fill="#ffe3a0" stroke="#1b1420" stroke-width=".8"/><path d="M15 8C23 4 29 13 37 9 42 7 46 8 49 10L44 19 49 29C44 27 41 27 36 29 29 32 23 23 15 28Z" fill="#c23b33" stroke="#1b1420" stroke-width="1.100" stroke-linejoin="round"/><path d="M15 10.500C23 6.500 29 15.500 37 11.500 41 9.800 43.500 10 46 11M15 25.500C23 20.500 29 29.500 36 26.500 41 24.500 43 24.500 46 25.700" fill="none" stroke="#f0c45c" stroke-width="1.300"/><path d="M29 11.800l1.900 4.100 4.400.5-3.300 3 1 4.400-4-2.200-4 2.200 1-4.400-3.300-3 4.400-.5z" fill="#ffe3a0" stroke="#8a5a1c" stroke-width=".6"/></svg>`;
+const DECOR_ROUTE = {
+  olympe: { loin: '#26325c', sol: '#1a2345', bord: '#3b4b80', fond: '<path d="M0 74L40 44 66 58 104 30 140 56 172 40 210 66 328 60V100H0Z" fill="#26325c" opacity=".65"/><path d="M196 74L262 20 290 14 328 34V100H196Z" fill="#33416f"/><path d="M262 20L290 14 312 26 300 30 290 24 278 32Z" fill="#dfe6f7" opacity=".75"/>',
+    but: '<g stroke="#8a6420" stroke-width=".8" fill="#e9c877"><path d="M246 30L274 15 302 30Z"/><path d="M248 30h52v4h-52zM246 54h56v4h-56z"/><path d="M252 34h5v20h-5zM263 34h5v20h-5zM280 34h5v20h-5zM291 34h5v20h-5z"/></g>',
+    bord: '<g fill="#cfd6ea" opacity=".5"><path d="M50 70h5v-20h-5zM48 48h9v3h-9zM48 70h9v2h-9zM166 66h5v-10l-5-3zM164 66h9v2h-9z"/></g>' },
+  egypte: { sol: '#4a3118', fond: '<circle cx="62" cy="26" r="11" fill="#f2b65c" opacity=".55"/><path d="M0 72Q60 48 130 66T328 56V100H0Z" fill="#6b4722" opacity=".7"/><path d="M128 66L154 42 180 66Z" fill="#7d5629"/><path d="M154 42L180 66H160Z" fill="#573a1a"/>',
+    but: '<path d="M226 60L274 8 322 60Z" fill="#c9974c"/><path d="M274 8L322 60H286Z" fill="#8a5f2a"/><path d="M274 8L283 18 276 21 265 18Z" fill="#ffe3a0"/><path d="M242 43h66M254 30h42" stroke="#6b4720" stroke-width=".8" opacity=".5"/><path d="M267 60V48h14v12z" fill="#2a1809"/>',
+    bord: '<g fill="none" stroke="#7f9a4a" stroke-width="2" stroke-linecap="round"><path d="M46 70Q48 58 45 50M45 50q-8-3-11 3M45 50q-6-7-12-5M45 50q8-4 12 2M45 50q4-7 11-6" /></g>' },
+  ygg: { sol: '#15303a', fond: '<path d="M0 72L36 40 62 56 100 26 136 54 176 34 214 60 328 52V100H0Z" fill="#2f4f63" opacity=".7"/><path d="M100 26L112 37 105 36 100 42 94 36 88 38ZM176 34L187 42 180 42 176 47 171 42 165 43Z" fill="#e3f2f8" opacity=".8"/>',
+    but: '<path d="M270 60Q274 44 266 34 276 38 276 28 280 38 288 32 281 44 285 60Z" fill="#6b4a30"/><path d="M276 46Q262 40 252 42M277 42Q292 36 304 40" stroke="#6b4a30" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M277 1Q288-1 292 7 303 5 306 15 316 18 312 28 316 38 304 41 297 46 290 39 282 44 276 37 269 44 262 39 254 45 248 40 237 38 241 27 237 17 248 14 251 4 263 6 268-1 277 1Z" fill="#2d7a62" stroke="#17443c" stroke-width="1"/><path d="M277 4Q286 3 289 11 299 10 301 18 290 15 284 21 276 14 268 20 260 14 250 19 253 9 263 10 268 3 277 4Z" fill="#5cc096" opacity=".75"/><g fill="#ffe3a0"><circle cx="256" cy="30" r="1.500"/><circle cx="270" cy="27" r="1.300"/><circle cx="288" cy="31" r="1.500"/><circle cx="301" cy="27" r="1.300"/><circle cx="279" cy="12" r="1.300"/></g>',
+    bord: '<g fill="#1f5a52"><path d="M40 72l7-12h-4l6-10h-3l6-11 6 11h-3l6 10h-4l7 12zM158 70l5-9h-3l5-8 5 8h-3l5 9zM176 69l4-7h-2l4-7 4 7h-2l4 7z"/></g>' } };
+function routeEpique(c, o, i, moi, crayon) {
+  const H = document.documentElement.classList, D = DECOR_ROUTE[H.contains('th-egypte') ? 'egypte' : H.contains('ygg') ? 'ygg' : 'olympe'], av = o.statut === 'À venir' && o.debut, vis = Number(o.visees) || 1, k = av ? 0 : Math.max(0, Math.min(1, (Number(o.faites) || 0) / vis)), r = n => n.toFixed(1), xy = p => r(p[0]) + ' ' + r(p[1]);
+  const PP = [...ROUTE_PTS.keys()].map(j => xy(ROUTE_PTS[j])).join('L'), fin = ROUTE_PTS[ROUTE_PTS.length - 1][2], ici = routeA(k * .93), faits = ROUTE_PTS.filter(p => p[2] < fin * k * .93).map(xy).concat(xy(ici)).join('L');
+  const et = q => { const p = routeA(q * .93), ok = k >= q - 1e-9; return `<g transform="translate(${r(p[0])} ${r(p[1] - 1)})"${ok ? '' : ' opacity=".6"'}><path d="M0 0V-25" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width="1.6" stroke-linecap="round"/><path d="M-6-24H6M0-24V-26.500" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width="1.5" stroke-linecap="round"/><path d="M-5-23.500H5V-10L0-13 -5-10Z" fill="${ok ? '#b3352f' : '#3a4258'}" stroke="${ok ? '#e9c877' : '#8d95ad'}" stroke-width=".9" stroke-linejoin="round"/>${ok ? '<path d="M0-21.500l1.200 2.600 2.600.3-2 1.800.6 2.700-2.400-1.400-2.400 1.400.6-2.700-2-1.800 2.600-.3z" fill="#ffe3a0"/>' : ''}</g>`; };
+  const cl = classeDe({ classe: c.classe && c.classe.nom ? c.classe : { nom: c.classe } }), id = 're' + i, nu = moi ? ornementsDe(c) : ornCompagnon(c), hero = orner(cl.dessin(palierDe(Number(c.niveau) || 1, cl), id, lookDe(c.look)), { tete: (nu || {}).tete, cape: (nu || {}).cape }, id), net = .3 + .7 * k, prime = Number(o.recompense) || 0;
+  const g = (x, y, w, h) => `left:${r(x / 3.28)}%;top:${r(y)}%;width:${r(w / 3.28)}%;height:${r(h)}%`;
+  const sab = !av && Number(o.temps) > 0 && k < 1 ? routeA(Math.min(1, Number(o.temps)) * .93) : null; // le sablier : où en est le temps qui passe (l'ancien trait doré de la barre)
+  return `<div class="fh-e"><p><span>${esc(o.sous || o.nom)}${crayon || ''}</span><b>${av ? `le ${dateCourte(o.debut)}` : `${o.faites}<small>/${o.visees}</small>`}</b></p><div class="fh-sc" role="img" aria-label="${av ? 'Départ le ' + esc(dateCourte(o.debut)) : `${Math.round(k * 100)} % du chemin`}${prime ? `, ${xpFr(prime)} XP à l'arrivée` : ''}"><svg viewBox="0 0 328 100" aria-hidden="true">${D.fond}${D.but}<path d="M0 74Q70 56 130 72T240 60 328 56V100H0Z" fill="${D.sol}"/>${D.bord}
+    <path d="M${PP}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="6.500" stroke-linecap="round"/><path d="M${PP}" fill="none" stroke="#a8afc4" stroke-opacity=".55" stroke-width="2.200" stroke-dasharray=".1 6.500" stroke-linecap="round"/>${k > 0 ? `<path d="M${faits}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${[.25, .5, .75].map(et).join('')}${sab ? `<g transform="translate(${r(sab[0])} ${r(sab[1] + 9)})"><title>Temps écoulé</title><path d="M-4-7H4M-4 7H4" stroke="#f0c45c" stroke-width="2" stroke-linecap="round"/><path d="M-3-6H3Q3-2 .6 0 3 2 3 6H-3Q-3 2-.6 0-3-2-3-6Z" fill="#dfe8ff" fill-opacity=".35" stroke="#f0c45c" stroke-width=".8"/><path d="M-2.400 5.600Q0 1.500 2.400 5.600Z" fill="#ffd978"/></g>` : ''}
+    <radialGradient id="${id}l"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#ffd978" stop-opacity="0"/></radialGradient><ellipse cx="288" cy="74" rx="40" ry="24" fill="url(#${id}l)" opacity="${r(k * .6)}"/></svg>
+    <i class="fh-bu" style="${g(266, 28, 52, 58)};opacity:${net.toFixed(2)};filter:blur(${r((1 - k) * 2.2)}px) saturate(${net.toFixed(2)})">${ETENDARD_FIN}</i>${k < .75 ? `<i class="fh-br" style="opacity:${(.85 - k).toFixed(2)}"></i>` : ''}${prime && k >= .5 ? `<em>+${xpFr(prime)} XP</em>` : ''}
+    <i class="fh-he" style="${g(ici[0] - 17, ici[1] - 42, 34, 46)}">${hero}</i></div></div>`;
+}
+/** Une arme par quête prévue cette semaine, celle de sa classe : sortie du fourreau une fois la quête tenue, ombre sinon (Théo, 02/01/2027 : « les petites épées… en plus dessiné »). */
+const ARMES_SEM = (() => { const s = 'stroke="#1b1420" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"';
+  const lame = (w, h) => `<path d="M12 ${h}L${12 + w} ${h + 5} ${12 + w * .8} 29H${12 - w * .8}L${12 - w} ${h + 5}Z" fill="#e6edf7" ${s}/><path d="M12 ${h}L${12 + w} ${h + 5} ${12 + w * .8} 29H12Z" fill="#8fa0bd"/><path d="M12 ${h + 5}V28" stroke="#5d6b86" stroke-width=".8"/>`;
+  const garde = c => `<path d="M3.500 30Q5 27.500 8 28.500H16Q19 27.500 20.500 30 19 33 16 32H8Q5 33 3.500 30Z" fill="#f0c45c" ${s}/><path d="M10 32h4v8h-4z" fill="#6b3a20" ${s}/><path d="M10 34.500l4 1.500M10 37l4 1.500" stroke="#e7b765" stroke-width=".8"/><circle cx="12" cy="41.500" r="2.400" fill="#f0c45c" ${s}/><circle cx="12" cy="30.300" r="1.700" fill="${c}" stroke="#1b1420" stroke-width=".6"/>`;
+  return { epee: lame(3.6, 2) + garde('#d8413c'), dague: lame(3, 10) + garde('#39c287'),
+    baton: `<path d="M11 15Q9 26 11 44h2.400Q14.500 28 13.500 15Z" fill="#8a5a30" ${s}/><path d="M6 12Q5 19 12 19 19 19 18 12" fill="none" stroke="#1b1420" stroke-width="3.600" stroke-linecap="round"/><path d="M6 12Q5 19 12 19 19 19 18 12" fill="none" stroke="#f0c45c" stroke-width="2" stroke-linecap="round"/><path d="M12 2L16.500 8.500 12 15.500 7.500 8.500Z" fill="#5fb4ff" ${s}/><path d="M12 2L16.500 8.500H7.500Z" fill="#d4edff"/><path d="M10.800 27h2.800M10.600 30h3" stroke="#f0c45c" stroke-width="1.300"/>`,
+    fleche: `<path d="M12 10V38" stroke="#1b1420" stroke-width="3.200"/><path d="M12 10V38" stroke="#b07a45" stroke-width="1.700"/><path d="M12 1L16 11 12 9.500 8 11Z" fill="#e6edf7" ${s}/><path d="M12 1L16 11 12 9.500Z" fill="#8fa0bd"/><path d="M12 31L7 35V43L12 39.500 17 43V35Z" fill="#3fa06f" ${s}/><path d="M12 31L17 35V43L12 39.500Z" fill="#256a49"/><path d="M10.300 13h3.400M10.300 28h3.400" stroke="#f0c45c" stroke-width="1.400"/>`,
+    lanterne: `<path d="M8 12Q8 4 12 4T16 12" fill="none" stroke="#1b1420" stroke-width="2.800"/><path d="M8 12Q8 4 12 4T16 12" fill="none" stroke="#f0c45c" stroke-width="1.300"/><path d="M6 15L9 11H15L18 15Z" fill="#f0c45c" ${s}/><path d="M6.500 15H17.500L16.500 35H7.500Z" fill="#ffdf8a" ${s}/><path d="M12 18C16 23 16 30 12 31 8 30 8 23 12 18Z" fill="#f2843a"/><path d="M12 23C14 26 14 29 12 30 10 29 10 26 12 23Z" fill="#fff6d2"/><path d="M12 15V18M6 35H18V39H6Z" fill="#c98f2e" ${s}/>` }; })();
+const epeesSemaine = (ft, ob, classe) => { const n = String(classe || ''), A = ARMES_SEM[/voleur|assassin|roublard/i.test(n) ? 'dague' : /r[ôo]deu/i.test(n) ? 'fleche' : /apprenti/i.test(n) ? 'lanterne' : /mage|magicien/i.test(n) ? 'baton' : 'epee'];
+  return `<div class="fh-q" style="--n:${ob > 16 ? Math.ceil(ob / 2) : Math.max(ob, 12)}" role="img" aria-label="${ft} quête${ft > 1 ? 's' : ''} faite${ft > 1 ? 's' : ''} sur ${ob}">${Array.from({ length: ob }, (_, i) => `<svg viewBox="0 0 24 46" aria-hidden="true"${i < ft ? ' class="ok"' : ''}>${A}</svg>`).join('')}</div>`; };
 function vitPlus(c, echec, moi) {
   if (!c || !Array.isArray(c.habitudes)) return `<p class="vp-att">${echec ? 'Sa fiche n\'a pas pu être chargée : réessaie dans un instant.' : '⏳ Sa fiche arrive…'}</p>`;
   const sp = { pvJours: c.pvJours || {}, pvMax: Number(c.pvMax) || 100, debutAffichage: state.debutAffichage || '' }, auj = state.today, hier = isoPlus(auj, -1);
@@ -9762,17 +9796,17 @@ function vitPlus(c, echec, moi) {
   const vus = j7.filter(d => B[d]);
   const G = c.piege, M = marquesPieges(G, sp.debutAffichage), pt = d => ({ x: d === auj ? 'auj.' : JOURS_LONGS[indexJour(d)].slice(0, 3), nom: nomJ(d), v: B[d] ? B[d].apres : null, net: B[d] ? B[d].net : 0, det: B[d] ? B[d].puces : '', m: M[d] || '' });
   // Théo, 31/12 : « réduire un peu en hauteur » : plus de liste de jours, le détail du jour se lit en touchant la courbe
-  const pv = vus.length || G ? `<div class="section"><h2>❤️ ${moi ? 'Tes' : 'Ses'} PV</h2><span>${vus.length > 1 ? 'touche un jour' : ''}</span></div><div class="panel vp-p">
+  const pv = vus.length || G ? `<div><h2>${moi ? 'Ta' : 'Sa'} vie<small>${vus.length > 1 ? 'touche un jour' : ''}</small></h2>
     ${vus.length > 1 ? courbePvJours(j7.map(pt), sp.pvMax, 104) : vus.length ? lirePv(pt(vus[0])) : ''}${lignePieges(G, sp.debutAffichage)}</div>` : '';
   const H = c.habitudes.filter(h => !h.enPause), ob = H.reduce((t, h) => t + (Number(h.objectif) || 0), 0), ft = H.reduce((t, h) => t + Math.min(Number(h.semaine) || 0, Number(h.objectif) || 0), 0);
   const se = H.filter(h => h.serieNb > 0 && h.serie > 0).sort((a, b) => b.serie - a.serie)[0], k = moi ? { xpSemaine: ((c.bilan || {}).semaine || {}).xp } : ((state.compagnons || []).find(x => x.nom === c.heros)) || {};
-  const tu = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-  const sem = ob ? `<div class="section"><h2>${moi ? 'Ta' : 'Sa'} semaine</h2></div><div class="panel vp-t">${tu(`${ft}/${ob}`, 'quêtes faites')}${k.xpSemaine != null ? tu(xpFr(Number(k.xpSemaine) || 0), 'XP gagnés') : ''}${se ? tu(`🔥 ${se.serie}`, 'd\'affilée<br>' + esc(nomVu(se))) : ''}</div>` : '';
-  const st = (c.stats || []).filter(x => isFinite(Number(x.score))).slice().sort((a, b) => b.score - a.score), puce = x => `<span>${ICONES[x.nom] || ''} ${esc(x.nom)} <b>${x.score}</b></span>`;
-  const car = st.length >= 4 ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} caractéristiques</h2></div><div class="panel vp-c"><p>${moi ? 'Tes' : 'Ses'} points forts</p><div>${st.slice(0, 2).map(puce).join('')}</div><p>À faire monter</p><div>${st.slice(-2).reverse().map(puce).join('')}</div></div>` : '';
+
+  const sem = ob ? `<div><h2>${moi ? 'Ta' : 'Sa'} semaine<small><b>${ft}</b> quête${ft > 1 ? 's' : ''} sur ${ob}</small></h2>${epeesSemaine(ft, ob, c.classe && c.classe.nom ? c.classe.nom : c.classe)}<p class="fh-l">${k.xpSemaine != null ? `<span>🪙 <b>${xpFr(Number(k.xpSemaine) || 0)}</b> XP</span>` : ''}${se ? `<span>🔥 <b>${se.serie}</b> d'affilée · ${esc(nomVu(se))}</span>` : ''}</p></div>` : '';
+  const X = reliquesDe(c), R = (l, t) => `<div><small>${t}</small><div>${l.map(x => `<span>${relique(x.c, x.m, 'v', x.m === 1 && x.n === 11)}<em>${esc(x.c)} <b>${x.n}</b></em></span>`).join('')}</div></div>`;
+  const car = X.length >= 4 ? `<div><h2>${moi ? 'Tes' : 'Ses'} reliques</h2><div class="fh-r">${R(X.slice(-2).reverse(), 'Points forts')}${R(X.slice(0, 2), 'À faire monter')}</div></div>` : '';
   const EP = (c.objectifs || []).filter(o => o && Number(o.visees) > 0 && !/Accompli|Échoué|Abandonnée/.test(o.statut || ''));
-  const ep = EP.length ? `<div class="section"><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2></div><div class="panel vp-e">${EP.map(o => `<div><span>${esc(o.sous || o.nom)}</span><b>${o.statut === 'À venir' && o.debut ? `le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees}`}</b><i class="t"><i style="width:${Math.min(100, (Number(o.progression) || 0) * 100)}%"></i></i></div>`).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
-  return pv + sem + ep + car;
+  const ep = EP.length ? `<div><h2>${moi ? 'Tes' : 'Ses'} quêtes épiques</h2>${EP.map((o, i) => routeEpique(c, o, i, moi)).join('')}</div>` : ''; // Théo, 31/12 : « on ne voit pas la quête épique pour chaque joueur »
+  return `<div class="fh">${pv}${sem}${ep}${car}</div>`; // la feuille de héros (Théo, 02/01/2027, maquette A, avec la courbe pour la vie)
 }
 /** Les formes du héros (Théo, 01/01/2027 : « les évolutions… dans la fiche de héros, ça serait plus logique… et pour les autres aussi ») : un toucher joue l'animation  ; une seule ligne, formes à venir en silhouette, fermées (« que je puisse pas regarder celles que j'ai pas débloquées »). */
 /** Dons du héros, gravés sous son nom : la valeur d'abord, puis ce qu'elle touche (Théo, 01/01/2027). Le passif vient de la classe (« Passif Érudit : quêtes épiques +20 % »). */
@@ -11112,7 +11146,7 @@ body.calme .ar-lire i { transition: none; }
 .stm-d { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--text); opacity: .92; line-height: 1.35; } .stm-d small { font-size: 12.5px; color: var(--muted); }
 .stm-d span { min-width: 0; overflow-wrap: anywhere; } .stm-o { display: inline-block; width: 9px; height: 9px; border: 1.5px solid var(--muted); border-radius: 50%; vertical-align: 0; } .stm-d span.ok { color: #7fd3a0; } .stm-d small { flex-basis: 100%; }
 .pvc, .stb { touch-action: pan-y; cursor: pointer; -webkit-user-select: none; user-select: none; } .pvc-l { margin: 0 0 6px; font-size: 14px; color: var(--muted); } .pvc-l b { color: var(--text); } .pvc-t { font-size: 14px; color: var(--muted); } .pvc-t b { color: var(--text); } .pvc-t i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-t .bph-p { color: #7fd3a0; } .pvc-t .bph-m { color: #e58a7a; } .pvc-d { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; min-height: 18px; font-size: 12.5px; color: var(--muted); } .pvc-m { font-size: 10px; } .vp-g { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); } .vp-g b { color: var(--text); } .vp-g.pris b { color: #e58a7a; }
-.vp-e > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; font-size: 14px; } .vp-e > div > b { white-space: nowrap; } .vp-e .t { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: rgba(255,255,255,.09); overflow: hidden; display: block; } .vp-e .t i { display: block; height: 100%; border-radius: 6px; background: var(--gold); }
+
 .pvc-l i { font-style: normal; font-weight: 700; margin-left: 4px; } .pvc-l .bph-p { color: #7fd3a0; } .pvc-l .bph-m { color: #e58a7a; }
 .pvc-g { stroke: var(--muted); stroke-width: .6; opacity: .28; } .pvc-v { stroke: var(--text); stroke-width: 1; stroke-dasharray: 2 3; opacity: .45; } .pvc-p.on { r: 5px; stroke: var(--text); stroke-width: 1.5; } .pvc .st-ax { font-size: 10.5px; }
 .stx-c { touch-action: pan-y; cursor: pointer; margin: 0 -2px; -webkit-user-select: none; user-select: none; }
@@ -13036,11 +13070,9 @@ function carteAnnexe(a) {
 function carteEpique(o, edit) {
   const E = edit === true && state && state.mesQuetes && state.mesQuetes.edition, ed = E && (E.epiques || []).find(x => x.nom === o.nom && x.modifiable !== false);
   const cls = { 'Accompli': 'st-done', 'Dans les temps': 'st-ok', 'En retard': 'st-late', 'Échoué': 'st-fail', 'À venir': 'st-ok' }[o.statut] || '';
-  const pct = Math.min(100, o.progression * 100), temps = Math.min(100, o.temps * 100);
-  return `<div class="epic${ed ? ' epic-ed' : ''}"${ed ? ` data-ed-ep="${esc(o.nom)}" role="button" aria-label="Modifier la quête épique ${esc(o.sous || o.nom)}"` : ''}>
-    <div class="epic-top"><div class="epic-name">${esc(o.sous || o.nom)}${ed ? ' <small class="epic-crayon" aria-hidden="true">✎</small>' : ''}</div><div class="epic-reward">🏆 ${Number(o.recompense).toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0')} XP</div></div>
-    <div class="bar"><i style="width:${pct}%"></i><span class="mark" style="left:calc(${temps}% - 1px)" title="Temps écoulé"></span></div>
-    <div class="epic-meta"><span>${o.statut === 'À venir' && o.debut ? `commence le ${dateCourte(o.debut)}` : `${o.faites}/${o.visees} séances`} · fin ${dateCourte(o.echeance)}</span><span class="${cls}">${esc(o.statut)}</span></div>${edit === true ? livresEpique(o) : ''}
+  const av = o.statut === 'À venir', reste = Math.max(0, (Number(o.visees) || 0) - (Number(o.faites) || 0)); // la route dessinée, comme dans la fiche du héros (Théo, 02/01/2027)
+  return `<div class="epic${ed ? ' epic-ed' : ''}"${ed ? ` data-ed-ep="${esc(o.nom)}" role="button" aria-label="Modifier la quête épique ${esc(o.sous || o.nom)}"` : ''}>${routeEpique(state, o, 'q' + String(o.nom).length + (Number(o.visees) || 0), true, ed ? ' <small class="epic-crayon" aria-hidden="true">✎</small>' : '')}
+    <div class="epic-meta"><span>${o.statut === 'Accompli' ? '' : reste && !av ? `encore ${reste} séance${reste > 1 ? 's' : ''} · ` : av ? `${o.visees} séances · ` : ''}fin ${dateCourte(o.echeance)}</span><span class="${cls}">${av ? '' : esc(o.statut)}</span></div>${edit === true ? livresEpique(o) : ''}
   </div>`;
 }
 
@@ -13499,12 +13531,13 @@ function resumeCaracs(c) { const S = (c.stats || []).slice().sort((a, b) => a.sc
 /** Ce que fait chaque talent, en quelques mots : [talent, défaut] (Théo, 02/01/2027 : « je vois plus les talents »). Les chiffres sont dans la fiche qui s'ouvre. */
 const TALENT_COURT = { Force: ['frappe plus fort', 'frappe moins fort'], Endurance: ['tient mieux Épuisé', 'souffre plus Épuisé'], 'Agilité': ['le boss guérit moins', 'le boss guérit plus'], Intelligence: ['un meilleur d20', 'un d20 plus faible'], Sagesse: ['plus d\'XP en annexe', 'moins d\'XP en annexe'], 'Volonté': ['ratés moins lourds', 'ratés plus lourds'], Charisme: ['Lien d\'armes plus fort', 'Lien d\'armes plus faible'] };
 document.addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b) return; talOuv = talOuv === b.dataset.tal ? null : b.dataset.tal; render(); if (talOuv) { const d = document.querySelector('.tl.on'); if (d && d.getBoundingClientRect().bottom > innerHeight - 90) d.scrollIntoView({ block: 'center', behavior: confort().animations ? 'smooth' : 'auto' }); } });
+/** Ses caractéristiques avec leur relique, du plus faible au plus haut (Théo, 02/01/2027). */
+function reliquesDe(s) { const S = (s && s.stats) || [], L = ((s && s.talents) || {}).liste || [];
+  return S.filter(st => TALENTS_APP[st.nom] && RQ_COUL[st.nom]).map(st => { const t = L.find(x => x.carac === st.nom), n = Number(st.score) || 0, ok = !!(t && !t.defaut), def = !!(t && t.defaut);
+    return { c: st.nom, n, t, ok, def, st, pg: progCarac(s, st), m: ok ? 1 + Math.min(3, Number(t.niveau) || 1) : def ? 0 : 1, nom: t ? t.nom : TALENTS_APP[st.nom].nom }; }).sort((a, b) => a.n - b.n || a.pg.pct - b.pg.pct); }
 function reliquesHTML(s, autre) {
   const S = (s && s.stats) || [], L = ((s && s.talents) || {}).liste || [], fav = (s.classe && s.classe.fav1) || ''; if (!S.length) return '';
-  const X = S.filter(st => TALENTS_APP[st.nom] && RQ_COUL[st.nom]).map(st => { const t = L.find(x => x.carac === st.nom), n = Number(st.score) || 0, ok = !!(t && !t.defaut), def = !!(t && t.defaut);
-    return { c: st.nom, n, t, ok, def, st, pg: progCarac(s, st), m: ok ? 1 + Math.min(3, Number(t.niveau) || 1) : def ? 0 : 1, nom: t ? t.nom : TALENTS_APP[st.nom].nom }; });
-  if (!X.length) return '';
-  X.sort((a, b) => a.n - b.n || a.pg.pct - b.pg.pct); // du plus faible au plus haut (Théo, 02/01/2027)
+  const X = reliquesDe(s); if (!X.length) return '';
   const de = COURT_MOD(bonusD20App(Math.floor((Number((X.find(x => x.c === fav) || { n: 10 }).n) - 10) / 2), talentDe(s, 'Intelligence')));
   const part = (s.regles && s.regles.partSec) || 0.5, puces = c => { if (autre) return []; const vu = {}; // ses quêtes en puces, celles qui la nourrissent le plus d'abord
     (s.habitudes || []).filter(q => !q.enPause && !q.aVenir).map(q => [q, foisQ(q)]).concat((s.annexes || []).filter(q => !q.entrainement && !estNomExpress(q.nom)).map(q => [q, 0])).forEach(([q, n]) => { const k = q.carac === c ? 1 : q.carac2 === c ? part : 0, xp = Math.round(k * (Number(q.xp) || 0)), nom = nomVu(q); if (k && nom && !vu[nom]) vu[nom] = { nom, xp, tot: xp * n, un: k === 1 }; });
