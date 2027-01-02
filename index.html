@@ -1061,6 +1061,7 @@
   .gr-plus { justify-content: center; color: var(--gold); border-style: dashed; }
   #reglesOv { position: fixed; inset: 0; z-index: 80; display: none; place-items: center; background: rgba(8,6,12,.88); padding: 16px; }
   #reglesOv.on { display: grid; }
+  .rg-livre.fiche h3 { margin: 16px 0 4px; font: 600 13px/1.3 var(--f-titre); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; } .rg-livre.fiche h2 + h3 { margin-top: 8px; } .rg-livre.fiche .dech { margin: 6px 0 8px; } .rg-livre.fiche .dech.quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fr-l b { color: var(--gold); } .rg-livre.fiche .rg-nav { margin-top: 14px; }
   .rg-livre { position: relative; width: min(100%, 440px); height: min(calc(100dvh - 40px), 760px); max-height: none; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 0; border-radius: 18px;
     border: 2px solid color-mix(in srgb, var(--gold) 45%, var(--card));
     background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, var(--panel)), var(--panel) 45%);
@@ -3526,8 +3527,8 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 #sheetPal.mq .mq-niv .mq-sous { margin: 2px 0 0; line-height: 1.4; }
 #sheetPal.mq .mq-devine { margin: -6px 0 10px; color: var(--accent, var(--muted)); }
 #sheetPal.mq .mq-devine[hidden] { display: none; }
-.reg.reg-groupe { padding: 10px; } .reg-groupe > .reg, .reg-groupe > .reg-bloc { margin: 0 0 8px; } .reg-groupe > :last-child { margin-bottom: 0; } .reg-groupe > .cf-g { margin-bottom: 8px; } .cf-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-label.cf-t { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; } .cf-t i { font-style: normal; font-size: 19px; line-height: 1; } .cf-t b, .cf-t small { grid-column: 1 / -1; } .cf-t b { font-size: 14px; margin-top: 3px; } .cf-t small { font-size: 12px; line-height: 1.25; color: var(--muted); } .cf-t:has(input:checked) { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+.reg.reg-groupe { padding: 10px; } .reg-groupe > .reg, .reg-groupe > .reg-bloc { margin: 0 0 8px; } .reg-groupe > :last-child { margin-bottom: 0; } .reg-groupe > .themes { margin: 0 0 6px; }
+.reg label.cf-t { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 2px; cursor: pointer; } .cf-t + .cf-t { border-top: 1px solid var(--line); } .cf-t i { font-style: normal; font-size: 17px; line-height: 1; width: 22px; text-align: center; } .cf-t b { font-size: 14px; } .cf-t > :last-child { margin-left: auto; }
 .wr-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .wr { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; min-height: 108px; padding: 10px 12px; border-radius: 14px; color: #fff; background: linear-gradient(175deg, #0a1c2b, #1f4a5e 48%, #c9703c 88%, #f0a765); position: relative; overflow: hidden; text-shadow: 0 1px 3px #0009; } .wr.sais { grid-column: span 2; min-height: 124px; }
 .wr i { position: absolute; right: 10px; top: 8px; font-style: normal; font-size: 24px; } .wr b { font: 600 16px/1.15 var(--f-titre); color: #fff; text-wrap: balance; } .wr small { font-size: 12.5px; margin-top: 3px; } .wr:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -4401,11 +4402,10 @@ const POLICES_TEXTE = [
 ];
 const TAILLES = [{ id: '', nom: 'Normale', z: 1 }, { id: 'grand', nom: 'Grande', z: 1.08 }, { id: 'tgrand', nom: 'Très grande', z: 1.16 }];
 /* Réglages : 3 thèmes affichés (dont celui choisi), les autres derrière « Voir plus » */
-let themesOuverts = false, apparenceOuverte = false; // réglages d'apparence repliés par défaut (app 4.1)
+let themesOuverts = false; // plus de 4 thèmes : les suivants repliés
 /* Rappels de Quêtes : après l'ouverture du camp, descendre jusqu'au pacte ou au chapitre */
 document.addEventListener('click', e => { const b = e.target.closest('[data-ancre]'); if (!b) return; const id = b.dataset.ancre;
   setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start', behavior: confort().animations ? 'smooth' : 'auto' }); }, 80); });
-document.addEventListener('click', e => { if (e.target.closest('[data-apparence]')) { apparenceOuverte = !apparenceOuverte; render(); } });
 /* Réglages rares (vacances, voyage, pauses, décalage, difficulté, sauvegarde) : une ligne qu'on déplie au toucher, comme « Apparence » */
 const regOuverts = new Set();
 /** Bloc de réglage replié : une ligne (icône, titre, état en clair) ; déplié, son h3 sert à replier. */
@@ -4423,7 +4423,8 @@ document.addEventListener('click', e => {
   render(); if (b.dataset.regOuvre) requestAnimationFrame(() => { const el = document.getElementById('reg-' + cle); if (el) el.scrollIntoView({ block: 'start' }); });
 });
 function themesVisibles() {
-  if (themesOuverts || THEMES.length <= 4) return THEMES; // 4 thèmes (décision du joueur, 19/11) : tous visibles
+  const rang = t => ({ olympe: 0, aube: 1, egypte: 2 })[t.id] ?? 9; // ordre choisi par Théo (02/01/2027)
+  if (themesOuverts || THEMES.length <= 4) return THEMES.slice().sort((a, b) => rang(a) - rang(b)); // 4 thèmes (décision du joueur, 19/11) : tous visibles
   const choisi = THEMES.find(t => t.id === themeChoisi()) || THEMES[0];
   return [choisi].concat(THEMES.filter(t => t !== choisi).slice(0, 2));
 }
@@ -7506,6 +7507,37 @@ function rgCorps(P) {
   return `<div class="rg-tl">${V.map(([i, k, t, neg]) => `<div class="rg-tl-t"><span class="rg-ti" aria-hidden="true">${i}</span><b${neg ? ' class="neg"' : ''}>${k}</b><small>${esc(t)}</small></div>`).join('')}</div>
     <details class="rg-plus"><summary>ⓘ En mots</summary>${li(P.p)}${D.length ? li(D) : ''}</details>`;
 }
+/* Fiches de règle (Théo, 02/01/2027 : « mettre le bon raccourci lié à cette règle précise ») : un appel à la règle ouvre SA fiche, tout visible, sans page à chercher ni « En mots » à déplier.
+   Elles ne dépendent pas du livret de la saison (le numéro d'une page y change). */
+const PAGE_TALENTS = REGLES_PAGES.find(p => p.id === 'talents');
+const lienRegle = (id, nom) => `<button class="grim-suite" data-fiche="${id}">📖 Grimoire : ${nom} <i aria-hidden="true">›</i></button>`;
+const lignesRegle = L => `<div class="fr-l">${L.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}</div>`;
+const echelleRegle = (L, ici) => `<div class="dech" role="list">${L.map(([n, x, k], j) => `<span role="listitem" class="${k || ''} ${j === ici ? 'ici' : ''}"${j === ici ? ' aria-current="true"' : ''}><b>${n}</b><small>${x}</small></span>`).join('')}</div>`;
+const ECHELLE_D20 = [['1', '−20 %', 'ko'], ['2-9', 'rien', ''], ['10-17', '+5 %', 'ok'], ['18 et +', '+15 %', 'ok'], ['20', '+20 %', 'top']];
+const FICHES_REGLE = {
+  d20: { t: 'Le d20 du jour', h: s => { const c = (s.classe && s.classe.fav1) || '', st = (s.stats || []).find(x => x.nom === c), n = st ? Number(st.score) : 0, ici = !n ? -1 : n < 10 ? 0 : n < 12 ? 1 : n < 14 ? 2 : n < 16 ? 3 : 4;
+    return `<h3>Ce que donne le dé</h3>${echelleRegle(ECHELLE_D20, -1)}
+      ${lignesRegle([['🎲', 'Un seul lancer par jour. Il change l\'XP de <b>toutes tes quêtes</b> du jour'], ['➕', 'On lit le dé <b>plus ton bonus</b>, sauf le 1 et le 20, qui comptent tels quels'], ['⚖️', 'Tous tes bonus du jour ensemble : <b>+20 %</b> au plus']])}
+      <h3>D'où vient ton bonus</h3>${echelleRegle([['8-9', '−1', 'ko'], ['10-11', '0', ''], ['12-13', '+1', 'ok'], ['14-15', '+2', 'ok'], ['16-17', '+3', 'top']], ici)}
+      ${lignesRegle([[ICONES[c] || '⭐', c ? `Seule <b>${esc(c)}</b>, ta caractéristique favorite, compte${n ? ` : tu as <b>${n}</b>` : ''}` : 'Seule la caractéristique favorite de ta classe compte'], ['🧠', 'Talent <b>Esprit vif</b> (Intelligence à 12, 15, 18) : +1, +2, +3 de plus'], ['💤', 'Défaut <b>Distrait</b> (Intelligence à 8 ou moins) : −1'], ['🔝', 'Le bonus total ne dépasse jamais <b>+5</b>']])}`; } },
+  caracs: { t: 'Caractéristiques et talents', h: s => { const sc = (s.stats || []).some(x => x.bareme), f = [(s.classe || {}).fav1, (s.classe || {}).fav2].filter(Boolean);
+    return `<h3>Gagner des points</h3>${lignesRegle([['⚔️', 'L\'XP d\'une quête va à sa 1re caractéristique, <b>la moitié</b> à la 2e'], ...(f.length ? [['★', `Tes favorites (<b>${f.map(esc).join('</b> et <b>')}</b>) : plus d'XP sur leurs quêtes`]] : []), ['🏋️', 'Tes <b>entraînements</b> de la semaine visent tes plus faibles']])}
+      ${sc ? `<h3>Le prix d'un point</h3>${echelleRegle([['→ 12', '2 000 XP'], ['13e', '2 500'], ['15e', '4 500'], ['18e', '9 500', 'ok'], ['20e', '16 500', 'top']], -1)}` : ''}
+      <h3>Les talents</h3>${echelleRegle([['8', 'défaut', 'ko'], ['12', 'talent I', 'ok'], ['15', 'talent II', 'ok'], ['18', 'talent III', 'top']], -1).replace('class="dech"', 'class="dech quatre"')}
+      ${lignesRegle(PAGE_TALENTS.d.slice(0, 7).map((x, k) => [ICONES[Object.keys(TALENTS_APP)[k]] || '✦', x]))}`; } },
+  xp: { t: 'L\'XP et les rangs', h: s => { const pct = Math.round((((s.classe || {}).bonus) || 1.1) * 100 - 100), deux = String(s.today || '') >= '2027-01-04';
+    return `<h3>Ce qui rapporte</h3>${lignesRegle([['🗓️', `Semaine parfaite : <b>1 500 XP</b>${soloConge(s) ? '' : ' pour chacun'}, quel que soit ton nombre de quêtes`], ['⚔️', `Plus la quête est dure, plus elle rapporte${pct > 0 ? ` ; une ★ favorite : <b>+${pct} %</b>` : ''}`], ['📜', `Une annexe : <b>+${annexes30(s) ? 30 : 50} %</b>, 3 par jour ; les suivantes, des PV seulement`], ['🎯', 'Objectif de la semaine atteint : <b>+25 %</b> sur la quête qui l\'atteint'], ...(s.express ? [['⏱️', 'L\'express du jour : l\'XP d\'une petite annexe, rien à perdre']] : []), ['🏋️', deux ? '2 entraînements par semaine : l\'XP d\'une annexe chacun' : '1 entraînement par semaine, 2 dès le 4 janvier'], ['🏔️', 'Une épique : <b>250 à 3 000 XP</b> une fois accomplie']])}
+      <h3>Ce qui la freine</h3>${lignesRegle([['➕', 'Au-delà de ton rythme : <b>un quart</b> de l\'XP, 2 fois au plus ; ensuite des PV seulement'], ['⏳', 'Une quête « N fois par semaine » repoussée devient obligatoire en fin de semaine'], ['❤️', `Sous <b>${Number(s.seuilEpuise) || 40} PV</b>, tu es Épuisé : moins d'XP`], ['⚖️', 'Tous tes bonus du jour ensemble : <b>+20 %</b> au plus']])}
+      <h3>Les rangs</h3>${lignesRegle([['🎖', '<b>Novice, Aguerri, Chevronné, Émérite</b>'], ['📈', '3 semaines solides et 9 réussites : la quête peut monter'], ['🛡', 'Un rang ne se perd jamais ; il ne donne pas d\'XP, c\'est pour l\'honneur']])}`; } }
+};
+function ouvrirFiche(id) {
+  const R = FICHES_REGLE[id]; if (!R) return ouvrirRegles(0);
+  let ov = document.getElementById('reglesOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'reglesOv'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="rg-livre fiche"><button class="rc-x" data-regles-fin="1" aria-label="Fermer">✕</button><div class="rg-num">Grimoire · la règle</div><h2>${R.t}</h2>${R.h(state || {})}
+    <div class="rg-nav"><button class="btn mini" data-regles="0">📖 Tout le Grimoire</button><button class="btn mini or" data-regles-fin="1">Compris !</button></div></div>`;
+  ov.classList.add('on'); document.body.classList.add('bloque');
+  const L = ov.querySelector('.rg-livre'), maj = () => L.classList.toggle('defile', L.scrollTop + L.clientHeight < L.scrollHeight - 4); L.addEventListener('scroll', maj, { passive: true }); maj();
+}
 function ouvrirRegles(page) {
   pageRegles = Math.min(Math.max(Number(page) || 0, 0), REGLES_PAGES.length - 1);
   let ov = document.getElementById('reglesOv');
@@ -7516,7 +7548,7 @@ function ouvrirRegles(page) {
   // livret lu jusqu'au bout : il se range tout seul en « 📜 Règles » à côté du titre du plateau (place gagnée sur petit écran)
   if (pageRegles === n - 1 && !livretReduit()) { try { localStorage.setItem('livretReduit', '1'); livretRangeAuRetour = true; } catch (e) {} }
   ov.innerHTML = `<div class="rg-livre${deja ? ' deja' : ''}"><button class="rc-x" data-regles-fin="1" aria-label="Fermer">✕</button>
-    <div class="rg-num">Livret de l'Aventure · ${pageRegles + 1} / ${n}</div><h2>${P.t}</h2>${P.s}${rgCorps(P)}
+    <div class="rg-num">Grimoire · ${pageRegles + 1} / ${n}</div><h2>${P.t}</h2>${P.s}${rgCorps(P)}
     <div class="rg-nav"><button class="btn mini" data-regles-page="${pageRegles - 1}" ${pageRegles ? '' : 'disabled'}>‹ Précédent</button>
       <span class="rg-points">${REGLES_PAGES.map((_, k) => `<i class="${k === pageRegles ? 'on' : ''}"></i>`).join('')}</span>
       ${pageRegles < n - 1 ? `<button class="btn mini or" data-regles-page="${pageRegles + 1}">Suivant ›</button>` : '<button class="btn mini or" data-regles-fin="1">Compris !</button>'}</div></div>`;
@@ -7527,12 +7559,13 @@ function ouvrirRegles(page) {
 function livretPageLue() { try { const p = Number(localStorage.getItem('livretPage')); return p >= 0 && p < REGLES_PAGES.length ? Math.floor(p) : 0; } catch (e) { return 0; } }
 // glissement du doigt : tourner les pages du livret
 let rgT = null;
-document.addEventListener('touchstart', e => { if (e.target.closest('.rg-livre')) { const t = e.touches[0]; rgT = [t.clientX, t.clientY]; } else rgT = null; }, { passive: true });
+document.addEventListener('touchstart', e => { if (e.target.closest('.rg-livre:not(.fiche)')) { const t = e.touches[0]; rgT = [t.clientX, t.clientY]; } else rgT = null; }, { passive: true });
 document.addEventListener('touchend', e => { if (!rgT) return; const t = e.changedTouches[0], dx = t.clientX - rgT[0], dy = t.clientY - rgT[1]; rgT = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { const p = pageRegles + (dx < 0 ? 1 : -1); if (p >= 0 && p < REGLES_PAGES.length) ouvrirRegles(p); } }, { passive: true });
 function fermerRegles() { const ov = document.getElementById('reglesOv'); if (ov) ov.classList.remove('on');
   if (livretRangeAuRetour) { livretRangeAuRetour = false; setTimeout(() => { dernierHtml = ''; render(); toast('Livret rangé : touche « 📜 Règles » à côté du titre du chemin pour le relire', 'info'); }, 0); } if (!document.getElementById('vitrine') || !document.getElementById('vitrine').classList.contains('on')) document.body.classList.remove('bloque'); }
 document.addEventListener('click', e => {
-  const r = e.target.closest('[data-regles]'); if (r) { if (r.closest('#d20ov')) fermerD20(); ouvrirRegles(r.dataset.regles === 'garde' ? REGLES_PAGES.findIndex(p => p.id === 'garde') : r.dataset.regles === 'talents' ? REGLES_PAGES.findIndex(p => p.id === 'talents') : livretPageLue()); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { ouvrirFiche(fi.dataset.fiche); return; } // le dé reste ouvert dessous : on y revient en fermant
+  const r = e.target.closest('[data-regles]'); if (r) { ouvrirRegles(r.dataset.regles === 'garde' ? REGLES_PAGES.findIndex(p => p.id === 'garde') : livretPageLue()); return; }
   const pg = e.target.closest('[data-regles-page]'); if (pg) { ouvrirRegles(Math.max(0, Number(pg.dataset.reglesPage))); return; }
   if (e.target.closest('[data-regles-fin]') || e.target.id === 'reglesOv') fermerRegles();
 });
@@ -11426,7 +11459,7 @@ function vueGrimoire(s) {
     ${prevus}
     <button class="btn ${props ? 'contour' : 'or'} plein grim-mod" data-grim-edit="1">✎ Modifier mes quêtes</button>
     ${J}
-    <div class="section"><h2>En cinq lignes</h2></div><div class="panel grim-5">${regles.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}<button class="grim-suite" data-regles="0">📖 Le reste est dans le Grimoire <i aria-hidden="true">›</i></button></div>`;
+    <div class="section"><h2>En cinq lignes</h2></div><div class="panel grim-5">${regles.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}${lienRegle('xp', "l'XP et les rangs")}</div>`;
 }
 
 /* ----- Éditeur « Mes quêtes » (plein écran) ----- */
@@ -12485,8 +12518,8 @@ function echelleD20(s, d) {
   let n1 = 0; if (st) for (let n = n0 + 1; n <= 30 && !n1; n++) if (bonusA(n) > bonusA(n0)) n1 = n;
   const de = c ? (/^[AEIOUÉ]/i.test(c) ? 'd\'' : 'de ') + `<b>${esc(c)}</b>` : 'de caractéristique';
   const L = [[ICONES[c] || '⭐', `Ton bonus ${de} s'ajoute au dé`], ...(n1 ? [['⬆️', `À <b>${n1}</b> ${de} (tu as ${n0}), il passe à <b>+${bonusA(n1)}</b>`]] : []), ['⚔️', 'Il compte pour <b>toutes tes quêtes</b> du jour']];
-  return `<div class="dech" role="list" aria-label="Ce que donne le dé">${[['1', '−20 %', 'ko'], ['2-9', 'rien', ''], ['10-17', '+5 %', 'ok'], ['18 et +', '+15 %', 'ok'], ['20', '+20 %', 'top']].map(([n, x, k], i) => `<span role="listitem" class="${k} ${i === ici ? 'ici' : ''}"${i === ici ? ' aria-current="true"' : ''}><b>${n}</b><small>${x}</small></span>`).join('')}</div>
-    <div class="dech-r">${L.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}<button class="grim-suite" data-regles="talents">📖 Le détail est dans le Grimoire <i aria-hidden="true">›</i></button></div>`;
+  return `<div class="dech" role="list" aria-label="Ce que donne le dé">${ECHELLE_D20.map(([n, x, k], i) => `<span role="listitem" class="${k} ${i === ici ? 'ici' : ''}"${i === ici ? ' aria-current="true"' : ''}><b>${n}</b><small>${x}</small></span>`).join('')}</div>
+    <div class="dech-r">${L.map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}${lienRegle('d20', 'le d20 du jour')}</div>`;
 }
 function resultatD20Html(d) {
   const cl = d.de === 20 ? 'crit' : d.de === 1 ? 'fumble' : '';
@@ -13086,7 +13119,7 @@ function renderBrut() {
   const nbCapas = CL.capacites.filter(c => { const st = CAP.liste.find(x => x.n === c.n); return st ? st.debloquee : s.niveau >= c.n; }).length;
   // quatre lignes toujours visibles, plus de « ? » (Théo, 01/01/2027 : « fais un point de règles au-dessus, c'est important ») ; le barème complet est dans le Grimoire, page « Les talents »
   const ptC = (s.stats || []).some(x => x.bareme) ? "Un point coûte <b>2&nbsp;000&nbsp;XP</b>, et plus cher après 12" : `Un point coûte <b>${Number(s.xpParPoint).toLocaleString('fr-FR')} XP</b>`;
-  const reglesCarac = `<div class="panel grim-5 rc">${[['⚔️', "L'XP va à la 1re carac, <b>la moitié</b> à la 2e"], ['⬆️', ptC], ['✦', 'À <b>12, 15 et 18</b> points : un talent'], ...(CL.fav1 || (s.classe || {}).fav1 ? [['🎲', `<b>${esc((s.classe || {}).fav1 || CL.fav1)}</b>, ta favorite, aide ton d20`]] : [])].map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}<button class="grim-suite" data-regles="talents">📖 Le détail est dans le Grimoire <i aria-hidden="true">›</i></button></div>`;
+  const reglesCarac = `<div class="panel grim-5 rc">${[['⚔️', "L'XP va à la 1re carac, <b>la moitié</b> à la 2e"], ['⬆️', ptC], ['✦', 'À <b>12, 15 et 18</b> points : un talent'], ...(CL.fav1 || (s.classe || {}).fav1 ? [['🎲', `<b>${esc((s.classe || {}).fav1 || CL.fav1)}</b>, ta favorite, aide ton d20`]] : [])].map(([ic, t]) => `<div class="bf-r"><i aria-hidden="true">${ic}</i><span>${t}</span></div>`).join('')}${lienRegle('caracs', 'caractéristiques et talents')}</div>`;
   const nbCoffres = sansCoffres(s) ? 0 : ((s.armurerie || {}).coffres || []).length;
   const sousH = `<div class="sous-onglets trois"><button class="${sousHeros === 'perso' ? 'on' : ''}" data-sous-heros="perso"><span class="ic">🛡 </span>Personnage</button>
       <button class="${sousHeros === 'aventure' ? 'on' : ''}" data-sous-heros="aventure"><span class="ic">🗺 </span>Aventure${nbCoffres ? ` <i class="pastille" aria-label="${nbCoffres} coffre${nbCoffres > 1 ? 's' : ''} à ouvrir">${nbCoffres}</i>` : nouveauxCosm(s).length ? ' <i class="pastille" aria-label="Nouveaux objets">NEW</i>' : ''}</button>
@@ -14063,16 +14096,13 @@ function vueProfil(s) {
   // Réglages (réorganisés le 09/12/2026 après l'audit de l'ergonome, validé par Théo) : 6 sections
   // 1 Salle du maître (1er héros) · 2 Mes absences · 3 Rappels · 4 Apparence et confort · 5 Aide · 6 Mon compte et mes données (replié)
   const themeActuel = (THEMES.find(t => t.id === themeChoisi()) || {}).nom || '';
-  // même repli que les autres réglages (regPlie : ▾ / ▴ sur la même ligne, ergonome 10/12)
-  const teteTheme = ouvert => `<button class="reg reg-lien${ouvert ? ' reg-tete' : ''}" data-apparence="1" aria-expanded="${ouvert}"><span>🎨</span><div><b>Thème de l'app</b><small>${esc(themeActuel)} · ${ouvert ? 'toucher pour replier' : 'toucher pour changer'}</small></div><i>${ouvert ? '▴' : '▾'}</i></button>`;
-  const regTheme = !apparenceOuverte ? teteTheme(false)
-    : `<div class="reg-bloc">${teteTheme(true)}<div class="reg">
-      <div class="aide">Choisis ton thème, sur ce téléphone. Le Carnet suit le même.</div>
+  // les thèmes se voient dès qu'on ouvre le bloc, sans second repli (Théo, 02/01/2027)
+  const regTheme = `
       <div class="themes">${themesVisibles().map(t => { const V = Object.assign({ bg: '#081117', card: '#112029', gold: '#d39a5c', text: '#eaf3f6', 'f-titre': "'IM Fell English SC', Georgia, serif" }, t.v);
         return `<button class="theme ${themeChoisi() === t.id ? 'on' : ''}" data-theme="${t.id}" style="background:${V.bg};color:${V.text}">
           <span class="th-pal"><i style="background:${V.card}"></i><i style="background:${V.gold}"></i><i style="background:${V.text}"></i></span>
           <b style="font-family:${V['f-titre'].replace(/"/g, '&quot;')};color:${V.gold}">${esc(t.nom)}</b><small>${esc(t.aide)}</small></button>`; }).join('')}</div>
-      ${THEMES.length > 4 ? `<button class="voir-themes" data-themes-plus="1">${themesOuverts ? '▴ Moins de thèmes' : `▾ Voir les ${THEMES.length - 3} autres thèmes`}</button>` : ''}</div></div>`;
+      ${THEMES.length > 4 ? `<button class="voir-themes" data-themes-plus="1">${themesOuverts ? '▴ Moins de thèmes' : `▾ Voir les ${THEMES.length - 3} autres thèmes`}</button>` : ''}`;
   const vac = R.vacances || [];
   const enCours = vac.find(v => v.enCours);
   const regVac = regPlie('vac', '🏖️', 'Vacances', enCours ? '<b>En cours</b> · toucher pour gérer' : vac.length ? `${vac.length > 1 ? vac.length + ' départs prévus' : 'Départ le ' + dateCourte(vac[0].debut)} · toucher pour gérer` : 'Aucun raté, PV figés · toucher pour planifier', `<div class="reg"><h3>🏖️ Vacances</h3>
@@ -14143,7 +14173,7 @@ function vueProfil(s) {
   // « Mode calme » (ergonome, 09/12) : l'interrupteur allumé = AUCUNE animation (c'est l'inverse de confort.animations)
   const cf = R.confort || { animations: true, vibrations: true };
   // Vibrations retirées des Réglages (Théo, 10/12 : « ça fonctionne pas ») : vib() ne fait plus rien ; le champ enregistré est renvoyé tel quel
-  const tuC = (id, on, ic, nom, aide) => `<label class="cf-t sw-ligne"><i aria-hidden="true">${ic}</i>${sw(id, on)}<b>${nom}</b><small>${aide}</small></label>`; // un seul bloc, 4 tuiles (Théo, 01/01/2027)
+  const tuC = (id, on, ic, nom, aide) => `<label class="cf-t sw-ligne"><i aria-hidden="true">${ic}</i><span><b>${nom}</b><small>${aide}</small></span>${sw(id, on)}</label>`; // une ligne fine chacun (Théo, 02/01/2027 : « les mettre en ligne comme les autres »)
   const regConf = `<div class="cf-g">${tuC('cfCalme', !cf.animations, '🌙', 'Mode calme', 'Aucune animation')}${tuC('cfHier', hierVisible(), '⏪', 'Onglet « Hier »', 'Valider un oubli de la veille')}${tuC('cfAide', aideVisible(), '❔', 'Aides', 'Les « ? » des Stats')}${tuC('cfLifeGrid', lifeGridVisible(), '📅', 'Life grid', 'Ta vie en semaines')}</div>`;
 
   // Suivi du maître de la Compagnie (Théo, 09/12 : pastilles, jamais le nom d'un boss à venir, dates des saisons, difficulté à 5 crans, rapport des bugs par mail)
@@ -14332,7 +14362,7 @@ function vueProfil(s) {
   }
   if (modeProfil === 'reglages') {
     // une ligne par groupe, qui s'ouvre au toucher (Théo, 01/01/2027 : « un bloc que j'ouvre, similaire aux autres blocs, qui regroupe les choses similaires »)
-    const blocConf = regPlie('conf', '⚙️', 'Confort et affichage', `${esc(themeActuel)} · mode calme, onglet « Hier », aides, Life grid`, `<div class="reg reg-groupe">${regConf}${regTheme}</div>`);
+    const blocConf = regPlie('conf', '⚙️', 'Affichage et confort', `Thème ${esc(themeActuel)}, mode calme, onglet « Hier »`, `<div class="reg reg-groupe">${regTheme}${regConf}</div>`);
     const prevus = [enCours ? '<b>Vacances en cours</b>' : vac.length ? '<b>Vacances prévues</b>' : '', voy.length ? '<b>Voyage prévu</b>' : '', nbDec ? `<b>${nbDec} séance${nbDec > 1 ? 's' : ''} décalée${nbDec > 1 ? 's' : ''}</b>` : '', nbPause ? `<b>${nbPause} quête${nbPause > 1 ? 's' : ''} en pause</b>` : ''].filter(Boolean);
     const blocAbs = regPlie('abs', '🏖️', 'Mes absences', prevus.join(' · ') || 'Vacances, voyage, séance à décaler, pause', `<div class="reg reg-groupe">${regVac}${regVoyage}${regDec}${regPause}</div>`);
     const blocRap = regPlie('rap', '🔔', SUR_SERVEUR ? 'Rappels' : 'Rappels par e-mail', !rp.actif || !(rpQuot || rp.dimanche) ? 'Coupés' : `${[rpQuot ? 'Chaque soir' : '', rp.dimanche ? 'bilan du dimanche' : ''].filter(Boolean).join(' et ').replace(/^b/, 'B')}, à ${rp.heure} h`, regRap);
@@ -14340,10 +14370,12 @@ function vueProfil(s) {
     return `
     <button class="back" data-tab="${ongletPrec}">‹ ${({ quetes: 'Quêtes', heros: 'Mon héros', compagnie: 'Compagnie', stats: 'Stats', carnet: 'Carnet' })[ongletPrec] || 'Retour'}</button>
     <div class="section"><h2>Réglages</h2></div>
-    <!-- ordre des Réglages (Théo, 10/12) : Salle du maître (1er héros), puis confort, thème et compte en un bloc (Théo, 01/01/2027), puis journal et livret -->
+    <!-- ordre des Réglages (Théo, 02/01/2027) : Salle du maître, journal, affichage, absences, rappels, Grimoire, compte tout en bas -->
     ${maitre ? `<div class="reg-seul">${maitre}</div>` : ''}
-    ${blocConf}${regCompte}${blocAbs}${blocRap}
-    <button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button><button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Livret des règles</b><small>Tout le fonctionnement du jeu</small></div><i>›</i></button>
+    <button class="reg reg-lien" data-tab="profil" data-mode="journal"><span>📖</span><div><b>Journal des 7 derniers jours</b><small>Valider ou passer en raté une quête après coup</small></div><i>›</i></button>
+    ${blocConf}${blocAbs}${blocRap}
+    <button class="reg reg-lien" data-regles="0"><span>📜</span><div><b>Grimoire</b><small>Toutes les règles du jeu</small></div><i>›</i></button>
+    ${regCompte}
     <div style="height:16px"></div>`;
   }
   return `
