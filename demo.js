@@ -167,8 +167,8 @@ window.demo = (() => {
       jokersRestants: jokers, jokersParSemaine: 1, nouveauxBonus: nouveaux.splice(0), seuilEpuise: 40, malus: malusD, arc: null, // ×0,85 (moteur, migration du 19/11/2026), Endurci / Souffle court compris
       d20: d20Demo, capacites: capaDemo(), pieges: Object.assign({ mult: 0.9, plancher: 0.8, chute: 6, jour: 1, soin: 4 }, piegesDemo, piegesDemo.pris && !piegesDemo.pris.du ? { pris: Object.assign({}, piegesDemo.pris, { du: ilYa(1) }) } : {}),
       bilan: { semaine: { lundi, dimanche: ilYa((now.getDay() + 6) % 7 - 6), xp: lyraMoi() ? 310 : Math.round(xp - 1220), faits: 7 + log.filter(l => l.statut === 'Fait').length,
-          rates: rates, jokers: 1 - jokers, bonus: 2, aJour: 2, total: 4 },
-        precedente: { lundi: ilYa((now.getDay() + 6) % 7 + 7), dimanche: ilYa((now.getDay() + 6) % 7 + 1), xp: 540, faits: 9, rates: 1, jokers: 1, bonus: 1, aJour: 2, total: 4 } } };
+          rates: rates, jokers: 1 - jokers, bonus: 2, aJour: 2, total: 4, caracs: { 'Agilité': 120 } },
+        precedente: { lundi: ilYa((now.getDay() + 6) % 7 + 7), dimanche: ilYa((now.getDay() + 6) % 7 + 1), xp: 540, faits: 9, rates: 1, jokers: 1, bonus: 1, aJour: 2, total: 4, caracs: { 'Agilité': 420 } } } };
   }
   const trouver = nom => habs.find(x => x.nom === nom) || annexes.find(x => x.nom === nom);
   function gain(q) { const n = q.jour.fait; return q.xp * (n === 1 ? 1 : n === 2 ? 0.5 : 0.25); }
@@ -222,6 +222,8 @@ window.demo = (() => {
     renommerQuete(a, n) { if (habs.concat(annexes).some(q => q.nom === n)) throw new Error('Une quête porte déjà ce nom'); const q = habs.concat(annexes).find(x => x.nom === a); q.nom = n; return etat(); },
     copierVersServeur() { return { jour: today, figees: 0, exemplesFigees: [], ecarts: 0, exemples: [], heros: [{ nom: 'Toi', niveau: 7, xp: 5230, pv: 86, pareil: true, ecarts: 0 }, { nom: 'Compagnon', niveau: 6, xp: 4410, pv: 92, pareil: true, ecarts: 0 }] }; },
     sauvegarderMaintenant() { regDemo.sauvegarde.derniere = today; regDemo.sauvegarde.dossier = 'https://drive.google.com/'; return etat(); },
+    viserCarac(c) { regDemo.caracVisee = c || ''; return etat(); },
+    viserObjet(id) { regDemo.vise = id || ''; return etat(); },
     reglerDevise(t) { regDemo.devise = String(t || '').trim(); return etat(); },
     voterRevanche(k) { const e = JSON.parse(JSON.stringify(typeof state !== 'undefined' && state ? state : etat())), V = e.boss && e.boss.revanche; if (V) { V.votes = Object.assign({}, V.votes, { [e.heros]: k }); V.monVote = k; } return e; }, // aperçu : la carte n'existe que si on l'a injectée
     reglerPV(c, v) { const b = { rate: [2, 12], souffle: [0, 6], piege: [0, 12], jour: [0, 5], libere: [0, 6], ref: [0, 12] }[c]; v = Number(v); if (!b || !(v >= b[0] && v <= b[1])) throw new Error('Choisis une valeur entière entre ' + (b ? b[0] + ' et ' + b[1] : '0 et 0') + '.'); pvReglesDemo[c] = v; return etat(); },

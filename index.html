@@ -327,6 +327,7 @@
   .icon { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center;
     font-size: 18px; background: color-mix(in srgb, var(--gold) 8%, var(--card)); }
   .card.done .icon { background: #24402f; }
+  html .card:not(.done) .icon.lev { box-shadow: inset 0 0 0 1.5px var(--gold); } html.ygg .card:not(.done) .icon.lev { background: var(--gold); box-shadow: none; position: relative; isolation: isolate; } html.ygg .card:not(.done) .icon.lev::before { content: ''; position: absolute; z-index: -1; inset: 1.5px; background: #16303c; clip-path: inherit; }
   .body { flex: 1; min-width: 0; }
   .name { font-weight: 700; font-size: 15.5px; line-height: 1.2; overflow-wrap: anywhere; }
   .meta .week b { color: var(--text); }
@@ -3578,7 +3579,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ux-t { margin: 14px 0 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ux-t small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); font-size: 12px; }
 .ux-l { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.35; } .ux-t + .ux-l { border-top: 0; }
-.ux-l > i { font-style: normal; width: 22px; flex: none; text-align: center; } .ux-l > span { flex: 1; min-width: 0; } .ux-l > b { white-space: nowrap; font-family: var(--f-texte); font-variant-numeric: lining-nums tabular-nums; }
+.ux-lev { font-style: normal; font-size: 12px; color: var(--gold); } .ux-l > i { font-style: normal; width: 22px; flex: none; text-align: center; } .ux-l > span { flex: 1; min-width: 0; } .ux-l > b { white-space: nowrap; font-family: var(--f-texte); font-variant-numeric: lining-nums tabular-nums; }
 .ux-l em { font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap; } .ux-l em.f { color: var(--gold); } .ux-l em.r { color: var(--muted); }
 .ux-l.ok > span { color: var(--muted); } .ux-l .perte { color: #e88; }
 .ux-l .galon { vertical-align: -3px; margin: 0; }
@@ -3592,6 +3593,7 @@ html .bk-note b { text-transform: none !important; letter-spacing: 0 !important;
 .ux-d p { margin: 4px 0 8px; font-size: 13px; line-height: 1.45; color: var(--muted); } .ux-d > div { display: grid; gap: 0; }
 .ar-suite { margin: 8px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .ar-suite b { color: var(--text); } .ar-gain { margin: 4px 0 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--muted); text-wrap: balance; } .ar-gain b { color: var(--gold); } .btn.mini.enc-ami { min-height: 40px; width: 100%; margin-top: 8px; padding: 6px 4px; font-size: 13px; white-space: nowrap; } .cfa-col.cote .enc-ami, .cfa-col.centre .enc-ami { font-size: 11.5px; padding: 6px 1px; letter-spacing: -.01em; } p.ar-suite { display: block; color: var(--muted); font-size: 13.5px; cursor: auto; padding: 0; text-align: center; text-wrap: balance; } .enc-ok { display: block; margin-top: 8px; font-size: 13px; color: var(--ok); }
 .mh-marche { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; min-height: 40px; margin: 0 0 10px; padding: 9px 30px 9px 12px; position: relative; border: 1px solid rgba(212,168,92,.45); border-radius: 12px; background: rgba(212,168,92,.08); font-size: 14px; line-height: 1.4; } .mh-marche b { color: var(--gold); } .mh-m-fl { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--gold); }
+.mh-choix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .mh-choix button { min-height: 52px; padding: 5px 0 4px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; } .mh-choix button[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent); color: var(--text); } .mh-choix button:disabled { opacity: .4; } .mh-choix .ic-c { width: 24px; height: 24px; } .mh-choix small { font-size: 12px; white-space: nowrap; } .mh-choix small b { color: var(--text); } .mh-auto { font-size: 19px; line-height: 24px; } .mh-m-dit { margin: 6px 0 8px; font-size: 12.5px; color: var(--muted); }
 .mh-m-det { margin: -6px 0 10px; padding: 8px 12px 10px; border: 1px solid rgba(212,168,92,.3); border-top: 0; border-radius: 0 0 12px 12px; font-size: 13.5px; line-height: 1.4; } .mh-m-det ul { list-style: none; margin: 0 0 8px; padding: 0; } .mh-m-det li { padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,.12); } .mh-m-det li > span { display: block; font-weight: 600; } .mh-m-det li em { font-style: normal; opacity: .85; font-size: 12.5px; } .mh-m-det li em b { color: var(--gold); } .mh-m-det .btn { min-height: 40px; }
 .card.marche-vise { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(212,168,92,.55); }
 .mh-course { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 13.5px; line-height: 1.4; } .mh-course small { display: block; opacity: .8; font-size: 12.5px; margin-top: 2px; }
@@ -5854,6 +5856,21 @@ function ligneVise(s) {
   const h = hautFait(s, id), quoi = h && h.t ? h.t.replace(/ \(.*\)$/, '') : 'Gagne de l\'XP pour avancer dans la saison', V = viseCompte(s), une = plusQuUne(h, a[1] - a[0]);
   return `<button class="vz${une ? ' une' : ''}" data-vise-voir="${esc(id)}" aria-label="Objet visé : ${esc(x.nom)}, ${resteObjet(s, id, a)}"><span class="vz-i" aria-hidden="true">${apercuCosm(x)}</span><span class="vz-t"><span class="vz-h"><b>${esc(NOM_COURT[id] || x.nom)}</b><em>${une || resteObjet(s, id, a)}</em></span><small>${V && V.marque ? '🎯 ' : ''}${esc(quoi)}</small>${V && V.aide ? `<small class="vz-a">${V.aide.charAt(0).toUpperCase() + V.aide.slice(1)}</small>` : ''}<i class="vz-b"><i style="width:${Math.round(a[0] / a[1] * 100)}%"></i></i></span><i aria-hidden="true">›</i></button>`;
 }
+/** La caractéristique qu'on travaille vient de gagner un point : on continue, ou on en choisit une autre ? (Théo, 02/01/2027). Reste sur Quêtes jusqu'à la réponse ;
+ *  le score de la dernière réponse est gardé sur ce téléphone ; un point repris (annulation, nouvelle saison) efface la question. */
+const cleCaracVue = s => 'caracVisee|' + (s.heros || '');
+function caracVueA(s, c, score) { try { localStorage.setItem(cleCaracVue(s), c + '|' + score); } catch (e) {} }
+function lignePointGagne(s) {
+  const c = (s.reglages || {}).caracVisee, st = c && (s.stats || []).find(x => x.nom === c), n = st ? Number(st.score) : 0; if (!n) return '';
+  let v = []; try { v = (localStorage.getItem(cleCaracVue(s)) || '').split('|'); } catch (e) { return ''; }
+  if (v[0] !== c || !(Number(v[1]) <= n)) { caracVueA(s, c, n); return ''; }
+  if (Number(v[1]) === n) return '';
+  return `<div class="vz ami pg-q"><span class="vz-i" aria-hidden="true">${ICONES[c]}</span><span class="vz-t"><b>${esc(c)} passe à ${n} !</b><small>On continue, ou tu en choisis une autre ?</small></span><span class="pg-b"><button type="button" data-point="oui">On continue</button><button type="button" data-point="autre">En choisir une autre</button></span></div>`;
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const b = e.target.closest('[data-point]'); if (!b || !state) return;
+  const c = (state.reglages || {}).caracVisee, st = (state.stats || []).find(x => x.nom === c); if (st) caracVueA(state, c, Number(st.score));
+  if (b.dataset.point === 'autre') { onglet = 'heros'; sousHeros = 'perso'; sousMH = 'carac'; marcheOuverte = true; try { localStorage.setItem('onglet', onglet); } catch (err) {} }
+  render(); if (b.dataset.point === 'autre') scrollTo(0, 0); });
 /** L'objet visé d'un compagnon, en haut de sa fiche (Théo, 01/01/2027) : rien s'il n'en vise pas. */
 function ligneViseAmi(c) {
   const v = c.vise, x = v && cosmItem(v.id); if (!x || !(v.n > v.f)) return '';
@@ -6932,12 +6949,15 @@ function talentDe(s, carac) { const t = (((s && s.talents) || {}).liste || []).f
 /** Ta prochaine marche (Théo, 16/12) ; la ligne se touche (Théo, 16/12 : « un appui sur la ligne propose directement les quêtes qui font monter
  *  cette caractéristique ») : ses quêtes du jour (à faire d'abord), l'XP qu'elles y mettent, et « Aller à mes quêtes » qui les fait briller. */
 let marcheOuverte = false, marcheVise = null;
+/** Cette quête fait-elle monter ce que le héros travaille ? = sa caractéristique choisie et celles à lever, en 1re ou en 2e : fin liseré doré autour de l'icône (Théo, 02/01/2027). */
+function aTravailler(c, s = state) { return !!c && ((s.reglages || {}).caracVisee === c || (s.stats || []).some(x => x.nom === c && aDefautApp(x))); }
+const clLev = q => aTravailler(q.carac) || aTravailler(q.carac2) ? ' lev' : '';
 function prochaineMarche(s) {
   const L = (s.stats || []).map(st => ({ st, pg: progCarac(s, st) })).filter(x => !x.pg.max && x.pg.reste > 0);
   if (!L.length) return '';
   const sv = x => { const n = Number(x.st.score) + 1; return n === 12 || n === 15 || n === 18 ? 0 : aDefautApp(x.st) ? 0 : 1; }; // un talent ou un défaut levé passe devant, à 30 % près
   L.sort((a, b) => (a.pg.reste * (sv(a) ? 1 : 0.7)) - (b.pg.reste * (sv(b) ? 1 : 0.7)));
-  const x = L[0], ega = L.filter(y => Number(y.st.score) === Number(x.st.score) && aDefautApp(y.st) === aDefautApp(x.st) && Math.round(y.pg.reste) === Math.round(x.pg.reste)).map(y => y.st.nom), C = ega.length > 1 && ega.length < 4 ? ega : [x.st.nom]; // à égalité : toutes citées (Théo, 02/01/2027 : « la force et le charisme, les deux sont à lever »)
+  const cv = (s.reglages || {}).caracVisee || '', xv = cv && L.find(y => y.st.nom === cv), x = xv || L[0], ega = xv ? [] : L.filter(y => Number(y.st.score) === Number(x.st.score) && aDefautApp(y.st) === aDefautApp(x.st) && Math.round(y.pg.reste) === Math.round(x.pg.reste)).map(y => y.st.nom), C = ega.length > 1 && ega.length < 4 ? ega : [x.st.nom]; // à égalité : toutes citées (Théo, 02/01/2027 : « la force et le charisme, les deux sont à lever »)
   const c = C.find(k => (s.habitudes || []).some(h => !h.enPause && !h.aVenir && (h.carac === k || h.carac2 === k))) || C[0], quelles = C.map(esc).join(' ou '), n = Number(x.st.score) + 1, part = (s.regles && s.regles.partSec) || 0.5;
   const Q = (s.habitudes || []).filter(h => !h.enPause && !h.aVenir && (C.includes(h.carac) || C.includes(h.carac2)));
   const gains = Q.map(h => (Number(h.xp) || 0) * (C.includes(h.carac) ? 1 : part)).filter(v => v > 0);
@@ -6949,13 +6969,16 @@ function prochaineMarche(s) {
     const li = Q.slice().sort((a, b) => rang(a) - rang(b)).map(h => { const sec = !C.includes(h.carac), v = Math.round((Number(h.xp) || 0) * (sec ? part : 1));
       const et = j(h).fait ? '✓ faite aujourd\'hui' : h.aFaire && !j(h).rate && !j(h).repos ? '<b>à faire aujourd\'hui</b>' : h.type === 'Semaine' ? 'quand tu veux' : 'pas aujourd\'hui';
       return `<li><span>${nomCarte(h)}</span><em>+${xpFr(v)} XP en ${esc(sec ? h.carac2 : h.carac)}${sec ? ' (2e carac.)' : ''} · ${et}</em></li>`; });
-    det = `<div class="mh-m-det">${li.length ? `<ul>${li.join('')}</ul><button class="btn" data-marche-aller="${esc(c)}">⚔️ Aller à mes quêtes</button>`
+    const ent = (s.annexes || []).filter(a => a.entrainement), finis = ent.length > 0 && ent.every(a => Number(a.fois) > 0 || (a.jour && a.jour.fait > 0));
+    const choix = `<div class="mh-choix" role="group" aria-label="Caractéristique à travailler">${(s.stats || []).map(st => `<button type="button" data-viser-carac="${esc(st.nom)}" aria-pressed="${!!xv && cv === st.nom}"${progCarac(s, st).max ? ' disabled' : ''}>${ICONES[st.nom] || ''}<small>${esc(COURT[st.nom] || st.nom)} <b>${esc(st.score)}</b></small></button>`).join('')}<button type="button" data-viser-carac="" aria-pressed="${!xv}"><span class="mh-auto">🎲</span><small>Auto</small></button></div><p class="mh-m-dit">${xv ? 'Un de tes entraînements la vise, l\'autre ta plus faible' : 'Choisis celle à travailler, faible ou haute. Auto : tes plus faibles'}${finis ? ' (dès lundi, ceux de la semaine sont faits)' : ''}. Cercle doré : les quêtes qui t'aident.</p>`;
+    det = `<div class="mh-m-det">${choix}${li.length ? `<ul>${li.join('')}</ul><button class="btn" data-marche-aller="${esc(c)}">⚔️ Aller à mes quêtes</button>`
       : `Aucune de tes quêtes ne fait monter ${quelles}. Ajoute-la en 2e caractéristique d'une quête (✎ Mes quêtes), ou fais l'entraînement de la semaine s'il la vise.`}</div>`;
   }
-  return `<button type="button" class="mh-marche" data-marche="1" aria-expanded="${marcheOuverte}">🪜 <b>Ta prochaine marche</b> : ${C.map(k => `<span class="mh-m-c">${ICONES[k] || ''} ${esc(k)}</span>`).join(' ou ')} ${n}${quoi} dans <b>${xpFr(x.pg.reste)} XP</b>${nq && C.length < 2 ? ` (≈ ${nq} quête${nq > 1 ? 's' : ''})` : ''}<i class="mh-m-fl" aria-hidden="true">${marcheOuverte ? '▴' : '▾'}</i></button>${det}`;
+  return `<button type="button" class="mh-marche" data-marche="1" aria-expanded="${marcheOuverte}">🪜 <b>${xv ? 'Tu travailles' : 'Ta prochaine marche'}</b> : ${C.map(k => `<span class="mh-m-c">${ICONES[k] || ''} ${esc(k)}</span>`).join(' ou ')} ${n}${quoi} dans <b>${xpFr(x.pg.reste)} XP</b>${nq && C.length < 2 ? ` (≈ ${nq} quête${nq > 1 ? 's' : ''})` : ''}<i class="mh-m-fl" aria-hidden="true">${marcheOuverte ? '▴' : '▾'}</i></button>${det}`;
 }
 if (typeof document !== 'undefined') document.addEventListener('click', e => { // garde : ce bloc est aussi lu par tests/talents.test.js (sans page)
   if (e.target.closest('[data-marche]')) { marcheOuverte = !marcheOuverte; render(); return; }
+  const vc = e.target.closest('[data-viser-carac]'); if (vc) { if (vc.getAttribute('aria-pressed') !== 'true') regler('viserCarac', vc.dataset.viserCarac); return; } // choisir la caractéristique à travailler (Théo, 02/01/2027)
   const b = e.target.closest('[data-marche-aller]'); if (!b) return;
   const c = b.dataset.marcheAller; marcheOuverte = false; marcheVise = { c, jusqua: Date.now() + 4000 };
   onglet = 'quetes'; try { localStorage.setItem('onglet', onglet); } catch (err) {} render();
@@ -7386,7 +7409,7 @@ const REGLES_PAGES = [ // refait le 25/11, simplifié le 15/12 (Théo : « moins
         '↩️ <b>Quête reprise</b> en cours de semaine : XP dès le lundi suivant (PV et série comptent tout de suite). <b>Très peu de quêtes</b> (moins de 7 réussites prévues, ou moins de 7 réussites Normales) : la semaine parfaite vaut moins.',
         '🎖 <b>Rangs</b> (Novice, Aguerri, Chevronné, Émérite) : une quête monte après trois semaines solides (presque sans raté), et au moins 9 réussites ou 6 semaines depuis son dernier rang : avec un objectif plus haut que tout ce qu\'elle a tenu, ou par sa constance si elle n\'a pas de chiffre. Un rang ne se perd jamais. Pas d\'XP : c\'est pour l\'honneur.',
         '🏔️ Une <b>quête épique</b> : un grand objectif de 1 à 12 mois ; sa prime (250 à 3 000 XP) se calcule toute seule.',
-        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles, avec l\'XP d\'une annexe. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible' + (String(s.today || '') < '2027-01-01' ? ' : <b>+1 000 XP</b> à cette caractéristique' : ', avec l\'XP d\'une annexe') + '. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
+        String(s.today || '') >= '2027-01-04' ? '🏋️ Chaque semaine, <b>2 entraînements</b> (des annexes) visent tes 2 caractéristiques les plus faibles (ou une que tu choisis et ta plus faible), avec l\'XP d\'une annexe. Une idée ne te plaît pas ? Touche ⋯ pour en changer.' : '🏋️ Chaque semaine, ton <b>entraînement</b> (une annexe) vise ta caractéristique la plus faible' + (String(s.today || '') < '2027-01-01' ? ' : <b>+1 000 XP</b> à cette caractéristique' : ', avec l\'XP d\'une annexe') + '. Dès le 4 janvier : 2 par semaine, sur tes 2 plus faibles.']; } },
   // « Le chemin » retiré (Théo, 16/12 : « la page Le chemin est encore là, enlève-la ») ; l'entraînement est dit page des quêtes
   { t: 'Les boss', get s() { if (reglesSimples()) return ''; const J = ['L', 'M', 'M', 'J', 'V', 'S', 'D']; // DA 15/12 (B8) : la semaine du boss en un coup d'œil
       return `<div class="rg-sch rg-sem">${J.map((j, i) => `<div class="rg-sem-j${i < 2 ? ' arm' : ''}"><span class="rg-sem-h">${i === 1 || i === 3 ? '🗡️' : i === 2 ? '🚩' : ''}</span><b>${j}</b><small>${i < 2 ? '🛡️ ÷2' : ''}</small></div>`).join('')}
@@ -7542,7 +7565,7 @@ const FICHES_REGLE = {
         ...(pct > 0 && favs.length ? [['★', `<b>Favorite</b> : une quête de <b>${favs.join('</b> ou <b>')}</b>, les caractéristiques de ta classe. <b>+${pct} %</b>`]] : []),
         ['🎯', '<b>Objectif de la semaine</b> : le nombre de fois prévu, par exemple 3 sur 3. La dernière fois rapporte <b>+25 %</b>']])}
       <h3>En plus des 1 500 XP</h3>${lignesRegle([['📜', `Une annexe : <b>+${annexes30(s) ? 30 : 50} %</b>, 3 par jour. Les suivantes ne rendent que des PV`],
-        ['🏋️', '<b>2 entraînements</b> par semaine, sur tes 2 caractéristiques les plus faibles'],
+        ['🏋️', '<b>2 entraînements</b> par semaine, sur tes 2 caractéristiques les plus faibles, ou une que tu choisis et ta plus faible (Mon héros, Ta prochaine marche)'],
         ...(s.express ? [['⏱️', '1 <b>express</b> par jour, 5 minutes, surtout pour tes points faibles. Rien à perdre']] : []),
         ['🏔️', 'Une épique : <b>250 à 3 000 XP</b> une fois accomplie']])}
       <h3>Ce qui la freine</h3>${lignesRegle([['➕', 'Au-delà de ton rythme : <b>un quart</b> de l\'XP, 2 fois au plus ; ensuite des PV seulement'], ['⏳', 'Une quête « N fois par semaine » repoussée devient obligatoire en fin de semaine'], ['❤️', `Sous <b>${Number(s.seuilEpuise) || 40} PV</b>, tu es Épuisé : moins d'XP`], ['⚖️', 'Tous tes bonus du jour ensemble : <b>+20 %</b> au plus']])}`; } },
@@ -8258,7 +8281,7 @@ let herosActif = '';
 try { herosActif = localStorage.getItem('heros') || ''; } catch (e) {}
 const ARITE = { copierVersServeur: 0, entreeReserve: 3, ouvrirCoffre: 2, acheterCosmetique: 1, getState: 0, logAction: 3, undoToday: 1, toggleVacances: 0, planifierVacances: 2, supprimerVacances: 1, basculerPause: 1,
   decalerSeance: 3, annulerDecalage: 3, reglerRappel: 1, testerRappel: 0, reglerConfort: 1, reglerDevise: 1, reglerDifficulteBoss: 1, reglerPV: 2, mailTestSuivi: 0, nettoyerTableau: 0, toutMarquerTraite: 0, congeHeros: 1, voterRevanche: 1,
-  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, annoncerHautFait: 3, reagirChat: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
+  getProfil: 0, lireChatApp: 0, lireChatAncien: 1, annoncerEvolution: 2, annoncerHautFait: 3, reagirChat: 2, chargerSaison: 1, sauvegarderMaintenant: 0, renommerQuete: 2, choisirTitre: 1, encourager: 2, ecrireChat: 1, proposerPacte: 1, accepterPacte: 0, recapSemaine: 1, carnetChasse: 0, chroniqueSemaine: 0, paroleBoss: 1, motDuCoach: 0, signalerErreurs: 1, saisirHorsLigne: 1, equiperOrnement: 2, enregistrerTenue: 3, porterTenue: 2, viderTenue: 1, viserObjet: 1, viserCarac: 1, planifierVoyage: 3, annulerVoyage: 2, recitEvenement: 0, maitreDuJeu: 0, voterMJ: 1, voterEcho: 1, rebondissement: 0, chapitreEvolution: 1, retrospective: 0, retroSaison: 1, lancerD20: 1, preparerSort: 1, utiliserRestauration: 1, voirCompagnon: 1, journalRecent: 1, corrigerJour: 3, retirerSaisie: 2,
   planifierQuete: 1, annulerChangement: 1, repondreProposition: 2, marquerVu: 1, journalXp: 0, statsHeros: 0, expressAutreIdee: 0, expressEcarter: 1, entrAutreIdee: 1, entrEcarter: 2, modifierAnnexe: 1, modifierEpique: 1 }; // Mes quêtes et Journal de l'XP (moteur 6.41, Théo 01/12) ; express du jour (6.42)
 /** Sur le vrai site (GitHub Pages) sans config.js : jamais d'aperçu fictif (Théo, 13/12) ; l'aperçu reste pour l'adresse locale de test */
 const sansReglages = () => !API_URL && /github\.io$/.test(location.hostname);
@@ -8482,7 +8505,7 @@ function carteExpress(s) {
   const q = expressQ(s); if (!q) return '';
   const fait = q.jour.fait > 0, frais = fait && sceauxFrais[q.nom] && Date.now() - sceauxFrais[q.nom] < 2500;
   return `<div class="list liste-express"><div class="card annexe express cmp ${fait ? 'done' : ''} ${busy.has(q.nom) ? 'busy' : ''}" data-q="${esc(q.nom)}">
-    <div class="icon">${ICONES[q.carac] || '⭐'}</div>
+    <div class="icon${clLev(q)}">${ICONES[q.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(q.sous)}${marqueVise(q, true)}</div>
       ${gains(q, xpExpress(s, q), undefined, '<span class="cm"><span><b class="exp-t">⏱️ Express</b></span><span>5\u00a0min</span></span>')}
@@ -9305,6 +9328,12 @@ function anneauBilan(h) {
   return `<svg class="bd-anneau" viewBox="0 0 56 56" role="img" aria-label="${h.faites} sur ${h.prevues} quêtes du jour"><circle class="f" cx="28" cy="28" r="${r}"/>
     <circle class="v" cx="28" cy="28" r="${r}" style="--c:${c.toFixed(1)}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="28">${h.pct}%</text></svg>`;
 }
+/** La caractéristique qu'on travaille, dans le bilan du lundi (Théo, 02/01/2027) : ce qu'elle a gagné cette semaine-là et ce qui reste avant le prochain point. Rien en Auto. */
+function ligneTravail(s, lundi) {
+  const c = (s.reglages || {}).caracVisee, st = c && (s.stats || []).find(x => x.nom === c), b = s.bilan && [s.bilan.precedente, s.bilan.semaine].find(x => x && x.lundi === lundi); if (!st || !b || !b.caracs) return '';
+  const n = Number(b.caracs[c]) || 0, pg = progCarac(s, st);
+  return `${ICONES[c]} <b>${esc(c)}</b> : ${n > 0 ? `<b>+${xpFr(n)} XP</b>` : 'pas d\'XP cette semaine-là'}${pg.max || !(pg.reste > 0) ? '' : `, encore ${xpFr(pg.reste)} avant ${Number(st.score) + 1}`}`;
+}
 function vueBilanDeux(s, B, chron) {
   const C = B.commun, ex = B.heros.some(h => h.express > 0), se = B.heros.some(h => h.series && h.series.n > 0);
   const qui = h => h.moi ? 'Toi' : esc(nomCompagnon(h));
@@ -9318,7 +9347,7 @@ function vueBilanDeux(s, B, chron) {
     <div class="panel bd">
       <div class="bd-duo${B.heros.length > 2 ? ' n3' : ''}" style="--n:${Math.min(B.heros.length, 4)}">${B.heros.map(tete).join('')}</div>
       <ul class="bd-c"><li><b>${C.faites}</b> quêtes du jour faites sur ${C.prevues}</li>${solo ? '' : `<li>Jours de Lien d'armes : <b>${C.lien}</b> sur ${C.lienSur || 7}</li>`}
-        ${boss ? `<li>${boss}</li>` : ''}${pacte ? `<li>${pacte}</li>` : ''}${solo ? `<li>XP gagnés : <b>${nbFr(C.xpEnsemble)}</b></li>` : `<li>XP gagnés ensemble : <b>${nbFr(C.xpEnsemble)}</b></li>`}</ul>
+        ${boss ? `<li>${boss}</li>` : ''}${pacte ? `<li>${pacte}</li>` : ''}${solo ? `<li>XP gagnés : <b>${nbFr(C.xpEnsemble)}</b></li>` : `<li>XP gagnés ensemble : <b>${nbFr(C.xpEnsemble)}</b></li>`}${(t => t ? `<li class="bd-trav">${t}</li>` : '')(ligneTravail(s, B.lundi))}</ul>
       ${B.mot ? `<p class="bd-mot">🧙 ${esc(B.mot).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')}</p>` : ''}
       ${(B.lignes || []).map(l => `<p class="bd-plus">✦ ${esc(l)}</p>`).join('')}
       <details class="bd-det"><summary>⚔ ${solo ? 'Le détail' : 'Le détail de chacun'}</summary><div class="bd-duo${B.heros.length > 2 ? ' n3' : ''}" style="--n:${Math.min(B.heros.length, 4)}">${B.heros.map(detail).join('')}</div></details>
@@ -9372,7 +9401,7 @@ function donneesRecap(s, precedente) {
 function ecransRecap(s, d) {
   const b = d.b, E = [];
   E.push(`<div class="rc-perso">${avatar(palierDe(Number(s.niveau) || 1, classeDe(s)), 'rc', s)}</div><h2>Ta semaine</h2><p>du ${dateCourte(b.lundi)} au ${dateCourte(b.dimanche)}</p><p class="rc-petit">Niveau ${s.niveau} · ${esc(s.titre || '')}</p>`);
-  E.push(`<p class="rc-sur">XP gagnée</p><div class="rc-gros" data-compte="${b.xp}">0</div>${d.delta !== null ? `<p class="${d.delta >= 0 ? 'rc-up' : 'rc-down'}">${d.delta >= 0 ? '▲' : '▼'} ${Math.abs(d.delta)} % par rapport à la semaine d'avant</p>` : ''}`);
+  E.push(`<p class="rc-sur">XP gagnée</p><div class="rc-gros" data-compte="${b.xp}">0</div>${d.delta !== null ? `<p class="${d.delta >= 0 ? 'rc-up' : 'rc-down'}">${d.delta >= 0 ? '▲' : '▼'} ${Math.abs(d.delta)} % par rapport à la semaine d'avant</p>` : ''}${(t => t ? `<p class="rc-petit">${t}</p>` : '')(ligneTravail(s, b.lundi))}`);
   E.push(`<p class="rc-sur">Sur le terrain</p><div class="rc-kpis"><div><b>${b.faits}</b><span>quêtes faites</span></div><div><b>${b.aJour}/${b.total}</b><span>habitudes à jour</span></div><div><b>${b.rates}</b><span>ratés</span></div><div><b>${b.bonus}</b><span>bonus de série</span></div></div>`);
   if (d.meilleure.serie) E.push(`<div class="rc-flamme">🔥</div><p class="rc-sur">Meilleure série</p><h2>${esc(d.meilleure.nom)}</h2><div class="rc-gros" data-compte="${d.meilleure.serie}">0</div><p>validations d'affilée</p>`);
   const B = d.boss;
@@ -10969,7 +10998,7 @@ body.calme .ar-lire i { transition: none; }
 .vz-b { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; } .vz-b > i { display: block; height: 100%; border-radius: 4px; background: var(--gold); } .vz.gagne { border-color: var(--gold); } .vz.gagne b { color: var(--gold); }
 .card .name .q-vise { display: inline; margin-left: 2px; }
 .vz-t small.vz-a { color: var(--text); }
-.vz.ami { cursor: default; }
+.vz.ami { cursor: default; } .vz.pg-q { flex-wrap: wrap; row-gap: 2px; padding-bottom: 2px; } .pg-q .ic-c { width: 30px; height: 30px; } .pg-q b { color: var(--gold); } .pg-b { flex-basis: 100%; display: flex; justify-content: space-around; border-top: 1px solid color-mix(in srgb, var(--gold) 18%, transparent); } .pg-b button { min-height: 40px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; } .pg-b button:first-child { color: var(--gold); font-weight: 700; }
 .btn.sac-vise { width: auto; min-height: 42px; margin: 8px 0 0; padding: 0 14px; font-size: 13.5px; }
 .evo-fiche { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(1px, calc((100vw - 360px) / 8), 4px); overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; } .evo-fiche .evo-t.lock span { opacity: 1; filter: brightness(0) invert(.5); } .evo-fiche .evo-t { min-width: 0; padding: 3px 0 4px; gap: 0; border-radius: 10px; } .evo-fiche .evo-t span svg { width: 100%; max-width: 40px; margin: 0 auto; } .evo-fiche .evo-t b { font-size: 11.5px; } .evo-fiche .evo-t.lock b { color: var(--muted); font-weight: 600; }
 .mh-liste + .coach { margin-top: 12px; }
@@ -11305,7 +11334,7 @@ function calculGain(s, q, x, base, det) {
     + ligneCalc('🟰', 'Il perd', `${nbF(C.d)} PV`);
   return H;
 }
-const lignesCarac = (q, x, part) => q.carac ? `<div class="ux-t">Ce qu'elle fait progresser</div>` + [[q.carac, x], q.carac2 ? [q.carac2, Math.round(x * part)] : null].filter(Boolean).map(([c, v]) => `<div class="ux-l"><i>${ICONES[c] || '⭐'}</i><span>${esc(c)}</span>${v > 0 ? `<b>+${xpFr(v)} XP</b>` : ''}</div>`).join('') : '';
+const lignesCarac = (q, x, part) => q.carac ? `<div class="ux-t">Ce qu'elle fait progresser</div>` + [[q.carac, x], q.carac2 ? [q.carac2, Math.round(x * part)] : null].filter(Boolean).map(([c, v]) => `<div class="ux-l"><i>${ICONES[c] || '⭐'}</i><span>${esc(c)}${aTravailler(c) ? ` <em class="ux-lev">${(state.reglages || {}).caracVisee === c ? 'tu la travailles' : 'à lever'}</em>` : ''}</span>${v > 0 ? `<b>+${xpFr(v)} XP</b>` : ''}</div>`).join('') : '';
 const aideMenu = html => `<details class="ux-d"><summary><span class="ux-q">?</span> D'où viennent ces chiffres</summary><div>${html}</div></details>`;
 /** PV perdus si cette quête est ratée aujourd'hui : la formule du moteur (penAdapte_), avec les quêtes prévues ce jour. */
 function penaliteDuJour(s, h) {
@@ -12749,7 +12778,7 @@ function carteHabitude(h, petite) {
     : h.jour.fait ? '' : chipJour(h.jour); // une quête faite porte le sceau de cire
   const frais = h.jour.fait && sceauxFrais[h.nom] && Date.now() - sceauxFrais[h.nom] < 2500;
   return `<div class="card cmp ${petite ? 'small' : ''} ${classeJour(h.jour)} ${busy.has(h.nom) ? 'busy' : ''} ${marcheVise && Date.now() < marcheVise.jusqua && (h.carac === marcheVise.c || h.carac2 === marcheVise.c) ? 'marche-vise' : ''}" data-q="${esc(h.nom)}">
-    <div class="icon">${ICONES[h.carac] || '⭐'}</div>
+    <div class="icon${clLev(h)}">${ICONES[h.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${nomCarte(h)}${cibleCarte(h)}${!petite && (queteConseillee(state) || {}).nom === h.nom ? `<span class="q-cons" data-more="${esc(h.nom)}" role="button" aria-label="Quête conseillée : voir pourquoi" title="Conseillée">⭐</span>` : ''}${petite ? '' : marqueVise(h, false) + marqueGrace(h)}${(galonAFaire(state, h), badgeGalon(h))}${(k => k ? `<button class="q-carnet" data-carnet-ouvrir="${k}" aria-label="Ouvrir ${k === 'run' ? 'la course' : k === 'str' ? 'le renfo' : 'l\'anglais'} dans mon Carnet">📖</button>` : '')(carnetDispo(state) && !petite ? ecranCarnet(h.nom) : '')}</div>
       ${(() => { const r = !petite && libre && state.mesQuetes ? xpReussite(h) : null; // carte compacte : une seule ligne sous le nom ; jours, rythme, rang, caracs et sort dans ⋯ (ficheQuete)
@@ -12800,7 +12829,7 @@ function regrouperPaliers(liste) {
 function carteGroupe(g) {
   const m = g.membres.slice().sort((x, y) => x.xp - y.xp), a = m[0];
   return `<div class="card annexe" data-groupe="${esc(g.groupe)}">
-    <div class="icon">${ICONES[a.carac] || '⭐'}</div>
+    <div class="icon${clLev(a)}">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(g.groupe)}${a.finDeMois ? ' · ' + moisNom(a.moisBilan) : ''}${marqueVise(a, true)}</div><div class="sous">${m.length} paliers · tu en valides un seul</div>
       <div class="meta"><span class="bonus">+${m[0].xp} à +${m[m.length - 1].xp} XP</span> · ${caracs(a)} · ${a.finDeMois ? 'jusqu\'au 5 du mois suivant' : 'une fois par mois'}</div>
@@ -12966,7 +12995,7 @@ function carteAnnexe(a) {
   const defE = a.entrainement && (((state.talents || {}).liste) || []).find(t => t.defaut && t.carac === a.carac);
   const ligneA = ligneAnnexe(a, defE);
   return `<div class="card annexe cmp ${classeJour(a.jour)} ${busy.has(a.nom) ? 'busy' : ''}" data-q="${esc(a.nom)}">
-    <div class="icon">${ICONES[a.carac] || '⭐'}</div>
+    <div class="icon${clLev(a)}">${ICONES[a.carac] || '⭐'}</div>
     <div class="body">
       <div class="name">${esc(a.sous || a.nom)}${marqueVise(a, true)}</div>
       ${pvSeul ? `<div class="gains cmp"><span class="g xpq part pv-seul">${Q.max}/${Q.max} annexes du jour : <b>PV seulement</b> jusqu'à demain</span>${ligneA}</div>` : gains(a, annexeVraie(a) && !a.entrainement ? Math.round(xpExpress(state, a) * (state.capacites && state.capacites.sortPrepare === a.nom ? multSort(state) : 1)) : a.entrainement ? Number(a.xp) || undefined : undefined, undefined, ligneA)}
@@ -13147,7 +13176,7 @@ function renderBrut() {
     ${bandeauRappels(s)}
     ${carteApprentie(s, 'quetes')}
     ${carteBossMini(s)}
-    ${ligneVise(s)}${lignePas(s)}
+    ${ligneVise(s)}${lignePointGagne(s)}${lignePas(s)}
     <div class="jour-ligne">${enteteJour(s)}<button class="mq-crayon" data-grimoire="1" data-grim-mes="1" aria-label="Mes quêtes : ajouter, modifier, mettre en pause">✎${nbProp ? `<i class="pastille" aria-label="${nbProp} proposition${nbProp > 1 ? 's' : ''} à regarder"></i>` : ''}</button>${carnetDispo(s) ? '<button class="mq-crayon mq-livre" data-carnet-ouvrir="auj" aria-label="Ouvrir mon Carnet">📖</button>' : ''}</div>
     ${vueJourHier(s) ? vueHier(s) : `${bandeauPiege(s)}
     <div class="list">${duJour.length ? duJour.map(h => carteHabitude(h, false)).join('')
@@ -14656,6 +14685,7 @@ const EFFETS_REGLAGE = {
   equiperOrnement: (n, slot, id) => { n.reglages.ornements = Object.assign({}, n.reglages.ornements, { [slot]: id || '' }); },
   enregistrerTenue: (n, i, nom, seul) => { const T = n.reglages.tenues; if (!T) return; const x = T.l[i - 1]; T.l[i - 1] = { nom: nom || (x && x.nom) || 'Tenue ' + i, o: seul && x ? x.o : Object.assign({}, n.reglages.ornements) }; if (!seul) T.cur = i; },
   porterTenue: (n, i, o) => { const T = n.reglages.tenues; if (!T) return; n.reglages.ornements = Object.assign({}, o); T.cur = i; },
+  viserCarac: (n, c) => { n.reglages.caracVisee = c || ''; },
   viserObjet: (n, id) => { n.reglages.vise = id || ''; },
   viderTenue: (n, i) => { const T = n.reglages.tenues; if (!T) return; T.l[i - 1] = null; if (T.cur === i) T.cur = 0; },
   sauvegarderMaintenant: n => { if (n.reglages.sauvegarde) n.reglages.sauvegarde.derniere = n.today; },
