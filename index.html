@@ -9198,6 +9198,11 @@ const MORTS = { eau: { c: ['#3fa9c9', '#bfe8ff', '#7ad0f0'], e: ['💧', '🫧',
 /* ---------- Carnet de quêtes : page à part (carnet.html), chargée au premier passage puis gardée en mémoire ---------- */
 const VERSION_CARNET = CONFIG.VERSION_CARNET || String(Date.now()); // config.js : changer la version force le téléphone à recharger carnet.html
 const NUMERO_CARNET = CONFIG.NUMERO_CARNET || '?';
+/** Ce que le Carnet emprunte à l'app (Théo, 02/01/2027, Carnet en quatre lieux) : le héros tel qu'il est habillé, l'étagère de livres rares. */
+function pourCarnet(quoi, id, n) {
+  if (!state) return '';
+  return quoi === 'heros' ? avatar(palierDe(Number(state.niveau) || 1, classeDe(state)), id, state) : quoi === 'livres' ? stMur(n, MUR_KITS.livre).split('<p ')[0] : '';
+}
 function afficherCarnet(oui) {
   const box = document.getElementById('carnetBox');
   if (!box) return;
