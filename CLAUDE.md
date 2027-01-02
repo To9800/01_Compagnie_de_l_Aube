@@ -8,6 +8,7 @@ App d'habitudes façon jeu de rôle, à deux, installable sur le téléphone : h
 - Tout en français, ton simple ; Théo ne fait rien de technique.
 - **Jamais** le prénom du compagnon d'armes, l'e-mail de Théo, une clé ou un identifiant privé dans ce dépôt.
 - **Jamais** rien de la saison à venir (noms, dessins, objets) avant sa date de sortie : avant chaque publication, le test secret-public du dépôt privé doit passer (bloquant).
+- L'adresse du moteur est dans `config.js` ; si elle finit par `/vrai/rpc`, l'app passe d'elle-même en mode serveur (`SUR_SERVEUR` : notifications au lieu d'e-mails). Ne la changer que sur accord de Théo.
 - Publier l'app : modifier `index.html` / `carnet.html`, monter la version dans `config.js`, commiter, puis **uniquement** par `outils/publier-app.sh` du dépôt privé (contrôles bloquants, puis push sur `main`). On publie toute l'année (gel des fêtes retiré par Théo le 10/12).
 
 ## Agents (`.claude/agents/`)
