@@ -2655,7 +2655,7 @@ function sceneCamp(){
   const ch=a=>"M"+a.map(p=>p.join(" ")).join("L"), [hx,hy]=JX[auj];
   return decorC("camp",`${cielC("cqCa")}${[[210,24],[250,60],[236,90],[335,92],[180,70],[344,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.300" fill="#fff"/>`).join("")}<circle cx="302" cy="60" r="16" fill="#f6e6b8"/>${remp("--dm","M0 130L50 84 92 122 140 70 196 126 246 88 300 128 360 92V230H0z")}${remp("--dh1","M0 150Q90 120 180 142T360 132V230H0z")}${remp("--dh2","M0 186Q50 156 126 184T226 180 360 168V230H0z")}
     <path d="${ch(JX)}" fill="none" stroke="#c9a468" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>${auj?`<path d="${ch(JX.slice(0,auj+1))}" fill="none" style="stroke:var(--gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:""}${J}`,
-    herosC("a",`left:${pctX(hx-21)};bottom:${pctY(hy+7)};height:38%`),dateLongue(t).replace(/^./,c=>c.toUpperCase()).replace(/ \d{4}$/,""),sous,"cqJour")}
+    herosC("a",`left:${pctX(Math.max(28,hx-21))};bottom:${pctY(hy+7)};height:38%`),dateLongue(t).replace(/^./,c=>c.toUpperCase()).replace(/ \d{4}$/,""),sous,"cqJour")}
 /* La route : une halte par semaine du plan, de la Cité-Fleuve à la Cité de l'Aube */
 const RX=[[24,196],[66,182],[108,192],[148,170],[190,180],[230,158],[270,166],[306,142],[274,120],[232,112],[268,92],[314,80]];
 function haltes(n){const L=[0];RX.slice(1).forEach((p,i)=>L.push(L[i]+Math.hypot(p[0]-RX[i][0],p[1]-RX[i][1])));if(n===12)return RX;
@@ -3599,6 +3599,7 @@ function bilanSemaine(){
   const P=[];for(let d=mon;d<=dern;d=addDays(d,1))P.push(...prevusDu(d));
   const par=k=>{const L=P.filter(x=>x.k===k);return [L.filter(estFait).length,L.length]};
   const [rf,rp]=par("run"),[sf,sp]=par("str"),[ef,ep]=par("en"), tot=rf+sf+ef, totP=rp+sp+ep;
+  if(!tot&&mon===LUN_AVANCE)return ""; // week-end d'ouverture des 2 et 3 janvier : facultatif, donc jamais de « 0/1 »
   if(!totP)return ""; // semaine sans rien de prévu (pause, vacances) : pas de « 0/0 » ; l'écran de pause dit déjà quand ça reprend
   const allure=(a,b)=>{const v=Object.values(state.run.logs).filter(l=>l.allure&&l.date>=a&&l.date<=b&&!l.travail).map(l=>l.allure);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
   const aN=allure(mon,dern), aA=allure(addDays(mon,-7),addDays(mon,-1));
@@ -3608,7 +3609,7 @@ function bilanSemaine(){
   const lignes=[`<span${m(rf,rp,"run")}>Course ${rf}/${rp}</span>${aN?` · allure facile ${mmss(aN)}/km${aA?` (${aN<aA?"−":"+"}${Math.round(Math.abs(aN-aA))} s)`:""}`:""}`,`<span${m(sf,sp,"str")}>Renfo ${sf}/${sp}</span>`,`<span${m(ef,ep,"en")}>Anglais ${ef}/${ep}</span>${minEn?` · ${minEn} min`:""}`];
   const suite=[];if(dw===6)for(let d=nxt;d<=addDays(nxt,6);d=addDays(d,1)){const L=prevusDu(d);if(L.length)suite.push(`<span><b>${LETTRES[dowOf(d)]}</b> ${L.map(x=>x.k==="run"?(x.s.tag==="Qualité"?"dure":x.s.tag==="Sortie longue"?"longue":x.s.tag==="Course"?"10 km !":"facile"):x.k==="str"?"renfo":"anglais").join(" + ")}</span>`)}
   const pauseS=semaineVacances(mon)||mon!==LUN_AVANCE&&[0,1,2,3,4,5,6].filter(i=>enPauseLe(addDays(mon,i))).length>=4;
-  const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:ceSoir&&tot+ceSoir>=totP?`Encore ${ceSoir===1?"ta séance":"tes "+ceSoir+" séances"} de ce soir et la semaine est parfaite.`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":totP&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
+  const mot=pauseS?`Semaine de pause : reprise ${(()=>{const r=mondayOf(repriseEn(nxt));return r===nxt?"lundi.":finPhrase("le "+frDate(r))})()}`:ceSoir&&tot+ceSoir>=totP?`Encore ${ceSoir===1?"ta séance":"tes "+ceSoir+" séances"} de ce soir et la semaine est parfaite.`:totP&&tot>=totP?"Semaine parfaite. Rien à ajouter : continue.":tot&&tot>=totP-1?"Presque parfaite : la régularité est là.":totP?"Une semaine en dents de scie : la prochaine se joue sur le premier jour.":"";
   return `<div class="card aj-bilan"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="kicker">Bilan de la semaine${dw===6?"":" dernière"}</span><span class="aj-score">${tot}<small>/${totP}</small></span></div>
     <p>${lignes.join("<br>")}</p>${mot?`<p class="aj-mot">${mot}</p>`:""}
     ${suite.length?`<p class="aj-sous" style="margin:4px 0 0">La semaine prochaine</p><div class="aj-suite">${suite.join("")}</div>`:""}
